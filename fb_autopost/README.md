@@ -12,21 +12,28 @@ Tool chạy trên **GitHub Actions**, không cần bật máy.
 
 ## Việc hằng ngày của bạn: chỉ thêm ảnh vào Drive
 
-Mỗi mẫu là **một thư mục con** trong thư mục gốc, bên trong có 1 hoặc nhiều ảnh:
+Thư mục gốc chứa các **thư mục danh mục**. Trong mỗi danh mục:
+- Mẫu có **nhiều ảnh** → tạo 1 thư mục con cho mẫu đó.
+- Mẫu chỉ có **1 ảnh** → có thể thả ảnh thẳng vào danh mục (mỗi ảnh rời = 1 mẫu).
 
 ```
-Ảnh bán hàng/              <- thư mục gốc
-├── 001 - Váy hoa nhí/
-│   ├── 1.jpg
-│   ├── 2.jpg
-│   └── info.txt           <- (không bắt buộc) giá, size, chất liệu...
-├── 002 - Áo sơ mi trắng/
-│   └── anh.jpg
-├── nhac-nen-1.mp3         <- (không bắt buộc) nhạc nền cho Reels
-└── ...
+Ảnh bán hàng/                  <- thư mục gốc
+├── Nón/
+│   ├── non-do.jpg             <- 1 mẫu, 1 ảnh
+│   └── Mẫu nón rộng vành/     <- 1 mẫu, nhiều ảnh
+│       ├── 1.jpg
+│       ├── 2.jpg
+│       └── info.txt           <- (không bắt buộc) giá, size, chất liệu...
+├── Túi xách/
+│   ├── Mẫu 01/
+│   └── Mẫu 02/
+├── Túi đựng bình nước/
+└── nhac-nen-1.mp3             <- (không bắt buộc) nhạc nền cho Reels
 ```
 
-- Tool đăng theo **thứ tự tên thư mục** → nên đánh số 001, 002, ...
+- Mỗi ngày tool **luân phiên danh mục** (hôm nay Nón, mai Túi xách, ...), ưu tiên danh mục đăng ít nhất.
+  Trong một danh mục, mẫu được đăng theo thứ tự tên → nên đánh số 01, 02, ...
+- Danh mục chưa có ảnh sẽ được bỏ qua.
 - File `.txt` hoặc Google Docs trong thư mục mẫu là thông tin sản phẩm cho Claude
   (ví dụ: `Giá 350k, size S-M-L, vải lụa`). Có thông tin này caption sẽ chốt đơn tốt hơn nhiều.
 - Mỗi bài tối đa 10 ảnh. Ảnh nên có đuôi `.jpg`, `.png`, `.webp`.
