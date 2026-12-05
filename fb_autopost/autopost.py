@@ -4,7 +4,7 @@ Quy trình mỗi lần chạy:
   1. Liệt kê các thư mục con trong thư mục Drive gốc (mỗi thư mục con = 1 mẫu).
   2. Chọn mẫu đầu tiên chưa được đăng (theo thứ tự tên thư mục).
   3. Tải toàn bộ ảnh của mẫu đó (+ file .txt mô tả nếu có).
-  4. Gửi ảnh cho Claude để viết caption bán hàng (bài ảnh + Reels).
+  4. Gửi ảnh cho AI (Gemini miễn phí hoặc Claude) để viết caption bán hàng (bài ảnh + Reels).
   5. Đăng bài nhiều ảnh lên Facebook Page.
   6. Ghép ảnh thành video Reels 9:16 và đăng lên Page.
   7. Ghi lại mẫu đã đăng vào posted.json để không đăng lại.
@@ -41,8 +41,8 @@ FOLDER_MIME = "application/vnd.google-apps.folder"
 MAX_IMAGES_PER_POST = 10
 # Độ sâu tối đa khi tìm thư mục mẫu bên trong thư mục danh mục.
 MAX_FOLDER_DEPTH = 2
-# Ảnh gửi cho Claude được thu nhỏ để giảm chi phí và tránh vượt giới hạn kích thước.
-CLAUDE_IMAGE_MAX_SIDE = 1568
+# Ảnh gửi cho AI được thu nhỏ để giảm chi phí và tránh vượt giới hạn kích thước.
+AI_IMAGE_MAX_SIDE = 1568
 
 STATE_FILE = Path(os.environ.get("STATE_FILE", Path(__file__).parent / "posted.json"))
 CONFIG_FILE = Path(__file__).parent / "config.json"
@@ -84,6 +84,12 @@ CONTENT_SCHEMA = {
     "required": ["post_caption", "reel_caption", "video_headline", "video_cta"],
     "additionalProperties": False,
 }
+GEMINI_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {key: {"type": "STRING"} for key in CONTENT_SCHEMA["properties"]},
+    "required": CONTENT_SCHEMA["required"],
+    "propertyOrdering": CONTENT_SCHEMA["required"],
+}
 
 
 # ---------------------------------------------------------------------------
@@ -124,8 +130,8 @@ def check_setup(config: dict, dry_run: bool) -> None:
     missing = []
     if not config.get("drive_folder"):
         missing.append("drive_folder trong fb_autopost/config.json (link thư mục Drive)")
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        missing.append("secret ANTHROPIC_API_KEY")
+    if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("ANTHROPIC_API_KEY")):
+        missing.append("secret GEMINI_API_KEY (miễn phí) hoặc ANTHROPIC_API_KEY")
     if not dry_run:
         for name in ("FB_PAGE_ID", "FB_PAGE_ACCESS_TOKEN"):
             if not os.environ.get(name):
@@ -317,35 +323,51 @@ def pick_next_product(drive, root_folder_id: str, state: dict) -> dict | None:
 # Claude: viết caption
 # ---------------------------------------------------------------------------
 
-def to_claude_image(data: bytes) -> dict:
+def shrink_image(data: bytes) -> str:
+    """Thu nhỏ ảnh thành JPEG và trả về chuỗi base64 để gửi cho AI."""
     img = Image.open(io.BytesIO(data))
     img = img.convert("RGB")
-    img.thumbnail((CLAUDE_IMAGE_MAX_SIDE, CLAUDE_IMAGE_MAX_SIDE))
+    img.thumbnail((AI_IMAGE_MAX_SIDE, AI_IMAGE_MAX_SIDE))
     out = io.BytesIO()
     img.save(out, format="JPEG", quality=85)
-    return {
-        "type": "image",
-        "source": {
-            "type": "base64",
-            "media_type": "image/jpeg",
-            "data": base64.standard_b64encode(out.getvalue()).decode("utf-8"),
-        },
-    }
+    return base64.standard_b64encode(out.getvalue()).decode("utf-8")
 
 
-def write_content(product_name: str, images: list[bytes], notes: str, shop_info: str) -> dict:
-    """Trả về dict gồm post_caption, reel_caption, video_headline, video_cta."""
-    client = anthropic.Anthropic()
-
+def build_prompt(product_name: str, notes: str, shop_info: str) -> str:
     context = [f"Danh mục / tên thư mục mẫu: {product_name}"]
     if notes:
         context.append(f"Thông tin mẫu do shop cung cấp:\n{notes}")
     if shop_info:
         context.append(f"Thông tin chung của shop (dùng cho phần kêu gọi hành động):\n{shop_info}")
     context.append("Hãy viết nội dung cho bài đăng ảnh và video Reels của mẫu này.")
+    return "\n\n".join(context)
 
-    content = [to_claude_image(b) for b in images]
-    content.append({"type": "text", "text": "\n\n".join(context)})
+
+def write_content(product_name: str, images: list[bytes], notes: str, shop_info: str) -> dict:
+    """Trả về dict gồm post_caption, reel_caption, video_headline, video_cta.
+
+    Dùng Claude nếu có ANTHROPIC_API_KEY, ngược lại dùng gói miễn phí của Gemini.
+    """
+    prompt = build_prompt(product_name, notes, shop_info)
+    encoded = [shrink_image(b) for b in images]
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        text = write_with_claude(product_name, encoded, prompt)
+    else:
+        text = write_with_gemini(product_name, encoded, prompt)
+
+    result = {k: str(v).strip() for k, v in json.loads(text).items()}
+    if not result.get("post_caption"):
+        raise RuntimeError("AI trả về caption rỗng.")
+    return result
+
+
+def write_with_claude(product_name: str, images_b64: list[str], prompt: str) -> str:
+    client = anthropic.Anthropic()
+    content = [
+        {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": data}}
+        for data in images_b64
+    ]
+    content.append({"type": "text", "text": prompt})
 
     # Haiku là model rẻ nhất (~50đ/bài); đặt CLAUDE_MODEL=claude-opus-5-5 nếu muốn caption tốt hơn.
     response = client.messages.create(
@@ -357,12 +379,42 @@ def write_content(product_name: str, images: list[bytes], notes: str, shop_info:
     )
     if response.stop_reason == "refusal":
         raise RuntimeError(f"Claude từ chối viết caption cho mẫu '{product_name}'.")
+    return next((b.text for b in response.content if b.type == "text"), "")
 
-    text = next((b.text for b in response.content if b.type == "text"), "")
-    result = {k: v.strip() for k, v in json.loads(text).items()}
-    if not result["post_caption"]:
-        raise RuntimeError("Claude trả về caption rỗng.")
-    return result
+
+def write_with_gemini(product_name: str, images_b64: list[str], prompt: str) -> str:
+    parts = [{"inline_data": {"mime_type": "image/jpeg", "data": data}} for data in images_b64]
+    parts.append({"text": prompt})
+    body = {
+        "system_instruction": {"parts": [{"text": CAPTION_SYSTEM_PROMPT}]},
+        "contents": [{"role": "user", "parts": parts}],
+        "generationConfig": {
+            "responseMimeType": "application/json",
+            "responseSchema": GEMINI_SCHEMA,
+        },
+    }
+    # "gemini-flash-latest" luôn trỏ tới bản Flash mới nhất; model cụ thể dùng làm dự phòng.
+    models = [os.environ.get("GEMINI_MODEL", "gemini-flash-latest"), "gemini-2.5-flash"]
+    for model in dict.fromkeys(models):
+        resp = requests.post(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+            headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]},
+            json=body,
+            timeout=180,
+        )
+        if resp.status_code == 404:
+            print(f"Gemini không có model '{model}', thử model khác...")
+            continue
+        data = resp.json()
+        if resp.status_code >= 400:
+            raise RuntimeError(f"Gemini API lỗi: {data.get('error', data)}")
+        candidates = data.get("candidates") or []
+        if not candidates or not candidates[0].get("content", {}).get("parts"):
+            reason = data.get("promptFeedback", {}).get("blockReason") or (
+                candidates[0].get("finishReason") if candidates else "không rõ")
+            raise RuntimeError(f"Gemini không viết được caption cho mẫu '{product_name}' ({reason}).")
+        return "".join(p.get("text", "") for p in candidates[0]["content"]["parts"])
+    raise RuntimeError("Không tìm thấy model Gemini khả dụng; hãy đặt biến GEMINI_MODEL.")
 
 
 # ---------------------------------------------------------------------------

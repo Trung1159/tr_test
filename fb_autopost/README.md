@@ -3,7 +3,7 @@
 Mỗi ngày lúc **9:00 sáng (giờ VN)** tool sẽ tự:
 
 1. Lấy **1 mẫu** chưa đăng từ thư mục Google Drive của bạn.
-2. Gửi ảnh cho Claude để **viết caption bán hàng** hấp dẫn, có hook, CTA và hashtag.
+2. Gửi ảnh cho AI (**Google Gemini miễn phí**, hoặc Claude nếu bạn có khoá) để **viết caption bán hàng** hấp dẫn, có hook, CTA và hashtag.
 3. **Đăng bài nhiều ảnh** lên Facebook Page.
 4. **Tạo video Reels** dọc 9:16 từ ảnh của mẫu (zoom chậm, chuyển cảnh, chữ hook + lời kêu gọi, nhạc nền) và đăng lên Page cùng ngày.
 5. Ghi lại mẫu đã đăng vào `posted.json` để không bao giờ đăng trùng.
@@ -34,7 +34,7 @@ Thư mục gốc chứa các **thư mục danh mục**. Trong mỗi danh mục:
 - Mỗi ngày tool **luân phiên danh mục** (hôm nay Nón, mai Túi xách, ...), ưu tiên danh mục đăng ít nhất.
   Trong một danh mục, mẫu được đăng theo thứ tự tên → nên đánh số 01, 02, ...
 - Danh mục chưa có ảnh sẽ được bỏ qua.
-- File `.txt` hoặc Google Docs trong thư mục mẫu là thông tin sản phẩm cho Claude
+- File `.txt` hoặc Google Docs trong thư mục mẫu là thông tin sản phẩm cho AI
   (ví dụ: `Giá 350k, size S-M-L, vải lụa`). Có thông tin này caption sẽ chốt đơn tốt hơn nhiều.
 - Mỗi bài tối đa 10 ảnh. Ảnh nên có đuôi `.jpg`, `.png`, `.webp`.
 - **Nhạc nền Reels:** đặt file `.mp3`/`.m4a` **trực tiếp trong thư mục gốc** (không phải trong thư mục mẫu).
@@ -52,14 +52,21 @@ Dán link thư mục vào `drive_folder` trong `fb_autopost/config.json`.
 Điền `shop_info` trong `fb_autopost/config.json`, ví dụ:
 `Inbox page hoặc gọi/Zalo 09xx.xxx.xxx. Ship COD toàn quốc, kiểm tra hàng trước khi nhận.`
 
-### 3. Ba khoá bí mật trên GitHub
+### 3. Ba khoá bí mật trên GitHub (miễn phí)
 Repo → *Settings → Secrets and variables → Actions → New repository secret*:
 
 | Tên | Lấy ở đâu |
 |---|---|
-| `ANTHROPIC_API_KEY` | [console.anthropic.com](https://console.anthropic.com/settings/keys) → *Create Key* (nạp tối thiểu khoảng 5 USD một lần; tool dùng Claude Haiku 5.5 nên mỗi bài chỉ khoảng 50đ, số tiền nạp đủ dùng nhiều năm) |
+| `GEMINI_API_KEY` | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) → đăng nhập Google → *Create API key*. **Miễn phí**, không cần thẻ |
 | `FB_PAGE_ID` | Page → *Giới thiệu* → *Minh bạch về Trang* → ID Trang |
 | `FB_PAGE_ACCESS_TOKEN` | Xem bên dưới |
+
+> **Lưu ý gói miễn phí Gemini:** giới hạn số lượt gọi mỗi ngày (1 bài/ngày dư sức) và Google có thể dùng
+> ảnh/thông tin bạn gửi để cải thiện sản phẩm của họ. Giới hạn này do Google quyết định và có thể thay đổi.
+>
+> **Muốn dùng Claude sau này** (caption tốt hơn, khoảng 50đ/bài với Claude Haiku 5.5): thêm secret `ANTHROPIC_API_KEY`
+> tạo ở [console.anthropic.com](https://console.anthropic.com/settings/keys). Có khoá này tool tự chuyển sang Claude,
+> không cần sửa gì thêm.
 
 **Lấy Page access token:**
 1. Vào [developers.facebook.com/apps](https://developers.facebook.com/apps) → *Tạo ứng dụng* → loại *Doanh nghiệp / Business*.
@@ -90,7 +97,7 @@ Nếu thiếu cài đặt nào, log sẽ ghi rõ thiếu gì.
 ```bash
 cd fb_autopost
 pip install -r requirements.txt   # cần cài thêm ffmpeg
-export ANTHROPIC_API_KEY=... FB_PAGE_ID=... FB_PAGE_ACCESS_TOKEN=...
+export GEMINI_API_KEY=... FB_PAGE_ID=... FB_PAGE_ACCESS_TOKEN=...
 python autopost.py --dry-run   # xem thử caption
 python autopost.py             # đăng thật
 ```
