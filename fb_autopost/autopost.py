@@ -117,6 +117,9 @@ def load_config() -> dict:
         env = os.environ.get(key.upper(), "").strip()
         if env:
             config[key] = env
+    # Page ID không phải bí mật nên có thể để trong config.json thay cho secret FB_PAGE_ID.
+    if config.get("fb_page_id") and not os.environ.get("FB_PAGE_ID", "").strip():
+        os.environ["FB_PAGE_ID"] = str(config["fb_page_id"]).strip()
     return config
 
 

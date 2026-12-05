@@ -52,13 +52,12 @@ Dán link thư mục vào `drive_folder` trong `fb_autopost/config.json`.
 Điền `shop_info` trong `fb_autopost/config.json`, ví dụ:
 `Inbox page hoặc gọi/Zalo 09xx.xxx.xxx. Ship COD toàn quốc, kiểm tra hàng trước khi nhận.`
 
-### 3. Ba khoá bí mật trên GitHub (miễn phí)
+### 3. Khoá bí mật trên GitHub (miễn phí)
 Repo → *Settings → Secrets and variables → Actions → New repository secret*:
 
 | Tên | Lấy ở đâu |
 |---|---|
 | `GEMINI_API_KEY` | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) → đăng nhập Google → *Create API key*. **Miễn phí**, không cần thẻ |
-| `FB_PAGE_ID` | Page → *Giới thiệu* → *Minh bạch về Trang* → ID Trang |
 | `FB_PAGE_ACCESS_TOKEN` | Xem bên dưới |
 
 > **Lưu ý gói miễn phí Gemini:** giới hạn số lượt gọi mỗi ngày (1 bài/ngày dư sức) và Google có thể dùng
@@ -67,6 +66,8 @@ Repo → *Settings → Secrets and variables → Actions → New repository secr
 > **Muốn dùng Claude sau này** (caption tốt hơn, khoảng 50đ/bài với Claude Haiku 5.5): thêm secret `ANTHROPIC_API_KEY`
 > tạo ở [console.anthropic.com](https://console.anthropic.com/settings/keys). Có khoá này tool tự chuyển sang Claude,
 > không cần sửa gì thêm.
+
+Page ID được ghi ở `fb_page_id` trong `config.json` (là số trong link `facebook.com/profile.php?id=...` của Page).
 
 **Lấy Page access token:**
 1. Vào [developers.facebook.com/apps](https://developers.facebook.com/apps) → *Tạo ứng dụng* → loại *Doanh nghiệp / Business*.
@@ -97,7 +98,7 @@ Nếu thiếu cài đặt nào, log sẽ ghi rõ thiếu gì.
 ```bash
 cd fb_autopost
 pip install -r requirements.txt   # cần cài thêm ffmpeg
-export GEMINI_API_KEY=... FB_PAGE_ID=... FB_PAGE_ACCESS_TOKEN=...
+export GEMINI_API_KEY=... FB_PAGE_ACCESS_TOKEN=...
 python autopost.py --dry-run   # xem thử caption
 python autopost.py             # đăng thật
 ```
