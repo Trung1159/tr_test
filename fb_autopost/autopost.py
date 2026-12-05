@@ -39,6 +39,8 @@ FOLDER_MIME = "application/vnd.google-apps.folder"
 
 # Giới hạn số ảnh mỗi bài để bài đăng gọn và tránh lỗi khi tải lên.
 MAX_IMAGES_PER_POST = 10
+# Độ sâu tối đa khi tìm thư mục mẫu bên trong thư mục danh mục.
+MAX_FOLDER_DEPTH = 2
 # Ảnh gửi cho Claude được thu nhỏ để giảm chi phí và tránh vượt giới hạn kích thước.
 CLAUDE_IMAGE_MAX_SIDE = 1568
 
@@ -252,19 +254,63 @@ def download_file(service, file: dict) -> bytes:
     return buf.getvalue()
 
 
-def pick_next_product(drive, root_folder_id: str, state: dict) -> dict | None:
-    """Trả về thư mục mẫu đầu tiên chưa đăng và có ít nhất 1 ảnh."""
-    for item in drive.list_children(root_folder_id):
-        if item["mimeType"] != FOLDER_MIME or item["id"] in state["posted"]:
-            continue
-        children = drive.list_children(item["id"])
-        images = [f for f in children if f["mimeType"].startswith(IMAGE_MIME_PREFIX)]
-        if not images:
-            print(f"Bỏ qua thư mục '{item['name']}': không có ảnh.")
-            continue
+def find_products(drive, folder: dict, category: str, posted: dict, depth: int = 0):
+    """Duyệt 1 thư mục danh mục và trả về các mẫu trong đó.
+
+    - Ảnh để rời trực tiếp trong danh mục: mỗi ảnh là 1 mẫu.
+    - Thư mục con (có thể lồng tiếp) chứa ảnh: cả thư mục là 1 mẫu nhiều ảnh.
+    Mẫu đã đăng chỉ được trả về với posted=True (không tải nội dung) để tính
+    lượt luân phiên danh mục.
+    """
+    if depth > 0 and folder["id"] in posted:
+        yield {"folder": folder, "category": category, "posted": True}
+        return
+    children = drive.list_children(folder["id"])
+    images = [f for f in children if f["mimeType"].startswith(IMAGE_MIME_PREFIX)]
+
+    if depth > 0 and images:
         notes = [f for f in children if f["mimeType"] in TEXT_MIME_TYPES]
-        return {"folder": item, "images": images[:MAX_IMAGES_PER_POST], "notes": notes}
-    return None
+        yield {"folder": folder, "category": category, "posted": False,
+               "images": images[:MAX_IMAGES_PER_POST], "notes": notes}
+        return
+
+    for child in children:
+        if child["mimeType"] == FOLDER_MIME:
+            if depth < MAX_FOLDER_DEPTH:
+                yield from find_products(drive, child, category, posted, depth + 1)
+        elif child["mimeType"].startswith(IMAGE_MIME_PREFIX):
+            # Chỉ xảy ra ở cấp danh mục (depth 0).
+            single = {"id": child["id"], "name": Path(child["name"]).stem, "mimeType": child["mimeType"]}
+            if child["id"] in posted:
+                yield {"folder": single, "category": category, "posted": True}
+            else:
+                yield {"folder": single, "category": category, "posted": False,
+                       "images": [child], "notes": []}
+
+
+def pick_next_product(drive, root_folder_id: str, state: dict) -> dict | None:
+    """Chọn mẫu chưa đăng, luân phiên giữa các danh mục.
+
+    Danh mục là thư mục con cấp 1 của thư mục gốc (Nón, Túi xách...). Mỗi ngày chọn danh mục có
+    ít mẫu đã đăng nhất (hoà thì theo tên), rồi lấy mẫu chưa đăng đầu tiên trong đó.
+    """
+    posted = state["posted"]
+    categories: dict[str, dict] = {}
+    for item in drive.list_children(root_folder_id):
+        if item["mimeType"] != FOLDER_MIME:
+            continue
+        bucket = categories.setdefault(item["name"], {"posted": 0, "pending": []})
+        for product in find_products(drive, item, item["name"], posted):
+            if product["posted"]:
+                bucket["posted"] += 1
+            else:
+                bucket["pending"].append(product)
+
+    candidates = [(c["posted"], name) for name, c in categories.items() if c["pending"]]
+    if not candidates:
+        return None
+    _, name = min(candidates)
+    return categories[name]["pending"][0]
 
 
 # ---------------------------------------------------------------------------
@@ -291,7 +337,7 @@ def write_content(product_name: str, images: list[bytes], notes: str, shop_info:
     """Trả về dict gồm post_caption, reel_caption, video_headline, video_cta."""
     client = anthropic.Anthropic()
 
-    context = [f"Tên thư mục mẫu: {product_name}"]
+    context = [f"Danh mục / tên thư mục mẫu: {product_name}"]
     if notes:
         context.append(f"Thông tin mẫu do shop cung cấp:\n{notes}")
     if shop_info:
@@ -380,13 +426,14 @@ def main() -> int:
         return 0
 
     folder = product["folder"]
-    print(f"Mẫu được chọn: {folder['name']} ({len(product['images'])} ảnh)")
+    label = folder["name"] if product["category"] == folder["name"] else f"{product['category']} / {folder['name']}"
+    print(f"Mẫu được chọn: {label} ({len(product['images'])} ảnh)")
 
     images = [(f["name"], drive.download(f), f["mimeType"]) for f in product["images"]]
     notes = "\n".join(drive.download(f).decode("utf-8", errors="ignore").strip()
                       for f in product["notes"]).strip()
 
-    content = write_content(folder["name"], [data for _, data, _ in images], notes,
+    content = write_content(label, [data for _, data, _ in images], notes,
                             config.get("shop_info", "").strip())
     print("----- CAPTION BÀI ĐĂNG -----")
     print(content["post_caption"])
@@ -414,6 +461,7 @@ def main() -> int:
 
     entry = {
         "name": folder["name"],
+        "category": product["category"],
         "post_id": post_id,
         "posted_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "caption": content["post_caption"],
