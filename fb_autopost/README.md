@@ -67,7 +67,7 @@ Repo → *Settings → Secrets and variables → Actions → New repository secr
 > tạo ở [console.anthropic.com](https://console.anthropic.com/settings/keys). Có khoá này tool tự chuyển sang Claude,
 > không cần sửa gì thêm.
 
-Page ID được ghi ở `fb_page_id` trong `config.json` (là số trong link `facebook.com/profile.php?id=...` của Page).
+Page ID được ghi ở `fb_page_id` trong `config.json`. Lưu ý: số trong link `facebook.com/profile.php?id=...` có thể khác Page ID mà Graph API dùng; chạy workflow với tuỳ chọn `check_only` để xem Page ID đúng của token.
 
 **Lấy Page access token:**
 1. Vào [developers.facebook.com/apps](https://developers.facebook.com/apps) → *Tạo ứng dụng* → loại *Doanh nghiệp / Business*.

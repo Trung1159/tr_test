@@ -518,10 +518,11 @@ def run_checks(config: dict) -> int:
     if "error" in me:
         report(False, f"Token Facebook không dùng được: {me['error'].get('message')}")
         return 1
-    is_page_token = me.get("id") == page_id
-    report(is_page_token,
+    same_page = me.get("id") == page_id
+    report(same_page,
            f"Token thuộc '{me.get('name')}' (ID {me.get('id')})"
-           + ("" if is_page_token else f" - cần token của Page ID {page_id}, không phải token người dùng"))
+           + ("" if same_page else f" - không khớp fb_page_id {page_id} trong config.json. Nếu đây là Page của bạn, "
+              f"đổi fb_page_id thành {me.get('id')}; nếu là tên tài khoản cá nhân, hãy lấy token của Page"))
 
     debug = requests.get(graph_url("debug_token"),
                          params={"input_token": token, "access_token": token}, timeout=60).json().get("data", {})
@@ -530,7 +531,8 @@ def run_checks(config: dict) -> int:
         when = "không hết hạn" if not expires else datetime.fromtimestamp(expires, timezone.utc).strftime("%d/%m/%Y %H:%M UTC")
         scopes = debug.get("scopes", [])
         print(f"       Loại token: {debug.get('type')}, hết hạn: {when}")
-        report("pages_manage_posts" in scopes, f"Quyền: {', '.join(scopes) or 'không rõ'}")
+        report("pages_manage_posts" in scopes, f"Quyền: {', '.join(scopes) or 'không rõ'}"
+               + ("" if "pages_manage_posts" in scopes else " - thiếu pages_manage_posts nên không đăng bài được"))
         if expires:
             print("       Token có hạn dùng: hãy gia hạn (Extend Access Token) để tool không ngừng đăng sau khi token hết hạn.")
     return 1 if failures else 0
