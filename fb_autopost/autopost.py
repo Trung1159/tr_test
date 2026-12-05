@@ -468,6 +468,75 @@ def post_to_facebook(caption: str, images: list[tuple[str, bytes, str]]) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Kiểm tra cài đặt (không đăng gì)
+# ---------------------------------------------------------------------------
+
+def run_checks(config: dict) -> int:
+    failures = 0
+
+    def report(ok: bool, message: str) -> None:
+        nonlocal failures
+        failures += 0 if ok else 1
+        print(f"{'[OK]  ' if ok else '[LỖI]'} {message}")
+
+    # Google Drive
+    try:
+        pick_next_product(make_drive(), folder_id_from(config.get("drive_folder", "")), load_state())
+        report(True, "Đọc được thư mục Drive")
+    except Exception as exc:
+        report(False, f"Drive: {exc}")
+
+    # AI viết caption
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        try:
+            anthropic.Anthropic().models.retrieve(os.environ.get("CLAUDE_MODEL", "claude-haiku-5-5"))
+            report(True, "Khoá Claude hợp lệ")
+        except Exception as exc:
+            report(False, f"Khoá Claude: {exc}")
+    elif os.environ.get("GEMINI_API_KEY"):
+        resp = requests.get(
+            "https://generativelanguage.googleapis.com/v1beta/models",
+            headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]},
+            timeout=60,
+        )
+        if resp.status_code == 200:
+            names = [m.get("name", "").removeprefix("models/") for m in resp.json().get("models", [])]
+            flash = [n for n in names if "flash" in n]
+            report(True, f"Khoá Gemini hợp lệ ({len(names)} model, ví dụ: {', '.join(flash[:3])})")
+        else:
+            report(False, f"Khoá Gemini: HTTP {resp.status_code} {resp.json().get('error', {}).get('message', '')}")
+    else:
+        report(False, "Chưa có GEMINI_API_KEY hoặc ANTHROPIC_API_KEY")
+
+    # Facebook
+    token = os.environ.get("FB_PAGE_ACCESS_TOKEN", "")
+    page_id = os.environ.get("FB_PAGE_ID", "")
+    if not token:
+        report(False, "Chưa có secret FB_PAGE_ACCESS_TOKEN")
+        return 1
+    me = requests.get(graph_url("me"), params={"fields": "id,name", "access_token": token}, timeout=60).json()
+    if "error" in me:
+        report(False, f"Token Facebook không dùng được: {me['error'].get('message')}")
+        return 1
+    is_page_token = me.get("id") == page_id
+    report(is_page_token,
+           f"Token thuộc '{me.get('name')}' (ID {me.get('id')})"
+           + ("" if is_page_token else f" - cần token của Page ID {page_id}, không phải token người dùng"))
+
+    debug = requests.get(graph_url("debug_token"),
+                         params={"input_token": token, "access_token": token}, timeout=60).json().get("data", {})
+    if debug:
+        expires = debug.get("expires_at", 0)
+        when = "không hết hạn" if not expires else datetime.fromtimestamp(expires, timezone.utc).strftime("%d/%m/%Y %H:%M UTC")
+        scopes = debug.get("scopes", [])
+        print(f"       Loại token: {debug.get('type')}, hết hạn: {when}")
+        report("pages_manage_posts" in scopes, f"Quyền: {', '.join(scopes) or 'không rõ'}")
+        if expires:
+            print("       Token có hạn dùng: hãy gia hạn (Extend Access Token) để tool không ngừng đăng sau khi token hết hạn.")
+    return 1 if failures else 0
+
+
+# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 
@@ -475,9 +544,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Tự động đăng 1 mẫu lên Facebook Page.")
     parser.add_argument("--dry-run", action="store_true",
                         help="Chỉ viết caption và tạo video, không đăng lên Facebook, không lưu trạng thái.")
+    parser.add_argument("--check", action="store_true",
+                        help="Chỉ kiểm tra Drive, khoá AI và token Facebook, không đăng gì.")
     args = parser.parse_args()
 
     config = load_config()
+    if args.check:
+        return run_checks(config)
     check_setup(config, args.dry_run)
     root_folder_id = folder_id_from(config["drive_folder"])
     state = load_state()
