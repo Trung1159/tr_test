@@ -315,6 +315,14 @@ def pick_next_product(drive, root_folder_id: str, state: dict) -> dict | None:
             else:
                 bucket["pending"].append(product)
 
+    if not categories:
+        raise RuntimeError(
+            "Không thấy thư mục danh mục nào trong thư mục Drive gốc. Kiểm tra link trong config.json "
+            "và chế độ chia sẻ 'Bất kỳ ai có đường liên kết'."
+        )
+    for name, c in categories.items():
+        print(f"Danh mục '{name}': {len(c['pending'])} mẫu chưa đăng, {c['posted']} mẫu đã đăng")
+
     candidates = [(c["posted"], name) for name, c in categories.items() if c["pending"]]
     if not candidates:
         return None
