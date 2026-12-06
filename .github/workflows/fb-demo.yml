@@ -1,0 +1,63 @@
+name: Facebook demo
+
+# Chạy thử 1 mẫu với ảnh tải từ Wikimedia Commons: viết caption + tạo video Reels,
+# không đăng lên Facebook. Kết quả được lưu ở nhánh demo-output và trong Artifacts.
+on:
+  workflow_dispatch:
+    inputs:
+      query:
+        description: "Từ khoá tìm ảnh trên Wikimedia Commons"
+        default: "knitted beanie"
+      count:
+        description: "Số ảnh"
+        default: "3"
+
+permissions:
+  contents: write
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    env:
+      DEMO_DIR: "fb_autopost/demo/Nón len/01 - Nón len đan tay"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: fb_autopost/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install -r fb_autopost/requirements.txt
+
+      - name: Download demo images
+        run: python fb_autopost/demo_fetch.py "${{ inputs.query }}" "$DEMO_DIR" "${{ inputs.count }}"
+
+      - name: Create demo post
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python fb_autopost/autopost.py --demo "$DEMO_DIR"
+
+      - name: Upload demo
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo
+          path: |
+            fb_autopost/output/demo/
+            ${{ env.DEMO_DIR }}/
+
+      - name: Save demo to branch demo-output
+        run: |
+          mkdir /tmp/demo && cp -r fb_autopost/output/demo/. /tmp/demo/ && cp "$DEMO_DIR"/* /tmp/demo/
+          cd /tmp/demo
+          git init -q -b demo-output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Kết quả demo"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" demo-output
