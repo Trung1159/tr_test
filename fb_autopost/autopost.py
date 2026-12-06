@@ -539,6 +539,38 @@ def run_checks(config: dict) -> int:
 
 
 # ---------------------------------------------------------------------------
+# Demo: chạy với 1 thư mục ảnh trên máy, không cần Drive, không đăng gì
+# ---------------------------------------------------------------------------
+
+def run_demo(config: dict, demo_dir: Path) -> int:
+    if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("ANTHROPIC_API_KEY")):
+        raise SystemExit("Thiếu GEMINI_API_KEY hoặc ANTHROPIC_API_KEY.")
+    files = sorted(p for p in demo_dir.iterdir() if p.is_file())
+    images = [p.read_bytes() for p in files
+              if (mimetypes.guess_type(p.name)[0] or "").startswith(IMAGE_MIME_PREFIX)][:MAX_IMAGES_PER_POST]
+    if not images:
+        raise SystemExit(f"Không có ảnh trong {demo_dir}.")
+    notes = "\n".join(p.read_text(encoding="utf-8").strip() for p in files if p.suffix == ".txt"
+                      and p.name != "CREDITS.txt").strip()
+    label = f"{demo_dir.parent.name} / {demo_dir.name}"
+    print(f"Demo mẫu: {label} ({len(images)} ảnh)")
+
+    content = write_content(label, images, notes, config.get("shop_info", "").strip())
+    out_dir = OUTPUT_DIR / "demo"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "caption.md").write_text(
+        "# Caption bài đăng ảnh\n\n" + content["post_caption"]
+        + "\n\n# Caption Reels\n\n" + content["reel_caption"]
+        + f"\n\n# Chữ trên video\n\n- Trên: {content['video_headline']}\n- Dưới: {content['video_cta']}\n",
+        encoding="utf-8",
+    )
+    reel.build_reel(images, content["video_headline"], content["video_cta"], out_dir / "reel.mp4")
+    print((out_dir / "caption.md").read_text(encoding="utf-8"))
+    print(f"Đã lưu kết quả demo vào {out_dir}")
+    return 0
+
+
+# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 
@@ -548,11 +580,15 @@ def main() -> int:
                         help="Chỉ viết caption và tạo video, không đăng lên Facebook, không lưu trạng thái.")
     parser.add_argument("--check", action="store_true",
                         help="Chỉ kiểm tra Drive, khoá AI và token Facebook, không đăng gì.")
+    parser.add_argument("--demo", type=Path, metavar="THU_MUC",
+                        help="Chạy thử với ảnh trong 1 thư mục trên máy (không cần Drive, không đăng gì).")
     args = parser.parse_args()
 
     config = load_config()
     if args.check:
         return run_checks(config)
+    if args.demo:
+        return run_demo(config, args.demo)
     check_setup(config, args.dry_run)
     root_folder_id = folder_id_from(config["drive_folder"])
     state = load_state()
