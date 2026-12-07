@@ -53,6 +53,7 @@ MAX_IMAGES_PER_POST = 10
 MAX_CANDIDATE_IMAGES = 20
 MIN_SELECTED_IMAGES = 4
 MAX_SELECTED_IMAGES = 6
+REEL_IMAGES = 6  # Reels dùng 5–6 ảnh (khoảng 16–20 giây), lấy thêm từ ảnh không đăng trong bài
 # Độ sâu tối đa khi tìm thư mục mẫu bên trong thư mục danh mục.
 MAX_FOLDER_DEPTH = 2
 # Gemini miễn phí: thời gian chờ mỗi lần gọi, số vòng thử lại và thời gian nghỉ giữa các vòng.
@@ -723,6 +724,48 @@ def default_headline(product_name: str) -> str:
     return " ".join(words + ([price.group(0).strip()] if price else []))
 
 
+def _image_stats(data: bytes) -> tuple[int, float]:
+    """(dHash 64 bit để nhận ảnh trùng góc, độ nét = phương sai Laplacian trên ảnh thu nhỏ)."""
+    import io
+    import numpy as np
+    img = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("L")
+    small = np.asarray(img.resize((9, 8), Image.BILINEAR), dtype=np.int16)
+    bits = (small[:, 1:] > small[:, :-1]).flatten()
+    dhash = int("".join("1" if b else "0" for b in bits), 2)
+    g = np.asarray(img.resize((480, int(480 * img.height / max(img.width, 1)) or 1)), dtype=np.float32)
+    lap = g[1:-1, 1:-1] * 4 - g[:-2, 1:-1] - g[2:, 1:-1] - g[1:-1, :-2] - g[1:-1, 2:]
+    return dhash, float(lap.var())
+
+
+def reel_images(all_images: list, selected: list[int], limit: int = REEL_IMAGES) -> list:
+    """Chọn ảnh cho Reels: ảnh AI chọn cho bài đăng trước, rồi bổ sung ảnh còn lại của mẫu.
+
+    Ảnh bổ sung bị bỏ nếu trùng góc với ảnh đã chọn (dHash gần giống) hoặc mờ hẳn so với các ảnh khác.
+    """
+    stats = {}
+    for i, (_, data, _) in enumerate(all_images):
+        try:
+            stats[i] = _image_stats(data)
+        except Exception:
+            stats[i] = (None, 0.0)
+    sharp = sorted(v for _, v in stats.values() if v > 0)
+    blur_limit = sharp[len(sharp) // 2] * 0.35 if sharp else 0
+    picked = list(selected[:limit])
+    for i in range(len(all_images)):
+        if len(picked) >= limit:
+            break
+        if i in picked:
+            continue
+        h, v = stats[i]
+        if v < blur_limit:
+            continue
+        if h is not None and any(stats[j][0] is not None and bin(h ^ stats[j][0]).count("1") <= 8
+                                 for j in picked):
+            continue
+        picked.append(i)
+    return [all_images[i] for i in picked]
+
+
 def select_images(chosen, count: int) -> list[int]:
     """Chuẩn hoá danh sách ảnh AI chọn (số từ 1) thành chỉ số từ 0.
 
@@ -1054,12 +1097,13 @@ def run_demo(config: dict, demo_dir: Path) -> int:
 
     content = write_content(label, images, notes, config.get("shop_info", "").strip())
     print(f"AI chọn ảnh: {', '.join(str(i + 1) for i in content['selected'])}")
+    reel_imgs = reel_images([(str(i), d, "") for i, d in enumerate(images)], content["selected"])
     images = [images[i] for i in content["selected"]]
     out_dir = OUTPUT_DIR / "demo"
     out_dir.mkdir(parents=True, exist_ok=True)
     write_caption_md(out_dir / "caption.md", content)
     style = choose_reel_style(config, {"posted": {}})
-    make_reel(None, None, images, content, label, style, config, out_dir / f"reel_{style}.mp4")
+    make_reel(None, None, [d for _, d, _ in reel_imgs], content, label, style, config, out_dir / f"reel_{style}.mp4")
     print((out_dir / "caption.md").read_text(encoding="utf-8"))
     print(f"Đã lưu kết quả demo vào {out_dir}")
     return 0
@@ -1117,7 +1161,9 @@ def main() -> int:
 
     content = write_content(label, [data for _, data, _ in images], notes,
                             config.get("shop_info", "").strip())
+    all_images = images
     images = [images[i] for i in content["selected"]]
+    reel_imgs = reel_images(all_images, content["selected"])
     print(f"AI chọn {len(images)} ảnh để đăng: {', '.join(name for name, _, _ in images)}")
     if len(images) < MIN_SELECTED_IMAGES:
         print(f"Lưu ý: mẫu này chỉ có {len(images)} ảnh, ít hơn {MIN_SELECTED_IMAGES} ảnh nên bài có thể kém cân đối.")
@@ -1138,7 +1184,8 @@ def main() -> int:
         else:
             styles = [choose_reel_style(config, state)]
         for style in styles:
-            path = make_reel(drive, root_folder_id, [data for _, data, _ in images], content, label, style,
+            print(f"Ảnh dùng cho Reels ({len(reel_imgs)}): {', '.join(name for name, _, _ in reel_imgs)}")
+            path = make_reel(drive, root_folder_id, [data for _, data, _ in reel_imgs], content, label, style,
                              config, OUTPUT_DIR / f"reel_{folder['id']}_{style}.mp4")
             print(f"Đã tạo video Reels: {path}")
             extra_videos.append((style, path))
