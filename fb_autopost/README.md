@@ -106,6 +106,9 @@ Caption nhóm của các ngày trước nằm ở `group_caption` trong `posted.
 - Muốn đăng lại một mẫu: xoá mục của nó trong `posted.json`.
 - Tạm dừng đăng bài: đặt `"paused": true` trong `config.json` (chạy thử dry_run vẫn được); đặt lại `false` để đăng tiếp.
 - Chỉnh ảnh tự động: tool tự cân bằng trắng theo nền, làm sáng nhẹ, tăng nét trước khi đăng (ảnh gốc trên Drive giữ nguyên). Muốn đăng ảnh gốc thì đặt `"retouch_photos": false`. Ảnh HEIC từ iPhone được tự đổi sang JPEG.
+- **Đánh dấu mẫu đã đăng:** sau khi đăng, tool thêm "(DONE)" vào tên thư mục mẫu trên Drive (cần cài Apps Script
+  `apps_script/DanhDauDone.gs` một lần, hướng dẫn ở đầu file). Mẫu có "(DONE)" trong tên luôn được bỏ qua, kể cả khi
+  bạn tự đổi tên bằng tay. Mẫu đã đăng cũng được ghi trong `posted.json` nên không bao giờ bị đăng lại.
 - Tắt Reels: đặt `"reel": false` trong `config.json`.
 - Chọn kiểu Reels: `"reel_style": "rotate"` (mặc định, xoay vòng) hoặc tên một kiểu, vd `"reel_style": "polaroid"`.
   Muốn xoay vòng chỉ vài kiểu: thêm `"reel_styles": ["lux_gold", "polaroid", "latte"]`.

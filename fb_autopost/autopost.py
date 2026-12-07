@@ -440,6 +440,47 @@ def is_skipped(name: str, extra=()) -> bool:
     return n.startswith((".", "_", "@")) or n in SKIP_FOLDERS or n in {e.lower() for e in extra}
 
 
+DONE_RE = re.compile(r"\(\s*done\s*\)", re.I)
+
+
+def is_done(name: str) -> bool:
+    """Mẫu đã đăng được đánh dấu "(DONE)" trong tên thư mục/ảnh."""
+    return bool(DONE_RE.search(name))
+
+
+def mark_done(item: dict) -> bool:
+    """Thêm "(DONE)" vào tên thư mục mẫu trên Drive qua Apps Script (apps_script/DanhDauDone.gs)."""
+    url, token = os.environ.get("DRIVE_RENAME_URL"), os.environ.get("DRIVE_RENAME_TOKEN")
+    if not (url and token):
+        print('Chưa cài DRIVE_RENAME_URL/DRIVE_RENAME_TOKEN nên chưa thêm "(DONE)" vào tên thư mục '
+              "(mẫu vẫn được ghi trong posted.json nên không bị đăng lại).")
+        return False
+    try:
+        data = requests.post(url, json={"token": token, "id": item["id"]}, timeout=90).json()
+    except (requests.RequestException, ValueError) as exc:
+        print(f"Không gọi được Apps Script đổi tên: {exc}")
+        return False
+    if data.get("ok"):
+        print(f"Đã đổi tên trên Drive: {data.get('name')}")
+        return True
+    print(f"Apps Script không đổi tên được '{item.get('name')}': {data.get('error')}")
+    return False
+
+
+def mark_done_backlog(state: dict) -> None:
+    """Đánh dấu (DONE) cho các mẫu đã đăng trước đó mà chưa đổi tên được."""
+    if not os.environ.get("DRIVE_RENAME_URL"):
+        return
+    changed = False
+    for folder_id, entry in state["posted"].items():
+        if entry.get("post_id") and not entry.get("marked_done"):
+            if mark_done({"id": folder_id, "name": entry.get("name", "")}):
+                entry["marked_done"] = True
+                changed = True
+    if changed:
+        save_state(state)
+
+
 def find_products(drive, folder: dict, category: str, posted: dict, depth: int = 0):
     """Duyệt 1 thư mục danh mục và trả về các mẫu trong đó.
 
@@ -448,7 +489,7 @@ def find_products(drive, folder: dict, category: str, posted: dict, depth: int =
     Mẫu đã đăng chỉ được trả về với posted=True (không tải nội dung) để tính
     lượt luân phiên danh mục.
     """
-    if depth > 0 and folder["id"] in posted:
+    if depth > 0 and (folder["id"] in posted or is_done(folder["name"])):
         yield {"folder": folder, "category": category, "posted": True}
         return
     children = [f for f in drive.list_children(folder["id"])
@@ -468,7 +509,7 @@ def find_products(drive, folder: dict, category: str, posted: dict, depth: int =
         elif child["mimeType"].startswith(IMAGE_MIME_PREFIX):
             # Chỉ xảy ra ở cấp danh mục (depth 0).
             single = {"id": child["id"], "name": Path(child["name"]).stem, "mimeType": child["mimeType"]}
-            if child["id"] in posted:
+            if child["id"] in posted or is_done(child["name"]):
                 yield {"folder": single, "category": category, "posted": True}
             else:
                 yield {"folder": single, "category": category, "posted": False,
@@ -882,6 +923,17 @@ def run_checks(config: dict) -> int:
     except Exception as exc:
         report(False, f"Drive: {exc}")
 
+    # Đánh dấu (DONE) trên Drive
+    if os.environ.get("DRIVE_RENAME_URL") and os.environ.get("DRIVE_RENAME_TOKEN"):
+        try:
+            data = requests.post(os.environ["DRIVE_RENAME_URL"],
+                                 json={"token": os.environ["DRIVE_RENAME_TOKEN"], "ping": True}, timeout=90).json()
+            report(bool(data.get("ok")), "Apps Script đánh dấu (DONE)" + ("" if data.get("ok") else f": {data.get('error')}"))
+        except (requests.RequestException, ValueError) as exc:
+            report(False, f"Apps Script đánh dấu (DONE): {exc}")
+    else:
+        print('[--]  Chưa cài Apps Script đánh dấu (DONE) (không bắt buộc, xem apps_script/DanhDauDone.gs)')
+
     # AI viết caption
     if os.environ.get("ANTHROPIC_API_KEY"):
         try:
@@ -1004,6 +1056,8 @@ def main() -> int:
         print("Hôm nay đã đăng bài rồi, lượt chạy dự phòng này bỏ qua.")
         return 0
     drive = make_drive()
+    if not args.dry_run:
+        mark_done_backlog(state)
 
     product = pick_next_product(drive, root_folder_id, state, config.get("skip_folders", []))
     if product is None:
@@ -1080,6 +1134,9 @@ def main() -> int:
     state["posted"][folder["id"]] = entry
     save_state(state)
     write_group_caption_file(label, content["group_caption"], post_id)
+    if mark_done(folder):
+        entry["marked_done"] = True
+        save_state(state)
 
     if video_path:
         try:
