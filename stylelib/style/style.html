@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TuNnD Style Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #060709;
+  --bg2: #0c0e12;
+  --panel: rgba(18, 20, 26, .72);
+  --line: rgba(255, 255, 255, .08);
+  --line2: rgba(214, 183, 122, .28);
+  --text: #ece8df;
+  --muted: #8d8a83;
+  --dim: #5c5a55;
+  --gold: #d6b77a;
+  --gold-hi: #f4e4b8;
+  --gold-lo: #9c7a3e;
+  --cyan: #7fd8ff;
+  --serif: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--text); font: 400 14px/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  background-image:
+    radial-gradient(1200px 600px at 50% -200px, rgba(214, 183, 122, .13), transparent 70%),
+    radial-gradient(900px 500px at 100% 30%, rgba(127, 216, 255, .05), transparent 70%),
+    linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px);
+  background-size: auto, auto, 48px 48px, 48px 48px;
+  background-attachment: fixed;
+}
+/* film grain + vignette over everything, never blocks clicks */
+body::before, body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+body::before { opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+body::after { background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%); }
+::selection { background: var(--gold); color: #111; }
+
+/* ---------- hero (letterboxed) */
+.hero { position: relative; padding: 64px 16px 44px; text-align: center; border-bottom: 1px solid var(--line); overflow: hidden; }
+.hero::before, .hero::after { content: ""; position: absolute; left: 0; right: 0; height: 10px; background: #000; }
+.hero::before { top: 0; } .hero::after { bottom: 0; }
+.kicker { font: 500 11px/1 var(--mono); letter-spacing: .38em; color: var(--gold); text-transform: uppercase; }
+.kicker i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #e5484d; margin-right: 10px; vertical-align: 1px; animation: rec 1.6s steps(2) infinite; }
+@keyframes rec { 50% { opacity: .2; } }
+h1 { font: 500 clamp(40px, 7vw, 84px)/1.02 var(--serif); margin: 18px 0 10px; letter-spacing: -.01em;
+  background: linear-gradient(180deg, var(--gold-hi) 0%, var(--gold) 55%, var(--gold-lo) 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: settle 1.6s cubic-bezier(.2,.8,.2,1) both; }
+h1 em { font-style: italic; color: var(--text); -webkit-text-fill-color: var(--text); }
+@keyframes settle { from { letter-spacing: .12em; opacity: 0; filter: blur(8px); } }
+.lede { max-width: 620px; margin: 0 auto; color: var(--muted); font-weight: 300; font-size: 15px; }
+.readout { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 1px; max-width: 980px; margin: 34px auto 0; background: var(--line); border: 1px solid var(--line); }
+.readout a { background: var(--bg2); padding: 14px 8px 12px; text-decoration: none; color: var(--text); transition: background .25s; }
+.readout a:hover { background: #14161b; }
+.readout b { display: block; font: 500 26px/1 var(--serif); color: var(--gold-hi); }
+.readout span { display: block; margin-top: 6px; font: 500 9.5px/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.progress { max-width: 980px; margin: 18px auto 0; display: flex; align-items: center; gap: 12px; font: 400 11px var(--mono); color: var(--muted); letter-spacing: .08em; }
+.progress .bar { flex: 1; height: 2px; background: var(--line); position: relative; overflow: hidden; }
+.progress .bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--gold-lo), var(--gold-hi)); box-shadow: 0 0 12px var(--gold); }
+
+/* ---------- sticky bar */
+header { position: sticky; top: 0; z-index: 20; background: rgba(6, 7, 9, .78); backdrop-filter: blur(14px) saturate(1.2); border-bottom: 1px solid var(--line); }
+.bar-in { max-width: 1440px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 14px; align-items: center; }
+nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+nav a { flex: none; position: relative; padding: 8px 12px; color: var(--muted); text-decoration: none; font: 500 12.5px var(--sans); white-space: nowrap; transition: color .2s; }
+nav a small { font: 500 10px var(--mono); color: var(--dim); margin-right: 6px; letter-spacing: .06em; }
+nav a::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 1px; background: var(--gold); transform: scaleX(0); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+nav a:hover, nav a.on { color: var(--text); }
+nav a.on small { color: var(--gold); }
+nav a.on::after { transform: scaleX(1); }
+.search { position: relative; flex: 0 1 300px; }
+.search input { width: 100%; padding: 9px 12px 9px 32px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--text); font: 400 13px var(--sans); border-radius: 2px; outline: none; transition: border-color .2s; }
+.search input:focus { border-color: var(--line2); }
+.search::before { content: "⌕"; position: absolute; left: 11px; top: 50%; transform: translateY(-52%); color: var(--muted); font-size: 15px; }
+
+/* ---------- sections */
+main { max-width: 1440px; margin: 0 auto; padding: 0 16px 80px; }
+section { padding-top: 64px; scroll-margin-top: 60px; }
+.sec-head { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 22px; padding-bottom: 18px; margin-bottom: 26px; position: relative; }
+.sec-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, var(--gold) 0%, var(--line2) 25%, var(--line) 60%, transparent); }
+.num { font: 500 76px/0.8 var(--serif); color: transparent; -webkit-text-stroke: 1px var(--line2); }
+.sec-head h2 { margin: 0; font: 500 clamp(30px, 4vw, 44px)/1 var(--serif); }
+.sec-head p { margin: 8px 0 0; color: var(--muted); font-weight: 300; }
+.sec-meta { font: 400 11px/1.6 var(--mono); color: var(--muted); text-align: right; letter-spacing: .1em; text-transform: uppercase; }
+.sec-meta b { color: var(--gold); font-weight: 500; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 22px 18px; }
+.card { position: relative; display: flex; flex-direction: column; opacity: 0; transform: translateY(18px); transition: opacity .7s, transform .7s cubic-bezier(.2,.8,.2,1); }
+.card.in { opacity: 1; transform: none; }
+.frame { position: relative; aspect-ratio: 9 / 16; background: #000; cursor: pointer; overflow: hidden; border: 1px solid var(--line); transition: border-color .3s, box-shadow .3s; }
+.frame video { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1.2s cubic-bezier(.2,.8,.2,1), filter .4s; filter: saturate(.92) brightness(.92); }
+.card:hover .frame { border-color: var(--line2); box-shadow: 0 0 0 1px rgba(214,183,122,.15), 0 24px 60px -20px rgba(214,183,122,.35); }
+.card:hover .frame video, .frame.playing video { transform: scale(1.03); filter: none; }
+/* viewfinder corners */
+.frame .c { position: absolute; width: 14px; height: 14px; border-color: var(--gold); border-style: solid; opacity: 0; transition: opacity .3s, inset .3s; pointer-events: none; }
+.frame .c1 { top: 10px; left: 10px; border-width: 1px 0 0 1px; } .frame .c2 { top: 10px; right: 10px; border-width: 1px 1px 0 0; }
+.frame .c3 { bottom: 10px; left: 10px; border-width: 0 0 1px 1px; } .frame .c4 { bottom: 10px; right: 10px; border-width: 0 1px 1px 0; }
+.card:hover .frame .c, .frame.playing .c { opacity: 1; }
+.hud { position: absolute; left: 10px; right: 10px; top: 9px; display: flex; justify-content: space-between; font: 500 10px var(--mono); letter-spacing: .1em; color: rgba(255,255,255,.82); pointer-events: none; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+.hud .snd { color: var(--gold-hi); }
+.frame.playing .hud .tc::before { content: "● "; color: #e5484d; }
+.play { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; transition: opacity .3s; }
+.play span { width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(244,228,184,.6); background: rgba(0,0,0,.35); backdrop-filter: blur(6px); display: grid; place-items: center; color: var(--gold-hi); font-size: 15px; padding-left: 3px; }
+.frame.playing .play { opacity: 0; }
+.scrub { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--gold); box-shadow: 0 0 8px var(--gold); pointer-events: none; }
+/* not rendered yet */
+.frame.pending { cursor: default; background: repeating-linear-gradient(135deg, #0b0c0f 0 10px, #0e1014 10px 20px); }
+.frame.pending .wait { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; font: 500 10px/1.8 var(--mono); letter-spacing: .25em; color: var(--muted); }
+.frame.pending .wait::after { content: ""; position: absolute; left: 0; right: 0; height: 30%; background: linear-gradient(180deg, transparent, rgba(127,216,255,.07), transparent); animation: scan 2.4s linear infinite; }
+@keyframes scan { from { top: -30%; } to { top: 100%; } }
+
+.meta { padding: 12px 2px 0; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+.name { font: 500 21px/1.15 var(--serif); }
+.desc { color: var(--muted); font-size: 12.5px; font-weight: 300; }
+.id { align-self: flex-start; font: 400 11px var(--mono); color: var(--gold); background: none; border: 1px solid var(--line2); padding: 3px 8px; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: .02em; transition: background .2s, color .2s; }
+.id:hover { background: var(--gold); color: #111; }
+.recipe { font: 400 11px/1.65 var(--mono); color: var(--muted); border-left: 1px solid var(--line2); padding-left: 10px; }
+.recipe b { color: var(--text); font-weight: 500; }
+.fit { font: 400 10.5px var(--mono); color: var(--dim); letter-spacing: .05em; }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; padding-top: 2px; }
+.tag { font: 500 10px var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 3px 7px; color: var(--muted); background: rgba(255,255,255,.035); border: 1px solid var(--line); cursor: pointer; transition: color .2s, border-color .2s; }
+.tag:hover { color: var(--text); border-color: var(--line2); }
+.tag.house { color: var(--gold); border-color: var(--line2); }
+
+.help { margin-top: 80px; padding: 22px 24px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); font-weight: 300; position: relative; }
+.help::before { content: "Hướng dẫn"; position: absolute; top: -9px; left: 18px; padding: 0 8px; background: var(--bg); font: 500 10px var(--mono); letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
+.help code { font: 400 12px var(--mono); color: var(--gold-hi); }
+.empty { color: var(--muted); padding: 40px 0; text-align: center; font-family: var(--mono); }
+.toast { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 10px); background: #111; border: 1px solid var(--line2); color: var(--gold-hi); padding: 9px 16px; font: 400 12px var(--mono); opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; z-index: 60; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 860px) {
+  .readout { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .bar-in { flex-wrap: wrap; } .search { flex: 1 1 100%; order: -1; }
+  .sec-head { grid-template-columns: auto 1fr; } .sec-meta { display: none; } .num { font-size: 54px; }
+}
+@media (max-width: 520px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 10px; }
+  .name { font-size: 18px; } .hero { padding-top: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .card { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="kicker"><i></i>TuNnD Style Library</div>
+  <h1>Thư viện <em>phong cách</em></h1>
+  <p class="lede">Kiểu edit, font, hiệu ứng chữ, chuyển cảnh, máy quay, màu, SFX và nhạc nền — mỗi kiểu là một clip ngắn dựng trên footage thật. Chọn bằng mã <span style="font-family:var(--mono);color:var(--gold)">section:id</span> khi gọi edit.</p>
+  <div class="readout" id="readout"></div>
+  <div class="progress" id="progress"></div>
+</div>
+<header>
+  <div class="bar-in">
+    <nav id="nav"></nav>
+    <label class="search"><input type="search" id="q" placeholder="Tìm tên, mã, tag… (sang, beat, whoosh)" aria-label="Tìm kiểu"></label>
+  </div>
+</header>
+<main id="main"></main>
+<div class="toast" id="toast" role="status"></div>
+<script src="style/data.js"></script>
+<script>
+const LIB = window.STYLE_LIBRARY || { sections: [], items: [] };
+const HOUSE = new Set(["nhà TuNnD", "giữ màu len"]);
+const SOUND = new Set(["sfx", "music", "edit"]);
+const byId = {};
+LIB.items.forEach((it) => (byId[it.section + "/" + it.id] = it));
+const nameOf = (sec, id) => (byId[sec + "/" + id] || {}).name || id;
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const tc = (s) => "00:" + String(Math.round(s)).padStart(2, "0");
+const pad = (n) => String(n).padStart(2, "0");
+const inSec = (id) => LIB.items.filter((it) => it.section === id);
+
+function recipe(it) {
+  const p = it.params || {};
+  const rows = [];
+  const tr = [...new Set([].concat(p.trans || "cut").map((t) => nameOf("transition", t)))];
+  rows.push(`<b>${p.shots.length} cảnh</b> · ${esc(tr.join(", "))}`);
+  if (p.grade) rows.push(`màu <b>${esc(nameOf("grade", p.grade))}</b>`);
+  const cams = [...new Set(p.shots.map((s) => s[2]).filter(Boolean))].map((c) => nameOf("camera", c));
+  if (cams.length) rows.push(`máy ${esc(cams.join(", "))}`);
+  const fx = [...new Set((p.titles || []).map((t) => nameOf("text", t[2])))];
+  if (fx.length) rows.push(`chữ ${esc(fx.join(", "))}`);
+  if (p.music) rows.push(`nhạc <b>${esc(nameOf("music", p.music))}</b>`);
+  if (p.layout) rows.push(`bố cục ${esc(p.layout.join(", "))}`);
+  return `<div class="recipe">${rows.join("<br>")}</div>`;
+}
+
+function card(it) {
+  const tags = (it.tags || []).map((t) => `<button class="tag${HOUSE.has(t) ? " house" : ""}" data-tag="${esc(t)}">${esc(t)}</button>`).join("");
+  const hud = `<div class="hud"><span class="tc">${tc(it.dur)}</span>${SOUND.has(it.section) ? '<span class="snd">♪ AUDIO</span>' : "<span>MUTE</span>"}</div>`;
+  const frame = it.clip
+    ? `<div class="frame" data-src="${esc(it.clip)}"><video muted loop playsinline preload="none"></video>
+        <i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i>${hud}
+        <div class="play"><span>▶</span></div><div class="scrub"></div></div>`
+    : `<div class="frame pending">${hud}<div class="wait">ĐANG RENDER<br>· · ·</div></div>`;
+  return `<article class="card" data-text="${esc([it.name, it.id, it.desc, ...(it.tags || [])].join(" ").toLowerCase())}">
+    ${frame}
+    <div class="meta">
+      <div class="name">${esc(it.name)}</div>
+      <button class="id" title="Bấm để chép mã">${esc(it.section)}:${esc(it.id)}</button>
+      <div class="desc">${esc(it.desc)}</div>
+      ${it.section === "edit" ? recipe(it) : ""}
+      ${it.fit != null ? `<span class="fit">FIT ${Number(it.fit).toFixed(2)} · CATALOG</span>` : ""}
+      <div class="tags">${tags}</div>
+    </div>
+  </article>`;
+}
+
+const main = document.getElementById("main");
+const nav = document.getElementById("nav");
+main.innerHTML = LIB.sections.map((s, i) => {
+  const items = inSec(s.id);
+  const ready = items.filter((it) => it.clip).length;
+  return `<section id="${s.id}">
+    <div class="sec-head"><div class="num">${pad(i + 1)}</div>
+      <div><h2>${esc(s.name)}</h2><p>${esc(s.desc)}</p></div>
+      <div class="sec-meta"><b>${items.length}</b> kiểu<br>${ready}/${items.length} clip</div></div>
+    <div class="grid">${items.map(card).join("") || '<div class="empty">CHƯA CÓ DỮ LIỆU — chạy render.mjs</div>'}</div></section>`;
+}).join("") + `<div class="help">Bấm vào video để xem <b>có tiếng</b>, bấm lần nữa để dừng; rê chuột để xem nhanh không tiếng.
+  Bấm mã <code>section:id</code> để chép, rồi gọi Claude kiểu: <code>edit IMG_0300 theo edit:signature_benefit, font:anton, sfx:syn_whoosh</code>.
+  Thêm / sửa kiểu: <code>remotion/src/stylelab/</code> → <code>node remotion/stylelab/render.mjs &lt;id&gt; --force</code>.</div>`;
+nav.innerHTML = LIB.sections.map((s, i) => `<a href="#${s.id}" data-sec="${s.id}"><small>${pad(i + 1)}</small>${esc(s.name)}</a>`).join("");
+document.getElementById("readout").innerHTML = LIB.sections.map((s) => `<a href="#${s.id}"><b>${inSec(s.id).length}</b><span>${esc(s.name)}</span></a>`).join("");
+const done = LIB.items.filter((it) => it.clip).length;
+document.getElementById("progress").innerHTML = `<span>RENDER ${done}/${LIB.items.length}</span><div class="bar"><i style="width:${(done / Math.max(1, LIB.items.length)) * 100}%"></i></div>
+  <span>${LIB.generated ? new Date(LIB.generated).toLocaleString("vi-VN") : ""}</span>`;
+
+// Cards fade up as they enter; clips load only near the viewport (300+ videos on one page).
+const load = (box) => {
+  const v = box.querySelector("video");
+  if (v && !v.src) { v.src = box.dataset.src + "#t=0.8"; v.preload = "metadata"; }
+  return v;
+};
+const io = new IntersectionObserver((es) => es.forEach((e) => {
+  const box = e.target.querySelector(".frame:not(.pending)");
+  if (e.isIntersecting) { e.target.classList.add("in"); if (box) load(box); }
+  else if (box && !box.querySelector("video").paused && box !== current) stop(box);
+}), { rootMargin: "300px 0px" });
+document.querySelectorAll(".card").forEach((c) => io.observe(c));
+
+let current = null;
+const stop = (box) => { const v = box.querySelector("video"); v.pause(); v.muted = true; box.classList.remove("playing"); };
+main.addEventListener("click", (e) => {
+  const box = e.target.closest(".frame:not(.pending)");
+  if (box) {
+    const v = load(box);
+    if (current && current !== box) stop(current);
+    if (box === current && !v.muted && !v.paused) { stop(box); current = null; return; }
+    v.muted = false; v.currentTime = 0; v.play(); box.classList.add("playing"); current = box;
+    return;
+  }
+  const id = e.target.closest(".id");
+  if (id) { navigator.clipboard?.writeText(id.textContent).then(() => toast("Đã chép " + id.textContent), () => toast(id.textContent)); return; }
+  const tag = e.target.closest(".tag");
+  if (tag) { q.value = tag.dataset.tag; filter(); document.querySelector("header").scrollIntoView(); }
+});
+main.addEventListener("mouseover", (e) => {
+  const box = e.target.closest(".frame:not(.pending)");
+  if (!box || box === current || matchMedia("(hover: none)").matches) return;
+  const v = load(box);
+  if (v.paused) { v.muted = true; v.play(); box.classList.add("playing"); }
+});
+main.addEventListener("mouseout", (e) => {
+  const box = e.target.closest(".frame:not(.pending)");
+  if (box && box !== current && !box.contains(e.relatedTarget)) stop(box);
+});
+main.addEventListener("timeupdate", (e) => {
+  const v = e.target;
+  if (v.duration) v.parentElement.querySelector(".scrub").style.width = (v.currentTime / v.duration) * 100 + "%";
+}, true);
+
+const q = document.getElementById("q");
+function filter() {
+  const words = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  document.querySelectorAll(".card").forEach((c) => (c.style.display = words.every((w) => c.dataset.text.includes(w)) ? "" : "none"));
+  document.querySelectorAll("section").forEach((s) => (s.style.display = s.querySelector('.card:not([style*="none"])') ? "" : "none"));
+}
+q.addEventListener("input", filter);
+
+const so = new IntersectionObserver((es) => es.forEach((e) => {
+  if (e.isIntersecting) nav.querySelectorAll("a").forEach((a) => a.classList.toggle("on", a.dataset.sec === e.target.id));
+}), { rootMargin: "-80px 0px -70% 0px" });
+document.querySelectorAll("section").forEach((s) => so.observe(s));
+
+const toastEl = document.getElementById("toast");
+function toast(t) { toastEl.textContent = t; toastEl.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => toastEl.classList.remove("on"), 1500); }
+</script>
+</body>
+</html>

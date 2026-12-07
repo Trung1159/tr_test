@@ -1,0 +1,33 @@
+{
+  "dir": "promo/mau_tui_len",
+  "brand": "TuNnD",
+  "name": "Túi len nắp lon",
+  "hook": "Đan tay · Có sẵn · Giao ngay",
+  "tagline": "Túi len handmade · Len milk cotton mềm",
+  "colorName": "Vàng nắng",
+  "swatches": ["#e9c46a", "#f4e3b5"],
+  "price": 600000,
+  "voucher": { "code": "TUNND50", "off": 50000, "note": "Mã ví dụ – sửa theo khuyến mãi thật" },
+  "features": [
+    { "big": "100%", "label": "Đan tay từng mũi", "sub": "Mỗi chiếc túi là một sản phẩm thủ công", "img": "1.jpg" },
+    { "big": "", "label": "Len mềm, bền màu", "sub": "Đeo cả ngày vẫn nhẹ, không xù", "img": "2.jpg" },
+    { "big": "", "label": "Đựng vừa điện thoại, ví", "sub": "Gọn gàng khi đi chơi, đi cà phê", "img": "3.jpg" },
+    { "big": "", "label": "Có sẵn, giao trong ngày", "sub": "Nội thành TP.HCM", "img": "4.jpg",
+      "chips": ["Hàng có sẵn", "Giao trong ngày", "Inbox Page", "Zalo 0393682903"] }
+  ],
+  "lifestyle": { "img": "5.jpg", "line": "Xinh xắn cho mọi buổi dạo phố", "focusX": 0.5 },
+  "perks": ["Handmade 100%", "Hàng có sẵn", "Giao trong ngày TP.HCM"],
+  "shop": "TuNnD",
+  "site": "Zalo 0393682903",
+  "bg": {
+    "hook": { "src": "bg.mp4", "grade": "clarity", "dim": 0.4 },
+    "title": { "src": "bg.mp4", "grade": "clarity", "dim": 0.2 },
+    "feat0": { "src": "bg.mp4", "grade": "clarity", "dim": 0.45 },
+    "feat1": { "src": "bg.mp4", "grade": "clarity", "dim": 0.45 },
+    "feat2": { "src": "bg.mp4", "grade": "clarity", "dim": 0.45 },
+    "feat3": { "src": "bg.mp4", "grade": "clarity", "dim": 0.45 },
+    "price": { "src": "bg.mp4", "grade": "clarity", "dim": 0.55 },
+    "cta": { "src": "bg.mp4", "grade": "clarity", "dim": 0.3 }
+  },
+  "music": { "file": "music.mp3", "bpm": 110, "vol": 1.0 }
+}
