@@ -35,6 +35,7 @@ from pillow_heif import register_heif_opener
 
 import enhance
 import reel
+import stylelab
 
 # Ảnh chụp từ iPhone thường là HEIC: cho Pillow đọc được và nhận diện đúng đuôi file.
 register_heif_opener()
@@ -101,7 +102,7 @@ reel_caption - mô tả cho video Reels:
 - Có lời kêu gọi hành động và 3-5 hashtag (có #reels).
 
 video_headline - chữ hiển thị phía trên video:
-- Tối đa 8 từ, gây tò mò hoặc nêu điểm nổi bật/giá. KHÔNG dùng emoji (font video không hiển thị được).
+- Tối đa 7 từ, gây tò mò hoặc nêu điểm nổi bật. KHÔNG ghi giá (giá đã hiện riêng trên video). KHÔNG dùng emoji (font video không hiển thị được).
 
 video_cta - chữ hiển thị phía dưới video:
 - Tối đa 8 từ, kêu gọi đặt hàng. KHÔNG dùng emoji.
@@ -268,6 +269,117 @@ def pick_music(drive, root_folder_id: str) -> bytes | None:
     track = random.choice(tracks)
     print(f"Nhạc nền: {track['name']}")
     return drive.download(track)
+
+
+MIXKIT_URLS = {
+    "music": "https://assets.mixkit.co/music/{n}/{n}.mp3",
+    "sfx": "https://assets.mixkit.co/active_storage/sfx/{n}/{n}-preview.mp3",
+}
+# Bản sao âm thanh của thư viện trên Drive (dự phòng khi không tải được từ Mixkit).
+LIBRARY_AUDIO_DIRS = {
+    "music": [(("style", "clips", "music"), "{id}.mp4"), (("remotion", "public", "stylelab", "audio"), "{id}.mp3")],
+    "sfx": [(("remotion", "public", "stylelab", "audio"), "{id}.mp3")],
+}
+
+
+def norm_name(name: str) -> str:
+    """'clips (1)', 'style ' -> 'clips', 'style' (Drive thêm số khi tải trùng tên)."""
+    return re.sub(r"\s*\(\d+\)$", "", name.strip().lower())
+
+
+class LibraryAudio:
+    """Nhạc nền / SFX Mixkit của TuNnD Style Library: tải từ Mixkit, dự phòng bản trên Drive."""
+
+    def __init__(self, drive, root_folder_id: str | None):
+        self.drive, self.root, self.cache = drive, root_folder_id, {}
+
+    def _children(self, folder_id: str) -> list[dict]:
+        if folder_id not in self.cache:
+            try:
+                self.cache[folder_id] = self.drive.list_children(folder_id)
+            except Exception as exc:
+                print(f"Không đọc được thư mục âm thanh trên Drive: {exc}")
+                self.cache[folder_id] = []
+        return self.cache[folder_id]
+
+    def _drive_file(self, path: tuple, filename: str) -> bytes | None:
+        if not (self.drive and self.root):
+            return None
+        folder = self.root
+        for part in path:
+            match = next((f for f in self._children(folder)
+                          if f["mimeType"] == FOLDER_MIME and norm_name(f["name"]) == part), None)
+            if not match:
+                return None
+            folder = match["id"]
+        file = next((f for f in self._children(folder) if f["name"].strip() == filename), None)
+        return self.drive.download(file) if file else None
+
+    def get(self, sound_id: str, kind: str) -> tuple[bytes, float] | None:
+        """(dữ liệu, giây bắt đầu) hoặc None."""
+        url = MIXKIT_URLS[kind].format(n=sound_id.removeprefix("mk_"))
+        try:
+            resp = requests.get(url, timeout=60, headers={"User-Agent": "Mozilla/5.0"})
+            if resp.status_code == 200 and len(resp.content) > 5000 and b"<html" not in resp.content[:500].lower():
+                start = 0.0
+                if kind == "music":
+                    length = stylelab.audio_duration(resp.content)
+                    start = float(stylelab.MUSIC_FROM.get(sound_id, 0))
+                    if length and start + stylelab.MAX_SECONDS > length:
+                        start = max(0.0, length - stylelab.MAX_SECONDS - 1)
+                return resp.content, start
+        except requests.RequestException:
+            pass
+        for path, pattern in LIBRARY_AUDIO_DIRS[kind]:
+            data = self._drive_file(path, pattern.format(id=sound_id))
+            if data:
+                return data, 0.0  # bản trên Drive đã cắt sẵn đoạn hay nhất
+        return None
+
+
+def choose_reel_style(config: dict, state: dict) -> str:
+    """Kiểu Reels: cố định nếu config chỉ định, mặc định xoay vòng qua các kiểu của thư viện."""
+    setting = os.environ.get("REEL_STYLE") or config.get("reel_style", "rotate")
+    if setting in stylelab.STYLES:
+        return setting
+    order = [s for s in config.get("reel_styles", stylelab.ROTATION) if s in stylelab.STYLES] or stylelab.ROTATION
+    return order[len(state["posted"]) % len(order)]
+
+
+def make_reel(drive, root_folder_id, images: list[bytes], content: dict, label: str, style: str,
+              config: dict, out_path: Path) -> Path:
+    price_match = PRICE_RE.search(label.split("/")[-1])
+    price = re.sub(r"\s+", "", price_match.group(0)).upper() if price_match else None
+    headline = content["video_headline"]
+    if price:  # giá đã hiện riêng trên video
+        headline = re.sub(r"\s{2,}", " ", PRICE_RE.sub("", headline)).strip(" -–·|,:") or headline
+    cfg = stylelab.STYLES[style]
+    library = LibraryAudio(drive, root_folder_id)
+    music, start = None, 0.0
+    for sound_id in random.sample(cfg["music"], len(cfg["music"])):
+        got = library.get(sound_id, "music")
+        if got:
+            music, start = got
+            print(f"Nhạc nền thư viện: {sound_id} ({stylelab.STYLES[style]['label'].split(' (')[0]})")
+            break
+    if music is None and drive:
+        music = pick_music(drive, root_folder_id)
+    sfx = {}
+    for sound_id in set(cfg.get("sfx", {}).values()):
+        got = library.get(sound_id, "sfx")
+        if got:
+            sfx[sound_id] = got[0]
+    print(f"Kiểu Reels: {style} – {cfg['label']}" + (f", SFX: {', '.join(sorted(sfx))}" if sfx else ""))
+    try:
+        return stylelab.build(
+            images, style, headline, content["video_cta"], out_path, music, price,
+            brand=config.get("reel_brand", "Phụ kiện len · Handmade"),
+            subline=config.get("reel_subline", "Hàng có sẵn · Giao trong ngày TP.HCM"),
+            music_start=start, sfx=sfx,
+        )
+    except Exception as exc:  # không để lỗi dựng video kiểu mới làm hỏng bài đăng
+        print(f"Dựng kiểu {style} lỗi ({exc}), dùng kiểu video cơ bản.")
+        return reel.build_reel(images, content["video_headline"], content["video_cta"], out_path, music)
 
 
 def make_drive():
@@ -856,7 +968,8 @@ def run_demo(config: dict, demo_dir: Path) -> int:
     out_dir = OUTPUT_DIR / "demo"
     out_dir.mkdir(parents=True, exist_ok=True)
     write_caption_md(out_dir / "caption.md", content)
-    reel.build_reel(images, content["video_headline"], content["video_cta"], out_dir / "reel.mp4")
+    style = choose_reel_style(config, {"posted": {}})
+    make_reel(None, None, images, content, label, style, config, out_dir / f"reel_{style}.mp4")
     print((out_dir / "caption.md").read_text(encoding="utf-8"))
     print(f"Đã lưu kết quả demo vào {out_dir}")
     return 0
@@ -921,15 +1034,19 @@ def main() -> int:
     print(content["group_caption"])
     print("-----------------")
 
-    video_path = None
+    video_path, reel_style, extra_videos = None, None, []
     if config.get("reel", True):
         OUTPUT_DIR.mkdir(exist_ok=True)
-        music = pick_music(drive, root_folder_id)
-        video_path = reel.build_reel(
-            [data for _, data, _ in images], content["video_headline"], content["video_cta"],
-            OUTPUT_DIR / f"reel_{folder['id']}.mp4", music,
-        )
-        print(f"Đã tạo video Reels: {video_path}")
+        if args.dry_run and os.environ.get("REEL_STYLE") == "all":
+            styles = list(stylelab.ROTATION)  # bản xem trước: dựng thử tất cả các kiểu
+        else:
+            styles = [choose_reel_style(config, state)]
+        for style in styles:
+            path = make_reel(drive, root_folder_id, [data for _, data, _ in images], content, label, style,
+                             config, OUTPUT_DIR / f"reel_{folder['id']}_{style}.mp4")
+            print(f"Đã tạo video Reels: {path}")
+            extra_videos.append((style, path))
+        reel_style, video_path = extra_videos[0]
 
     if args.dry_run:
         # Lưu bản xem trước (ảnh AI chọn, caption, video) để duyệt trước khi bật đăng thật.
@@ -940,8 +1057,8 @@ def main() -> int:
         write_caption_md(preview / "caption.md", content,
                          f"Mẫu: {label}\n\nẢnh AI chọn (theo thứ tự đăng): "
                          f"{', '.join(name for name, _, _ in images)}\n\n")
-        if video_path:
-            video_path.replace(preview / "reel.mp4")
+        for style, path in extra_videos:
+            path.replace(preview / f"reel_{style}.mp4")
         print(f"Dry run: không đăng lên Facebook. Bản xem trước lưu ở {preview}")
         return 0
 
@@ -957,6 +1074,8 @@ def main() -> int:
         "group_caption": content["group_caption"],
         "images": [name for name, _, _ in images],
     }
+    if reel_style:
+        entry["reel_style"] = reel_style
     # Lưu ngay sau khi đăng bài ảnh để lỗi Reels không làm bài ảnh bị đăng lại hôm sau.
     state["posted"][folder["id"]] = entry
     save_state(state)

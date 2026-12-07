@@ -5,7 +5,9 @@ Mỗi ngày lúc **9:00 sáng (giờ VN)** tool sẽ tự:
 1. Lấy **1 mẫu** chưa đăng từ thư mục Google Drive của bạn.
 2. Gửi ảnh cho AI (**Google Gemini miễn phí**, hoặc Claude nếu bạn có khoá) để **viết caption bán hàng** hấp dẫn, có hook, CTA và hashtag.
 3. **Đăng bài nhiều ảnh** lên Facebook Page.
-4. **Tạo video Reels** dọc 9:16 từ ảnh của mẫu (zoom chậm, chuyển cảnh, chữ hook + lời kêu gọi, nhạc nền) và đăng lên Page cùng ngày.
+4. **Tạo video Reels** dọc 9:16 (tối đa 15 giây) theo các kiểu của TuNnD Style Library, **xoay vòng mỗi ngày một kiểu**:
+   `lux_gold` (vàng sang), `sale_pop` (sale nổi bật), `dreamy` (rò sáng), `magazine` (bìa tạp chí), `clean_white` (khung sáng),
+   `polaroid` (ảnh lấy liền), `latte` (nền kem). Nhạc nền và SFX lấy từ các bài Mixkit trong thư viện (miễn phí, dùng thương mại được).
 5. Ghi lại mẫu đã đăng vào `posted.json` để không bao giờ đăng trùng.
 
 Tool chạy trên **GitHub Actions**, không cần bật máy.
@@ -105,6 +107,9 @@ Caption nhóm của các ngày trước nằm ở `group_caption` trong `posted.
 - Tạm dừng đăng bài: đặt `"paused": true` trong `config.json` (chạy thử dry_run vẫn được); đặt lại `false` để đăng tiếp.
 - Chỉnh ảnh tự động: tool tự cân bằng trắng theo nền, làm sáng nhẹ, tăng nét trước khi đăng (ảnh gốc trên Drive giữ nguyên). Muốn đăng ảnh gốc thì đặt `"retouch_photos": false`. Ảnh HEIC từ iPhone được tự đổi sang JPEG.
 - Tắt Reels: đặt `"reel": false` trong `config.json`.
+- Chọn kiểu Reels: `"reel_style": "rotate"` (mặc định, xoay vòng) hoặc tên một kiểu, vd `"reel_style": "polaroid"`.
+  Muốn xoay vòng chỉ vài kiểu: thêm `"reel_styles": ["lux_gold", "polaroid", "latte"]`.
+  Chạy thử (dry run) với ô *reel_style* = `all` để dựng thử mọi kiểu với cùng một mẫu.
 - Nếu đăng Reels lỗi, bài ảnh vẫn được tính là đã đăng; lỗi được ghi ở `reel_error` trong `posted.json` và lần chạy được đánh dấu đỏ.
 - Chỉnh giọng văn caption: `CAPTION_SYSTEM_PROMPT` trong `autopost.py`.
 - Muốn caption hay hơn (đắt hơn, khoảng 1.500–2.000đ/bài): đặt biến môi trường `CLAUDE_MODEL=claude-opus-5-5` trong bước *Create post* của workflow.
