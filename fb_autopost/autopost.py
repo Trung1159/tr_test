@@ -21,6 +21,7 @@ import random
 import re
 import sys
 import time
+import unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -58,6 +59,8 @@ GEMINI_TIMEOUT = 120
 GEMINI_ROUNDS = 4
 GEMINI_RETRY_WAIT = 60
 GEMINI_MAX_MODELS = 4
+GEMINI_BEST_TRIES = 3
+GEMINI_BEST_WAIT = 45
 # Ảnh gửi cho AI được thu nhỏ để giảm chi phí và tránh vượt giới hạn kích thước.
 AI_IMAGE_MAX_SIDE = 1568
 
@@ -87,7 +90,8 @@ post_caption - caption bài đăng ảnh:
 - Nêu lợi ích / cảm xúc khi sở hữu, gợi ý hoàn cảnh sử dụng phù hợp.
 - Tạo cảm giác khan hiếm hoặc gấp gáp một cách tự nhiên, không phóng đại sai sự thật.
 - Kết thúc bằng lời kêu gọi hành động rõ ràng (inbox, comment, gọi điện... theo thông tin shop).
-- Dùng emoji vừa phải để bài sinh động, chia đoạn ngắn dễ đọc trên điện thoại.
+- Dùng emoji vừa phải để bài sinh động (khoảng 3-6 emoji).
+- Chia thành nhiều đoạn ngắn 1-2 câu, các đoạn cách nhau bằng một dòng trống (\n\n) để dễ đọc trên điện thoại; hashtag để ở dòng cuối riêng.
 - Thêm 3-6 hashtag liên quan ở cuối.
 - Độ dài khoảng 80-180 từ.
 - Nếu có giá, khuyến mãi, size... trong thông tin shop cung cấp (kể cả giá ghi trong tên thư mục) thì đưa vào chính xác.
@@ -445,12 +449,58 @@ def write_content(product_name: str, images: list[bytes], notes: str, shop_info:
     if not result.get("post_caption"):
         raise RuntimeError("AI trả về caption rỗng.")
     result["selected"] = select_images(data.get("selected_images"), len(images))
-    # Chữ trên video mà thiếu dấu thì thay bằng chữ mặc định có dấu.
+    # Chữ trên video: sửa từ thiếu dấu theo tên mẫu; nếu vẫn toàn không dấu thì dùng chữ mặc định.
+    for key in ("video_headline", "video_cta"):
+        result[key] = restore_diacritics(result.get(key, ""), product_name)
+    for key in ("post_caption", "group_caption"):
+        result[key] = split_paragraphs(result[key])
     if lacks_diacritics(result.get("video_headline", "")):
         result["video_headline"] = default_headline(product_name)
     if lacks_diacritics(result.get("video_cta", "")):
         result["video_cta"] = "Inbox đặt hàng ngay"
     return result
+
+
+def strip_accents(text: str) -> str:
+    text = text.replace("đ", "d").replace("Đ", "D")
+    return "".join(c for c in unicodedata.normalize("NFD", text) if unicodedata.category(c) != "Mn")
+
+
+# Từ hay gặp trong chữ trên video khi AI lỡ viết không dấu (bổ sung cho từ lấy từ tên mẫu).
+COMMON_WORDS = ("túi xách len nón mũ bình nước đan móc tay đặt hàng ngay nhắn giá rẻ xinh đẹp "
+                "màu vàng cam đỏ hồng xanh trắng đen nâu kem tím rực rỡ độc lạ mẫu mới có sẵn "
+                "giao trong ngày phụ kiện nhỏ xinh xắn")
+
+
+def restore_diacritics(text: str, product_name: str) -> str:
+    """Thay các từ không dấu bằng dạng có dấu nếu khớp một từ trong tên mẫu hoặc danh sách từ quen."""
+    forms: dict[str, set[str]] = {}
+    for word in (COMMON_WORDS + " " + re.sub(r"[^\w\s]", " ", product_name)).split():
+        forms.setdefault(strip_accents(word).lower(), set()).add(word.lower())
+    # Chỉ sửa từ có đúng 1 dạng có dấu; từ mơ hồ (vd "ngay"/"ngày") thì giữ nguyên.
+    known = {bare: next(iter(f)) for bare, f in forms.items() if len(f) == 1 and bare not in f}
+
+    def fix(match: re.Match) -> str:
+        word = match.group(0)
+        if word != strip_accents(word) or word.lower() not in known:
+            return word
+        accented = known[word.lower()]
+        if word.isupper() and len(word) > 1:
+            return accented.upper()
+        return accented[0].upper() + accented[1:] if word[0].isupper() else accented
+
+    return re.sub(r"\w+", fix, text)
+
+
+def split_paragraphs(text: str) -> str:
+    """Caption dài viết liền một khối thì tách thành đoạn ngắn (2 câu/đoạn), hashtag xuống dòng riêng."""
+    if "\n" in text or len(text.split()) < 40:
+        return text
+    tags = re.search(r"(\s#\w+)+\s*$", text)
+    body, tail = (text[:tags.start()], tags.group(0).strip()) if tags else (text, "")
+    sentences = re.split(r"(?<=[.!?])\s+", body.strip())
+    paragraphs = [" ".join(sentences[i:i + 2]) for i in range(0, len(sentences), 2)]
+    return "\n\n".join(paragraphs + ([tail] if tail else []))
 
 
 def lacks_diacritics(text: str) -> bool:
@@ -557,40 +607,58 @@ def write_with_gemini(product_name: str, images_b64: list[str], prompt: str) -> 
     }
     models = gemini_models()
     last_error = "không rõ"
+
+    def call(model: str) -> str | None:
+        """Gọi 1 model; trả về văn bản, hoặc None nếu lỗi tạm thời / model không tồn tại."""
+        nonlocal last_error
+        try:
+            resp = requests.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]},
+                json=body,
+                timeout=GEMINI_TIMEOUT,
+            )
+        except requests.exceptions.RequestException as exc:
+            last_error = f"{model}: {type(exc).__name__}"
+            print(f"Gemini '{model}' không phản hồi ({type(exc).__name__}).")
+            return None
+        if resp.status_code == 404:
+            print(f"Gemini không có model '{model}', bỏ qua.")
+            models.remove(model)
+            return None
+        data = resp.json()
+        if resp.status_code == 429 or resp.status_code >= 500:
+            last_error = f"{model}: HTTP {resp.status_code} {data.get('error', {}).get('message', '')}"
+            print(f"Gemini '{model}' tạm thời lỗi ({last_error}).")
+            return None
+        if resp.status_code >= 400:
+            raise RuntimeError(f"Gemini API lỗi: {data.get('error', data)}")
+        candidates = data.get("candidates") or []
+        if not candidates or not candidates[0].get("content", {}).get("parts"):
+            reason = data.get("promptFeedback", {}).get("blockReason") or (
+                candidates[0].get("finishReason") if candidates else "không rõ")
+            raise RuntimeError(f"Gemini không viết được caption cho mẫu '{product_name}' ({reason}).")
+        print(f"Caption do Gemini '{model}' viết.")
+        return "".join(p.get("text", "") for p in candidates[0]["content"]["parts"])
+
+    # Model tốt nhất viết hay hơn hẳn: thử nó thêm vài lần trước khi chuyển sang model nhẹ hơn.
+    for attempt in range(GEMINI_BEST_TRIES):
+        if not models:
+            break
+        if attempt:
+            print(f"Chờ {GEMINI_BEST_WAIT} giây rồi thử lại '{models[0]}'...")
+            time.sleep(GEMINI_BEST_WAIT)
+        if (text := call(models[0])) is not None:
+            return text
+
     # Gói miễn phí đôi khi chậm hoặc quá tải: thử lần lượt các model, lặp lại vài vòng.
     for attempt in range(GEMINI_ROUNDS):
         if attempt:
             print(f"Thử lại Gemini sau {GEMINI_RETRY_WAIT} giây...")
             time.sleep(GEMINI_RETRY_WAIT)
         for model in list(models):
-            try:
-                resp = requests.post(
-                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                    headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]},
-                    json=body,
-                    timeout=GEMINI_TIMEOUT,
-                )
-            except requests.exceptions.RequestException as exc:
-                last_error = f"{model}: {type(exc).__name__}"
-                print(f"Gemini '{model}' không phản hồi ({type(exc).__name__}), thử model khác...")
-                continue
-            if resp.status_code == 404:
-                print(f"Gemini không có model '{model}', bỏ qua.")
-                models.remove(model)
-                continue
-            data = resp.json()
-            if resp.status_code == 429 or resp.status_code >= 500:
-                last_error = f"{model}: HTTP {resp.status_code} {data.get('error', {}).get('message', '')}"
-                print(f"Gemini '{model}' tạm thời lỗi ({last_error}), thử model khác...")
-                continue
-            if resp.status_code >= 400:
-                raise RuntimeError(f"Gemini API lỗi: {data.get('error', data)}")
-            candidates = data.get("candidates") or []
-            if not candidates or not candidates[0].get("content", {}).get("parts"):
-                reason = data.get("promptFeedback", {}).get("blockReason") or (
-                    candidates[0].get("finishReason") if candidates else "không rõ")
-                raise RuntimeError(f"Gemini không viết được caption cho mẫu '{product_name}' ({reason}).")
-            return "".join(p.get("text", "") for p in candidates[0]["content"]["parts"])
+            if (text := call(model)) is not None:
+                return text
         if not models:
             raise RuntimeError("Không tìm thấy model Gemini khả dụng; hãy đặt biến GEMINI_MODEL.")
     raise RuntimeError(f"Gemini không phản hồi sau {GEMINI_ROUNDS} lượt thử (lỗi cuối: {last_error}).")
