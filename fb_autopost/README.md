@@ -5,7 +5,7 @@ Mỗi ngày lúc **9:00 sáng (giờ VN)** tool sẽ tự:
 1. Lấy **1 mẫu** chưa đăng từ thư mục Google Drive của bạn.
 2. Gửi ảnh cho AI (**Google Gemini miễn phí**, hoặc Claude nếu bạn có khoá) để **viết caption bán hàng** hấp dẫn, có hook, CTA và hashtag.
 3. **Đăng bài nhiều ảnh** lên Facebook Page.
-4. **Tạo video Reels** dọc 9:16 (tối đa 15 giây) theo các kiểu của TuNnD Style Library, **xoay vòng mỗi ngày một kiểu**:
+4. **Tạo video Reels** dọc 9:16 (16–20 giây, 5–6 ảnh: ảnh của bài đăng cộng thêm ảnh khác của mẫu, bỏ ảnh mờ hoặc trùng góc) theo các kiểu của TuNnD Style Library, **xoay vòng mỗi ngày một kiểu**:
    `lux_gold` (vàng sang), `sale_pop` (sale nổi bật), `dreamy` (rò sáng), `magazine` (bìa tạp chí), `clean_white` (khung sáng),
    `polaroid` (ảnh lấy liền), `latte` (nền kem). Nhạc nền và SFX lấy từ các bài Mixkit trong thư viện (miễn phí, dùng thương mại được).
 5. Ghi lại mẫu đã đăng vào `posted.json` để không bao giờ đăng trùng.

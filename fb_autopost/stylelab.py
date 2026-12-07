@@ -33,7 +33,9 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 W, H, FPS = 1080, 1920, 30
-MAX_SECONDS = 15.0  # Reels ngắn giữ chân người xem tốt hơn; khớp đoạn nhạc 15s của thư viện
+MAX_SECONDS = 20.0  # Reels 16–20 giây: đủ xem rõ mũi đan mà vẫn giữ người xem tới cuối
+MIN_SECONDS = 16.0  # mẫu ít ảnh: kéo dài mỗi cảnh (tối đa MAX_SHOT) để video không quá ngắn
+MAX_SHOT = 4.2
 FONT_DIR = Path(__file__).parent / "fonts"
 
 GOLD, GOLD_HI, GOLD_LO = (214, 183, 122), (244, 228, 184), (156, 122, 62)
@@ -861,6 +863,9 @@ def build(images: list[bytes], style: str, headline: str, cta: str, out_path: Pa
     step = shot_len - td
     if step * len(shots) + td > MAX_SECONDS:
         step = (MAX_SECONDS - td) / len(shots)
+        shot_len = step + td
+    elif len(shots) > 1 and step * len(shots) + td < MIN_SECONDS:
+        step = min((MIN_SECONDS - td) / len(shots), MAX_SHOT - td)
         shot_len = step + td
     total = step * len(shots) + td
     layers = overlays(style, headline, cta, price if price else None, brand, subline, accent_from(photos[0]))
