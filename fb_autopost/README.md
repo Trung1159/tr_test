@@ -102,6 +102,7 @@ Caption nhóm của các ngày trước nằm ở `group_caption` trong `posted.
 
 - Đổi giờ đăng: sửa dòng `cron` trong `.github/workflows/fb-daily-post.yml` (giờ UTC, VN = UTC+7). Ví dụ 20:00 tối VN là `"0 13 * * *"`.
 - Muốn đăng lại một mẫu: xoá mục của nó trong `posted.json`.
+- Tạm dừng đăng bài: đặt `"paused": true` trong `config.json` (chạy thử dry_run vẫn được); đặt lại `false` để đăng tiếp.
 - Tắt Reels: đặt `"reel": false` trong `config.json`.
 - Nếu đăng Reels lỗi, bài ảnh vẫn được tính là đã đăng; lỗi được ghi ở `reel_error` trong `posted.json` và lần chạy được đánh dấu đỏ.
 - Chỉnh giọng văn caption: `CAPTION_SYSTEM_PROMPT` trong `autopost.py`.

@@ -746,6 +746,9 @@ def main() -> int:
     check_setup(config, args.dry_run)
     root_folder_id = folder_id_from(config["drive_folder"])
     state = load_state()
+    if config.get("paused") and not args.dry_run:
+        print('Tool đang tạm dừng ("paused": true trong config.json), không đăng bài.')
+        return 0
     if os.environ.get("SCHEDULED_RUN") == "1" and posted_today(state):
         print("Hôm nay đã đăng bài rồi, lượt chạy dự phòng này bỏ qua.")
         return 0
