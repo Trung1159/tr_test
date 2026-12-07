@@ -1,0 +1,899 @@
+{
+ "style": "cinema",
+ "dir": "promo/balo_collection",
+ "source": "https://lucas.vn/danh-muc/balo",
+ "shop": "LUCAS",
+ "logo": "promo/lucas_mark.png",
+ "logoBox": {
+  "top": 215,
+  "height": 110
+ },
+ "price": 725000,
+ "music": {
+  "file": "music_706.m4a",
+  "bpm": 140,
+  "vol": 0.606
+ },
+ "seconds": 83.143,
+ "hook": {
+  "big": "25",
+  "line": "MẪU BALO",
+  "brands": "Thule · Tomtoc · WiWU · Inateck",
+  "sub": "Sau voucher chỉ từ 675.000₫",
+  "bg": {
+   "src": "bg_101428.mp4",
+   "grade": "moody_dark",
+   "len": 16.6,
+   "dim": 0.35
+  },
+  "gallery": [
+   {
+    "label": "Pale Yellow",
+    "hex": "#d9b56c",
+    "cut": "promo/balo_collection/cuts/balo-thule-enroute-backpack-12l__pale-yellow.png",
+    "aspect": 0.5511
+   },
+   {
+    "label": "Mallard Green",
+    "hex": "#2f6b62",
+    "cut": "promo/balo_collection/cuts/balo-thule-enroute-backpack-21l__mallard-green.png",
+    "aspect": 0.6465
+   },
+   {
+    "label": "Nutria",
+    "hex": "#8a733f",
+    "cut": "promo/balo_collection/cuts/balo-thule-alltrail-daypack__nutria.png",
+    "aspect": 0.6429
+   },
+   {
+    "label": "Mallard Green",
+    "hex": "#2f6b62",
+    "cut": "promo/balo_collection/cuts/balo-thule-enroute-backpack-23l__mallard-green.png",
+    "aspect": 0.5428
+   },
+   {
+    "label": "Black",
+    "hex": "#2c2829",
+    "cut": "promo/balo_collection/cuts/balo-thule-accent-recycled-convertible__black.png",
+    "aspect": 0.7164
+   },
+   {
+    "label": "Pale Yellow",
+    "hex": "#d9b56c",
+    "cut": "promo/balo_collection/cuts/balo-thule-enroute-backpack-26l__pale-yellow.png",
+    "aspect": 0.7322
+   },
+   {
+    "label": "Mallard Green",
+    "hex": "#3f6e68",
+    "cut": "promo/balo_collection/cuts/balo-thule-enroute-travel-backpack-30l__mallard-green.png",
+    "aspect": 0.6117
+   },
+   {
+    "label": "Carbon Blue",
+    "hex": "#3b4656",
+    "cut": "promo/balo_collection/cuts/balo-thule-construct-backpack__carbon-blue.png",
+    "aspect": 0.6005
+   },
+   {
+    "label": "Black",
+    "hex": "#3a393d",
+    "cut": "promo/balo_collection/cuts/balo-thule-paramount-commuter-backpack__black.png",
+    "aspect": 0.6373
+   },
+   {
+    "label": "Autumnal",
+    "hex": "#d0602a",
+    "cut": "promo/balo_collection/cuts/balo-thule-chasm-recycled-backpack-26l__autumnal.png",
+    "aspect": 0.633
+   },
+   {
+    "label": "Black",
+    "hex": "#27252d",
+    "cut": "promo/balo_collection/cuts/balo-thule-subterra-2-travel-backpack-26l__black.png",
+    "aspect": 0.6958
+   },
+   {
+    "label": "Hazy Green",
+    "hex": "#5d8573",
+    "cut": "promo/balo_collection/cuts/balo-thule-landmark__hazy-green.png",
+    "aspect": 0.6239
+   },
+   {
+    "label": "Black",
+    "hex": "#2a292e",
+    "cut": "promo/balo_collection/cuts/balo-thule-aion-travel-backpack__black.png",
+    "aspect": 0.8009
+   },
+   {
+    "label": "Dark Blue",
+    "hex": "#2f3b52",
+    "cut": "promo/balo_collection/cuts/balo-thule-crossover-2-backpack__dark-blue.png",
+    "aspect": 0.8003
+   },
+   {
+    "label": "Black",
+    "hex": "#282831",
+    "cut": "promo/balo_collection/cuts/balo-thule-subterra-2-convertible-carry-on__black.png",
+    "aspect": 0.7889
+   },
+   {
+    "label": "Sand Brown",
+    "hex": "#c9a06a",
+    "cut": "promo/balo_collection/cuts/balo-tomtoc-slash-flip-12l-a63__sand-brown.png",
+    "aspect": 0.8198
+   },
+   {
+    "label": "Đen",
+    "hex": "#2b2c2e",
+    "cut": "promo/balo_collection/cuts/balo-tomtoc-explorer-t60m1d1__den.png",
+    "aspect": 0.8781
+   },
+   {
+    "label": "Green",
+    "hex": "#4a5f3a",
+    "cut": "promo/balo_collection/cuts/balo-tomtoc-slash-flip-rucksack-18l-a64e1__green.png",
+    "aspect": 0.7792
+   },
+   {
+    "label": "Xám",
+    "hex": "#9aa6b4",
+    "cut": "promo/balo_collection/cuts/balo-du-lich-tomtoc-liteway-travel-backpack-t66-40l__xam.png",
+    "aspect": 0.8499
+   },
+   {
+    "label": "Đen",
+    "hex": "#2a2b2d",
+    "cut": "promo/balo_collection/cuts/balo-tomtoc-urban-ex-t77-26l-den__den.png",
+    "aspect": 0.7992
+   },
+   {
+    "label": "Xám",
+    "hex": "#8a8a8c",
+    "cut": "promo/balo_collection/cuts/balo-wiwu-minimalist-backpack-15-6-inch__xam.png",
+    "aspect": 0.9782
+   },
+   {
+    "label": "Xám",
+    "hex": "#7d7f82",
+    "cut": "promo/balo_collection/cuts/balo-wiwu-pilot-15-6-inch__xam.png",
+    "aspect": 0.8448
+   },
+   {
+    "label": "Đen",
+    "hex": "#1c1c1e",
+    "cut": "promo/balo_collection/cuts/balo-wiwu-swallow-backpack__den.png",
+    "aspect": 0.7428
+   },
+   {
+    "label": "Xanh rêu",
+    "hex": "#4f6b2a",
+    "cut": "promo/balo_collection/cuts/balo-wiwu-elite-backpack-15-6-inch__xanh-reu.png",
+    "aspect": 0.9391
+   },
+   {
+    "label": "Brown",
+    "hex": "#9c6236",
+    "cut": "promo/balo_collection/cuts/balo-inateck-school-travel-bpn21-15-inch__brown.png",
+    "aspect": 0.7826
+   }
+  ]
+ },
+ "brands": [
+  {
+   "name": "Thule",
+   "accent": "#9fe8ff",
+   "count": "15 mẫu balo",
+   "bg": {
+    "src": "bg_101718.mp4",
+    "grade": "cold_steel",
+    "len": 10.39,
+    "dim": 0.45
+   },
+   "items": [
+    {
+     "name": "EnRoute Backpack 12L",
+     "tag": "12L · Nhẹ 0.45kg",
+     "from": false,
+     "old": 1999000,
+     "code": "LUCAS79K",
+     "off": 79000,
+     "colors": [
+      {
+       "label": "Black",
+       "hex": "#1e1e20",
+       "cut": "promo/balo_collection/cuts/balo-thule-enroute-backpack-12l__black.png",
+       "aspect": 0.568
+      },
+      {
+       "label": "Pale Yellow",
+       "hex": "#d9b56c",
+       "cut": "promo/balo_collection/cuts/balo-thule-enroute-backpack-12l__pale-yellow.png",
+       "aspect": 0.5511
+      },
+      {
+       "label": "Soft Blue/Darkest Blue",
+       "hex": "#b9cad3",
+       "cut": "promo/balo_collection/cuts/balo-thule-enroute-backpack-12l__soft-blue-darkest-blue.png",
+       "aspect": 0.554
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-thule-enroute-backpack-12l"
+    },
+    {
+     "name": "EnRoute Backpack 21L",
+     "tag": "Laptop 16\" · 21L",
+     "from": false,
+     "old": 2999000,
+     "code": "LUCAS79K",
+     "off": 79000,
+     "colors": [
+      {
+       "label": "Black",
+       "hex": "#1e1e20",
+       "cut": "promo/balo_collection/cuts/balo-thule-enroute-backpack-21l__black.png",
+       "aspect": 0.6789
+      },
+      {
+       "label": "Mallard Green",
+       "hex": "#2f6b62",
+       "cut": "promo/balo_collection/cuts/balo-thule-enroute-backpack-21l__mallard-green.png",
+       "aspect": 0.6465
+      },
+      {
+       "label": "Pelican/Vetiver",
+       "hex": "#d9d3c8",
+       "cut": "promo/balo_collection/cuts/balo-thule-enroute-backpack-21l__pelican-vetiver.png",
+       "aspect": 0.5631
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-thule-enroute-backpack-21l"
+    },
+    {
+     "name": "AllTrail Daypack",
+     "tag": "Dã ngoại · Áo mưa tích hợp",
+     "from": true,
+     "old": 3690000,
+     "code": "LUCAS79K",
+     "off": 79000,
+     "colors": [
+      {
+       "label": "Black",
+       "hex": "#232228",
+       "cut": "promo/balo_collection/cuts/balo-thule-alltrail-daypack__black.png",
+       "aspect": 0.6005
+      },
+      {
+       "label": "Faded Khaki",
+       "hex": "#b09a7e",
+       "cut": "promo/balo_collection/cuts/balo-thule-alltrail-daypack__faded-khaki.png",
+       "aspect": 0.752
+      },
+      {
+       "label": "Pond Gray",
+       "hex": "#8c9aa5",
+       "cut": "promo/balo_collection/cuts/balo-thule-alltrail-daypack__pond-gray.png",
+       "aspect": 0.7828
+      },
+      {
+       "label": "Obsidian",
+       "hex": "#353439",
+       "cut": "promo/balo_collection/cuts/balo-thule-alltrail-daypack__obsidian.png",
+       "aspect": 0.6682
+      },
+      {
+       "label": "Nutria",
+       "hex": "#8a733f",
+       "cut": "promo/balo_collection/cuts/balo-thule-alltrail-daypack__nutria.png",
+       "aspect": 0.6429
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-thule-alltrail-daypack"
+    },
+    {
+     "name": "EnRoute Backpack 23L",
+     "tag": "Laptop 16\" · 23L",
+     "from": false,
+     "old": 3690000,
+     "code": "LUCAS79K",
+     "off": 79000,
+     "colors": [
+      {
+       "label": "Mallard Green",
+       "hex": "#2f6b62",
+       "cut": "promo/balo_collection/cuts/balo-thule-enroute-backpack-23l__mallard-green.png",
+       "aspect": 0.5428
+      },
+      {
+       "label": "Pond Gray/Dark Slate",
+       "hex": "#7f93a3",
+       "cut": "promo/balo_collection/cuts/balo-thule-enroute-backpack-23l__pond-gray-dark-slate.png",
+       "aspect": 0.5619
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-thule-enroute-backpack-23l"
+    },
+    {
+     "name": "Accent Recycled Convertible",
+     "tag": "2 in 1 · Laptop 16\" · 17L",
+     "from": false,
+     "old": 3990000,
+     "code": "LUCAS79K",
+     "off": 79000,
+     "colors": [
+      {
+       "label": "Black",
+       "hex": "#2c2829",
+       "cut": "promo/balo_collection/cuts/balo-thule-accent-recycled-convertible__black.png",
+       "aspect": 0.7164
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-thule-accent-recycled-convertible"
+    },
+    {
+     "name": "EnRoute Backpack 26L",
+     "tag": "Laptop 17\" · 26L",
+     "from": false,
+     "old": 4390000,
+     "code": "LUCAS79K",
+     "off": 79000,
+     "colors": [
+      {
+       "label": "Black",
+       "hex": "#1d1d1f",
+       "cut": "promo/balo_collection/cuts/balo-thule-enroute-backpack-26l__black.png",
+       "aspect": 0.7063
+      },
+      {
+       "label": "Pale Yellow",
+       "hex": "#d9b56c",
+       "cut": "promo/balo_collection/cuts/balo-thule-enroute-backpack-26l__pale-yellow.png",
+       "aspect": 0.7322
+      },
+      {
+       "label": "Quiet Green",
+       "hex": "#a9b88e",
+       "cut": "promo/balo_collection/cuts/balo-thule-enroute-backpack-26l__quiet-green.png",
+       "aspect": 0.7287
+      },
+      {
+       "label": "Soft Blue/Darkest Blue",
+       "hex": "#b9c9d0",
+       "cut": "promo/balo_collection/cuts/balo-thule-enroute-backpack-26l__soft-blue-darkest-blue.png",
+       "aspect": 0.7151
+      },
+      {
+       "label": "Tinted Taupe/Nuanced Brown",
+       "hex": "#a8988a",
+       "cut": "promo/balo_collection/cuts/balo-thule-enroute-backpack-26l__tinted-taupe-nuanced-brown.png",
+       "aspect": 0.7118
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-thule-enroute-backpack-26l"
+    },
+    {
+     "name": "EnRoute Travel Backpack 30L",
+     "tag": "30L · Ngăn giày riêng",
+     "from": false,
+     "old": 4990000,
+     "code": "LUCAS79K",
+     "off": 79000,
+     "colors": [
+      {
+       "label": "Black",
+       "hex": "#1c1c1e",
+       "cut": "promo/balo_collection/cuts/balo-thule-enroute-travel-backpack-30l__black.png",
+       "aspect": 0.5889
+      },
+      {
+       "label": "Mallard Green",
+       "hex": "#3f6e68",
+       "cut": "promo/balo_collection/cuts/balo-thule-enroute-travel-backpack-30l__mallard-green.png",
+       "aspect": 0.6117
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-thule-enroute-travel-backpack-30l"
+    },
+    {
+     "name": "Construct Backpack",
+     "tag": "Laptop 15.6–17\" · 24/28L",
+     "from": true,
+     "old": 5290000,
+     "code": "LUCAS79K",
+     "off": 79000,
+     "colors": [
+      {
+       "label": "Black",
+       "hex": "#2a2a2c",
+       "cut": "promo/balo_collection/cuts/balo-thule-construct-backpack__black.png",
+       "aspect": 0.6117
+      },
+      {
+       "label": "Carbon Blue",
+       "hex": "#3b4656",
+       "cut": "promo/balo_collection/cuts/balo-thule-construct-backpack__carbon-blue.png",
+       "aspect": 0.6005
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-thule-construct-backpack"
+    },
+    {
+     "name": "Paramount Commuter Backpack",
+     "tag": "Laptop 16\" · Kháng nước",
+     "from": true,
+     "old": 5560000,
+     "code": "LUCAS79K",
+     "off": 79000,
+     "colors": [
+      {
+       "label": "Black",
+       "hex": "#3a393d",
+       "cut": "promo/balo_collection/cuts/balo-thule-paramount-commuter-backpack__black.png",
+       "aspect": 0.6373
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-thule-paramount-commuter-backpack"
+    },
+    {
+     "name": "Chasm Recycled Backpack 26L",
+     "tag": "Laptop 17\" · Chống nước",
+     "from": false,
+     "old": 5990000,
+     "code": "LUCAS79K",
+     "off": 79000,
+     "colors": [
+      {
+       "label": "Autumnal",
+       "hex": "#d0602a",
+       "cut": "promo/balo_collection/cuts/balo-thule-chasm-recycled-backpack-26l__autumnal.png",
+       "aspect": 0.633
+      },
+      {
+       "label": "Black",
+       "hex": "#2f2d33",
+       "cut": "promo/balo_collection/cuts/balo-thule-chasm-recycled-backpack-26l__black.png",
+       "aspect": 0.657
+      },
+      {
+       "label": "Pond Gray",
+       "hex": "#6f8290",
+       "cut": "promo/balo_collection/cuts/balo-thule-chasm-recycled-backpack-26l__pond-gray.png",
+       "aspect": 0.8345
+      },
+      {
+       "label": "Soft Blue",
+       "hex": "#c0c7d6",
+       "cut": "promo/balo_collection/cuts/balo-thule-chasm-recycled-backpack-26l__soft-blue.png",
+       "aspect": 0.6276
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-thule-chasm-recycled-backpack-26l"
+    },
+    {
+     "name": "Subterra 2 Travel Backpack 26L",
+     "tag": "Laptop 16\" · 26L→32L",
+     "from": false,
+     "old": 6990000,
+     "code": "LUCAS79K",
+     "off": 79000,
+     "colors": [
+      {
+       "label": "Black",
+       "hex": "#27252d",
+       "cut": "promo/balo_collection/cuts/balo-thule-subterra-2-travel-backpack-26l__black.png",
+       "aspect": 0.6958
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-thule-subterra-2-travel-backpack-26l"
+    },
+    {
+     "name": "Landmark",
+     "tag": "Laptop 16\" · 40L/60L",
+     "from": true,
+     "old": 7480000,
+     "code": "LUCAS79K",
+     "off": 79000,
+     "colors": [
+      {
+       "label": "Dark Forest",
+       "hex": "#474a3d",
+       "cut": "promo/balo_collection/cuts/balo-thule-landmark__dark-forest.png",
+       "aspect": 0.6368
+      },
+      {
+       "label": "Darkest Blue",
+       "hex": "#212e34",
+       "cut": "promo/balo_collection/cuts/balo-thule-landmark__darkest-blue.png",
+       "aspect": 0.6452
+      },
+      {
+       "label": "Hazy Green",
+       "hex": "#5d8573",
+       "cut": "promo/balo_collection/cuts/balo-thule-landmark__hazy-green.png",
+       "aspect": 0.6239
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-thule-landmark"
+    },
+    {
+     "name": "Aion Travel Backpack",
+     "tag": "28L/40L · Chống nước",
+     "from": true,
+     "old": 7630000,
+     "code": "LUCAS79K",
+     "off": 79000,
+     "colors": [
+      {
+       "label": "Black",
+       "hex": "#2a292e",
+       "cut": "promo/balo_collection/cuts/balo-thule-aion-travel-backpack__black.png",
+       "aspect": 0.8009
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-thule-aion-travel-backpack"
+    },
+    {
+     "name": "Crossover 2 Backpack",
+     "tag": "Laptop 15.6\" · 20/30L",
+     "from": true,
+     "old": 8590000,
+     "code": "LUCAS79K",
+     "off": 79000,
+     "colors": [
+      {
+       "label": "Black",
+       "hex": "#1f1f21",
+       "cut": "promo/balo_collection/cuts/balo-thule-crossover-2-backpack__black.png",
+       "aspect": 0.6723
+      },
+      {
+       "label": "Dark Blue",
+       "hex": "#2f3b52",
+       "cut": "promo/balo_collection/cuts/balo-thule-crossover-2-backpack__dark-blue.png",
+       "aspect": 0.8003
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-thule-crossover-2-backpack"
+    },
+    {
+     "name": "Subterra 2 Convertible Carry-On",
+     "tag": "40L · Xách tay chuyển đổi",
+     "from": false,
+     "old": 8810000,
+     "code": "LUCAS79K",
+     "off": 79000,
+     "colors": [
+      {
+       "label": "Black",
+       "hex": "#282831",
+       "cut": "promo/balo_collection/cuts/balo-thule-subterra-2-convertible-carry-on__black.png",
+       "aspect": 0.7889
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-thule-subterra-2-convertible-carry-on"
+    }
+   ]
+  },
+  {
+   "name": "Tomtoc",
+   "accent": "#ffb36b",
+   "count": "5 mẫu balo",
+   "bg": {
+    "src": "bg_101422.mp4",
+    "grade": "moody_dark",
+    "len": 17.52,
+    "dim": 0.5
+   },
+   "items": [
+    {
+     "name": "Slash Flip 12L T63",
+     "tag": "Laptop 14\" · 12L",
+     "from": false,
+     "old": 1390000,
+     "code": "LUCAS79K",
+     "off": 79000,
+     "colors": [
+      {
+       "label": "Sand Brown",
+       "hex": "#c9a06a",
+       "cut": "promo/balo_collection/cuts/balo-tomtoc-slash-flip-12l-a63__sand-brown.png",
+       "aspect": 0.8198
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-tomtoc-slash-flip-12l-a63"
+    },
+    {
+     "name": "Explorer T60M1D1",
+     "tag": "Laptop 16\" · 22L",
+     "from": false,
+     "old": 1490000,
+     "code": "LUCAS79K",
+     "off": 79000,
+     "colors": [
+      {
+       "label": "Đen",
+       "hex": "#2b2c2e",
+       "cut": "promo/balo_collection/cuts/balo-tomtoc-explorer-t60m1d1__den.png",
+       "aspect": 0.8781
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-tomtoc-explorer-t60m1d1"
+    },
+    {
+     "name": "Slash Flip Rucksack 18L T64E1",
+     "tag": "Laptop 16\" · 18L",
+     "from": true,
+     "old": 1590000,
+     "code": "LUCAS79K",
+     "off": 79000,
+     "colors": [
+      {
+       "label": "Green",
+       "hex": "#4a5f3a",
+       "cut": "promo/balo_collection/cuts/balo-tomtoc-slash-flip-rucksack-18l-a64e1__green.png",
+       "aspect": 0.7792
+      },
+      {
+       "label": "Đen Meteorite",
+       "hex": "#3a3b3d",
+       "cut": "promo/balo_collection/cuts/balo-tomtoc-slash-flip-rucksack-18l-a64e1__den-meteorite.png",
+       "aspect": 0.7956
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-tomtoc-slash-flip-rucksack-18l-a64e1"
+    },
+    {
+     "name": "Liteway Travel Backpack T66 40L",
+     "tag": "Laptop 17.3\" · 40L",
+     "from": false,
+     "old": 2190000,
+     "code": "LUCAS79K",
+     "off": 79000,
+     "colors": [
+      {
+       "label": "Đen",
+       "hex": "#2d2e30",
+       "cut": "promo/balo_collection/cuts/balo-du-lich-tomtoc-liteway-travel-backpack-t66-40l__den.png",
+       "aspect": 0.827
+      },
+      {
+       "label": "Xám",
+       "hex": "#9aa6b4",
+       "cut": "promo/balo_collection/cuts/balo-du-lich-tomtoc-liteway-travel-backpack-t66-40l__xam.png",
+       "aspect": 0.8499
+      },
+      {
+       "label": "Xanh Lá",
+       "hex": "#4a5a2c",
+       "cut": "promo/balo_collection/cuts/balo-du-lich-tomtoc-liteway-travel-backpack-t66-40l__xanh-la.png",
+       "aspect": 0.8342
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-du-lich-tomtoc-liteway-travel-backpack-t66-40l"
+    },
+    {
+     "name": "URBAN-EX-T77 26L",
+     "tag": "Laptop 16\" · 26L",
+     "from": false,
+     "old": 2490000,
+     "code": "LUCAS79K",
+     "off": 79000,
+     "colors": [
+      {
+       "label": "Đen",
+       "hex": "#2a2b2d",
+       "cut": "promo/balo_collection/cuts/balo-tomtoc-urban-ex-t77-26l-den__den.png",
+       "aspect": 0.7992
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-tomtoc-urban-ex-t77-26l-den"
+    }
+   ]
+  },
+  {
+   "name": "WiWU",
+   "accent": "#5ff2d0",
+   "count": "4 mẫu balo",
+   "bg": {
+    "src": "bg_101715.mp4",
+    "grade": "moody_dark",
+    "len": 10.55,
+    "dim": 0.5
+   },
+   "items": [
+    {
+     "name": "Minimalist Backpack 15.6 inch",
+     "tag": "Laptop 15.6\" · Chống nước",
+     "from": false,
+     "old": 725000,
+     "code": "LUCAS50K",
+     "off": 50000,
+     "colors": [
+      {
+       "label": "Xám",
+       "hex": "#8a8a8c",
+       "cut": "promo/balo_collection/cuts/balo-wiwu-minimalist-backpack-15-6-inch__xam.png",
+       "aspect": 0.9782
+      },
+      {
+       "label": "Đen",
+       "hex": "#2e2f31",
+       "cut": "promo/balo_collection/cuts/balo-wiwu-minimalist-backpack-15-6-inch__den.png",
+       "aspect": 0.9693
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-wiwu-minimalist-backpack-15-6-inch"
+    },
+    {
+     "name": "Pilot Backpack 15.6 inch",
+     "tag": "Laptop 15.6\" · Chống sốc",
+     "from": false,
+     "old": 1000000,
+     "code": "LUCAS79K",
+     "off": 79000,
+     "colors": [
+      {
+       "label": "Xám",
+       "hex": "#7d7f82",
+       "cut": "promo/balo_collection/cuts/balo-wiwu-pilot-15-6-inch__xam.png",
+       "aspect": 0.8448
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-wiwu-pilot-15-6-inch"
+    },
+    {
+     "name": "Swallow Backpack",
+     "tag": "Laptop 14\" · Chống nước",
+     "from": false,
+     "old": 1300000,
+     "code": "LUCAS79K",
+     "off": 79000,
+     "colors": [
+      {
+       "label": "Đen",
+       "hex": "#1c1c1e",
+       "cut": "promo/balo_collection/cuts/balo-wiwu-swallow-backpack__den.png",
+       "aspect": 0.7428
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-wiwu-swallow-backpack"
+    },
+    {
+     "name": "Elite Backpack 15.6 inch",
+     "tag": "Laptop 15.6\" · Chống thấm",
+     "from": false,
+     "old": 1475000,
+     "code": "LUCAS79K",
+     "off": 79000,
+     "colors": [
+      {
+       "label": "Xanh rêu",
+       "hex": "#4f6b2a",
+       "cut": "promo/balo_collection/cuts/balo-wiwu-elite-backpack-15-6-inch__xanh-reu.png",
+       "aspect": 0.9391
+      },
+      {
+       "label": "Đen",
+       "hex": "#2a2a2c",
+       "cut": "promo/balo_collection/cuts/balo-wiwu-elite-backpack-15-6-inch__den.png",
+       "aspect": 0.9433
+      },
+      {
+       "label": "Xám",
+       "hex": "#5d5e60",
+       "cut": "promo/balo_collection/cuts/balo-wiwu-elite-backpack-15-6-inch__xam.png",
+       "aspect": 0.9409
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-wiwu-elite-backpack-15-6-inch"
+    }
+   ]
+  },
+  {
+   "name": "Inateck",
+   "accent": "#f3d38c",
+   "count": "1 mẫu balo",
+   "bg": {
+    "src": "bg_101708.mp4",
+    "grade": "moody_dark",
+    "len": 10.55,
+    "dim": 0.5
+   },
+   "items": [
+    {
+     "name": "School Travel BPN21",
+     "tag": "Laptop 15\" · Kháng nước",
+     "from": false,
+     "old": 2100000,
+     "code": "LUCAS79K",
+     "off": 79000,
+     "colors": [
+      {
+       "label": "Blue",
+       "hex": "#b4bcc6",
+       "cut": "promo/balo_collection/cuts/balo-inateck-school-travel-bpn21-15-inch__blue.png",
+       "aspect": 0.7847
+      },
+      {
+       "label": "Brown",
+       "hex": "#9c6236",
+       "cut": "promo/balo_collection/cuts/balo-inateck-school-travel-bpn21-15-inch__brown.png",
+       "aspect": 0.7826
+      }
+     ],
+     "_url": "https://lucas.vn/san-pham/balo-inateck-school-travel-bpn21-15-inch"
+    }
+   ]
+  }
+ ],
+ "outro": {
+  "title": "Mã giảm giá",
+  "codes": [
+   {
+    "code": "LUCAS79K",
+    "text": "Giảm 79.000đ cho đơn"
+   },
+   {
+    "code": "LUCAS50K",
+    "text": "WiWU Minimalist giảm 50.000đ"
+   }
+  ],
+  "note": "Nhập mã khi thanh toán",
+  "site": "lucas.vn",
+  "bg": {
+   "src": "bg_101428.mp4",
+   "grade": "moody_dark",
+   "len": 16.6,
+   "dim": 0.4
+  }
+ },
+ "hookBeats": 10,
+ "sfxKit": {
+  "hit": {
+   "file": "mk_2902",
+   "peak": 1.3,
+   "vol": 0.585
+  },
+  "ignite": {
+   "file": "mk_2301",
+   "peak": 0.3,
+   "vol": 0.627
+  },
+  "riser": {
+   "file": "mk_792",
+   "peak": 0.95,
+   "vol": 0.928
+  },
+  "impact": {
+   "file": "mk_2909",
+   "peak": 0.85,
+   "vol": 0.487
+  },
+  "whip": {
+   "file": "mk_1492",
+   "peak": 1.05,
+   "vol": 0.704
+  },
+  "tick": {
+   "file": "mk_2568",
+   "peak": 0,
+   "vol": 0.799
+  },
+  "sweep": {
+   "file": "mk_2635",
+   "peak": 0.6,
+   "vol": 0.293
+  },
+  "swell": {
+   "file": "mk_2670",
+   "peak": 7.1,
+   "vol": 0.808
+  },
+  "logo": {
+   "file": "mk_2900",
+   "peak": 4.6,
+   "vol": 0.599
+  }
+ },
+ "outroBeats": 18
+}

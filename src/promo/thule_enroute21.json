@@ -1,0 +1,37 @@
+{
+  "dir": "promo/thule_enroute21",
+  "source": "https://lucas.vn/san-pham/balo-thule-enroute-backpack-21l",
+  "brand": "THULE",
+  "name": "EnRoute 21L",
+  "hook": "Đi làm · Đi học · Đi xa",
+  "tagline": "Balo laptop 16 inch · Nylon bluesign®",
+  "colorName": "Pelican / Vetiver",
+  "swatches": ["#ddd8cc", "#8e8b7c"],
+  "price": 2999000,
+  "voucher": { "code": "LUCAS79K", "off": 79000, "note": "Nhập mã khi thanh toán" },
+  "features": [
+    { "big": "21L", "label": "Dung tích 21L", "sub": "Đi làm · đi học · du lịch ngắn ngày", "img": "bag_34.png" },
+    { "big": "16\"", "label": "Ngăn laptop 16 inch dạng treo", "sub": "Máy không chạm đáy balo khi đặt xuống", "img": "bag_front.png" },
+    { "big": "400D", "label": "Nylon 400D chuẩn bluesign®", "sub": "Kháng nước · không chứa PFC", "img": "bag_34.png" },
+    { "big": "0,6kg", "label": "Nhẹ chỉ 0,6 kg", "sub": "Lưng Airflow thoáng, đeo cả ngày", "img": "bag_model.png" },
+    { "big": "", "label": "Tiện ích thông minh", "sub": "", "img": "bag_front.png",
+      "chips": ["Khóa kéo bảo mật", "Chi tiết phản quang", "Ngăn TPU chống nước", "Đai gài vali"] }
+  ],
+  "lifestyle": { "img": "lifestyle.png", "line": "Gọn gàng cho mọi hành trình", "focusX": 0.3 },
+  "perks": ["Chính hãng 100%", "Giao toàn quốc", "Freeship từ 500K tại TP.HCM"],
+  "shop": "LUCAS",
+  "site": "lucas.vn",
+  "logo": "promo/lucas_mark.png",
+  "bg": {
+    "hook": { "src": "v_49849.mp4", "grade": "blockbuster", "dim": 0.4, "from": 2, "zoom": 0.2 },
+    "title": { "src": "v_44694.mp4", "grade": "clarity", "dim": 0.2 },
+    "feat0": { "src": "v_44691.mp4", "grade": "nolan_cool", "dim": 0.45 },
+    "feat1": { "src": "v_40701.mp4", "grade": "nolan_cool", "dim": 0.5 },
+    "feat2": { "src": "v_1280.mp4", "grade": "clarity", "dim": 0.35, "from": 4 },
+    "feat3": { "src": "v_39770.mp4", "grade": "clarity", "dim": 0.1 },
+    "feat4": { "src": "v_44669.mp4", "grade": "drive_neon", "dim": 0.45, "from": 5 },
+    "price": { "src": "v_44793.mp4", "grade": "clarity", "dim": 0.55 },
+    "cta": { "src": "v_34380.mp4", "grade": "clarity", "dim": 0.3 }
+  },
+  "music": {"file": "music_440.mp3", "bpm": 111.5, "vol": 1.0}
+}

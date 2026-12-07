@@ -1,0 +1,49 @@
+{
+  "style": "cabin",
+  "dir": "promo/tomtoc_liteway",
+  "source": "https://lucas.vn/san-pham/balo-du-lich-tomtoc-liteway-travel-backpack-t66-40l",
+  "brand": "tomtoc",
+  "model": "LITEWAY T66",
+  "size": "40L",
+  "seconds": 29,
+  "cuts": {
+    "black": { "file": "black_34.png", "aspect": 0.827 },
+    "grey": { "file": "grey_34.png", "aspect": 0.8499 },
+    "green": { "file": "green_34.png", "aspect": 0.8342 },
+    "open": { "file": "grey_open.png", "aspect": 1.2945 }
+  },
+  "colors": [
+    { "name": "Đen", "hex": "#1f2023", "cut": "black" },
+    { "name": "Xám", "hex": "#8e9aab", "cut": "grey" },
+    { "name": "Xanh Lá", "hex": "#4a5a2c", "cut": "green" }
+  ],
+  "hook": { "big": "ĐI 5 NGÀY", "sign": "Không cần vali?", "cut": "grey" },
+  "features": [
+    { "kind": "screen", "photo": "photo_flatlay.jpg", "window": { "video": "bg_21583.mp4", "from": 2 },
+      "icon": "bag", "title": "40L · đủ đồ 3–5 ngày", "sub": "Thay được vali cho chuyến đi dài ngày", "len": 4, "tr": "push_down" },
+    { "kind": "open", "cut": "open", "window": { "photo": "photo_open.jpg", "focusY": 0.4 },
+      "icon": "open", "title": "Mở 180° như vali", "sub": "Xếp đồ gọn, lấy đồ nhanh", "len": 4, "tr": "scanline_wipe" },
+    { "kind": "xray", "cut": "black",
+      "icon": "laptop", "title": "Ngăn laptop 16–17.3\"", "sub": "Qua soi chiếu không cần lấy máy ra", "len": 5, "tr": "shade" },
+    { "kind": "dims", "cut": "green", "window": { "video": "bg_11303.mp4", "from": 1 }, "dims": ["52 cm", "33 cm", "23 cm"],
+      "icon": "plane", "title": "Chuẩn xách tay", "sub": "Mang lên máy bay, không cần ký gửi", "len": 4, "tr": "swing_in" },
+    { "kind": "ripstop", "cut": "grey", "window": { "video": "bg_101484.mp4", "from": 2 },
+      "icon": "drop", "title": "Ripstop chống nước", "sub": "Chống rách, chống mài mòn · khóa YKK", "len": 3, "tr": "cut" },
+    { "kind": "screen", "photo": "photo_strap.jpg", "window": { "video": "bg_21583.mp4", "from": 7 },
+      "icon": "strap", "title": "Đệm lưng 3D", "sub": "Thoáng khí, đeo lâu không mỏi · có dây gài vali", "len": 3, "tr": "drop_bounce" },
+    { "kind": "scale", "cut": "black", "window": { "video": "bg_27752.mp4", "from": 4 }, "weight": 1070,
+      "icon": "weight", "title": "Nhẹ cho 40L", "sub": "Chỉ khoảng 1070 g", "len": 4, "tr": "iris_rounded" }
+  ],
+  "life": [
+    { "img": "photo_couple.jpg", "label": "Du lịch ngắn ngày", "focusY": 0.4 },
+    { "img": "photo_tsa.jpg", "label": "Đi công tác", "focusY": 0.5 },
+    { "img": "photo_cabin.jpg", "label": "Bay xách tay", "focusX": 0.3 }
+  ],
+  "price": 2190000,
+  "voucher": { "code": "LUCAS79K", "off": 79000, "note": "Nhập mã khi thanh toán" },
+  "perks": ["Chính hãng 100%", "Giao toàn quốc", "Đổi trả 30 ngày"],
+  "shop": "LUCAS",
+  "site": "lucas.vn",
+  "logo": "promo/lucas_mark.png",
+  "music": { "file": "music.mp3", "bpm": 127.5, "vol": 0.85 }
+}

@@ -1,0 +1,887 @@
+{
+ "style": "impact",
+ "dir": "promo/sleeve_collection",
+ "source": "https://lucas.vn/danh-muc/tui-dung-chong-soc-macbook",
+ "shop": "LUCAS",
+ "logo": "promo/lucas_mark.png",
+ "logoBox": {
+  "top": 215,
+  "height": 110
+ },
+ "price": 200000,
+ "accent": "#8c9bff",
+ "music": {
+  "file": "music_141.m4a",
+  "bpm": 130.5,
+  "vol": 0.606
+ },
+ "seconds": 82.759,
+ "beats": {
+  "hook": 10,
+  "chapter": 3,
+  "item": 5,
+  "outro": 16
+ },
+ "hook": {
+  "big": "26",
+  "line1": "MẪU TÚI",
+  "line2": "CHỐNG SỐC",
+  "brands": "THULE / TOMTOC / INATECK / INNOSTYLE / WIWU / LUCAS",
+  "lead": "Giá chỉ từ",
+  "price": 200000,
+  "gallery": [
+   {
+    "label": "Citrus",
+    "hex": "#E4E67C",
+    "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-tomtoc-terra-a27__citrus.png",
+    "aspect": 1.4697
+   },
+   {
+    "label": "Black",
+    "hex": "#1e1f21",
+    "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-thule-gauntlet-5-sleeve__black.png",
+    "aspect": 1.3242
+   },
+   {
+    "label": "Đen",
+    "hex": "#1b1b1d",
+    "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-thule-gauntlet-4-sleeve__default.png",
+    "aspect": 1.0596
+   },
+   {
+    "label": "Đen",
+    "hex": "#222326",
+    "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-thule-subterra-sleeve__default.png",
+    "aspect": 1.444
+   },
+   {
+    "label": "Đen",
+    "hex": "#1c1c1e",
+    "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-tomtoc-premium-protective-a13__den.png",
+    "aspect": 1.7151
+   },
+   {
+    "label": "Đen",
+    "hex": "#222224",
+    "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-tomtoc-protective__den.png",
+    "aspect": 1.4378
+   },
+   {
+    "label": "Đen",
+    "hex": "#1F2022",
+    "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-tomtoc-essence-a35__default.png",
+    "aspect": 1.5219
+   },
+   {
+    "label": "Snowberg",
+    "hex": "#EDE9DD",
+    "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-kem-tui-dung-phu-kien-tomtoc-terra-a27__snowberg.png",
+    "aspect": 1.1202
+   },
+   {
+    "label": "Đen",
+    "hex": "#222325",
+    "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-tomtoc-voyage-a10__default.png",
+    "aspect": 1.4914
+   },
+   {
+    "label": "Navy Blue",
+    "hex": "#25355f",
+    "cut": "promo/sleeve_collection/cuts/tui-xach-chong-soc-macbook-tomtoc-defender-a22__navy-blue.png",
+    "aspect": 1.2012
+   },
+   {
+    "label": "Blue",
+    "hex": "#25295a",
+    "cut": "promo/sleeve_collection/cuts/tui-xach-chong-soc-macbook-air-pro-13-tomtoc-spill-resistant-a22c2__blue.png",
+    "aspect": 1.284
+   },
+   {
+    "label": "Đen",
+    "hex": "#1E1F21",
+    "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-tomtoc-essence-a34__default.png",
+    "aspect": 1.4375
+   },
+   {
+    "label": "Đen",
+    "hex": "#1E1F21",
+    "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-tomtoc-voyage-a24__default.png",
+    "aspect": 1.2057
+   },
+   {
+    "label": "Vàng",
+    "hex": "#D19A3C",
+    "cut": "promo/sleeve_collection/cuts/tui-xach-macbook-tomtoc-briefcase-premium__vang.png",
+    "aspect": 0.8956
+   },
+   {
+    "label": "Đen",
+    "hex": "#1e1e20",
+    "cut": "promo/sleeve_collection/cuts/tui-deo-cheo-macbook-tomtoc-defender-a40__default.png",
+    "aspect": 1.4468
+   },
+   {
+    "label": "Nâu",
+    "hex": "#8b5426",
+    "cut": "promo/sleeve_collection/cuts/tui-deo-cheo-macbook-chong-soc-chong-nuoc-tomtoc-shoulder-bags-a42__nau.png",
+    "aspect": 1.2132
+   },
+   {
+    "label": "Đen",
+    "hex": "#1c1c1e",
+    "cut": "promo/sleeve_collection/cuts/tui-deo-cheo-macbook-tomtoc-navigator-a33__default.png",
+    "aspect": 1.3333
+   },
+   {
+    "label": "Đen",
+    "hex": "#1a1a1c",
+    "cut": "promo/sleeve_collection/cuts/tui-deo-cheo-macbook-tomtoc-defender-a30__default.png",
+    "aspect": 1.2565
+   },
+   {
+    "label": "Purple",
+    "hex": "#b2959a",
+    "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-inateck-edgekeeper__purple.png",
+    "aspect": 1.4502
+   },
+   {
+    "label": "Beige",
+    "hex": "#d8d0bf",
+    "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-inateck-wind-series__beige.png",
+    "aspect": 0.9946
+   },
+   {
+    "label": "Xanh dương",
+    "hex": "#22343E",
+    "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-innostyle-omniprotect-slim__xanh-duong-midnight.png",
+    "aspect": 1.4074
+   },
+   {
+    "label": "Hồng Pink",
+    "hex": "#C89696",
+    "cut": "promo/sleeve_collection/cuts/tui-xach-chong-soc-macbook-innostyle-carrylite-slim__hong-pink.png",
+    "aspect": 0.9076
+   },
+   {
+    "label": "Tím",
+    "hex": "#C2B5CD",
+    "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-kem-tui-phu-kien-innostyle-guardiantech-gt-c21-2__tim.png",
+    "aspect": 0.83
+   },
+   {
+    "label": "Đen",
+    "hex": "#1f1f20",
+    "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-wiwu-skin-armor-sleeve__default.png",
+    "aspect": 1.5265
+   },
+   {
+    "label": "Xám",
+    "hex": "#4d4d4d",
+    "cut": "promo/sleeve_collection/cuts/tui-chong-soc-chong-nuoc-macbook-lucas__default.png",
+    "aspect": 1.4399
+   },
+   {
+    "label": "Xanh Dương",
+    "hex": "#1b2b3e",
+    "cut": "promo/sleeve_collection/cuts/tui-chong-soc-chong-nuoc-quai-xach-danh-cho-macbook-lucas-plus__xanh-duong.png",
+    "aspect": 1.0784
+   }
+  ]
+ },
+ "chapters": [
+  {
+   "name": "Thule",
+   "sub": null,
+   "accent": "#7fa8ff",
+   "count": "3 mẫu",
+   "items": [
+    {
+     "name": "Gauntlet 5 Sleeve",
+     "tag": "MacBook 15/16\" · Vỏ cứng clamshell",
+     "type": "sleeve",
+     "from": false,
+     "colors": [
+      {
+       "label": "Black",
+       "hex": "#1e1f21",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-thule-gauntlet-5-sleeve__black.png",
+       "aspect": 1.3242
+      }
+     ],
+     "strike": 1690000,
+     "final": 1611000,
+     "chip": "MÃ LUCAS79K"
+    },
+    {
+     "name": "Gauntlet 4 Sleeve",
+     "tag": "MacBook 15/16\" · Gia cố cạnh góc",
+     "type": "sleeve",
+     "from": false,
+     "colors": [
+      {
+       "label": "Đen",
+       "hex": "#1b1b1d",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-thule-gauntlet-4-sleeve__default.png",
+       "aspect": 1.0596
+      }
+     ],
+     "strike": 1690000,
+     "final": 1611000,
+     "chip": "MÃ LUCAS79K"
+    },
+    {
+     "name": "Subterra Sleeve",
+     "tag": "MacBook 14/16\" · Ngăn phụ kiện",
+     "type": "sleeve",
+     "from": false,
+     "colors": [
+      {
+       "label": "Đen",
+       "hex": "#222326",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-thule-subterra-sleeve__default.png",
+       "aspect": 1.444
+      }
+     ],
+     "strike": 1690000,
+     "final": 1611000,
+     "chip": "MÃ LUCAS79K"
+    }
+   ]
+  },
+  {
+   "name": "Tomtoc",
+   "sub": "Túi chống sốc",
+   "accent": "#ff6a3d",
+   "count": "6 mẫu",
+   "items": [
+    {
+     "name": "Terra A27",
+     "tag": "MacBook 13/14\" · CornerArmor 4 góc",
+     "type": "sleeve",
+     "from": false,
+     "colors": [
+      {
+       "label": "Citrus",
+       "hex": "#E4E67C",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-tomtoc-terra-a27__citrus.png",
+       "aspect": 1.4697
+      },
+      {
+       "label": "Lakeshore",
+       "hex": "#C3D2CE",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-tomtoc-terra-a27__lakeshore.png",
+       "aspect": 1.5052
+      },
+      {
+       "label": "Lavascape",
+       "hex": "#1E1E20",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-tomtoc-terra-a27__lavascape.png",
+       "aspect": 1.5383
+      }
+     ],
+     "strike": 750000,
+     "final": 700000,
+     "chip": "MÃ LUCAS50K"
+    },
+    {
+     "name": "Premium Protective A13",
+     "tag": "MacBook 15/16\" · Cordura 840D",
+     "type": "sleeve",
+     "from": false,
+     "colors": [
+      {
+       "label": "Đen",
+       "hex": "#1c1c1e",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-tomtoc-premium-protective-a13__den.png",
+       "aspect": 1.7151
+      }
+     ],
+     "strike": 800000,
+     "final": 750000,
+     "chip": "MÃ LUCAS50K"
+    },
+    {
+     "name": "Protective 360",
+     "tag": "MacBook 14\" · Tặng túi phụ kiện",
+     "type": "sleeve",
+     "from": false,
+     "colors": [
+      {
+       "label": "Đen",
+       "hex": "#222224",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-tomtoc-protective__den.png",
+       "aspect": 1.4378
+      }
+     ],
+     "strike": 850000,
+     "final": 800000,
+     "chip": "MÃ LUCAS50K"
+    },
+    {
+     "name": "Essence A35",
+     "tag": "MacBook 15/16\" · Chống nước nhẹ",
+     "type": "sleeve",
+     "from": false,
+     "colors": [
+      {
+       "label": "Đen",
+       "hex": "#1F2022",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-tomtoc-essence-a35__default.png",
+       "aspect": 1.5219
+      }
+     ],
+     "strike": 1050000,
+     "final": 971000,
+     "chip": "MÃ LUCAS79K"
+    },
+    {
+     "name": "Terra A27 + túi phụ kiện",
+     "tag": "MacBook 13/14\" · Kèm túi phụ kiện",
+     "type": "sleeve",
+     "from": true,
+     "colors": [
+      {
+       "label": "Lakeshore",
+       "hex": "#C2D1CC",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-kem-tui-dung-phu-kien-tomtoc-terra-a27__lakeshore.png",
+       "aspect": 1.1202
+      },
+      {
+       "label": "Lavascape",
+       "hex": "#1C1C1D",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-kem-tui-dung-phu-kien-tomtoc-terra-a27__lavascape.png",
+       "aspect": 1.2036
+      },
+      {
+       "label": "Snowberg",
+       "hex": "#EDE9DD",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-kem-tui-dung-phu-kien-tomtoc-terra-a27__snowberg.png",
+       "aspect": 1.1202
+      }
+     ],
+     "strike": 1100000,
+     "final": 1021000,
+     "chip": "MÃ LUCAS79K"
+    },
+    {
+     "name": "Voyage A10",
+     "tag": "MacBook 14\"/16\" · Cordura 420D",
+     "type": "sleeve",
+     "from": false,
+     "colors": [
+      {
+       "label": "Đen",
+       "hex": "#222325",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-tomtoc-voyage-a10__default.png",
+       "aspect": 1.4914
+      }
+     ],
+     "strike": 1190000,
+     "final": 1111000,
+     "chip": "MÃ LUCAS79K"
+    }
+   ]
+  },
+  {
+   "name": "Tomtoc",
+   "sub": "Túi xách",
+   "accent": "#ffb22e",
+   "count": "5 mẫu",
+   "items": [
+    {
+     "name": "Defender A22",
+     "tag": "MacBook 13–16\" · Chuẩn quân đội",
+     "type": "briefcase",
+     "from": true,
+     "colors": [
+      {
+       "label": "Grey",
+       "hex": "#a8a9ab",
+       "cut": "promo/sleeve_collection/cuts/tui-xach-chong-soc-macbook-tomtoc-defender-a22__grey.png",
+       "aspect": 1.1135
+      },
+      {
+       "label": "Black",
+       "hex": "#1f2022",
+       "cut": "promo/sleeve_collection/cuts/tui-xach-chong-soc-macbook-tomtoc-defender-a22__black.png",
+       "aspect": 1.299
+      },
+      {
+       "label": "Mist Blue",
+       "hex": "#c2cedb",
+       "cut": "promo/sleeve_collection/cuts/tui-xach-chong-soc-macbook-tomtoc-defender-a22__mist-blue.png",
+       "aspect": 1.1475
+      },
+      {
+       "label": "Navy Blue",
+       "hex": "#25355f",
+       "cut": "promo/sleeve_collection/cuts/tui-xach-chong-soc-macbook-tomtoc-defender-a22__navy-blue.png",
+       "aspect": 1.2012
+      }
+     ],
+     "strike": 700000,
+     "final": 650000,
+     "chip": "MÃ LUCAS50K"
+    },
+    {
+     "name": "Spill Resistant A22C2",
+     "tag": "MacBook Air/Pro 13\" · CornerArmor",
+     "type": "briefcase",
+     "from": false,
+     "colors": [
+      {
+       "label": "Blue",
+       "hex": "#25295a",
+       "cut": "promo/sleeve_collection/cuts/tui-xach-chong-soc-macbook-air-pro-13-tomtoc-spill-resistant-a22c2__blue.png",
+       "aspect": 1.284
+      },
+      {
+       "label": "Gray",
+       "hex": "#c5c7ca",
+       "cut": "promo/sleeve_collection/cuts/tui-xach-chong-soc-macbook-air-pro-13-tomtoc-spill-resistant-a22c2__gray.png",
+       "aspect": 1.2703
+      },
+      {
+       "label": "Khaki",
+       "hex": "#dac8a9",
+       "cut": "promo/sleeve_collection/cuts/tui-xach-chong-soc-macbook-air-pro-13-tomtoc-spill-resistant-a22c2__khaki.png",
+       "aspect": 1.2732
+      },
+      {
+       "label": "Navy Blue",
+       "hex": "#1d2a44",
+       "cut": "promo/sleeve_collection/cuts/tui-xach-chong-soc-macbook-air-pro-13-tomtoc-spill-resistant-a22c2__navy-blue.png",
+       "aspect": 1.1733
+      }
+     ],
+     "strike": 790000,
+     "final": 740000,
+     "chip": "MÃ LUCAS50K"
+    },
+    {
+     "name": "Essence A34",
+     "tag": "MacBook 13-16\" · Chống nước",
+     "type": "briefcase",
+     "from": true,
+     "colors": [
+      {
+       "label": "Đen",
+       "hex": "#1E1F21",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-tomtoc-essence-a34__default.png",
+       "aspect": 1.4375
+      }
+     ],
+     "strike": 1100000,
+     "final": 1021000,
+     "chip": "MÃ LUCAS79K"
+    },
+    {
+     "name": "Voyage A24",
+     "tag": "MacBook 15/16\" · CornerArmor 360°",
+     "type": "briefcase",
+     "from": false,
+     "colors": [
+      {
+       "label": "Đen",
+       "hex": "#1E1F21",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-tomtoc-voyage-a24__default.png",
+       "aspect": 1.2057
+      }
+     ],
+     "strike": 1250000,
+     "final": 1171000,
+     "chip": "MÃ LUCAS79K"
+    },
+    {
+     "name": "Briefcase Premium",
+     "tag": "MacBook 13/14\" · Khóa kéo YKK",
+     "type": "briefcase",
+     "from": false,
+     "colors": [
+      {
+       "label": "Vàng",
+       "hex": "#D19A3C",
+       "cut": "promo/sleeve_collection/cuts/tui-xach-macbook-tomtoc-briefcase-premium__vang.png",
+       "aspect": 0.8956
+      },
+      {
+       "label": "Xanh rêu",
+       "hex": "#3E8C3E",
+       "cut": "promo/sleeve_collection/cuts/tui-xach-macbook-tomtoc-briefcase-premium__xanh-reu.png",
+       "aspect": 0.8956
+      }
+     ],
+     "strike": 1300000,
+     "final": 1221000,
+     "chip": "MÃ LUCAS79K"
+    }
+   ]
+  },
+  {
+   "name": "Tomtoc",
+   "sub": "Túi đeo chéo",
+   "accent": "#ff4f9a",
+   "count": "4 mẫu",
+   "items": [
+    {
+     "name": "Defender A40",
+     "tag": "MacBook 14/16\" · CornerArmor™",
+     "type": "shoulder",
+     "from": true,
+     "colors": [
+      {
+       "label": "Đen",
+       "hex": "#1e1e20",
+       "cut": "promo/sleeve_collection/cuts/tui-deo-cheo-macbook-tomtoc-defender-a40__default.png",
+       "aspect": 1.4468
+      }
+     ],
+     "strike": 1100000,
+     "final": 1021000,
+     "chip": "MÃ LUCAS79K"
+    },
+    {
+     "name": "Shoulder Bags A42",
+     "tag": "MacBook 13-16\" · Bảo vệ 360°",
+     "type": "shoulder",
+     "from": false,
+     "colors": [
+      {
+       "label": "Xanh Dương",
+       "hex": "#1f2b4d",
+       "cut": "promo/sleeve_collection/cuts/tui-deo-cheo-macbook-chong-soc-chong-nuoc-tomtoc-shoulder-bags-a42__xanh-duong.png",
+       "aspect": 1.2047
+      },
+      {
+       "label": "Đen",
+       "hex": "#232325",
+       "cut": "promo/sleeve_collection/cuts/tui-deo-cheo-macbook-chong-soc-chong-nuoc-tomtoc-shoulder-bags-a42__den.png",
+       "aspect": 1.274
+      },
+      {
+       "label": "Nâu",
+       "hex": "#8b5426",
+       "cut": "promo/sleeve_collection/cuts/tui-deo-cheo-macbook-chong-soc-chong-nuoc-tomtoc-shoulder-bags-a42__nau.png",
+       "aspect": 1.2132
+      },
+      {
+       "label": "Xám",
+       "hex": "#8d8d90",
+       "cut": "promo/sleeve_collection/cuts/tui-deo-cheo-macbook-chong-soc-chong-nuoc-tomtoc-shoulder-bags-a42__xam.png",
+       "aspect": 1.211
+      }
+     ],
+     "strike": 1200000,
+     "final": 1121000,
+     "chip": "MÃ LUCAS79K"
+    },
+    {
+     "name": "Navigator A33",
+     "tag": "MacBook 14\" · Chống thấm nước",
+     "type": "shoulder",
+     "from": false,
+     "colors": [
+      {
+       "label": "Đen",
+       "hex": "#1c1c1e",
+       "cut": "promo/sleeve_collection/cuts/tui-deo-cheo-macbook-tomtoc-navigator-a33__default.png",
+       "aspect": 1.3333
+      }
+     ],
+     "strike": 1300000,
+     "final": 1221000,
+     "chip": "MÃ LUCAS79K"
+    },
+    {
+     "name": "Defender A30",
+     "tag": "MacBook 15/16\" · Chuẩn quân đội",
+     "type": "shoulder",
+     "from": false,
+     "colors": [
+      {
+       "label": "Đen",
+       "hex": "#1a1a1c",
+       "cut": "promo/sleeve_collection/cuts/tui-deo-cheo-macbook-tomtoc-defender-a30__default.png",
+       "aspect": 1.2565
+      }
+     ],
+     "strike": 1490000,
+     "final": 1411000,
+     "chip": "MÃ LUCAS79K"
+    }
+   ]
+  },
+  {
+   "name": "Inateck",
+   "sub": null,
+   "accent": "#3df0b0",
+   "count": "2 mẫu",
+   "items": [
+    {
+     "name": "EdgeKeeper",
+     "tag": "MacBook 13–14\" · Đệm 3D bảo vệ góc",
+     "type": "sleeve",
+     "from": true,
+     "colors": [
+      {
+       "label": "Black",
+       "hex": "#242427",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-inateck-edgekeeper__black.png",
+       "aspect": 1.4112
+      },
+      {
+       "label": "Gray",
+       "hex": "#ada8ab",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-inateck-edgekeeper__gray.png",
+       "aspect": 1.4465
+      },
+      {
+       "label": "Purple",
+       "hex": "#b2959a",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-inateck-edgekeeper__purple.png",
+       "aspect": 1.4502
+      }
+     ],
+     "strike": 745000,
+     "final": 695000,
+     "chip": "MÃ LUCAS50K"
+    },
+    {
+     "name": "Wind Series",
+     "tag": "MacBook 13/14\" · Dây đeo tháo rời",
+     "type": "briefcase",
+     "from": false,
+     "colors": [
+      {
+       "label": "Beige",
+       "hex": "#d8d0bf",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-inateck-wind-series__beige.png",
+       "aspect": 0.9946
+      },
+      {
+       "label": "Green",
+       "hex": "#c4c7b8",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-inateck-wind-series__green.png",
+       "aspect": 0.9894
+      }
+     ],
+     "strike": 880000,
+     "final": 830000,
+     "chip": "MÃ LUCAS50K"
+    }
+   ]
+  },
+  {
+   "name": "Innostyle",
+   "sub": null,
+   "accent": "#b58cff",
+   "count": "3 mẫu",
+   "items": [
+    {
+     "name": "OmniProtect Slim",
+     "tag": "MacBook 13–16\" · Túi nam châm",
+     "type": "sleeve",
+     "from": false,
+     "colors": [
+      {
+       "label": "Đen",
+       "hex": "#20201F",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-innostyle-omniprotect-slim__den.png",
+       "aspect": 1.4102
+      },
+      {
+       "label": "Xám nhạt",
+       "hex": "#BFBCBA",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-innostyle-omniprotect-slim__xam-nhat.png",
+       "aspect": 1.4102
+      },
+      {
+       "label": "Xanh dương",
+       "hex": "#22343E",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-innostyle-omniprotect-slim__xanh-duong-midnight.png",
+       "aspect": 1.4074
+      },
+      {
+       "label": "Tím",
+       "hex": "#B1A4B3",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-innostyle-omniprotect-slim__tim.png",
+       "aspect": 1.4124
+      }
+     ],
+     "strike": 509000,
+     "final": 459000,
+     "chip": "MÃ LUCAS50K"
+    },
+    {
+     "name": "CarryLite Slim",
+     "tag": "MacBook 14\" · Nhẹ và mỏng",
+     "type": "briefcase",
+     "from": false,
+     "colors": [
+      {
+       "label": "Xanh Midnight Green",
+       "hex": "#5D8088",
+       "cut": "promo/sleeve_collection/cuts/tui-xach-chong-soc-macbook-innostyle-carrylite-slim__xanh-midnight-green.png",
+       "aspect": 0.9076
+      },
+      {
+       "label": "Hồng Pink",
+       "hex": "#C89696",
+       "cut": "promo/sleeve_collection/cuts/tui-xach-chong-soc-macbook-innostyle-carrylite-slim__hong-pink.png",
+       "aspect": 0.9076
+      }
+     ],
+     "strike": 700000,
+     "final": 650000,
+     "chip": "MÃ LUCAS50K"
+    },
+    {
+     "name": "GuardianTech GT-C21",
+     "tag": "MacBook 15/16\" · ArmoredEdge",
+     "type": "sleeve",
+     "from": false,
+     "colors": [
+      {
+       "label": "Tím",
+       "hex": "#C2B5CD",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-kem-tui-phu-kien-innostyle-guardiantech-gt-c21-2__tim.png",
+       "aspect": 0.83
+      }
+     ],
+     "strike": 750000,
+     "final": 700000,
+     "chip": "MÃ LUCAS50K"
+    }
+   ]
+  },
+  {
+   "name": "WiWU",
+   "sub": null,
+   "accent": "#3de0ff",
+   "count": "1 mẫu",
+   "items": [
+    {
+     "name": "Skin Armor Sleeve",
+     "tag": "MacBook 15/16\" · Chống nước",
+     "type": "sleeve",
+     "from": false,
+     "colors": [
+      {
+       "label": "Đen",
+       "hex": "#1f1f20",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-macbook-wiwu-skin-armor-sleeve__default.png",
+       "aspect": 1.5265
+      }
+     ],
+     "strike": 500000,
+     "final": 450000,
+     "chip": "MÃ LUCAS50K"
+    }
+   ]
+  },
+  {
+   "name": "Lucas",
+   "sub": null,
+   "accent": "#ffd84a",
+   "count": "2 mẫu",
+   "items": [
+    {
+     "name": "Chống nước 2 ngăn",
+     "tag": "MacBook 13–16\" · Lót lông cừu",
+     "type": "sleeve",
+     "from": false,
+     "colors": [
+      {
+       "label": "Xám",
+       "hex": "#4d4d4d",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-chong-nuoc-macbook-lucas__default.png",
+       "aspect": 1.4399
+      }
+     ],
+     "final": 200000
+    },
+    {
+     "name": "Lucas Plus",
+     "tag": "MacBook 13–16\" · Chống nước",
+     "type": "briefcase",
+     "from": false,
+     "colors": [
+      {
+       "label": "Xám",
+       "hex": "#c8c8c8",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-chong-nuoc-quai-xach-danh-cho-macbook-lucas-plus__xam.png",
+       "aspect": 1.0555
+      },
+      {
+       "label": "Xanh Dương",
+       "hex": "#1b2b3e",
+       "cut": "promo/sleeve_collection/cuts/tui-chong-soc-chong-nuoc-quai-xach-danh-cho-macbook-lucas-plus__xanh-duong.png",
+       "aspect": 1.0784
+      }
+     ],
+     "strike": 450000,
+     "final": 400000,
+     "chip": "ĐANG GIẢM GIÁ"
+    }
+   ]
+  }
+ ],
+ "outro": {
+  "title": "Trọn bộ",
+  "codes": [
+   {
+    "code": "LUCAS79K",
+    "text": "Giảm 79.000₫"
+   },
+   {
+    "code": "LUCAS50K",
+    "text": "Giảm 50.000₫"
+   }
+  ],
+  "note": "Mỗi mẫu ghi mã áp dụng, nhập khi thanh toán",
+  "site": "lucas.vn",
+  "cta": "Mua ngay tại lucas.vn"
+ },
+ "sfxKit": {
+  "slam": {
+   "file": "mk_3057",
+   "peak": 0.1,
+   "vol": 0.419
+  },
+  "rain": {
+   "file": "mk_3158",
+   "peak": 0.17,
+   "vol": 0.579
+  },
+  "riser": {
+   "file": "mk_1144",
+   "peak": 6.4,
+   "vol": 0.449
+  },
+  "shock": {
+   "file": "mk_774",
+   "peak": 0.05,
+   "vol": 0.546
+  },
+  "land": {
+   "file": "mk_2303",
+   "peak": 0.12,
+   "vol": 0.47
+  },
+  "crack": {
+   "file": "mk_759",
+   "peak": 0.0,
+   "vol": 0.233
+  },
+  "swell": {
+   "file": "mk_786",
+   "peak": 3.85,
+   "vol": 0.454
+  },
+  "logo": {
+   "file": "mk_2782",
+   "peak": 0.0,
+   "vol": 0.341
+  }
+ }
+}

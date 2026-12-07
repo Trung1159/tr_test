@@ -1,0 +1,41 @@
+{
+ "style": "contour",
+ "dir": "promo/wiwu_balm",
+ "source": "https://lucas.vn/san-pham/sap-thom-o-to-wiwu-premium-car-flow-balm",
+ "shop": "LUCAS", "brand": "WiWU", "model": "Premium Car Flow Balm",
+ "logo": "promo/lucas_mark.png", "logoBox": {"top": 215, "height": 110},
+ "price": 450000,
+ "site": "lucas.vn",
+ "music": {"file": "music_471.m4a", "bpm": 124, "vol": 0.54},
+ "musicSrc": {"mixkit": 471, "title": "Rising Forest", "trimStart": 44.5245},
+ "seconds": 27.097,
+ "beats": {"hook": 8, "hero": 6, "scents": 9, "rotate": 6, "days": 5, "gentle": 5, "place": 5, "price": 7, "outro": 5},
+ "dropBeat": 4,
+ "cuts": {
+  "green": {"file": "green.png", "aspect": 0.7075, "tone": "moss"},
+  "brown": {"file": "brown.png", "aspect": 0.7061, "tone": "coco"},
+  "black": {"file": "black.png", "aspect": 0.7081, "tone": "onyx"}
+ },
+ "hook": {"q": "Xe bám mùi?", "smells": ["mùi điều hòa", "mùi thức ăn", "mùi ẩm mốc", "mùi thuốc lá"], "answer": "Khử mùi nhanh\nchỉ cần mở nắp", "sub": "Không cần pin hay nguồn điện", "cut": "green"},
+ "hero": {"kicker": "WiWU", "title": "Premium\nCar Flow Balm", "chips": ["180g", "Không chứa cồn", "Chai thủy tinh"], "cut": "green"},
+ "scents": {"title": "3 mùi hương", "items": [
+  {"cut": "green", "name": "Lãng mạn ban đầu", "label": "Xanh rêu"},
+  {"cut": "brown", "name": "Tầng lớp Coco", "label": "Nâu"},
+  {"cut": "black", "name": "Hoang dã tâm hồn", "label": "Đen"}
+ ]},
+ "rotate": {"title": "Xoay nắp\nchỉnh độ thơm", "more": "Ngược kim đồng hồ · thơm đậm hơn", "less": "Xuôi kim đồng hồ · thơm nhẹ hơn", "cut": "brown"},
+ "days": {"big": "30–60", "unit": "ngày tỏa hương", "note": "Tùy môi trường sử dụng", "cut": "black"},
+ "gentle": {"title": "Dịu nhẹ,\nkhông gây say xe", "sub": "Hương liệu nhập khẩu từ Pháp", "cut": "green"},
+ "place": {"title": "Nhỏ gọn,\nhợp mọi dòng xe", "sub": "Đặt taplo, hộc xe như món trang trí", "photo": "car.jpg", "cut": "green",
+  "match": {"h": 510, "cy": 963, "card": [130, 600, 820]}},
+ "offer": {"label": "GIÁ TẠI LUCAS", "perks": ["Bảo hành 6 tháng", "Đổi trả 7 ngày"], "gift": "Khách mới giảm 30K", "giftNote": "cho đơn đầu tiên · nhắn shop để nhận", "cut": "brown"},
+ "outro": {"title": "Thơm mát\nmọi hành trình", "cut": "green", "flanks": ["brown", "black"]},
+ "sfxKit": {
+  "clear":   {"file": "mk_1471", "peak": 0.42, "vol": 0.53},
+  "sweep":   {"file": "mk_1461", "peak": 0.15, "vol": 0.46},
+  "pop":     {"file": "mk_2364", "peak": 0.02, "vol": 0.27},
+  "twist":   {"file": "mk_2858", "peak": 0.22, "vol": 0.34},
+  "ding":    {"file": "mk_2344", "peak": 0.12, "vol": 0.50},
+  "sparkle": {"file": "mk_871",  "peak": 0.27, "vol": 0.45}
+ }
+}

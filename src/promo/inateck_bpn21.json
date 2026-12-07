@@ -1,0 +1,28 @@
+{
+  "style": "editorial",
+  "dir": "promo/inateck_bpn21",
+  "source": "https://lucas.vn/san-pham/balo-inateck-school-travel-bpn21-15-inch",
+  "brand": "INATECK",
+  "model": "BPN21",
+  "kicker": "Balo laptop 15 inch",
+  "colors": [
+    { "name": "Brown", "hex": "#a8653a", "accent": "#d99a64", "glow": "217,154,100", "cut": "brown_cut.png", "aspect": 0.7826 },
+    { "name": "Blue", "hex": "#b8c3cf", "accent": "#a9c8ec", "glow": "169,200,236", "cut": "blue_cut.png", "aspect": 0.7846 }
+  ],
+  "features": [
+    { "kind": "photo", "color": 0, "img": "laptop.png", "focusX": 0.39, "title": "Ngăn chống sốc laptop 15 inch", "sub": "Lót đệm dày, giảm lực khi va chạm" },
+    { "kind": "points", "color": 1, "title": "Nhiều ngăn chứa tiện lợi", "sub": "iPhone · cáp sạc · ví · tai nghe",
+      "points": [[0.52, 0.2, "Ngăn chính lớn"], [0.52, 0.66, "Ngăn trước"], [0.95, 0.6, "Túi hông"]] },
+    { "kind": "photo", "color": 0, "img": "water.png", "focusX": 0.62, "title": "Mặt vải kháng nước bắn", "sub": "Bảo vệ sách vở và thiết bị bên trong" },
+    { "kind": "lens", "color": 1, "title": "Khóa kéo mượt mà", "sub": "Vải dệt dày, chống sờn rách", "lens": [0.53, 0.4, 2.6] },
+    { "kind": "photo", "color": 0, "img": "walking.png", "focusX": 1.0, "title": "Quai đeo công thái học", "sub": "Đệm lưng dạng lưới, thoáng khí" }
+  ],
+  "uses": ["Đi học", "Đi làm", "Du lịch"],
+  "price": 2100000,
+  "voucher": { "code": "LUCAS79K", "off": 79000, "note": "Nhập mã khi thanh toán" },
+  "perks": ["Chính hãng 100%", "Giao toàn quốc", "Freeship từ 500K tại TP.HCM"],
+  "shop": "LUCAS",
+  "site": "lucas.vn",
+  "logo": "promo/lucas_mark.png",
+  "music": {"file": "music_130.mp3", "bpm": 122.5, "vol": 0.5}
+}

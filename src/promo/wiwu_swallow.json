@@ -1,0 +1,160 @@
+{
+  "style": "kinetic",
+  "dir": "promo/wiwu_swallow",
+  "source": "https://lucas.vn/san-pham/balo-wiwu-swallow-backpack",
+  "brand": "WiWU",
+  "model": "Swallow",
+  "kicker": "Balo laptop 14 inch",
+  "cuts": {
+    "c1": {
+      "file": "c1.png",
+      "aspect": 0.6779
+    },
+    "c2": {
+      "file": "c2.png",
+      "aspect": 1.1029
+    },
+    "c3": {
+      "file": "c3.png",
+      "aspect": 0.7428,
+      "logo": [
+        0.835,
+        0.88
+      ]
+    },
+    "c4": {
+      "file": "c4.png",
+      "aspect": 0.8665
+    }
+  },
+  "hook": {
+    "top": "1 chiếc balo",
+    "box": "6 ĐIỂM ĂN TIỀN",
+    "bottom": "Mã giảm giá ở cuối video"
+  },
+  "features": [
+    {
+      "stage": "video",
+      "bg": "bg_101475.mp4",
+      "grade": "after_rain",
+      "from": 1,
+      "wash": "rgba(0,20,40,.18)",
+      "dark": true,
+      "giant": [
+        "CHỐNG",
+        "NƯỚC"
+      ],
+      "size": 230,
+      "cut": "c3",
+      "fx": "stretch_in",
+      "extra": "rain",
+      "title": "Nylon chống thấm nước",
+      "sub": "Yên tâm khi gặp mưa nhẹ"
+    },
+    {
+      "stage": "video",
+      "bg": "bg_101542.mp4",
+      "grade": "clean_feed",
+      "from": 0.5,
+      "wash": "rgba(243,241,234,.45)",
+      "giant": [
+        "CHỐNG",
+        "SỐC"
+      ],
+      "size": 230,
+      "cut": "c1",
+      "fx": "skew_in",
+      "extra": "rings",
+      "title": "Ngăn laptop chống sốc",
+      "sub": "Ngăn độc lập cho laptop 14 inch"
+    },
+    {
+      "stage": "paper",
+      "giant": [
+        "LÓT",
+        "NHUNG"
+      ],
+      "size": 230,
+      "cut": "c2",
+      "fx": "squash_bounce",
+      "title": "Lót nhung mềm bên trong",
+      "sub": "Êm cho laptop và phụ kiện"
+    },
+    {
+      "stage": "lime",
+      "giant": [
+        "YKK"
+      ],
+      "size": 330,
+      "cut": "c3",
+      "fx": "bounce_line",
+      "extra": "zip",
+      "title": "Khóa kéo YKK",
+      "sub": "Đóng mở trơn tru, bền bỉ"
+    },
+    {
+      "stage": "video",
+      "bg": "bg_101385.mp4",
+      "grade": "sky_pop",
+      "from": 2,
+      "wash": "rgba(0,10,30,.22)",
+      "dark": true,
+      "giant": [
+        "MỖI",
+        "NGÀY"
+      ],
+      "size": 230,
+      "cut": "c4",
+      "fx": "zoom_out_blur",
+      "title": "Thiết kế công thái học",
+      "sub": "Thoải mái khi mang hằng ngày"
+    },
+    {
+      "stage": "ink",
+      "giant": [
+        "TỐI",
+        "GIẢN"
+      ],
+      "size": 230,
+      "cut": "c1",
+      "fx": "pop_stroke",
+      "extra": "waves",
+      "title": "Tối giản, hiện đại",
+      "sub": "Thiết kế nhiều lớp, họa tiết lượn sóng"
+    }
+  ],
+  "life": [
+    {
+      "img": "life5.png",
+      "label": "Đi làm"
+    },
+    {
+      "img": "life6.png",
+      "label": "Đi học"
+    },
+    {
+      "img": "life7.png",
+      "label": "Du lịch"
+    }
+  ],
+  "price": 1300000,
+  "voucher": {
+    "code": "LUCAS79K",
+    "off": 79000,
+    "note": "Nhập mã khi thanh toán"
+  },
+  "perks": [
+    "Chính hãng 100%",
+    "Giao toàn quốc",
+    "Đổi trả 30 ngày"
+  ],
+  "shop": "LUCAS",
+  "site": "lucas.vn",
+  "logo": "promo/lucas_mark.png",
+  "seconds": 20,
+  "music": {
+    "file": "music.mp3",
+    "bpm": 120,
+    "vol": 0.7
+  }
+}

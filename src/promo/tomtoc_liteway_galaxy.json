@@ -1,0 +1,54 @@
+{
+ "style": "galaxy",
+ "dir": "promo/tomtoc_liteway",
+ "source": "https://lucas.vn/san-pham/balo-du-lich-tomtoc-liteway-travel-backpack-t66-40l",
+ "shop": "LUCAS", "brand": "tomtoc", "model": "LITEWAY T66 40L",
+ "logo": "promo/lucas_mark.png", "logoBox": {"top": 215, "height": 110},
+ "price": 2190000,
+ "voucher": {"code": "LUCAS79K", "off": 79000, "note": "Nhập mã khi thanh toán"},
+ "perks": ["Chính hãng 100%", "Giao toàn quốc", "Đổi trả 30 ngày"],
+ "site": "lucas.vn",
+ "music": {"file": "music_334.m4a", "bpm": 130, "vol": 0.39},
+ "musicSrc": {"mixkit": 334, "title": "Night Terrors", "trimStart": 58.155},
+ "seconds": 25.846,
+ "beats": {"drop": 3},
+ "colors": [
+  {"label": "Đen", "hex": "#1f2023", "accent": "#c9ced6", "cuts": {"34": {"src": "promo/tomtoc_liteway/black_34.png", "aspect": 0.827}}},
+  {"label": "Xám", "hex": "#8e9aab", "accent": "#bfe6ff", "cuts": {"34": {"src": "promo/tomtoc_liteway/grey_34.png", "aspect": 0.8499}, "open": {"src": "promo/tomtoc_liteway/grey_open.png", "aspect": 1.2945}}},
+  {"label": "Xanh Lá", "hex": "#4a5a2c", "accent": "#9fd18a", "cuts": {"34": {"src": "promo/tomtoc_liteway/green_34.png", "aspect": 0.8342}}}
+ ],
+ "scenes": [
+  {"id": "hook", "kind": "hook", "beats": 6, "tr": "gx_lens", "show": [{"color": "Xám", "view": "34"}], "big": "ĐI 5 NGÀY", "line": "Không cần vali?", "timing": {"big": 0.5, "line": 3.5}},
+  {"id": "hero", "kind": "hero", "beats": 4, "tr": "gx_glide", "show": [{"color": "Xanh Lá", "view": "34"}], "kicker": "tomtoc", "title": "LITEWAY T66 40L"},
+  {"id": "colors", "kind": "colors", "beats": 6, "tr": "gx_punch", "show": [{"color": "Đen", "view": "34", "at": 0}, {"color": "Xám", "view": "34", "at": 2}, {"color": "Xanh Lá", "view": "34", "at": 4}], "title": "3 màu", "sub": "team màu nào?"},
+  {"id": "f40", "kind": "feature", "beats": 4, "tr": "gx_glide", "photos": [{"src": "promo/tomtoc_liteway/photo_flatlay.jpg", "aspect": 1.5, "scale": 1.17}], "title": "40L · đủ đồ 3–5 ngày", "sub": "Thay được vali cho chuyến đi dài ngày"},
+  {"id": "open", "kind": "feature", "beats": 4, "tr": "gx_punch", "show": [{"color": "Xám", "view": "open"}], "protractor": true, "title": "Mở 180° như vali", "sub": "Xếp đồ gọn, lấy đồ nhanh"},
+  {"id": "laptop", "kind": "feature", "beats": 4, "tr": "gx_lens", "show": [{"color": "Đen", "view": "34"}], "scanRing": true, "title": "Ngăn laptop 16–17.3\"", "sub": "Qua soi chiếu không cần lấy máy ra"},
+  {"id": "dims", "kind": "feature", "beats": 4, "tr": "gx_punch", "show": [{"color": "Xanh Lá", "view": "34"}], "dims": ["52 cm", "33 cm", "23 cm"], "title": "Chuẩn xách tay", "sub": "Mang lên máy bay, không cần ký gửi"},
+  {"id": "rip", "kind": "feature", "beats": 4, "tr": "gx_glide", "show": [{"color": "Xám", "view": "34"}], "title": "Ripstop chống nước", "sub": "Chống rách, chống mài mòn · khóa YKK"},
+  {"id": "weight", "kind": "feature", "beats": 4, "tr": "gx_punch", "show": [{"color": "Đen", "view": "34"}], "weight": {"value": 1070, "unit": "g"}, "title": "Nhẹ cho 40L", "sub": "Chỉ khoảng 1070 g"},
+  {"id": "life", "kind": "life", "beats": 4, "tr": "gx_lens", "photos": [{"src": "promo/tomtoc_liteway/photo_couple.jpg", "aspect": 0.7778, "label": "Du lịch ngắn ngày", "focusY": 0.4, "at": 0}, {"src": "promo/tomtoc_liteway/photo_cabin.jpg", "aspect": 1.7822, "label": "Bay xách tay", "focusX": 0.3, "at": 2}]},
+  {"id": "price", "kind": "price", "beats": 8, "tr": "gx_punch", "show": [{"color": "Đen", "view": "34", "at": 0}, {"color": "Xám", "view": "34", "at": 2}, {"color": "Xanh Lá", "view": "34", "at": 4}], "priceBeats": {"old": 0.25, "code": 1.5, "glint": 2, "strike": 3, "final": 4}},
+  {"id": "cta", "kind": "cta", "beats": 4, "tr": "cut", "show": [{"color": "Xanh Lá", "view": "34", "at": 0}, {"color": "Đen", "view": "34", "at": 1}, {"color": "Xám", "view": "34", "at": 2}], "title": "tomtoc LITEWAY T66 40L"}
+ ],
+ "sfxKit": {
+  "hit":     {"file": "mk_2295", "peak": 0.24, "vol": 0.53},
+  "riser":   {"file": "mk_2734", "peak": 7.67, "vol": 0.89},
+  "whoosh":  {"file": "mk_2626", "peak": 0.49, "vol": 0.67},
+  "impact":  {"file": "mk_2917", "peak": 7.33, "vol": 0.53},
+  "shimmer": {"file": "mk_3108", "peak": 0.21, "vol": 1.0},
+  "tick":    {"file": "mk_3124", "peak": 0.01, "vol": 0.48},
+  "swell":   {"file": "mk_2664", "peak": 9.73, "vol": 0.26},
+  "logo":    {"file": "mk_2602", "peak": 0.34, "vol": 0.52}
+ },
+ "variant": {
+  "seed": "tomtoc_liteway_galaxy",
+  "palette": {"void": "#020309", "deep": "#0a1a4d", "mid": "#c9ced6", "light": "#bfe6ff", "accent": "#fff1d6"},
+  "world": "singularity", "camera": "dolly_zoom", "signature": "gx_lens", "reveal": "disk_ignite", "hud": "dimension_lines",
+  "layout": "split", "text": "type",
+  "type": {"display": "fraunces", "text": "ibm_plex_sans", "mono": "ibm_plex_mono", "displayWeight": 400, "metal": "linear-gradient(180deg,#ffffff 0%,#c9ced6 45%,#2a3550 55%,#bfe6ff 100%)"},
+  "stars": {"count": 16000, "bokeh": 0.5}, "bloom": 1.0, "bloomRadius": 0.5, "nebula": 0.6, "lobe2": 0.35, "cool": "#1c3a9a", "diskCool": "#6fa8ff", "haloLuma": 0.6,
+  "pane": {"exposure": 0.85, "rim": "#bfe6ff"}, "aperture": true,
+  "band": [0.2, 0.9, -0.38], "quality": 1, "sfxScale": 1
+ }
+}

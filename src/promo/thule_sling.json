@@ -1,0 +1,55 @@
+{
+ "style": "bento",
+ "dir": "promo/thule_sling",
+ "source": "https://lucas.vn/san-pham/tui-deo-cheo-thule-enroute-sling-bag",
+ "shop": "LUCAS", "brand": "THULE", "model": "EnRoute Sling Bag", "size": "2L",
+ "logo": "promo/lucas_mark.png", "logoBox": {"top": 215, "height": 110},
+ "price": 1360000,
+ "voucher": {"code": "LUCAS79K", "off": 79000, "note": "Nhập mã khi thanh toán"},
+ "perks": ["Chính hãng 100%", "Đổi trả 7 ngày", "Freeship từ 500K tại TP.HCM"],
+ "site": "lucas.vn",
+ "music": {"file": "music_371.m4a", "bpm": 130, "vol": 0.90},
+ "musicSrc": {"mixkit": 371, "title": "Cat Walk", "trimStart": 9.916},
+ "seconds": 24.923,
+ "beats": {"hook": 8, "hero": 6, "colors": 4, "feature": 4, "life": 6, "price": 8, "cta": 6},
+ "cuts": {
+  "yf": {"file": "yellow_front.png", "aspect": 1.7755, "tone": "yellow"},
+  "bf": {"file": "blue_front.png", "aspect": 1.8432, "tone": "blue"},
+  "bo": {"file": "blue_open.png", "aspect": 0.932, "tone": "blue"},
+  "y34": {"file": "yellow_34.png", "aspect": 1.4367, "tone": "yellow", "shift": -0.13}
+ },
+ "colors": [
+  {"label": "Yellow", "hex": "#e2b55c", "cut": "yf"},
+  {"label": "Soft Blue", "hex": "#aac4cf", "cut": "bf"}
+ ],
+ "hook": {
+  "top": "Túi 2L", "big": "đựng được gì?", "line": "Vừa đủ mọi thứ cần mang mỗi ngày", "cut": "yf",
+  "items": [
+   {"icon": "phone", "label": "Điện thoại"}, {"icon": "wallet", "label": "Ví tiền"}, {"icon": "key", "label": "Chìa khóa"},
+   {"icon": "earbuds", "label": "Tai nghe"}, {"icon": "card", "label": "Thẻ xe"}, {"icon": "passport", "label": "Hộ chiếu"}
+  ]
+ },
+ "hero": {"cut": "bf", "chips": [{"big": "2L", "small": "dung tích"}, {"big": "150 g", "small": "trọng lượng"}, {"big": "400D", "small": "nylon"}]},
+ "features": [
+  {"kind": "weight", "cut": "y34", "title": "Nhỏ gọn, nhẹ tênh", "sub": "Dung tích 2L cho đồ dùng thiết yếu", "big": 150, "unit": "g", "dimsLabel": "Kích thước", "dims": "12,5 × 9,5\n× 18 cm"},
+  {"kind": "open", "cut": "bo", "title": "2 ngăn khóa kéo", "sub": "Phân loại đồ, lấy nhanh",
+   "callouts": [
+    {"label": "Túi lưới bên trong", "at": [0.70, 0.50], "box": [140, 560]},
+    {"label": "Khóa kéo YKK", "at": [0.90, 0.42], "box": [560, 560]},
+    {"label": "Móc chìa khóa", "at": [0.53, 0.90], "box": [140, 1262]}
+   ]},
+  {"kind": "magnet", "cut": "bf", "title": "Nắp gập nam châm", "sub": "Che kín 2 ngăn khóa kéo bên dưới", "flapY": 0.62},
+  {"kind": "fabric", "cut": "yf", "title": "Nylon 400D chuẩn bluesign®", "sub": "Kháng nước PFC-Free, nhẹ và bền", "chips": ["bluesign®", "PFC-Free", "Khóa YKK"]}
+ ],
+ "life": {"title": "Đeo chéo hay đeo hông", "sub": "Mặt lưng lưới thoáng khí",
+  "modes": [{"cut": "y34", "label": "Đeo chéo", "icon": "cross"}, {"cut": "bf", "label": "Đeo hông", "icon": "waist"}]},
+ "sfxKit": {
+  "pop":   {"file": "mk_3005", "peak": 0.02, "vol": 0.21},
+  "sweep": {"file": "mk_166",  "peak": 0.33, "vol": 0.47},
+  "drop":  {"file": "mk_2299", "peak": 0.08, "vol": 0.32},
+  "snap":  {"file": "mk_2857", "peak": 0.09, "vol": 0.51},
+  "click": {"file": "mk_1109", "peak": 0.06, "vol": 0.37},
+  "ding":  {"file": "mk_2870", "peak": 0.02, "vol": 0.17},
+  "logo":  {"file": "mk_2574", "peak": 0.13, "vol": 0.33}
+ }
+}

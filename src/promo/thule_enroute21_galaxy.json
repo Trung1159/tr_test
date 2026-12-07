@@ -1,0 +1,52 @@
+{
+ "style": "galaxy",
+ "dir": "promo/thule_enroute21",
+ "source": "https://lucas.vn/san-pham/balo-thule-enroute-backpack-21l",
+ "shop": "LUCAS", "brand": "THULE", "model": "EnRoute 21L",
+ "logo": "promo/lucas_mark.png", "logoBox": {"top": 215, "height": 110},
+ "price": 2999000,
+ "voucher": {"code": "LUCAS79K", "off": 79000, "note": "Nhập mã khi thanh toán"},
+ "perks": ["Chính hãng 100%", "Giao toàn quốc", "Freeship từ 500K tại TP.HCM"],
+ "site": "lucas.vn",
+ "music": {"file": "music_69.m4a", "bpm": 120, "vol": 0.69},
+ "musicSrc": {"mixkit": 69, "title": "Ramp It Up", "trimStart": 14.62},
+ "seconds": 25.5,
+ "beats": {"drop": 3},
+ "colors": [
+  {"label": "Pelican / Vetiver", "hex": "#ddd8cc", "accent": "#d9bf8c", "cuts": {
+   "34": {"src": "promo/thule_enroute21/bag_34.png", "aspect": 0.7277},
+   "front": {"src": "promo/thule_enroute21/bag_front.png", "aspect": 0.5631},
+   "model": {"src": "promo/thule_enroute21/bag_model.png", "aspect": 0.4563, "fadeBottom": 0.12}}}
+ ],
+ "scenes": [
+  {"id": "hook", "kind": "hook", "beats": 6, "tr": "gx_eclipse", "show": [{"color": "Pelican / Vetiver", "view": "34"}], "title": "Đi làm · Đi học · Đi xa", "timing": {"title": 0.5}},
+  {"id": "hero", "kind": "hero", "beats": 4, "tr": "gx_punch", "show": [{"color": "Pelican / Vetiver", "view": "34"}], "kicker": "THULE", "title": "EnRoute 21L", "tagline": "Balo laptop 16 inch · Nylon bluesign®"},
+  {"id": "f16", "kind": "feature", "beats": 4, "tr": "gx_glide", "show": [{"color": "Pelican / Vetiver", "view": "front"}], "hud": true, "big": "16\"", "title": "Ngăn laptop 16 inch dạng treo", "sub": "Máy không chạm đáy balo khi đặt xuống"},
+  {"id": "f400", "kind": "feature", "beats": 4, "tr": "gx_punch", "show": [{"color": "Pelican / Vetiver", "view": "34"}], "big": "400D", "title": "Nylon 400D chuẩn bluesign®", "sub": "Kháng nước · không chứa PFC"},
+  {"id": "f06", "kind": "feature", "beats": 4, "tr": "gx_eclipse", "show": [{"color": "Pelican / Vetiver", "view": "model"}], "big": "0,6kg", "title": "Nhẹ chỉ 0,6 kg", "sub": "Lưng Airflow thoáng, đeo cả ngày"},
+  {"id": "f21", "kind": "feature", "beats": 4, "tr": "gx_glide", "show": [{"color": "Pelican / Vetiver", "view": "34"}], "big": "21L", "title": "Dung tích 21L", "sub": "Đi làm · đi học · du lịch ngắn ngày"},
+  {"id": "chips", "kind": "feature", "beats": 6, "tr": "gx_punch", "show": [{"color": "Pelican / Vetiver", "view": "front"}], "hud": true, "title": "Tiện ích thông minh", "chips": ["Khóa kéo bảo mật", "Chi tiết phản quang", "Ngăn TPU chống nước", "Đai gài vali"]},
+  {"id": "life", "kind": "life", "beats": 4, "tr": "gx_eclipse", "photos": [{"src": "promo/thule_enroute21/lifestyle.png", "aspect": 1, "crop": 0.55, "focusX": 0.27, "label": "Gọn gàng cho mọi hành trình", "at": 0}]},
+  {"id": "price", "kind": "price", "beats": 8, "tr": "gx_glide", "show": [{"color": "Pelican / Vetiver", "view": "34"}], "priceBeats": {"old": 0.25, "code": 1.5, "glint": 2, "strike": 3, "final": 4}},
+  {"id": "cta", "kind": "cta", "beats": 7, "tr": "cut", "show": [{"color": "Pelican / Vetiver", "view": "front"}], "title": "THULE EnRoute 21L"}
+ ],
+ "sfxKit": {
+  "hit":     {"file": "mk_2913", "peak": 0.33, "vol": 0.68},
+  "riser":   {"file": "mk_794", "peak": 10.67, "vol": 0.33},
+  "whoosh":  {"file": "mk_2907", "peak": 1.20, "vol": 0.67},
+  "impact":  {"file": "mk_781", "peak": 0.18, "vol": 0.63},
+  "shimmer": {"file": "mk_3108", "peak": 0.21, "vol": 1.0},
+  "tick":    {"file": "mk_3124", "peak": 0.01, "vol": 0.48},
+  "swell":   {"file": "mk_2664", "peak": 9.73, "vol": 0.27},
+  "logo":    {"file": "mk_2672", "peak": 0.93, "vol": 0.87}
+ },
+ "variant": {
+  "seed": "thule_enroute21_galaxy",
+  "palette": {"void": "#050508", "deep": "#14161f", "mid": "#d9bf8c", "light": "#f5efe3", "accent": "#ffb35c"},
+  "world": "planet_rings", "camera": "crane", "signature": "gx_eclipse", "reveal": "diamond_ring", "hud": "orbit_ticks",
+  "layout": "crown", "text": "track",
+  "type": {"display": "libre_bodoni", "text": "montserrat", "mono": "xanh_mono", "displayWeight": 400, "numeralWeight": 700, "metal": "linear-gradient(180deg,#fff6e0 0%,#d9bf8c 45%,#7a6440 55%,#f5efe3 100%)"},
+  "stars": {"count": 16000, "bokeh": 0.3}, "bloom": 0.8, "nebula": 0.55, "lobe2": 0.4, "cool": "#1a1f38", "aperture": true,
+  "band": [0.2, 0.95, -0.2], "quality": 1, "sfxScale": 1
+ }
+}

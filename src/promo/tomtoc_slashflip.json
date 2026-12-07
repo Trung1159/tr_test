@@ -1,0 +1,57 @@
+{
+  "style": "field",
+  "dir": "promo/tomtoc_slashflip",
+  "source": "https://lucas.vn/san-pham/balo-tomtoc-slash-flip-rucksack-18l-a64e1",
+  "brand": "tomtoc",
+  "model": "SLASH FLIP",
+  "size": "18L",
+  "seconds": 26,
+  "cuts": {
+    "green_front": { "file": "green_front.png", "aspect": 0.7095 },
+    "green_34": { "file": "green_34.png", "aspect": 0.7792 },
+    "green_open": { "file": "green_open.png", "aspect": 0.6288 },
+    "green_top": { "file": "green_top.png", "aspect": 0.9944 },
+    "black_front": { "file": "black_front.png", "aspect": 0.7001 },
+    "black_34": { "file": "black_34.png", "aspect": 0.7956 }
+  },
+  "colors": [
+    { "name": "Green", "hex": "#4a6b3f", "price": 1699000, "cut": "green_front", "side": "green_34" },
+    { "name": "Đen Meteorite", "hex": "#1e1f21", "price": 1590000, "cut": "black_front", "side": "black_34", "dark": true }
+  ],
+  "hook": {
+    "top": "BALO 18L",
+    "line": "chứa được những gì?",
+    "open": "green_open",
+    "labels": [
+      { "x": 0.45, "y": 0.1, "label": "Laptop 16 inch · iPad", "side": "right", "ly": 0.29 },
+      { "x": 0.62, "y": 0.22, "label": "Tài liệu", "side": "left", "ly": 0.36 },
+      { "x": 0.42, "y": 0.37, "label": "Phụ kiện", "side": "right", "ly": 0.5 },
+      { "x": 0.05, "y": 0.62, "label": "Bình nước", "side": "left", "ly": 0.62 }
+    ]
+  },
+  "features": [
+    { "media": { "photo": "photo_green_room.png", "grade": "kodak_vision", "focusY": 0.35 }, "panel": "sand", "cut": "green_top",
+      "title": "Ngăn laptop chống sốc", "sub": "Ngăn tablet riêng · nhiều túi phụ", "len": 3, "tr": "slash" },
+    { "media": { "video": "bg_100925.mp4", "grade": "kodak_vision", "from": 1 }, "panel": "char", "card": "photo_rain.png", "extra": "rain",
+      "title": "Vải chống nước", "sub": "Khóa kéo YKK bền bỉ", "len": 4, "tr": "tear_wipe_right" },
+    { "media": { "photo": "photo_topo.png", "grade": "kodak_vision", "focusY": 0.5 }, "panel": "sand", "cut": "green_front", "extra": "slash",
+      "title": "Nắp gập flap-top", "sub": "Đường cắt “slash” độc đáo phía trước", "len": 4, "tr": "cut" },
+    { "media": { "video": "bg_51791.mp4", "grade": "kodak_vision", "from": 3 }, "panel": "char", "cut": "black_34",
+      "point": { "x": 0.1, "y": 0.72, "label": "Bình nước · ô", "side": "left", "ly": 0.63 },
+      "title": "Túi hai bên", "sub": "Đựng vừa bình nước và ô", "len": 3, "tr": "cut" },
+    { "media": { "photo": "photo_badge.png", "grade": "kodak_vision", "focusY": 0.5 }, "panel": "forest", "cut": "green_34", "extra": "weight", "weight": "~700g",
+      "title": "Nhẹ, đeo cả ngày", "sub": "Quai đệm dày · lưng thoáng khí", "len": 3, "tr": "slash" }
+  ],
+  "life": [
+    { "img": "photo_green_desk.png", "label": "Sinh viên" },
+    { "img": "photo_black_wear.png", "label": "Dân văn phòng" },
+    { "img": "photo_green_hand.png", "label": "Content creator" }
+  ],
+  "price": 1590000,
+  "voucher": { "code": "LUCAS79K", "off": 79000, "note": "Nhập mã khi thanh toán" },
+  "perks": ["Chính hãng 100%", "Giao toàn quốc", "Đổi trả 30 ngày"],
+  "shop": "LUCAS",
+  "site": "lucas.vn",
+  "logo": "promo/lucas_mark.png",
+  "music": { "file": "music.mp3", "bpm": 120, "vol": 0.9 }
+}

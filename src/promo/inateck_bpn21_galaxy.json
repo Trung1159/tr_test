@@ -1,0 +1,50 @@
+{
+ "style": "galaxy",
+ "dir": "promo/inateck_bpn21",
+ "source": "https://lucas.vn/san-pham/balo-inateck-school-travel-bpn21-15-inch",
+ "shop": "LUCAS", "brand": "INATECK", "model": "BPN21",
+ "logo": "promo/lucas_mark.png", "logoBox": {"top": 215, "height": 110},
+ "price": 2100000,
+ "voucher": {"code": "LUCAS79K", "off": 79000, "note": "Nhập mã khi thanh toán"},
+ "perks": ["Chính hãng 100%", "Giao toàn quốc", "Freeship từ 500K tại TP.HCM"],
+ "site": "lucas.vn",
+ "music": {"file": "music_190.m4a", "bpm": 120, "vol": 0.84},
+ "musicSrc": {"mixkit": 190, "title": "Electro Dreams", "trimStart": 14.51},
+ "seconds": 22.0,
+ "beats": {"drop": 3},
+ "colors": [
+  {"label": "Brown", "hex": "#a8653a", "accent": "#d99a64", "cuts": {"front": {"src": "promo/inateck_bpn21/brown_cut.png", "aspect": 0.7826}}},
+  {"label": "Blue", "hex": "#b8c3cf", "accent": "#a9c8ec", "cuts": {"front": {"src": "promo/inateck_bpn21/blue_cut.png", "aspect": 0.7847}}}
+ ],
+ "scenes": [
+  {"id": "hook", "kind": "hook", "beats": 6, "tr": "gx_portal", "show": [{"color": "Brown", "view": "front", "at": 0}, {"color": "Blue", "view": "front", "at": 4.5}], "swapSec": 0.35, "title": "Balo laptop 15 inch", "line": "Đi học · Đi làm · Du lịch", "timing": {"title": 0.5, "line": 3.5}},
+  {"id": "hero", "kind": "hero", "beats": 4, "tr": "gx_punch", "show": [{"color": "Blue", "view": "front"}], "kicker": "INATECK", "title": "BPN21"},
+  {"id": "laptop", "kind": "feature", "beats": 4, "tr": "gx_glide", "photos": [{"src": "promo/inateck_bpn21/laptop.png", "aspect": 1, "crop": 0.85, "focusX": 0.39}], "title": "Ngăn chống sốc laptop 15 inch", "sub": "Lót đệm dày, giảm lực khi va chạm"},
+  {"id": "pockets", "kind": "feature", "beats": 6, "tr": "gx_portal", "show": [{"color": "Blue", "view": "front"}], "hud": true, "title": "Nhiều ngăn chứa tiện lợi", "sub": "iPhone · cáp sạc · ví · tai nghe",
+   "callouts": [{"label": "Ngăn chính lớn", "at": [0.52, 0.2], "side": "right", "beat": 1}, {"label": "Ngăn trước", "at": [0.52, 0.66], "side": "left", "beat": 2}, {"label": "Túi hông", "at": [0.95, 0.6], "side": "right", "beat": 3}]},
+  {"id": "water", "kind": "feature", "beats": 4, "tr": "gx_punch", "photos": [{"src": "promo/inateck_bpn21/water.png", "aspect": 1, "crop": 0.85, "focusX": 0.62}], "title": "Mặt vải kháng nước bắn", "sub": "Bảo vệ sách vở và thiết bị bên trong"},
+  {"id": "zip", "kind": "feature", "beats": 4, "tr": "gx_glide", "show": [{"color": "Brown", "view": "front"}], "hud": true, "lens": [0.22, 0.74, 1.7], "title": "Khóa kéo mượt mà", "sub": "Vải dệt dày, chống sờn rách"},
+  {"id": "strap", "kind": "feature", "beats": 4, "tr": "gx_portal", "photos": [{"src": "promo/inateck_bpn21/walking.png", "aspect": 1, "crop": 0.85, "focusX": 1.0}], "title": "Quai đeo công thái học", "sub": "Đệm lưng dạng lưới, thoáng khí"},
+  {"id": "price", "kind": "price", "beats": 7, "tr": "gx_punch", "show": [{"color": "Blue", "view": "front", "at": 0}, {"color": "Brown", "view": "front", "at": 3.5}], "priceBeats": {"old": 0.25, "code": 1.25, "glint": 1.75, "strike": 2.75, "final": 3.5}},
+  {"id": "cta", "kind": "cta", "beats": 5, "tr": "cut", "show": [{"color": "Brown", "view": "front", "at": 0}, {"color": "Blue", "view": "front", "at": 1}, {"color": "Brown", "view": "front", "at": 2}, {"color": "Blue", "view": "front", "at": 3}], "swapSec": 0.25, "title": "INATECK BPN21"}
+ ],
+ "sfxKit": {
+  "hit":     {"file": "mk_2952", "peak": 0.43, "vol": 0.91},
+  "riser":   {"file": "mk_645", "peak": 6.5, "vol": 0.41},
+  "whoosh":  {"file": "mk_169", "peak": 0.79, "vol": 0.73},
+  "impact":  {"file": "mk_2917", "peak": 7.33, "vol": 0.53},
+  "shimmer": {"file": "mk_2589", "peak": 1.90, "vol": 0.29},
+  "tick":    {"file": "mk_900", "peak": 0.15, "vol": 0.92},
+  "swell":   {"file": "mk_2751", "peak": 3.65, "vol": 0.35},
+  "logo":    {"file": "mk_3184", "peak": 0.90, "vol": 0.98}
+ },
+ "variant": {
+  "seed": "inateck_bpn21_galaxy",
+  "palette": {"void": "#04080b", "deep": "#232a31", "mid": "#a3a9b0", "light": "#e8f1f5", "accent": "#39f0c0", "accent2": "#8a6bff"},
+  "world": "aurora_limb", "camera": "parallax_orbit", "signature": "gx_portal", "reveal": "scan", "hud": "wire_globe",
+  "layout": "rail", "text": "wipe",
+  "type": {"display": "encode_sans_expanded", "text": "lexend", "mono": "roboto_mono", "displayWeight": 400, "metal": "linear-gradient(180deg,#f3f6f8 0%,#a3a9b0 45%,#3b4148 55%,#e8f1f5 100%)"},
+  "stars": {"count": 16000, "bokeh": 0.2}, "bloom": 0.7, "nebula": 0.33, "cool": "#8a6bff", "pane": {"exposure": 1, "rim": "#39f0c0", "yaw": 7}, "aperture": false,
+  "band": [-0.3, 0.9, 0.3], "quality": 1, "sfxScale": 1
+ }
+}
