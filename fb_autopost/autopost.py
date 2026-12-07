@@ -32,6 +32,7 @@ from googleapiclient.http import MediaIoBaseDownload
 from PIL import Image, ImageOps
 from pillow_heif import register_heif_opener
 
+import enhance
 import reel
 
 # Ảnh chụp từ iPhone thường là HEIC: cho Pillow đọc được và nhận diện đúng đuôi file.
@@ -389,14 +390,19 @@ FB_IMAGE_MIMES = ("image/jpeg", "image/png")
 FB_IMAGE_MAX_SIDE = 2048
 
 
-def to_postable(name: str, data: bytes, mime: str) -> tuple[str, bytes, str]:
-    """Đổi ảnh sang JPEG (xoay đúng chiều, tối đa 2048px) nếu Facebook không nhận định dạng gốc."""
-    if mime in FB_IMAGE_MIMES:
+def to_postable(name: str, data: bytes, mime: str, retouch: bool = False) -> tuple[str, bytes, str]:
+    """Chuẩn bị ảnh để đăng: xoay đúng chiều, tối đa 2048px, chỉnh nhẹ nếu retouch=True.
+
+    Ảnh không phải JPEG/PNG (HEIC, WebP...) luôn được đổi sang JPEG vì Facebook không nhận.
+    """
+    if mime in FB_IMAGE_MIMES and not retouch:
         return name, data, mime
     img = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
-    img.thumbnail((FB_IMAGE_MAX_SIDE, FB_IMAGE_MAX_SIDE))
+    img.thumbnail((FB_IMAGE_MAX_SIDE, FB_IMAGE_MAX_SIDE), Image.LANCZOS)
+    if retouch:
+        img = enhance.enhance(img)
     out = io.BytesIO()
-    img.save(out, format="JPEG", quality=90)
+    img.save(out, format="JPEG", quality=92)
     return f"{Path(name).stem}.jpg", out.getvalue(), "image/jpeg"
 
 
@@ -751,7 +757,8 @@ def run_demo(config: dict, demo_dir: Path) -> int:
     if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("ANTHROPIC_API_KEY")):
         raise SystemExit("Thiếu GEMINI_API_KEY hoặc ANTHROPIC_API_KEY.")
     files = sorted(p for p in demo_dir.iterdir() if p.is_file())
-    images = [to_postable(p.name, p.read_bytes(), mimetypes.guess_type(p.name)[0])[1] for p in files
+    retouch = config.get("retouch_photos", True)
+    images = [to_postable(p.name, p.read_bytes(), mimetypes.guess_type(p.name)[0], retouch)[1] for p in files
               if (mimetypes.guess_type(p.name)[0] or "").startswith(IMAGE_MIME_PREFIX)][:MAX_CANDIDATE_IMAGES]
     if not images:
         raise SystemExit(f"Không có ảnh trong {demo_dir}.")
@@ -811,7 +818,8 @@ def main() -> int:
     label = folder["name"] if product["category"] == folder["name"] else f"{product['category']} / {folder['name']}"
     print(f"Mẫu được chọn: {label} ({len(product['images'])} ảnh)")
 
-    images = [to_postable(f["name"], drive.download(f), f["mimeType"]) for f in product["images"]]
+    retouch = config.get("retouch_photos", True)
+    images = [to_postable(f["name"], drive.download(f), f["mimeType"], retouch) for f in product["images"]]
     notes = "\n".join(drive.download(f).decode("utf-8", errors="ignore").strip()
                       for f in product["notes"]).strip()
 
