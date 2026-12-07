@@ -714,6 +714,16 @@ def run_checks(config: dict) -> int:
 # Demo: chạy với 1 thư mục ảnh trên máy, không cần Drive, không đăng gì
 # ---------------------------------------------------------------------------
 
+def write_caption_md(path: Path, content: dict, header: str = "") -> None:
+    path.write_text(
+        header + "# Caption bài đăng ảnh\n\n" + content["post_caption"]
+        + "\n\n# Caption Reels\n\n" + content["reel_caption"]
+        + f"\n\n# Chữ trên video\n\n- Trên: {content['video_headline']}\n- Dưới: {content['video_cta']}\n"
+        + "\n# Caption chia sẻ vào nhóm\n\n" + content["group_caption"] + "\n",
+        encoding="utf-8",
+    )
+
+
 def run_demo(config: dict, demo_dir: Path) -> int:
     if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("ANTHROPIC_API_KEY")):
         raise SystemExit("Thiếu GEMINI_API_KEY hoặc ANTHROPIC_API_KEY.")
@@ -732,13 +742,7 @@ def run_demo(config: dict, demo_dir: Path) -> int:
     images = [images[i] for i in content["selected"]]
     out_dir = OUTPUT_DIR / "demo"
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "caption.md").write_text(
-        "# Caption bài đăng ảnh\n\n" + content["post_caption"]
-        + "\n\n# Caption Reels\n\n" + content["reel_caption"]
-        + f"\n\n# Chữ trên video\n\n- Trên: {content['video_headline']}\n- Dưới: {content['video_cta']}\n"
-        + "\n# Caption chia sẻ vào nhóm\n\n" + content["group_caption"] + "\n",
-        encoding="utf-8",
-    )
+    write_caption_md(out_dir / "caption.md", content)
     reel.build_reel(images, content["video_headline"], content["video_cta"], out_dir / "reel.mp4")
     print((out_dir / "caption.md").read_text(encoding="utf-8"))
     print(f"Đã lưu kết quả demo vào {out_dir}")
@@ -814,7 +818,17 @@ def main() -> int:
         print(f"Đã tạo video Reels: {video_path}")
 
     if args.dry_run:
-        print("Dry run: không đăng lên Facebook.")
+        # Lưu bản xem trước (ảnh AI chọn, caption, video) để duyệt trước khi bật đăng thật.
+        preview = OUTPUT_DIR / "preview"
+        preview.mkdir(parents=True, exist_ok=True)
+        for i, (name, data, _) in enumerate(images, 1):
+            (preview / f"{i:02d}_{name}").write_bytes(data)
+        write_caption_md(preview / "caption.md", content,
+                         f"Mẫu: {label}\n\nẢnh AI chọn (theo thứ tự đăng): "
+                         f"{', '.join(name for name, _, _ in images)}\n\n")
+        if video_path:
+            video_path.replace(preview / "reel.mp4")
+        print(f"Dry run: không đăng lên Facebook. Bản xem trước lưu ở {preview}")
         return 0
 
     post_id = post_to_facebook(content["post_caption"], images)
