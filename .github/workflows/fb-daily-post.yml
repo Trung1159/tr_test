@@ -71,9 +71,21 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: reel-video
-          path: fb_autopost/output/*.mp4
+          path: |
+            fb_autopost/output/*.mp4
+            fb_autopost/output/preview/
           if-no-files-found: ignore
           retention-days: 7
+
+      - name: Save preview to branch preview-output
+        if: ${{ inputs.dry_run && !inputs.check_only }}
+        run: |
+          cd fb_autopost/output/preview
+          git init -q -b preview-output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Bản xem trước (dry run)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" preview-output
 
       - name: Save posted state
         if: ${{ always() && !inputs.dry_run && !inputs.check_only }}
