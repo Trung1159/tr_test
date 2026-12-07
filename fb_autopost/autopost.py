@@ -76,6 +76,10 @@ selected_images - số thứ tự (N trong nhãn "Ảnh N") của các ảnh s�
 - Ảnh đầu tiên trong danh sách là ảnh bìa (hiển thị to nhất): chọn ảnh đẹp và thu hút nhất.
 - Viết caption dựa trên các ảnh đã chọn.
 
+Quy tắc chung cho mọi trường văn bản:
+- Viết tiếng Việt CÓ DẤU đầy đủ, chuẩn chính tả (kể cả chữ trên video). Tuyệt đối không viết không dấu.
+- Bài có thể được đăng vào bất kỳ ngày nào: không nhắc thời điểm cụ thể như "cuối tuần", "hôm nay", "sáng nay", "tối nay".
+
 post_caption - caption bài đăng ảnh:
 - Mở đầu bằng 1 câu "hook" thật cuốn hút trong dòng đầu tiên (người đọc chỉ thấy 1-2 dòng trước khi bấm "Xem thêm").
 - Mô tả sản phẩm sinh động dựa trên những gì THỰC SỰ thấy trong ảnh: màu sắc, chất liệu, kiểu dáng, chi tiết nổi bật. Không bịa thông số không có trong ảnh hoặc thông tin shop cung cấp.
@@ -435,7 +439,26 @@ def write_content(product_name: str, images: list[bytes], notes: str, shop_info:
     if not result.get("post_caption"):
         raise RuntimeError("AI trả về caption rỗng.")
     result["selected"] = select_images(data.get("selected_images"), len(images))
+    # Chữ trên video mà thiếu dấu thì thay bằng chữ mặc định có dấu.
+    if lacks_diacritics(result.get("video_headline", "")):
+        result["video_headline"] = default_headline(product_name)
+    if lacks_diacritics(result.get("video_cta", "")):
+        result["video_cta"] = "Inbox đặt hàng ngay"
     return result
+
+
+def lacks_diacritics(text: str) -> bool:
+    """Câu tiếng Việt từ 3 từ trở lên mà không có ký tự nào ngoài ASCII thì gần như chắc là viết không dấu."""
+    return len(text.split()) >= 3 and not re.search(r"[^\x00-\x7f]", text)
+
+
+def default_headline(product_name: str) -> str:
+    """Tên mẫu (do shop đặt, có dấu) kèm giá, tối đa 8 từ."""
+    name = product_name.split("/")[-1].strip()
+    price = PRICE_RE.search(name)
+    title = re.sub(r"[\s\-–]+$", "", PRICE_RE.sub("", name)).strip()
+    words = title.split()[:8 - (1 if price else 0)]
+    return " ".join(words + ([price.group(0).strip()] if price else []))
 
 
 def select_images(chosen, count: int) -> list[int]:
