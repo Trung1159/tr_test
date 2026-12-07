@@ -104,6 +104,7 @@ Caption nhóm của các ngày trước nằm ở `group_caption` trong `posted.
 
 - Đổi giờ đăng: sửa dòng `cron` trong `.github/workflows/fb-daily-post.yml` (giờ UTC, VN = UTC+7). Ví dụ 20:00 tối VN là `"0 13 * * *"`.
 - Muốn đăng lại một mẫu: xoá mục của nó trong `posted.json`.
+- Khung giờ đăng: lượt chạy theo lịch chỉ đăng từ 8h tới trước 15h (giờ VN), đổi bằng `"post_window": [8, 15]` trong `config.json`. GitHub đôi khi chạy lịch trễ nhiều giờ; lượt trễ ra ngoài khung sẽ tự bỏ qua. Bấm chạy tay thì không bị giới hạn.
 - Tạm dừng đăng bài: đặt `"paused": true` trong `config.json` (chạy thử dry_run vẫn được); đặt lại `false` để đăng tiếp.
 - Chỉnh ảnh tự động: tool tự cân bằng trắng theo nền, làm sáng nhẹ, tăng nét trước khi đăng (ảnh gốc trên Drive giữ nguyên). Muốn đăng ảnh gốc thì đặt `"retouch_photos": false`. Ảnh HEIC từ iPhone được tự đổi sang JPEG.
 - **Đánh dấu mẫu đã đăng:** sau khi đăng, tool thêm "(DONE)" vào tên thư mục mẫu trên Drive (cần cài Apps Script
