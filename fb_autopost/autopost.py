@@ -29,9 +29,15 @@ import requests
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaIoBaseDownload
-from PIL import Image
+from PIL import Image, ImageOps
+from pillow_heif import register_heif_opener
 
 import reel
+
+# Ảnh chụp từ iPhone thường là HEIC: cho Pillow đọc được và nhận diện đúng đuôi file.
+register_heif_opener()
+mimetypes.add_type("image/heic", ".heic")
+mimetypes.add_type("image/heif", ".heif")
 
 DRIVE_SCOPES = ["https://www.googleapis.com/auth/drive.readonly"]
 IMAGE_MIME_PREFIX = "image/"
@@ -374,10 +380,25 @@ def pick_next_product(drive, root_folder_id: str, state: dict) -> dict | None:
 # Claude: viết caption
 # ---------------------------------------------------------------------------
 
+# Facebook chỉ nhận chắc chắn JPEG/PNG; ảnh định dạng khác (HEIC, WebP...) được đổi sang JPEG.
+FB_IMAGE_MIMES = ("image/jpeg", "image/png")
+FB_IMAGE_MAX_SIDE = 2048
+
+
+def to_postable(name: str, data: bytes, mime: str) -> tuple[str, bytes, str]:
+    """Đổi ảnh sang JPEG (xoay đúng chiều, tối đa 2048px) nếu Facebook không nhận định dạng gốc."""
+    if mime in FB_IMAGE_MIMES:
+        return name, data, mime
+    img = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
+    img.thumbnail((FB_IMAGE_MAX_SIDE, FB_IMAGE_MAX_SIDE))
+    out = io.BytesIO()
+    img.save(out, format="JPEG", quality=90)
+    return f"{Path(name).stem}.jpg", out.getvalue(), "image/jpeg"
+
+
 def shrink_image(data: bytes) -> str:
     """Thu nhỏ ảnh thành JPEG và trả về chuỗi base64 để gửi cho AI."""
-    img = Image.open(io.BytesIO(data))
-    img = img.convert("RGB")
+    img = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
     img.thumbnail((AI_IMAGE_MAX_SIDE, AI_IMAGE_MAX_SIDE))
     out = io.BytesIO()
     img.save(out, format="JPEG", quality=85)
@@ -697,7 +718,7 @@ def run_demo(config: dict, demo_dir: Path) -> int:
     if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("ANTHROPIC_API_KEY")):
         raise SystemExit("Thiếu GEMINI_API_KEY hoặc ANTHROPIC_API_KEY.")
     files = sorted(p for p in demo_dir.iterdir() if p.is_file())
-    images = [p.read_bytes() for p in files
+    images = [to_postable(p.name, p.read_bytes(), mimetypes.guess_type(p.name)[0])[1] for p in files
               if (mimetypes.guess_type(p.name)[0] or "").startswith(IMAGE_MIME_PREFIX)][:MAX_CANDIDATE_IMAGES]
     if not images:
         raise SystemExit(f"Không có ảnh trong {demo_dir}.")
@@ -763,7 +784,7 @@ def main() -> int:
     label = folder["name"] if product["category"] == folder["name"] else f"{product['category']} / {folder['name']}"
     print(f"Mẫu được chọn: {label} ({len(product['images'])} ảnh)")
 
-    images = [(f["name"], drive.download(f), f["mimeType"]) for f in product["images"]]
+    images = [to_postable(f["name"], drive.download(f), f["mimeType"]) for f in product["images"]]
     notes = "\n".join(drive.download(f).decode("utf-8", errors="ignore").strip()
                       for f in product["notes"]).strip()
 
