@@ -4,6 +4,8 @@ on:
   schedule:
     # 02:00 UTC = 9:00 sáng giờ Việt Nam, mỗi ngày
     - cron: "0 2 * * *"
+    # 05:00 UTC = 12:00 trưa: lượt dự phòng, tự bỏ qua nếu buổi sáng đã đăng
+    - cron: "0 5 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -47,6 +49,7 @@ jobs:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          SCHEDULED_RUN: ${{ github.event_name == 'schedule' && '1' || '0' }}
         run: |
           if [ "${{ inputs.check_only }}" = "true" ]; then
             python fb_autopost/autopost.py --check
