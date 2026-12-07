@@ -875,7 +875,8 @@ def build(images: list[bytes], style: str, headline: str, cta: str, out_path: Pa
             mpath = Path(tmp) / "music"
             mpath.write_bytes(music)
             cmd += ["-ss", f"{music_start:.2f}", "-stream_loop", "-1", "-i", str(mpath)]
-            base = (f"[1:a]atrim=0:{total},asetpts=N/SR/TB,volume=0.9,"
+            # loudnorm: bài nào cũng to đều nhau (khoảng -16 LUFS, chuẩn mạng xã hội)
+            base = (f"[1:a]atrim=0:{total},asetpts=N/SR/TB,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,"
                     f"afade=t=in:d=0.4,afade=t=out:st={max(total - 1.8, 0)}:d=1.8[m]")
         else:
             cmd += ["-f", "lavfi", "-t", f"{total}", "-i", "anullsrc=r=48000:cl=stereo"]
