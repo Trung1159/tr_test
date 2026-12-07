@@ -20,6 +20,7 @@ import os
 import random
 import re
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -41,6 +42,10 @@ FOLDER_MIME = "application/vnd.google-apps.folder"
 MAX_IMAGES_PER_POST = 10
 # Độ sâu tối đa khi tìm thư mục mẫu bên trong thư mục danh mục.
 MAX_FOLDER_DEPTH = 2
+# Gemini miễn phí: thời gian chờ mỗi lần gọi, số vòng thử lại và thời gian nghỉ giữa các vòng.
+GEMINI_TIMEOUT = 120
+GEMINI_ROUNDS = 3
+GEMINI_RETRY_WAIT = 30
 # Ảnh gửi cho AI được thu nhỏ để giảm chi phí và tránh vượt giới hạn kích thước.
 AI_IMAGE_MAX_SIDE = 1568
 
@@ -414,26 +419,45 @@ def write_with_gemini(product_name: str, images_b64: list[str], prompt: str) -> 
     }
     # "gemini-flash-latest" luôn trỏ tới bản Flash mới nhất; model cụ thể dùng làm dự phòng.
     models = [os.environ.get("GEMINI_MODEL", "gemini-flash-latest"), "gemini-2.5-flash"]
-    for model in dict.fromkeys(models):
-        resp = requests.post(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-            headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]},
-            json=body,
-            timeout=180,
-        )
-        if resp.status_code == 404:
-            print(f"Gemini không có model '{model}', thử model khác...")
-            continue
-        data = resp.json()
-        if resp.status_code >= 400:
-            raise RuntimeError(f"Gemini API lỗi: {data.get('error', data)}")
-        candidates = data.get("candidates") or []
-        if not candidates or not candidates[0].get("content", {}).get("parts"):
-            reason = data.get("promptFeedback", {}).get("blockReason") or (
-                candidates[0].get("finishReason") if candidates else "không rõ")
-            raise RuntimeError(f"Gemini không viết được caption cho mẫu '{product_name}' ({reason}).")
-        return "".join(p.get("text", "") for p in candidates[0]["content"]["parts"])
-    raise RuntimeError("Không tìm thấy model Gemini khả dụng; hãy đặt biến GEMINI_MODEL.")
+    models = list(dict.fromkeys(models))
+    last_error = "không rõ"
+    # Gói miễn phí đôi khi chậm hoặc quá tải: thử lần lượt các model, lặp lại vài vòng.
+    for attempt in range(GEMINI_ROUNDS):
+        if attempt:
+            print(f"Thử lại Gemini sau {GEMINI_RETRY_WAIT} giây...")
+            time.sleep(GEMINI_RETRY_WAIT)
+        for model in list(models):
+            try:
+                resp = requests.post(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                    headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]},
+                    json=body,
+                    timeout=GEMINI_TIMEOUT,
+                )
+            except requests.exceptions.RequestException as exc:
+                last_error = f"{model}: {type(exc).__name__}"
+                print(f"Gemini '{model}' không phản hồi ({type(exc).__name__}), thử model khác...")
+                continue
+            if resp.status_code == 404:
+                print(f"Gemini không có model '{model}', bỏ qua.")
+                models.remove(model)
+                continue
+            data = resp.json()
+            if resp.status_code == 429 or resp.status_code >= 500:
+                last_error = f"{model}: HTTP {resp.status_code} {data.get('error', {}).get('message', '')}"
+                print(f"Gemini '{model}' tạm thời lỗi ({last_error}), thử model khác...")
+                continue
+            if resp.status_code >= 400:
+                raise RuntimeError(f"Gemini API lỗi: {data.get('error', data)}")
+            candidates = data.get("candidates") or []
+            if not candidates or not candidates[0].get("content", {}).get("parts"):
+                reason = data.get("promptFeedback", {}).get("blockReason") or (
+                    candidates[0].get("finishReason") if candidates else "không rõ")
+                raise RuntimeError(f"Gemini không viết được caption cho mẫu '{product_name}' ({reason}).")
+            return "".join(p.get("text", "") for p in candidates[0]["content"]["parts"])
+        if not models:
+            raise RuntimeError("Không tìm thấy model Gemini khả dụng; hãy đặt biến GEMINI_MODEL.")
+    raise RuntimeError(f"Gemini không phản hồi sau {GEMINI_ROUNDS} lượt thử (lỗi cuối: {last_error}).")
 
 
 # ---------------------------------------------------------------------------
