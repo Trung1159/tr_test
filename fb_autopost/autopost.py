@@ -318,6 +318,16 @@ def download_file(service, file: dict) -> bytes:
     return buf.getvalue()
 
 
+# Thư mục không phải sản phẩm (thư viện style, mã nguồn dựng video...) để chung trong Drive.
+SKIP_FOLDERS = {"style", "remotion", "node_modules", "public", "src", "stylelab", "promo", "clips"}
+
+
+def is_skipped(name: str, extra=()) -> bool:
+    n = name.strip().lower()
+    n = re.sub(r"\s*\(\d+\)$", "", n)  # "style (1)" do Drive đổi tên khi tải trùng
+    return n.startswith((".", "_", "@")) or n in SKIP_FOLDERS or n in {e.lower() for e in extra}
+
+
 def find_products(drive, folder: dict, category: str, posted: dict, depth: int = 0):
     """Duyệt 1 thư mục danh mục và trả về các mẫu trong đó.
 
@@ -329,7 +339,8 @@ def find_products(drive, folder: dict, category: str, posted: dict, depth: int =
     if depth > 0 and folder["id"] in posted:
         yield {"folder": folder, "category": category, "posted": True}
         return
-    children = drive.list_children(folder["id"])
+    children = [f for f in drive.list_children(folder["id"])
+                if f["mimeType"] != FOLDER_MIME or not is_skipped(f["name"])]
     images = [f for f in children if f["mimeType"].startswith(IMAGE_MIME_PREFIX)]
 
     if depth > 0 and images:
@@ -352,7 +363,7 @@ def find_products(drive, folder: dict, category: str, posted: dict, depth: int =
                        "images": [child], "notes": []}
 
 
-def pick_next_product(drive, root_folder_id: str, state: dict) -> dict | None:
+def pick_next_product(drive, root_folder_id: str, state: dict, skip=()) -> dict | None:
     """Chọn mẫu chưa đăng, luân phiên giữa các danh mục.
 
     Danh mục là thư mục con cấp 1 của thư mục gốc (Nón, Túi xách...). Mỗi ngày chọn danh mục có
@@ -362,6 +373,9 @@ def pick_next_product(drive, root_folder_id: str, state: dict) -> dict | None:
     categories: dict[str, dict] = {}
     for item in drive.list_children(root_folder_id):
         if item["mimeType"] != FOLDER_MIME:
+            continue
+        if is_skipped(item["name"], skip):
+            print(f"Bỏ qua thư mục không phải sản phẩm: {item['name']}")
             continue
         bucket = categories.setdefault(item["name"], {"posted": 0, "pending": []})
         for product in find_products(drive, item, item["name"], posted):
@@ -878,7 +892,7 @@ def main() -> int:
         return 0
     drive = make_drive()
 
-    product = pick_next_product(drive, root_folder_id, state)
+    product = pick_next_product(drive, root_folder_id, state, config.get("skip_folders", []))
     if product is None:
         print("Không còn mẫu nào chưa đăng. Hãy thêm thư mục mẫu mới vào Drive.")
         return 0
