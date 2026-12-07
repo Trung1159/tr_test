@@ -158,6 +158,21 @@ def posted_today(state: dict) -> bool:
     )
 
 
+def in_post_window(config: dict) -> bool:
+    """Lượt chạy theo lịch chỉ được đăng trong khung giờ cho phép (giờ Việt Nam).
+
+    GitHub có thể chạy lịch trễ nhiều giờ; nếu không chặn, lượt 9:00 bị trễ tới tối
+    sẽ đăng bài vào buổi tối (hoặc sang ngày khác) thay vì sáng hôm sau.
+    """
+    start, end = config.get("post_window", [8, 15])
+    hour = datetime.now(timezone(timedelta(hours=7))).hour
+    if start <= hour < end:
+        return True
+    print(f"Lượt chạy theo lịch bị GitHub chạy trễ ({hour}h giờ VN, ngoài khung {start}h–{end}h), "
+          "bỏ qua để không đăng sai giờ.")
+    return False
+
+
 def save_state(state: dict) -> None:
     STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -1051,6 +1066,8 @@ def main() -> int:
     state = load_state()
     if config.get("paused") and not args.dry_run:
         print('Tool đang tạm dừng ("paused": true trong config.json), không đăng bài.')
+        return 0
+    if os.environ.get("SCHEDULED_RUN") == "1" and not in_post_window(config):
         return 0
     if os.environ.get("SCHEDULED_RUN") == "1" and posted_today(state):
         print("Hôm nay đã đăng bài rồi, lượt chạy dự phòng này bỏ qua.")
