@@ -469,7 +469,8 @@ def strip_accents(text: str) -> str:
 # Từ hay gặp trong chữ trên video khi AI lỡ viết không dấu (bổ sung cho từ lấy từ tên mẫu).
 COMMON_WORDS = ("túi xách len nón mũ bình nước đan móc tay đặt hàng ngay nhắn giá rẻ xinh đẹp "
                 "màu vàng cam đỏ hồng xanh trắng đen nâu kem tím rực rỡ độc lạ mẫu mới có sẵn "
-                "giao trong ngày phụ kiện nhỏ xinh xắn")
+                "giao trong ngày phụ kiện nhỏ xinh xắn hoặc liền mua quà tặng siêu cực dễ thương "
+                "đeo chéo độc quyền đáng yêu chảnh nàng ơi rinh về sở hữu số lượng")
 
 
 def restore_diacritics(text: str, product_name: str) -> str:
