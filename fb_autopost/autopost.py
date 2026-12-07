@@ -391,7 +391,7 @@ def build_prompt(product_name: str, notes: str, shop_info: str, image_count: int
     if notes:
         context.append(f"Thông tin mẫu do shop cung cấp:\n{notes}")
     if shop_info:
-        context.append(f"Thông tin chung của shop (dùng cho phần kêu gọi hành động):\n{shop_info}")
+        context.append(f"Thông tin chung của shop (nêu như một điểm mạnh khi bán và dùng cho lời kêu gọi hành động):\n{shop_info}")
     context.append(f"Có {image_count} ảnh (Ảnh 1 đến Ảnh {image_count}). "
                    "Hãy chọn ảnh và viết nội dung cho bài đăng ảnh và video Reels của mẫu này.")
     return "\n\n".join(context)
