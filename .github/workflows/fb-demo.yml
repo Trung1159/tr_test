@@ -9,8 +9,8 @@ on:
         description: "Từ khoá tìm ảnh trên Wikimedia Commons"
         default: "knitted beanie"
       count:
-        description: "Số ảnh"
-        default: "3"
+        description: "Số ảnh tải về (AI sẽ chọn 4-6 ảnh đẹp nhất)"
+        default: "8"
 
 permissions:
   contents: write
@@ -19,7 +19,7 @@ jobs:
   demo:
     runs-on: ubuntu-latest
     env:
-      DEMO_DIR: "fb_autopost/demo/Nón len/01 - Nón len đan tay"
+      DEMO_DIR: "fb_autopost/demo/Nón len/01 - Nón len đan tay - 159k"
     steps:
       - uses: actions/checkout@v4
 

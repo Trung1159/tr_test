@@ -34,6 +34,10 @@ Thư mục gốc chứa các **thư mục danh mục**. Trong mỗi danh mục:
 - Mỗi ngày tool **luân phiên danh mục** (hôm nay Nón, mai Túi xách, ...), ưu tiên danh mục đăng ít nhất.
   Trong một danh mục, mẫu được đăng theo thứ tự tên → nên đánh số 01, 02, ...
 - Danh mục chưa có ảnh sẽ được bỏ qua.
+- **Ghi giá vào tên thư mục mẫu**, ví dụ `Nón len xám - 159k` hoặc `Túi tote 250.000đ`: tool tự đọc giá và đưa vào caption.
+- **AI tự lọc ảnh:** bạn cứ bỏ hết ảnh của mẫu vào (tối đa 20 ảnh được xem xét). AI chọn **4-6 ảnh đẹp nhất**
+  (rõ nét, đủ sáng, không trùng góc), đặt ảnh thu hút nhất làm ảnh bìa, và dùng đúng các ảnh đó cho bài đăng và video Reels.
+  Mẫu có ít hơn 4 ảnh thì đăng tất cả (log sẽ ghi chú). Ảnh đã đăng được ghi ở `images` trong `posted.json`.
 - File `.txt` hoặc Google Docs trong thư mục mẫu là thông tin sản phẩm cho AI
   (ví dụ: `Giá 350k, size S-M-L, vải lụa`). Có thông tin này caption sẽ chốt đơn tốt hơn nhiều.
 - Mỗi bài tối đa 10 ảnh. Ảnh nên có đuôi `.jpg`, `.png`, `.webp`.
