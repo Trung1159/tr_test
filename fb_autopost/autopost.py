@@ -40,6 +40,10 @@ FOLDER_MIME = "application/vnd.google-apps.folder"
 
 # Giới hạn số ảnh mỗi bài để bài đăng gọn và tránh lỗi khi tải lên.
 MAX_IMAGES_PER_POST = 10
+# AI xem tối đa ngần này ảnh của 1 mẫu rồi chọn ra MIN..MAX ảnh đẹp nhất để đăng.
+MAX_CANDIDATE_IMAGES = 20
+MIN_SELECTED_IMAGES = 4
+MAX_SELECTED_IMAGES = 6
 # Độ sâu tối đa khi tìm thư mục mẫu bên trong thư mục danh mục.
 MAX_FOLDER_DEPTH = 2
 # Gemini miễn phí: thời gian chờ mỗi lần gọi, số vòng thử lại và thời gian nghỉ giữa các vòng.
@@ -57,7 +61,14 @@ OUTPUT_DIR = Path(__file__).parent / "output"
 
 CAPTION_SYSTEM_PROMPT = """Bạn là copywriter bán hàng online hàng đầu Việt Nam, chuyên viết nội dung Facebook Page có tỷ lệ chuyển đổi cao.
 
-Nhiệm vụ: nhìn ảnh sản phẩm (một mẫu, có thể nhiều góc chụp) và viết nội dung tiếng Việt cho cả bài đăng ảnh lẫn video Reels của mẫu đó.
+Nhiệm vụ: nhìn ảnh sản phẩm (một mẫu, có thể nhiều góc chụp, mỗi ảnh có nhãn "Ảnh N"), chọn ra những ảnh đẹp nhất để đăng, và viết nội dung tiếng Việt cho cả bài đăng ảnh lẫn video Reels của mẫu đó.
+
+selected_images - số thứ tự (N trong nhãn "Ảnh N") của các ảnh sẽ được đăng:
+- Chọn từ 4 đến 6 ảnh đẹp nhất; nếu có ít hơn 4 ảnh thì chọn tất cả.
+- Ưu tiên ảnh rõ nét, đủ sáng, sản phẩm nổi bật, bố cục đẹp; loại ảnh mờ, tối, lệch khung, hoặc trùng góc chụp với ảnh đã chọn.
+- Chọn các ảnh bổ sung cho nhau (toàn cảnh, cận chi tiết, góc khác, khi đội/đeo thử...).
+- Ảnh đầu tiên trong danh sách là ảnh bìa (hiển thị to nhất): chọn ảnh đẹp và thu hút nhất.
+- Viết caption dựa trên các ảnh đã chọn.
 
 post_caption - caption bài đăng ảnh:
 - Mở đầu bằng 1 câu "hook" thật cuốn hút trong dòng đầu tiên (người đọc chỉ thấy 1-2 dòng trước khi bấm "Xem thêm").
@@ -68,7 +79,7 @@ post_caption - caption bài đăng ảnh:
 - Dùng emoji vừa phải để bài sinh động, chia đoạn ngắn dễ đọc trên điện thoại.
 - Thêm 3-6 hashtag liên quan ở cuối.
 - Độ dài khoảng 80-180 từ.
-- Nếu có giá, khuyến mãi, size... trong thông tin shop cung cấp thì đưa vào chính xác.
+- Nếu có giá, khuyến mãi, size... trong thông tin shop cung cấp (kể cả giá ghi trong tên thư mục) thì đưa vào chính xác.
 
 reel_caption - mô tả cho video Reels:
 - Ngắn gọn 1-3 câu (dưới 40 từ), giọng trẻ trung, có emoji, khác với post_caption.
@@ -94,16 +105,21 @@ CONTENT_SCHEMA = {
         "video_headline": {"type": "string"},
         "video_cta": {"type": "string"},
         "group_caption": {"type": "string"},
+        "selected_images": {"type": "array", "items": {"type": "integer"}},
     },
-    "required": ["post_caption", "reel_caption", "video_headline", "video_cta", "group_caption"],
+    "required": ["selected_images", "post_caption", "reel_caption", "video_headline", "video_cta", "group_caption"],
     "additionalProperties": False,
 }
 GEMINI_SCHEMA = {
     "type": "OBJECT",
-    "properties": {key: {"type": "STRING"} for key in CONTENT_SCHEMA["properties"]},
+    "properties": {
+        key: {"type": "ARRAY", "items": {"type": "INTEGER"}} if spec["type"] == "array" else {"type": "STRING"}
+        for key, spec in CONTENT_SCHEMA["properties"].items()
+    },
     "required": CONTENT_SCHEMA["required"],
     "propertyOrdering": CONTENT_SCHEMA["required"],
 }
+PRICE_RE = re.compile(r"\d[\d.,]*\s*(?:k|K|nghìn|ngàn|đ|vnđ|VNĐ|vnd|VND|đồng)(?![\w])")
 
 
 # ---------------------------------------------------------------------------
@@ -304,7 +320,7 @@ def find_products(drive, folder: dict, category: str, posted: dict, depth: int =
     if depth > 0 and images:
         notes = [f for f in children if f["mimeType"] in TEXT_MIME_TYPES]
         yield {"folder": folder, "category": category, "posted": False,
-               "images": images[:MAX_IMAGES_PER_POST], "notes": notes}
+               "images": images[:MAX_CANDIDATE_IMAGES], "notes": notes}
         return
 
     for child in children:
@@ -368,40 +384,68 @@ def shrink_image(data: bytes) -> str:
     return base64.standard_b64encode(out.getvalue()).decode("utf-8")
 
 
-def build_prompt(product_name: str, notes: str, shop_info: str) -> str:
+def build_prompt(product_name: str, notes: str, shop_info: str, image_count: int) -> str:
     context = [f"Danh mục / tên thư mục mẫu: {product_name}"]
+    if price := PRICE_RE.search(product_name.split("/")[-1]):
+        context.append(f"Giá bán (ghi trong tên thư mục): {price.group(0).strip()}")
     if notes:
         context.append(f"Thông tin mẫu do shop cung cấp:\n{notes}")
     if shop_info:
         context.append(f"Thông tin chung của shop (dùng cho phần kêu gọi hành động):\n{shop_info}")
-    context.append("Hãy viết nội dung cho bài đăng ảnh và video Reels của mẫu này.")
+    context.append(f"Có {image_count} ảnh (Ảnh 1 đến Ảnh {image_count}). "
+                   "Hãy chọn ảnh và viết nội dung cho bài đăng ảnh và video Reels của mẫu này.")
     return "\n\n".join(context)
 
 
 def write_content(product_name: str, images: list[bytes], notes: str, shop_info: str) -> dict:
-    """Trả về dict gồm post_caption, reel_caption, video_headline, video_cta.
+    """Trả về dict gồm các caption và "selected": chỉ số (từ 0) của ảnh được chọn để đăng.
 
     Dùng Claude nếu có ANTHROPIC_API_KEY, ngược lại dùng gói miễn phí của Gemini.
     """
-    prompt = build_prompt(product_name, notes, shop_info)
+    prompt = build_prompt(product_name, notes, shop_info, len(images))
     encoded = [shrink_image(b) for b in images]
     if os.environ.get("ANTHROPIC_API_KEY"):
         text = write_with_claude(product_name, encoded, prompt)
     else:
         text = write_with_gemini(product_name, encoded, prompt)
 
-    result = {k: str(v).strip() for k, v in json.loads(text).items()}
+    data = json.loads(text)
+    result = {k: str(v).strip() for k, v in data.items() if k != "selected_images"}
     if not result.get("post_caption"):
         raise RuntimeError("AI trả về caption rỗng.")
+    result["selected"] = select_images(data.get("selected_images"), len(images))
     return result
+
+
+def select_images(chosen, count: int) -> list[int]:
+    """Chuẩn hoá danh sách ảnh AI chọn (số từ 1) thành chỉ số từ 0.
+
+    Bỏ số không hợp lệ/trùng, giới hạn tối đa MAX_SELECTED_IMAGES, và bổ sung
+    ảnh theo thứ tự gốc nếu AI chọn ít hơn MIN_SELECTED_IMAGES.
+    """
+    picked: list[int] = []
+    for value in chosen if isinstance(chosen, list) else []:
+        try:
+            index = int(value) - 1
+        except (TypeError, ValueError):
+            continue
+        if 0 <= index < count and index not in picked:
+            picked.append(index)
+    picked = picked[:MAX_SELECTED_IMAGES]
+    for index in range(count):
+        if len(picked) >= min(MIN_SELECTED_IMAGES, count):
+            break
+        if index not in picked:
+            picked.append(index)
+    return picked
 
 
 def write_with_claude(product_name: str, images_b64: list[str], prompt: str) -> str:
     client = anthropic.Anthropic()
-    content = [
-        {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": data}}
-        for data in images_b64
-    ]
+    content = []
+    for number, data in enumerate(images_b64, start=1):
+        content.append({"type": "text", "text": f"Ảnh {number}:"})
+        content.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": data}})
     content.append({"type": "text", "text": prompt})
 
     # Haiku là model rẻ nhất (~50đ/bài); đặt CLAUDE_MODEL=claude-opus-5-5 nếu muốn caption tốt hơn.
@@ -448,7 +492,10 @@ def gemini_models() -> list[str]:
 
 
 def write_with_gemini(product_name: str, images_b64: list[str], prompt: str) -> str:
-    parts = [{"inline_data": {"mime_type": "image/jpeg", "data": data}} for data in images_b64]
+    parts = []
+    for number, data in enumerate(images_b64, start=1):
+        parts.append({"text": f"Ảnh {number}:"})
+        parts.append({"inline_data": {"mime_type": "image/jpeg", "data": data}})
     parts.append({"text": prompt})
     body = {
         "system_instruction": {"parts": [{"text": CAPTION_SYSTEM_PROMPT}]},
@@ -651,7 +698,7 @@ def run_demo(config: dict, demo_dir: Path) -> int:
         raise SystemExit("Thiếu GEMINI_API_KEY hoặc ANTHROPIC_API_KEY.")
     files = sorted(p for p in demo_dir.iterdir() if p.is_file())
     images = [p.read_bytes() for p in files
-              if (mimetypes.guess_type(p.name)[0] or "").startswith(IMAGE_MIME_PREFIX)][:MAX_IMAGES_PER_POST]
+              if (mimetypes.guess_type(p.name)[0] or "").startswith(IMAGE_MIME_PREFIX)][:MAX_CANDIDATE_IMAGES]
     if not images:
         raise SystemExit(f"Không có ảnh trong {demo_dir}.")
     notes = "\n".join(p.read_text(encoding="utf-8").strip() for p in files if p.suffix == ".txt"
@@ -660,6 +707,8 @@ def run_demo(config: dict, demo_dir: Path) -> int:
     print(f"Demo mẫu: {label} ({len(images)} ảnh)")
 
     content = write_content(label, images, notes, config.get("shop_info", "").strip())
+    print(f"AI chọn ảnh: {', '.join(str(i + 1) for i in content['selected'])}")
+    images = [images[i] for i in content["selected"]]
     out_dir = OUTPUT_DIR / "demo"
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "caption.md").write_text(
@@ -717,6 +766,10 @@ def main() -> int:
 
     content = write_content(label, [data for _, data, _ in images], notes,
                             config.get("shop_info", "").strip())
+    images = [images[i] for i in content["selected"]]
+    print(f"AI chọn {len(images)} ảnh để đăng: {', '.join(name for name, _, _ in images)}")
+    if len(images) < MIN_SELECTED_IMAGES:
+        print(f"Lưu ý: mẫu này chỉ có {len(images)} ảnh, ít hơn {MIN_SELECTED_IMAGES} ảnh nên bài có thể kém cân đối.")
     print("----- CAPTION BÀI ĐĂNG -----")
     print(content["post_caption"])
     print("----- REELS -----")
@@ -750,6 +803,7 @@ def main() -> int:
         "posted_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "caption": content["post_caption"],
         "group_caption": content["group_caption"],
+        "images": [name for name, _, _ in images],
     }
     # Lưu ngay sau khi đăng bài ảnh để lỗi Reels không làm bài ảnh bị đăng lại hôm sau.
     state["posted"][folder["id"]] = entry
