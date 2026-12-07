@@ -532,13 +532,15 @@ def find_products(drive, folder: dict, category: str, posted: dict, depth: int =
 
 
 def pick_next_product(drive, root_folder_id: str, state: dict, skip=()) -> dict | None:
-    """Chọn mẫu chưa đăng, luân phiên giữa các danh mục.
+    """Chọn mẫu tiếp theo theo hàng đợi cố định (state["queue"]).
 
-    Danh mục là thư mục con cấp 1 của thư mục gốc (Nón, Túi xách...). Mỗi ngày chọn danh mục có
-    ít mẫu đã đăng nhất (hoà thì theo tên), rồi lấy mẫu chưa đăng đầu tiên trong đó.
+    Mẫu đã có trong hàng đợi giữ nguyên thứ tự; mẫu mới thêm vào Drive luôn xếp vào CUỐI hàng,
+    không bao giờ chen lên trước. Khi xếp các mẫu mới, luân phiên danh mục (Nón, Túi xách...):
+    danh mục nào có ít mẫu (đã đăng + đang chờ) nhất được xếp trước, hoà thì theo tên.
     """
     posted = state["posted"]
     categories: dict[str, dict] = {}
+    done_ids: set[str] = set()
     for item in drive.list_children(root_folder_id):
         if item["mimeType"] != FOLDER_MIME:
             continue
@@ -549,6 +551,7 @@ def pick_next_product(drive, root_folder_id: str, state: dict, skip=()) -> dict 
         for product in find_products(drive, item, item["name"], posted):
             if product["posted"]:
                 bucket["posted"] += 1
+                done_ids.add(product["folder"]["id"])
             else:
                 bucket["pending"].append(product)
 
@@ -560,11 +563,31 @@ def pick_next_product(drive, root_folder_id: str, state: dict, skip=()) -> dict 
     for name, c in categories.items():
         print(f"Danh mục '{name}': {len(c['pending'])} mẫu chưa đăng, {c['posted']} mẫu đã đăng")
 
-    candidates = [(c["posted"], name) for name, c in categories.items() if c["pending"]]
-    if not candidates:
-        return None
-    _, name = min(candidates)
-    return categories[name]["pending"][0]
+    pending = {p["folder"]["id"]: p for c in categories.values() for p in c["pending"]}
+    # Bỏ khỏi hàng đợi mẫu đã đăng/đã (DONE). Mẫu tạm không thấy trên Drive vẫn giữ chỗ.
+    queue = [q for q in state.get("queue", []) if q["id"] not in posted and q["id"] not in done_ids]
+    queued = {q["id"] for q in queue}
+
+    # Xếp mẫu mới vào cuối hàng, luân phiên danh mục.
+    count = {name: c["posted"] for name, c in categories.items()}
+    for q in queue:
+        count[q["category"]] = count.get(q["category"], 0) + 1
+    new = {name: [p for p in c["pending"] if p["folder"]["id"] not in queued]
+           for name, c in categories.items()}
+    while any(new.values()):
+        name = min((count.get(n, 0), n) for n, items in new.items() if items)[1]
+        product = new[name].pop(0)
+        queue.append({"id": product["folder"]["id"], "name": product["folder"]["name"], "category": name})
+        count[name] = count.get(name, 0) + 1
+        print(f"Thêm mẫu mới vào cuối lịch: {name} / {product['folder']['name']}")
+    state["queue"] = queue
+
+    print("Lịch đăng: " + (" → ".join(q["name"] for q in queue) if queue else "(trống)"))
+    for q in queue:
+        if q["id"] in pending:
+            return pending[q["id"]]
+        print(f"Không thấy mẫu '{q['name']}' trên Drive lần này, giữ chỗ trong lịch và bỏ qua.")
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -1077,6 +1100,8 @@ def main() -> int:
         mark_done_backlog(state)
 
     product = pick_next_product(drive, root_folder_id, state, config.get("skip_folders", []))
+    if not args.dry_run:
+        save_state(state)
     if product is None:
         print("Không còn mẫu nào chưa đăng. Hãy thêm thư mục mẫu mới vào Drive.")
         return 0
