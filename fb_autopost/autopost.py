@@ -44,8 +44,9 @@ MAX_IMAGES_PER_POST = 10
 MAX_FOLDER_DEPTH = 2
 # Gemini miễn phí: thời gian chờ mỗi lần gọi, số vòng thử lại và thời gian nghỉ giữa các vòng.
 GEMINI_TIMEOUT = 120
-GEMINI_ROUNDS = 3
-GEMINI_RETRY_WAIT = 30
+GEMINI_ROUNDS = 4
+GEMINI_RETRY_WAIT = 60
+GEMINI_MAX_MODELS = 4
 # Ảnh gửi cho AI được thu nhỏ để giảm chi phí và tránh vượt giới hạn kích thước.
 AI_IMAGE_MAX_SIDE = 1568
 
@@ -113,6 +114,16 @@ def load_state() -> dict:
     if STATE_FILE.exists():
         return json.loads(STATE_FILE.read_text(encoding="utf-8"))
     return {"posted": {}}
+
+
+def posted_today(state: dict) -> bool:
+    """Đã có bài đăng trong ngày hôm nay (giờ Việt Nam) chưa."""
+    vn = timezone(timedelta(hours=7))
+    today = datetime.now(vn).date()
+    return any(
+        datetime.fromisoformat(entry["posted_at"]).astimezone(vn).date() == today
+        for entry in state["posted"].values() if entry.get("posted_at")
+    )
 
 
 def save_state(state: dict) -> None:
@@ -406,6 +417,36 @@ def write_with_claude(product_name: str, images_b64: list[str], prompt: str) -> 
     return next((b.text for b in response.content if b.type == "text"), "")
 
 
+def gemini_models() -> list[str]:
+    """Danh sách model Gemini sẽ thử, theo thứ tự ưu tiên.
+
+    "gemini-flash-latest" luôn trỏ tới bản Flash mới nhất. Model dự phòng lấy từ
+    danh sách Google trả về cho khoá này, vì các bản cũ bị ngừng theo thời gian.
+    """
+    preferred = [os.environ.get("GEMINI_MODEL", "gemini-flash-latest"), "gemini-flash-lite-latest"]
+    try:
+        resp = requests.get(
+            "https://generativelanguage.googleapis.com/v1beta/models",
+            headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]},
+            params={"pageSize": 1000},
+            timeout=30,
+        )
+        available = [
+            m["name"].removeprefix("models/") for m in resp.json().get("models", [])
+            if "generateContent" in m.get("supportedGenerationMethods", [])
+        ]
+    except (requests.exceptions.RequestException, ValueError):
+        available = []
+    others = sorted(
+        (name for name in available
+         if "flash" in name and not re.search(r"tts|image|live|audio|embed|thinking|exp", name)),
+        reverse=True,
+    )
+    if available:
+        preferred = [name for name in preferred if name in available] or preferred
+    return list(dict.fromkeys(preferred + others))[:GEMINI_MAX_MODELS]
+
+
 def write_with_gemini(product_name: str, images_b64: list[str], prompt: str) -> str:
     parts = [{"inline_data": {"mime_type": "image/jpeg", "data": data}} for data in images_b64]
     parts.append({"text": prompt})
@@ -417,9 +458,7 @@ def write_with_gemini(product_name: str, images_b64: list[str], prompt: str) -> 
             "responseSchema": GEMINI_SCHEMA,
         },
     }
-    # "gemini-flash-latest" luôn trỏ tới bản Flash mới nhất; model cụ thể dùng làm dự phòng.
-    models = [os.environ.get("GEMINI_MODEL", "gemini-flash-latest"), "gemini-2.5-flash"]
-    models = list(dict.fromkeys(models))
+    models = gemini_models()
     last_error = "không rõ"
     # Gói miễn phí đôi khi chậm hoặc quá tải: thử lần lượt các model, lặp lại vài vòng.
     for attempt in range(GEMINI_ROUNDS):
@@ -658,6 +697,9 @@ def main() -> int:
     check_setup(config, args.dry_run)
     root_folder_id = folder_id_from(config["drive_folder"])
     state = load_state()
+    if os.environ.get("SCHEDULED_RUN") == "1" and posted_today(state):
+        print("Hôm nay đã đăng bài rồi, lượt chạy dự phòng này bỏ qua.")
+        return 0
     drive = make_drive()
 
     product = pick_next_product(drive, root_folder_id, state)
