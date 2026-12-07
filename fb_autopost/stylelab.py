@@ -342,6 +342,7 @@ class Overlay:
     blink: tuple | None = None  # (x, y, r) chấm đỏ nhấp nháy kiểu REC
     soft: int = 60            # độ mềm mép khi hiện dần (wipe)
     pulse: bool = False       # nhịp nhẹ theo beat sau khi hiện
+    on_photo: bool = False    # nằm đè lên ảnh (tem giá), không tính khi chia khung ảnh
 
     def draw(self, frame: Image.Image, t: float) -> None:
         p = (t - self.start) / self.dur
@@ -458,9 +459,26 @@ def arch_mask(w: int, h: int) -> Image.Image:
     return m
 
 
-def make_shot(photo: Image.Image, style: str, index: int) -> Shot:
+def photo_region(layers: list) -> tuple[int, int]:
+    """Khoảng dọc trống giữa khối tiêu đề (trên) và khối giá/nút đặt hàng (dưới) để đặt ảnh to nhất có thể."""
+    top, bottom = 430, 1470
+    for layer in layers:
+        if layer.on_photo:
+            continue
+        bbox = layer.sprite.getchannel("A").getbbox() if layer.sprite.mode == "RGBA" else None
+        y0, y1 = (layer.y + bbox[1], layer.y + bbox[3]) if bbox else (layer.y, layer.y + layer.sprite.height)
+        if y0 < H * 0.4:
+            top = max(top, y1 + 44)
+        elif y0 > H * 0.6:
+            bottom = min(bottom, y0 - 40)
+    return int(top), int(bottom)
+
+
+def make_shot(photo: Image.Image, style: str, index: int, region: tuple[int, int] = (500, 1420)) -> Shot:
     photo = grade(photo, STYLES[style]["grade"])
     card, card_pos, scrim = None, (0, 0), None
+    top, bottom = region
+    rh = bottom - top
     if style == "lux_gold":
         bg = ImageOps.fit(photo, (W, H)).filter(ImageFilter.GaussianBlur(50))
         a = np.asarray(bg, dtype=np.float32) * 0.28
@@ -468,13 +486,13 @@ def make_shot(photo: Image.Image, style: str, index: int) -> Shot:
         glow = np.clip(1 - np.sqrt(((xx - W / 2) / 900) ** 2 + ((yy + 150) / 700) ** 2), 0, 1)
         a += glow[..., None] * np.array(GOLD) * 0.35
         bg = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
-        box = fit_box(photo, 505, W - 160, 870)
+        box = fit_box(photo, top + 12, W - 110, rh - 34)
         mask = None
     elif style == "clean_white":
         bg = ImageOps.fit(photo, (W, H)).filter(ImageFilter.GaussianBlur(60))
         a = np.asarray(bg, dtype=np.float32) * 0.45 + 255 * 0.55
         bg = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
-        box = fit_box(photo, 500, W - 140, 940)
+        box = fit_box(photo, top, W - 100, rh - 20)
         mask = rounded_mask(box, 40)
         shadow = Image.new("L", (W, H), 0)
         ImageDraw.Draw(shadow).rounded_rectangle((box[0], box[1] + 18, box[2], box[3] + 18), 40, fill=110)
@@ -483,7 +501,7 @@ def make_shot(photo: Image.Image, style: str, index: int) -> Shot:
         bg = ImageOps.fit(photo, (W, H)).filter(ImageFilter.GaussianBlur(45))
         a = np.asarray(bg, dtype=np.float32) * 0.6 + np.array([255, 236, 228]) * 0.4
         bg = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
-        box = fit_box(photo, 520, W - 180, 900)
+        box = fit_box(photo, top + 14, W - 130, rh - 28)
         mask = rounded_mask(box, 26)
         border = (box[0] - 14, box[1] - 14, box[2] + 14, box[3] + 14)
         ImageDraw.Draw(bg).rounded_rectangle(border, 34, fill=(255, 250, 246))
@@ -492,7 +510,7 @@ def make_shot(photo: Image.Image, style: str, index: int) -> Shot:
         stripes = ((xx + yy) // 70) % 2 == 0
         a = np.where(stripes[..., None], np.array(YELLOW, np.float32), np.array((255, 224, 102), np.float32))
         bg = Image.fromarray(a.astype(np.uint8))
-        box = fit_box(photo, 470, W - 220, 900)
+        box = fit_box(photo, top + 8, W - 140, rh - 34)
         mask = rounded_mask(box, 36)
         d = ImageDraw.Draw(bg)
         o = 8
@@ -509,7 +527,7 @@ def make_shot(photo: Image.Image, style: str, index: int) -> Shot:
         scrim = (1 - np.maximum(top, bottom))[:, None, None].astype(np.float32)
     elif style == "polaroid":
         bg = tinted_bg(photo, (244, 236, 224), 0.88, noise=5)
-        inner = fit_box(photo, 0, 700, 800)
+        inner = fit_box(photo, 0, 800, rh - 34 - 160 - 20)
         pw, ph = inner[2] - inner[0], inner[3] - inner[1]
         side, foot = 34, 160
         c = Image.new("RGBA", (pw + side * 2, ph + side + foot), CARD_WHITE + (255,))
@@ -524,7 +542,7 @@ def make_shot(photo: Image.Image, style: str, index: int) -> Shot:
         sh.putalpha(a.filter(ImageFilter.GaussianBlur(18)))
         sh.alpha_composite(c, (40, 40))
         card = sh
-        card_pos = ((W - card.width) // 2, 460)
+        card_pos = ((W - card.width) // 2, top - 40)
         box = (card_pos[0], card_pos[1], card_pos[0] + card.width, card_pos[1] + card.height)
         mask = None
     else:  # latte
@@ -532,7 +550,7 @@ def make_shot(photo: Image.Image, style: str, index: int) -> Shot:
         a = np.array(CREAM, np.float32) * (1 - g) + np.array((228, 210, 189), np.float32) * g
         tint = np.asarray(tinted_bg(photo, CREAM, 0.0, blur=80), dtype=np.float32)
         bg = Image.fromarray(np.clip(a * 0.9 + tint * 0.1, 0, 255).astype(np.uint8))
-        box = fit_box(photo, 470, W - 300, 960)
+        box = fit_box(photo, top + 18, W - 200, rh - 36)
         mask = arch_mask(box[2] - box[0], box[3] - box[1])
         o = 18
         outline = arch_mask(box[2] - box[0] + o * 2, box[3] - box[1] + o * 2)
@@ -708,17 +726,17 @@ def overlays(style: str, headline: str, cta: str, price: str | None, brand: str,
         k = kicker()
         out.append(Overlay(k, W // 2, 118, 0.15, "tracking_in", 1.1, redraw=kicker,
                            blink=(W // 2 - k.width // 2 - 4, 118 + k.height // 2 - 2, 7)))
-        hf, hl = headline_fit(headline, "CormorantGaramond-VF.ttf", 112, 600, W - 140)
+        hf, hl = headline_fit(headline, "CormorantGaramond-VF.ttf", 100, 600, W - 140)
         lines = [render_line(l, hf, "gold") for l in hl]
         out.append(Overlay(stack(lines, -14), W // 2, 160, 0.35, "blur_in", 1.2))
-        y = 1430
+        y = 1470
         if price:
             pf = font("BeVietnamPro-Bold.ttf", 72)
 
             def price_img(p=1.0):
                 return render_line(price, pf, PAPER, tracking=4 + 30 * (1 - p))
             out.append(Overlay(price_img(), W // 2, y, pa, "tracking_in", 0.9, redraw=price_img))
-            y += 110
+            y += 90
         if subline:
             sf = font("BeVietnamPro-Medium.ttf", 26)
             out.append(Overlay(render_line(subline.upper(), sf, MUTED, tracking=3), W // 2, y, 1.3, "fade_up"))
@@ -728,7 +746,7 @@ def overlays(style: str, headline: str, cta: str, price: str | None, brand: str,
         kf = font("BeVietnamPro-Bold.ttf", 28)
         out.append(Overlay(boxed(render_line(brand.upper(), kf, (255, 255, 255), tracking=4), "pill", accent,
                                  pad=(30, 10)), W // 2, 120, 0.1, "box_pop", 0.5))
-        hf, lines = headline_fit(headline, "BeVietnamPro-Bold.ttf", 92, None, W - 140, max_lines=3)
+        hf, lines = headline_fit(headline, "BeVietnamPro-Bold.ttf", 86, None, W - 140, max_lines=3)
         words = headline.split()
         if len(lines) == 1 and len(words) > 2:
             cut = math.ceil(len(words) / 2)
@@ -739,19 +757,19 @@ def overlays(style: str, headline: str, cta: str, price: str | None, brand: str,
             pf = font("BeVietnamPro-Bold.ttf", 46)
             sf = font("BeVietnamPro-Medium.ttf", 26)
             tag = stack([render_line(price, pf, (255, 255, 255)), render_line(subline, sf, (255, 240, 232))], -4)
-            out.append(Overlay(boxed(tag, "pill", accent, pad=(40, 16), radius=26), W // 2, 1490, pa, "slide_up", 0.6))
+            out.append(Overlay(boxed(tag, "pill", accent, pad=(40, 16), radius=26), W // 2, 1500, pa, "slide_up", 0.6))
         cf = font("BeVietnamPro-Bold.ttf", 40)
         out.append(Overlay(boxed(render_line(cta, cf, (255, 255, 255)), "pill", INK, pad=(48, 22)),
                            W // 2, H - 290, 1.4, "box_pop", 0.55))
     elif style == "dreamy":
         kf = font("BeVietnamPro-SemiBold.ttf", 28)
         out.append(Overlay(render_line(brand.upper(), kf, COCOA, tracking=10), W // 2, 130, 0.2, "blur_in", 1.0))
-        hf, hl = headline_fit(headline, "CormorantGaramond-Italic-VF.ttf", 112, 600, W - 140)
+        hf, hl = headline_fit(headline, "CormorantGaramond-Italic-VF.ttf", 100, 600, W - 140)
         lines = [render_line(l, hf, COCOA) for l in hl]
         out.append(Overlay(stack(lines, -14), W // 2, 180, 0.4, "blur_in", 1.4))
         if price:
             pf = font("BeVietnamPro-Bold.ttf", 64)
-            out.append(Overlay(render_line(price, pf, COCOA), W // 2, 1465, pa, "blur_in", 1.0))
+            out.append(Overlay(render_line(price, pf, COCOA), W // 2, 1490, pa, "blur_in", 1.0))
         cf = font("BeVietnamPro-SemiBold.ttf", 38)
         sub = render_line(subline, font("BeVietnamPro-Regular.ttf", 26), (255, 238, 228))
         plate = boxed(stack([render_line(cta, cf, (255, 255, 255)), sub], -2), "pill", COCOA, pad=(50, 20), radius=34)
@@ -760,13 +778,13 @@ def overlays(style: str, headline: str, cta: str, price: str | None, brand: str,
         kf = font("BeVietnamPro-Bold.ttf", 28)
         out.append(Overlay(boxed(render_line(brand.upper(), kf, YELLOW, tracking=3), "pill", BLACK, pad=(30, 10)),
                            W // 2, 96, 0.05, "box_pop", 0.45))
-        hf, hl = headline_fit(headline, "BeVietnamPro-Black.ttf", 100, None, W - 120)
+        hf, hl = headline_fit(headline, "BeVietnamPro-Black.ttf", 90, None, W - 120)
         out += word_pop(" ".join(hl), hf, BLACK, W - 120, 190, 0.25)
         if price:
             b = rotated(badge(price), 12)
-            out.append(Overlay(b, W - 200, 1170, pa, "spin_pop", 0.55))
+            out.append(Overlay(b, W - 180, 1250, pa, "spin_pop", 0.55, on_photo=True))
         sf = font("BeVietnamPro-Bold.ttf", 32)
-        out.append(Overlay(render_line(subline, sf, BLACK), W // 2, 1430, 1.3, "slide_up", 0.5))
+        out.append(Overlay(render_line(subline, sf, BLACK), W // 2, 1500, 1.3, "slide_up", 0.5))
         cf = font("BeVietnamPro-Black.ttf", 44)
         out.append(Overlay(boxed(render_line(cta, cf, YELLOW), "pill", BLACK, pad=(54, 24)),
                            W // 2, H - 330, 1.5, "box_pop", 0.5, pulse=True))
@@ -802,12 +820,13 @@ def overlays(style: str, headline: str, cta: str, price: str | None, brand: str,
     elif style == "polaroid":
         kf = font("BeVietnamPro-SemiBold.ttf", 26)
         out.append(Overlay(render_line(brand.upper(), kf, SEPIA, tracking=8), W // 2, 92, 0.1, "fade_up", 0.6))
-        hf, hl = headline_fit(headline, "DancingScript-VF.ttf", 118, 700, W - 120)
+        hf, hl = headline_fit(headline, "DancingScript-VF.ttf", 104, 700, W - 120)
         head = stack([render_line(l, hf, SEPIA) for l in hl], -30)
         out.append(Overlay(head, W // 2, 140, 0.3, "wipe", 1.6, soft=90))
         if price:
             pf = font("DancingScript-VF.ttf", 104, 700)
-            out.append(Overlay(rotated(render_line(price, pf, TERRACOTTA), 4), W - 190, 1450, pa, "wipe", 0.8, soft=40))
+            out.append(Overlay(rotated(render_line(price, pf, TERRACOTTA), 4), W - 190, 1450, pa, "wipe", 0.8, soft=40,
+                               on_photo=True))
         cf = font("BeVietnamPro-Bold.ttf", 36)
         sub = render_line(subline, font("BeVietnamPro-Regular.ttf", 24), (238, 226, 210))
         tape = boxed(stack([render_line(cta, cf, CARD_WHITE), sub], -2), "pill", SEPIA, pad=(48, 18), radius=20)
@@ -815,14 +834,14 @@ def overlays(style: str, headline: str, cta: str, price: str | None, brand: str,
     else:  # latte
         kf = font("BeVietnamPro-Medium.ttf", 26)
         out.append(Overlay(render_line(f"— {brand.upper()} —", kf, ESPRESSO, tracking=7), W // 2, 92, 0.1, "fade_up", 0.7))
-        hf, hl = headline_fit(headline, "PlayfairDisplay-Italic-VF.ttf", 100, 500, W - 140)
+        hf, hl = headline_fit(headline, "PlayfairDisplay-Italic-VF.ttf", 90, 500, W - 140)
         head = stack([render_line(l, hf, ESPRESSO) for l in hl], -14)
         out.append(Overlay(head, W // 2, 140, 0.3, "wipe", 1.5, soft=260))
-        y = 1470
+        y = 1480
         if price:
             pf = font("BeVietnamPro-SemiBold.ttf", 66)  # số kiểu cũ của Playfair trông như "6ooK"
             out.append(Overlay(render_line(price, pf, ESPRESSO), W // 2, y, pa, "fade_up", 0.8))
-            y += 112
+            y += 100
         sf = font("BeVietnamPro-Regular.ttf", 28)
         out.append(Overlay(render_line(subline, sf, (118, 90, 74)), W // 2, y, 1.3, "fade_up", 0.7))
         cf = font("BeVietnamPro-SemiBold.ttf", 38)
@@ -856,7 +875,9 @@ def build(images: list[bytes], style: str, headline: str, cta: str, out_path: Pa
         raise ValueError(f"Không có phong cách '{style}'. Chọn: {', '.join(STYLES)}")
     cfg = STYLES[style]
     photos = [ImageOps.exif_transpose(Image.open(io.BytesIO(b))).convert("RGB") for b in images]
-    shots = [make_shot(p, style, i) for i, p in enumerate(photos)]
+    layers = overlays(style, headline, cta, price if price else None, brand, subline, accent_from(photos[0]))
+    region = photo_region(layers)
+    shots = [make_shot(p, style, i, region) for i, p in enumerate(photos)]
     shot_len, td = cfg["shot"], cfg["td"]
     if len(shots) == 1:
         shot_len = 6.0
@@ -868,7 +889,6 @@ def build(images: list[bytes], style: str, headline: str, cta: str, out_path: Pa
         step = min((MIN_SECONDS - td) / len(shots), MAX_SHOT - td)
         shot_len = step + td
     total = step * len(shots) + td
-    layers = overlays(style, headline, cta, price if price else None, brand, subline, accent_from(photos[0]))
     post = Post(style)
     n_frames = int(round(total * FPS))
     events = [(sid, t) for sid, t in sfx_events(style, len(shots), step, td) if sfx and sid in sfx]
