@@ -20,7 +20,7 @@ import os
 import random
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import anthropic
@@ -46,6 +46,7 @@ AI_IMAGE_MAX_SIDE = 1568
 
 STATE_FILE = Path(os.environ.get("STATE_FILE", Path(__file__).parent / "posted.json"))
 CONFIG_FILE = Path(__file__).parent / "config.json"
+GROUP_CAPTION_FILE = Path(__file__).parent / "caption_nhom.md"
 OUTPUT_DIR = Path(__file__).parent / "output"
 
 CAPTION_SYSTEM_PROMPT = """Bạn là copywriter bán hàng online hàng đầu Việt Nam, chuyên viết nội dung Facebook Page có tỷ lệ chuyển đổi cao.
@@ -71,7 +72,13 @@ video_headline - chữ hiển thị phía trên video:
 - Tối đa 8 từ, gây tò mò hoặc nêu điểm nổi bật/giá. KHÔNG dùng emoji (font video không hiển thị được).
 
 video_cta - chữ hiển thị phía dưới video:
-- Tối đa 8 từ, kêu gọi đặt hàng. KHÔNG dùng emoji."""
+- Tối đa 8 từ, kêu gọi đặt hàng. KHÔNG dùng emoji.
+
+group_caption - lời dẫn khi chia sẻ bài vào các nhóm handmade trên Facebook:
+- Giọng người làm đồ handmade kể chuyện, xưng "mình", gần gũi như đang chia sẻ với hội cùng sở thích; ít chất quảng cáo.
+- Kể ngắn về sản phẩm: cảm hứng, quá trình làm, chất liệu, chi tiết mình thích (dựa trên ảnh và thông tin shop, không bịa).
+- Không hô hào "mua ngay", không tạo áp lực khan hiếm; kết bằng lời mời nhẹ nhàng (ai thích thì ghé Page hoặc inbox/Zalo mình).
+- Khác hẳn post_caption về câu chữ. 50-100 từ, emoji ít (1-3), tối đa 2 hashtag."""
 
 CONTENT_SCHEMA = {
     "type": "object",
@@ -80,8 +87,9 @@ CONTENT_SCHEMA = {
         "reel_caption": {"type": "string"},
         "video_headline": {"type": "string"},
         "video_cta": {"type": "string"},
+        "group_caption": {"type": "string"},
     },
-    "required": ["post_caption", "reel_caption", "video_headline", "video_cta"],
+    "required": ["post_caption", "reel_caption", "video_headline", "video_cta", "group_caption"],
     "additionalProperties": False,
 }
 GEMINI_SCHEMA = {
@@ -468,6 +476,39 @@ def post_to_facebook(caption: str, images: list[tuple[str, bytes, str]]) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Caption chia sẻ vào nhóm (đăng thủ công)
+# ---------------------------------------------------------------------------
+
+def write_group_caption_file(label: str, caption: str, post_id: str, reel_id: str | None = None) -> None:
+    """Ghi caption nhóm của bài hôm nay vào caption_nhom.md để mở trên điện thoại và copy."""
+    today = datetime.now(timezone(timedelta(hours=7))).strftime("%d/%m/%Y")
+    lines = [
+        f"# Caption chia sẻ vào nhóm - {today}",
+        "",
+        f"Mẫu: **{label}**",
+        "",
+        f"- Bài ảnh trên Page: https://www.facebook.com/{post_id}",
+    ]
+    if reel_id:
+        lines.append(f"- Reels: https://www.facebook.com/reel/{reel_id}")
+    lines += [
+        "",
+        "Cách dùng: mở link bài ảnh → Chia sẻ → Chia sẻ lên nhóm → dán caption dưới đây.",
+        "Mỗi ngày chỉ nên chia sẻ vào 2-3 nhóm và đọc kỹ nội quy đăng bán của nhóm.",
+        "",
+        caption,
+        "",
+        "Bản để bấm nút copy (góc phải khung):",
+        "",
+        "```text",
+        caption,
+        "```",
+        "",
+    ]
+    GROUP_CAPTION_FILE.write_text("\n".join(lines), encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
 # Kiểm tra cài đặt (không đăng gì)
 # ---------------------------------------------------------------------------
 
@@ -561,7 +602,8 @@ def run_demo(config: dict, demo_dir: Path) -> int:
     (out_dir / "caption.md").write_text(
         "# Caption bài đăng ảnh\n\n" + content["post_caption"]
         + "\n\n# Caption Reels\n\n" + content["reel_caption"]
-        + f"\n\n# Chữ trên video\n\n- Trên: {content['video_headline']}\n- Dưới: {content['video_cta']}\n",
+        + f"\n\n# Chữ trên video\n\n- Trên: {content['video_headline']}\n- Dưới: {content['video_cta']}\n"
+        + "\n# Caption chia sẻ vào nhóm\n\n" + content["group_caption"] + "\n",
         encoding="utf-8",
     )
     reel.build_reel(images, content["video_headline"], content["video_cta"], out_dir / "reel.mp4")
@@ -614,6 +656,8 @@ def main() -> int:
     print("----- REELS -----")
     print(f"Chữ trên video: {content['video_headline']} | {content['video_cta']}")
     print(content["reel_caption"])
+    print("----- CAPTION NHÓM -----")
+    print(content["group_caption"])
     print("-----------------")
 
     video_path = None
@@ -639,10 +683,12 @@ def main() -> int:
         "post_id": post_id,
         "posted_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "caption": content["post_caption"],
+        "group_caption": content["group_caption"],
     }
     # Lưu ngay sau khi đăng bài ảnh để lỗi Reels không làm bài ảnh bị đăng lại hôm sau.
     state["posted"][folder["id"]] = entry
     save_state(state)
+    write_group_caption_file(label, content["group_caption"], post_id)
 
     if video_path:
         try:
@@ -655,6 +701,7 @@ def main() -> int:
         entry["reel_id"] = reel_id
         entry["reel_caption"] = content["reel_caption"]
         save_state(state)
+        write_group_caption_file(label, content["group_caption"], post_id, reel_id)
         print(f"Đã đăng Reels: https://www.facebook.com/reel/{reel_id}")
     return 0
 

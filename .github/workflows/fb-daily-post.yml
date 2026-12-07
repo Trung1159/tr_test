@@ -56,6 +56,13 @@ jobs:
             python fb_autopost/autopost.py
           fi
 
+      - name: Show group caption
+        if: ${{ always() && !inputs.dry_run && !inputs.check_only }}
+        run: |
+          if [ -f fb_autopost/caption_nhom.md ] && git status --porcelain fb_autopost/caption_nhom.md | grep -q .; then
+            cat fb_autopost/caption_nhom.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Upload Reels video
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
@@ -70,6 +77,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add fb_autopost/posted.json
+          git add fb_autopost/posted.json fb_autopost/caption_nhom.md
           git diff --cached --quiet || git commit -m "Cập nhật danh sách mẫu đã đăng"
           git push

@@ -82,6 +82,18 @@ Tab *Actions → Facebook daily post → Run workflow*, tích **dry_run** → xe
 Video Reels được lưu ở mục *Artifacts → reel-video* của lần chạy đó (tải về xem trước, lưu 7 ngày).
 Nếu thiếu cài đặt nào, log sẽ ghi rõ thiếu gì.
 
+## Chia sẻ vào nhóm handmade (thủ công)
+
+Facebook không cho app tự đăng vào nhóm, nên tool chuẩn bị sẵn để bạn chia sẻ nhanh:
+mỗi ngày sau khi đăng bài, tool viết thêm một **caption riêng cho nhóm** (giọng người làm handmade kể chuyện,
+ít quảng cáo) và ghi cùng link bài vào [`caption_nhom.md`](caption_nhom.md).
+
+1. Lưu link file này trên điện thoại: https://github.com/Trung1159/tr_test/blob/main/fb_autopost/caption_nhom.md
+2. Mỗi ngày mở file → bấm link bài ảnh → **Chia sẻ → Chia sẻ lên nhóm** → dán caption.
+3. Nên tham gia nhóm bằng Page (nếu nhóm cho phép), mỗi ngày chỉ chia sẻ 2-3 nhóm và đọc kỹ nội quy đăng bán.
+
+Caption nhóm của các ngày trước nằm ở `group_caption` trong `posted.json`.
+
 ## Tuỳ chỉnh
 
 - Đổi giờ đăng: sửa dòng `cron` trong `.github/workflows/fb-daily-post.yml` (giờ UTC, VN = UTC+7). Ví dụ 20:00 tối VN là `"0 13 * * *"`.
