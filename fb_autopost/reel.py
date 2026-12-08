@@ -141,8 +141,8 @@ def build_reel(images: list[bytes], headline: str, cta: str, out_path: Path,
     return out_path
 
 
-def post_reel(video_path: Path, description: str, graph_url, check_fb) -> str:
-    """Đăng Reels lên Page theo 3 bước: khởi tạo, tải video, xuất bản."""
+def post_reel(video_path: Path, description: str, graph_url, check_fb, publish_at=None) -> str:
+    """Đăng Reels lên Page theo 3 bước: khởi tạo, tải video, xuất bản (hoặc hẹn giờ nếu có publish_at)."""
     page_id = os.environ["FB_PAGE_ID"]
     token = os.environ["FB_PAGE_ACCESS_TOKEN"]
 
@@ -166,15 +166,15 @@ def post_reel(video_path: Path, description: str, graph_url, check_fb) -> str:
     )
     check_fb(upload)
 
-    check_fb(requests.post(
-        graph_url(f"{page_id}/video_reels"),
-        data={
-            "upload_phase": "finish",
-            "video_id": video_id,
-            "video_state": "PUBLISHED",
-            "description": description,
-            "access_token": token,
-        },
-        timeout=60,
-    ))
+    finish = {
+        "upload_phase": "finish",
+        "video_id": video_id,
+        "video_state": "PUBLISHED",
+        "description": description,
+        "access_token": token,
+    }
+    if publish_at is not None:
+        finish["video_state"] = "SCHEDULED"
+        finish["scheduled_publish_time"] = str(int(publish_at.timestamp()))
+    check_fb(requests.post(graph_url(f"{page_id}/video_reels"), data=finish, timeout=60))
     return video_id

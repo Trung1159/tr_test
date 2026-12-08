@@ -26,6 +26,11 @@ on:
         description: "Xem trước lịch đăng (ảnh ghép từng mẫu), không đăng gì"
         type: boolean
         default: false
+      tool:
+        description: "Công cụ phụ: schedule_test (thử hẹn giờ rồi xoá), stats (cập nhật báo cáo)"
+        type: choice
+        options: ["none", "schedule_test", "stats"]
+        default: "none"
       reel_style:
         description: "Kiểu Reels (để trống = xoay vòng; 'all' = dựng thử mọi kiểu khi chạy thử)"
         type: string
@@ -72,6 +77,10 @@ jobs:
             python fb_autopost/autopost.py --check
           elif [ "${{ inputs.queue_preview }}" = "true" ]; then
             python fb_autopost/autopost.py --queue-preview
+          elif [ "${{ inputs.tool }}" = "schedule_test" ]; then
+            python fb_autopost/autopost.py --schedule-test
+          elif [ "${{ inputs.tool }}" = "stats" ]; then
+            python fb_autopost/autopost.py --stats
           elif [ "${{ inputs.dry_run }}" = "true" ]; then
             python fb_autopost/autopost.py --dry-run
           else
@@ -112,6 +121,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add fb_autopost/posted.json fb_autopost/caption_nhom.md
+          if [ -f fb_autopost/bao_cao.md ]; then git add fb_autopost/bao_cao.md; fi
           git diff --cached --quiet || git commit -m "Cập nhật danh sách mẫu đã đăng"
           # main có thể vừa có commit mới trong lúc chạy: kéo về rồi đẩy lại, thử tối đa 3 lần
           for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 5; done
