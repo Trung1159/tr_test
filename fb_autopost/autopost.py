@@ -733,9 +733,26 @@ def restore_diacritics(text: str, product_name: str) -> str:
     return re.sub(r"\w+", fix, text)
 
 
+def _starts_with_emoji(line: str) -> bool:
+    line = line.strip()
+    return bool(line) and not line[0].isalnum() and line[0] not in "#\"'“(-–•*"
+
+
+def space_bullets(text: str) -> str:
+    """Khối dòng gạch đầu dòng bằng emoji luôn cách đoạn văn phía trên/dưới 1 dòng trống."""
+    out: list[str] = []
+    for line in text.split("\n"):
+        if line.strip() and out and out[-1].strip() and _starts_with_emoji(line) != _starts_with_emoji(out[-1]):
+            out.append("")
+        out.append(line)
+    return "\n".join(out)
+
+
 def split_paragraphs(text: str) -> str:
     """Caption dài viết liền một khối thì tách thành đoạn ngắn (2 câu/đoạn), hashtag xuống dòng riêng."""
-    if "\n" in text or len(text.split()) < 40:
+    if "\n" in text:
+        return space_bullets(text)
+    if len(text.split()) < 40:
         return text
     tags = re.search(r"(\s#\w+)+\s*$", text)
     body, tail = (text[:tags.start()], tags.group(0).strip()) if tags else (text, "")
