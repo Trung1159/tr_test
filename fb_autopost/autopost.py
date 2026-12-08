@@ -92,7 +92,7 @@ post_caption - caption bài đăng ảnh:
 - Mô tả sản phẩm sinh động dựa trên những gì THỰC SỰ thấy trong ảnh: màu sắc, chất liệu, kiểu dáng, chi tiết nổi bật. Không bịa thông số không có trong ảnh hoặc thông tin shop cung cấp.
 - Nêu lợi ích / cảm xúc khi sở hữu, gợi ý hoàn cảnh sử dụng phù hợp.
 - Tạo cảm giác khan hiếm hoặc gấp gáp một cách tự nhiên, không phóng đại sai sự thật.
-- Nếu shop có nhận làm theo yêu cầu: thêm 1 đoạn ngắn riêng (1-2 câu) ngay trước lời kêu gọi hành động, cho biết ngoài hàng có sẵn shop còn nhận làm theo mẫu/màu/kiểu theo nhu cầu, sở thích, mời nhắn tin hoặc gọi.
+- Nếu shop có nhận làm theo yêu cầu: thêm 1 đoạn ngắn riêng (1-2 câu) ngay trước lời kêu gọi hành động, cho biết ngoài hàng có sẵn shop còn nhận làm theo yêu cầu (mẫu, màu sắc, kiểu dáng tuỳ nhu cầu và sở thích), mời nhắn tin hoặc gọi. Chỉ nhắc ý này 1 lần.
 - Kết thúc bằng lời kêu gọi hành động rõ ràng (inbox, comment, gọi điện... theo thông tin shop).
 - Dùng emoji vừa phải để bài sinh động (khoảng 3-6 emoji).
 - Chia thành nhiều đoạn ngắn 1-2 câu, các đoạn cách nhau bằng một dòng trống (\n\n) để dễ đọc trên điện thoại; hashtag để ở dòng cuối riêng.
@@ -679,7 +679,8 @@ def write_content(product_name: str, images: list[bytes], notes: str, shop_info:
     return result
 
 
-CUSTOM_ORDER_RE = re.compile(r"theo\s+yêu\s+cầu|đặt\s+riêng|theo\s+ý\s+thích|custom", re.IGNORECASE)
+CUSTOM_ORDER_RE = re.compile(r"(làm|đan|móc|nhận)[^.!?\n]{0,40}theo\s+(yêu\s+cầu|nhu\s+cầu|mẫu|ý|sở\s+thích)"
+                             r"|theo\s+yêu\s+cầu|đặt\s+riêng|làm\s+riêng|custom", re.IGNORECASE)
 
 
 def _insert_before_hashtags(text: str, paragraph: str) -> str:
