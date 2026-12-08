@@ -2,16 +2,10 @@ name: Facebook daily post
 
 on:
   schedule:
-    # GitHub hay chạy lịch trễ nhiều giờ (nhất là các mốc tròn giờ), nên đặt nhiều lượt ở phút lẻ.
-    # Lượt đầu tiên chạy được trong khung 9h–15h giờ VN sẽ đăng; các lượt sau tự bỏ qua
-    # (đã đăng hôm nay, hoặc ngoài khung giờ).
-    - cron: "3 2 * * *"    # 9:03 sáng VN
-    - cron: "41 2 * * *"   # 9:41
-    - cron: "19 3 * * *"   # 10:19
-    - cron: "23 4 * * *"   # 11:23
-    - cron: "31 5 * * *"   # 12:31
-    - cron: "37 6 * * *"   # 13:37
-    - cron: "41 7 * * *"   # 14:41
+    # Bài được Facebook hẹn giờ (publish_times trong config.json), nên lượt chạy lúc nào cũng được:
+    # mỗi lượt hẹn bài cho ngày gần nhất còn trống (hôm nay hoặc ngày mai), ngày đã có bài thì bỏ qua.
+    # GitHub hay chạy lịch trễ nhiều giờ nên rải 8 lượt khắp ngày (giờ VN: 2:17, 5:17, 8:17 ... 23:17).
+    - cron: "17 1,4,7,10,13,16,19,22 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
