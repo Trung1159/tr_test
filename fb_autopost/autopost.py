@@ -1101,38 +1101,60 @@ def _total(data: dict, edge: str):
     return (data.get(edge) or {}).get("summary", {}).get("total_count")
 
 
+def _try(st: dict, fn, err_key: str = "error") -> None:
+    try:
+        fn()
+    except Exception as exc:
+        st.setdefault(err_key, str(exc)[:300])
+
+
 def fetch_post_stats(post_id: str) -> dict:
+    """Từng trường lấy riêng: token thiếu quyền nào thì chỉ mất số liệu đó."""
     st: dict = {}
-    try:
-        d = fb_get(post_id, fields="reactions.summary(total_count).limit(0),"
-                                   "comments.summary(total_count).limit(0),shares")
-        st.update(reactions=_total(d, "reactions"), comments=_total(d, "comments"),
-                  shares=(d.get("shares") or {}).get("count", 0))
-    except Exception as exc:
-        st["error"] = str(exc)[:300]
-    try:
-        d = fb_get(f"{post_id}/insights", metric="post_impressions_unique")
-        if d.get("data"):
-            st["reach"] = d["data"][0]["values"][0]["value"]
-    except Exception as exc:
-        st["insights_error"] = str(exc)[:300]
+
+    def basic():
+        d = fb_get(post_id, fields="reactions.summary(total_count).limit(0),shares")
+        st.update(reactions=_total(d, "reactions"), shares=(d.get("shares") or {}).get("count", 0))
+
+    def comments():  # cần quyền pages_read_user_content
+        st["comments"] = _total(fb_get(post_id, fields="comments.summary(total_count).limit(0)"), "comments")
+
+    def reach():  # cần quyền read_insights; Facebook đã đổi tên chỉ số nên thử lần lượt
+        for metric in ("post_total_media_view_unique", "post_impressions_unique"):
+            try:
+                d = fb_get(f"{post_id}/insights", metric=metric)
+            except RuntimeError as exc:
+                if "valid insights metric" in str(exc):
+                    continue
+                raise
+            if d.get("data"):
+                st["reach"] = d["data"][0]["values"][0]["value"]
+                return
+
+    _try(st, basic)
+    _try(st, comments, "comments_error")
+    _try(st, reach, "insights_error")
     return st
 
 
 def fetch_reel_stats(video_id: str) -> dict:
     st: dict = {}
-    try:
-        d = fb_get(video_id, fields="reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)")
-        st.update(reactions=_total(d, "reactions"), comments=_total(d, "comments"))
-    except Exception as exc:
-        st["error"] = str(exc)[:300]
-    try:
+
+    def likes():
+        st["reactions"] = _total(fb_get(video_id, fields="likes.summary(true).limit(0)"), "likes")
+
+    def comments():
+        st["comments"] = _total(fb_get(video_id, fields="comments.summary(true).limit(0)"), "comments")
+
+    def insights():  # cần quyền read_insights
         for item in fb_get(f"{video_id}/video_insights").get("data", []):
             value = (item.get("values") or [{}])[0].get("value")
             if item.get("name") in REEL_METRICS and isinstance(value, (int, float)):
                 st[REEL_METRICS[item["name"]]] = value
-    except Exception as exc:
-        st["insights_error"] = str(exc)[:300]
+
+    _try(st, likes)
+    _try(st, comments, "comments_error")
+    _try(st, insights, "insights_error")
     return st
 
 
@@ -1184,8 +1206,9 @@ def write_report(state: dict) -> None:
         ph = (e.get("stats") or {}).get("photo") or {}
         rl = (e.get("stats") or {}).get("reel") or {}
         for st in (ph, rl):
-            if st.get("insights_error"):
-                missing.add(st["insights_error"])
+            for key in ("insights_error", "comments_error"):
+                if st.get(key):
+                    missing.add(key)
         name = re.sub(r"\s*\(DONE\)", "", e.get("name", ""))
         rows.append(f"| {day:%d/%m} | {name} | {e.get('reel_style', '–')} | {_fmt(ph.get('reach'))} | "
                     f"{_fmt(ph.get('reactions'))} / {_fmt(ph.get('comments'))} / {_fmt(ph.get('shares'))} | "
@@ -1207,9 +1230,10 @@ def write_report(state: dict) -> None:
             lines.append(f"| {style} | {len(items)} | {_fmt(avg(plays))} | {_fmt(avg(eng))} |")
         lines += ["", f"Khi mỗi kiểu có đủ {AUTO_MIN_SAMPLES} Reels có số liệu, công cụ chỉ xoay vòng "
                   f"{AUTO_KEEP} kiểu đứng đầu bảng này.", ""]
-    if missing:
-        lines += ["> Facebook chưa cho đọc số tiếp cận / lượt xem với token hiện tại (thường do thiếu quyền "
-                  "`read_insights`). Cảm xúc, bình luận, chia sẻ vẫn đọc được.", ""]
+    if "insights_error" in missing:
+        lines += ["> Chưa đọc được số tiếp cận / lượt xem: token Facebook thiếu quyền `read_insights`.", ""]
+    if "comments_error" in missing:
+        lines += ["> Chưa đọc được số bình luận: token Facebook thiếu quyền `pages_read_user_content`.", ""]
     REPORT_FILE.write_text("\n".join(lines), encoding="utf-8")
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(summary, "a", encoding="utf-8") as fh:
