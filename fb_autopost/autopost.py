@@ -92,6 +92,7 @@ post_caption - caption bài đăng ảnh:
 - Mô tả sản phẩm sinh động dựa trên những gì THỰC SỰ thấy trong ảnh: màu sắc, chất liệu, kiểu dáng, chi tiết nổi bật. Không bịa thông số không có trong ảnh hoặc thông tin shop cung cấp.
 - Nêu lợi ích / cảm xúc khi sở hữu, gợi ý hoàn cảnh sử dụng phù hợp.
 - Tạo cảm giác khan hiếm hoặc gấp gáp một cách tự nhiên, không phóng đại sai sự thật.
+- Nếu shop có nhận làm theo yêu cầu: thêm 1 đoạn ngắn riêng (1-2 câu) ngay trước lời kêu gọi hành động, cho biết ngoài hàng có sẵn shop còn nhận làm theo mẫu/màu/kiểu theo nhu cầu, sở thích, mời nhắn tin hoặc gọi.
 - Kết thúc bằng lời kêu gọi hành động rõ ràng (inbox, comment, gọi điện... theo thông tin shop).
 - Dùng emoji vừa phải để bài sinh động (khoảng 3-6 emoji).
 - Chia thành nhiều đoạn ngắn 1-2 câu, các đoạn cách nhau bằng một dòng trống (\n\n) để dễ đọc trên điện thoại; hashtag để ở dòng cuối riêng.
@@ -113,6 +114,7 @@ group_caption - lời dẫn khi chia sẻ bài vào các nhóm handmade trên Fa
 - Giọng người làm đồ handmade kể chuyện, xưng "mình", gần gũi như đang chia sẻ với hội cùng sở thích; ít chất quảng cáo.
 - Kể ngắn về sản phẩm: cảm hứng, quá trình làm, chất liệu, chi tiết mình thích (dựa trên ảnh và thông tin shop, không bịa).
 - Không hô hào "mua ngay", không tạo áp lực khan hiếm; kết bằng lời mời nhẹ nhàng (ai thích thì ghé Page hoặc inbox/Zalo mình).
+- Nếu shop có nhận làm theo yêu cầu: nhắc nhẹ 1 câu kiểu "mình cũng nhận làm theo yêu cầu, ai thích mẫu/màu riêng thì cứ nhắn hoặc gọi mình nhé".
 - Khác hẳn post_caption về câu chữ. 50-100 từ, emoji ít (1-3), tối đa 2 hashtag."""
 
 CONTENT_SCHEMA = {
@@ -629,7 +631,7 @@ def shrink_image(data: bytes) -> str:
     return base64.standard_b64encode(out.getvalue()).decode("utf-8")
 
 
-def build_prompt(product_name: str, notes: str, shop_info: str, image_count: int) -> str:
+def build_prompt(product_name: str, notes: str, shop_info: str, image_count: int, custom_order: str = "") -> str:
     context = [f"Danh mục / tên thư mục mẫu: {product_name}"]
     if price := PRICE_RE.search(product_name.split("/")[-1]):
         context.append(f"Giá bán (ghi trong tên thư mục): {price.group(0).strip()}")
@@ -637,17 +639,21 @@ def build_prompt(product_name: str, notes: str, shop_info: str, image_count: int
         context.append(f"Thông tin mẫu do shop cung cấp:\n{notes}")
     if shop_info:
         context.append(f"Thông tin chung của shop (nêu như một điểm mạnh khi bán và dùng cho lời kêu gọi hành động):\n{shop_info}")
+    if custom_order:
+        context.append("Shop có nhận làm theo yêu cầu (BẮT BUỘC nhắc trong post_caption và group_caption):\n"
+                       + custom_order)
     context.append(f"Có {image_count} ảnh (Ảnh 1 đến Ảnh {image_count}). "
                    "Hãy chọn ảnh và viết nội dung cho bài đăng ảnh và video Reels của mẫu này.")
     return "\n\n".join(context)
 
 
-def write_content(product_name: str, images: list[bytes], notes: str, shop_info: str) -> dict:
+def write_content(product_name: str, images: list[bytes], notes: str, shop_info: str,
+                  custom_order: str = "") -> dict:
     """Trả về dict gồm các caption và "selected": chỉ số (từ 0) của ảnh được chọn để đăng.
 
     Dùng Claude nếu có ANTHROPIC_API_KEY, ngược lại dùng gói miễn phí của Gemini.
     """
-    prompt = build_prompt(product_name, notes, shop_info, len(images))
+    prompt = build_prompt(product_name, notes, shop_info, len(images), custom_order)
     encoded = [shrink_image(b) for b in images]
     if os.environ.get("ANTHROPIC_API_KEY"):
         text = write_with_claude(product_name, encoded, prompt)
@@ -668,7 +674,30 @@ def write_content(product_name: str, images: list[bytes], notes: str, shop_info:
         result["video_headline"] = default_headline(product_name)
     if lacks_diacritics(result.get("video_cta", "")):
         result["video_cta"] = "Inbox đặt hàng ngay"
+    if custom_order:
+        ensure_custom_order(result, custom_order)
     return result
+
+
+CUSTOM_ORDER_RE = re.compile(r"theo\s+yêu\s+cầu|đặt\s+riêng|theo\s+ý\s+thích|custom", re.IGNORECASE)
+
+
+def _insert_before_hashtags(text: str, paragraph: str) -> str:
+    parts = text.rstrip().split("\n\n")
+    if len(parts) > 1 and parts[-1].lstrip().startswith("#"):
+        return "\n\n".join(parts[:-1] + [paragraph, parts[-1]])
+    return text.rstrip() + "\n\n" + paragraph
+
+
+def ensure_custom_order(result: dict, custom_order: str) -> None:
+    """Chắc chắn caption có nhắc việc nhận làm theo yêu cầu (AI đôi khi bỏ sót)."""
+    if not CUSTOM_ORDER_RE.search(result.get("post_caption", "")):
+        result["post_caption"] = _insert_before_hashtags(result["post_caption"], "✨ " + custom_order)
+    if result.get("group_caption") and not CUSTOM_ORDER_RE.search(result["group_caption"]):
+        phone = re.search(r"0\d{9}", custom_order)
+        line = ("Ngoài các mẫu có sẵn, mình còn nhận làm theo yêu cầu, ai cần mẫu tuỳ theo nhu cầu, sở thích "
+                f"thì cứ nhắn{' hoặc gọi ' + phone.group(0) if phone else ' hoặc gọi'} cho mình nhé.")
+        result["group_caption"] = _insert_before_hashtags(result["group_caption"], line)
 
 
 def strip_accents(text: str) -> str:
@@ -1155,7 +1184,8 @@ def run_demo(config: dict, demo_dir: Path) -> int:
     label = f"{demo_dir.parent.name} / {demo_dir.name}"
     print(f"Demo mẫu: {label} ({len(images)} ảnh)")
 
-    content = write_content(label, images, notes, config.get("shop_info", "").strip())
+    content = write_content(label, images, notes, config.get("shop_info", "").strip(),
+                            config.get("custom_order", "").strip())
     print(f"AI chọn ảnh: {', '.join(str(i + 1) for i in content['selected'])}")
     reel_imgs = reel_images([(str(i), d, "") for i, d in enumerate(images)], content["selected"])
     images = [images[i] for i in content["selected"]]
@@ -1224,7 +1254,7 @@ def main() -> int:
                       for f in product["notes"]).strip()
 
     content = write_content(label, [data for _, data, _ in images], notes,
-                            config.get("shop_info", "").strip())
+                            config.get("shop_info", "").strip(), config.get("custom_order", "").strip())
     all_images = images
     images = [images[i] for i in content["selected"]]
     reel_imgs = reel_images(all_images, content["selected"])
