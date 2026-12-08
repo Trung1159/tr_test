@@ -103,6 +103,7 @@ post_caption - caption bài đăng ảnh:
 reel_caption - mô tả cho video Reels:
 - Ngắn gọn 1-3 câu (dưới 40 từ), giọng trẻ trung, có emoji, khác với post_caption.
 - Có lời kêu gọi hành động và 3-5 hashtag (có #reels).
+- Nếu shop có nhận làm theo yêu cầu: nhắc rất ngắn trong cùng câu (vd "nhận làm theo yêu cầu").
 
 video_headline - chữ hiển thị phía trên video:
 - Tối đa 7 từ, gây tò mò hoặc nêu điểm nổi bật. KHÔNG ghi giá (giá đã hiện riêng trên video). KHÔNG dùng emoji (font video không hiển thị được).
