@@ -108,6 +108,8 @@ là danh mục sản phẩm), tên file dạng
 để copy khi đăng. Việc lưu đi qua Apps Script `apps_script/DanhDauDone.gs`. Khi code này có bản mới,
 dán đè toàn bộ code → Lưu → **Triển khai → Quản lý triển khai** → bấm bút chì → *Phiên bản mới* →
 **Triển khai** (URL giữ nguyên). Chạy *check_only* để kiểm tra: dòng "Thư mục Drive 'Video'" phải là [OK].
+Muốn làm và hẹn giờ trước **tất cả** mẫu đang chờ (mỗi ngày 1 mẫu, nối tiếp các ngày đã có bài): chạy workflow
+với ô *tool* = `schedule_all`. `caption_nhom.md` khi đó ghi caption nhóm của từng ngày.
 Lưu bù video của các ngày trước (trong vòng 7 ngày): chạy workflow với ô *tool* = `save_videos`.
 
 ## Tuỳ chỉnh

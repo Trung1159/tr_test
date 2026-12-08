@@ -177,7 +177,7 @@ def slot_time(day, hhmm: str) -> datetime:
     return datetime(day.year, day.month, day.day, h, m, tzinfo=VN_TZ)
 
 
-def next_publish_day(state: dict, times: dict, now: datetime | None = None):
+def next_publish_day(state: dict, times: dict, now: datetime | None = None, max_days: int = 1):
     """Ngày gần nhất còn trống để hẹn giờ: hôm nay nếu còn kịp giờ đăng bài ảnh, không thì ngày mai.
 
     Chỉ hẹn trước tối đa tới ngày mai, nên dù GitHub chạy lịch trễ bao nhiêu, chỉ cần mỗi ngày có
@@ -185,7 +185,7 @@ def next_publish_day(state: dict, times: dict, now: datetime | None = None):
     """
     now = now or datetime.now(VN_TZ)
     today = now.astimezone(VN_TZ).date()
-    for day in (today, today + timedelta(days=1)):
+    for day in (today + timedelta(days=i) for i in range(max_days + 1)):
         if slot_time(day, times["photo"]) - now < MIN_SCHEDULE_LEAD:
             continue
         if not day_taken(state, day):
@@ -1382,36 +1382,24 @@ def run_schedule_test() -> int:
 # Caption chia sẻ vào nhóm (đăng thủ công)
 # ---------------------------------------------------------------------------
 
-def write_group_caption_file(label: str, caption: str, post_id: str, reel_id: str | None = None,
-                             photo_at: datetime | None = None, reel_at: datetime | None = None) -> None:
-    """Ghi caption nhóm của bài hôm nay vào caption_nhom.md để mở trên điện thoại và copy."""
-    day = (photo_at or datetime.now(VN_TZ)).astimezone(VN_TZ).strftime("%d/%m/%Y")
-    at = lambda t: f" (lên Page lúc {t.astimezone(VN_TZ):%H:%M})" if t else ""
-    lines = [
-        f"# Caption chia sẻ vào nhóm - {day}",
-        "",
-        f"Mẫu: **{label}**",
-        "",
-        f"- Bài ảnh trên Page{at(photo_at)}: https://www.facebook.com/{post_id}",
-    ]
-    if reel_id:
-        lines.append(f"- Reels{at(reel_at)}: https://www.facebook.com/reel/{reel_id}")
-    if photo_at:
-        lines.append("- Link chỉ mở được sau giờ lên Page; chia sẻ vào nhóm sau giờ đó.")
-    lines += [
-        "",
-        "Cách dùng: mở link bài ảnh → Chia sẻ → Chia sẻ lên nhóm → dán caption dưới đây.",
-        "Mỗi ngày chỉ nên chia sẻ vào 2-3 nhóm và đọc kỹ nội quy đăng bán của nhóm.",
-        "",
-        caption,
-        "",
-        "Bản để bấm nút copy (góc phải khung):",
-        "",
-        "```text",
-        caption,
-        "```",
-        "",
-    ]
+def write_group_caption_file(state: dict) -> None:
+    """Ghi caption nhóm của các bài từ hôm nay trở đi (theo ngày lên Page) vào caption_nhom.md."""
+    today = datetime.now(VN_TZ).date()
+    entries = sorted((e for e in state["posted"].values() if e.get("group_caption") and e.get("post_id")),
+                     key=lambda e: entry_day(e) or today)
+    upcoming = [e for e in entries if (entry_day(e) or today) >= today] or entries[-1:]
+    at = lambda t: f" (lên Page lúc {datetime.fromisoformat(t).astimezone(VN_TZ):%H:%M})" if t else ""
+    lines = ["# Caption chia sẻ vào nhóm", "",
+             "Cách dùng: đúng ngày của mẫu, sau giờ lên Page, mở link bài ảnh → Chia sẻ → Chia sẻ lên nhóm → "
+             "dán caption. Mỗi ngày chỉ nên chia sẻ vào 2-3 nhóm và đọc kỹ nội quy đăng bán của nhóm.", ""]
+    for e in upcoming:
+        name = re.sub(r"\s*\(DONE\)", "", e.get("name", ""))
+        label = name if e.get("category") in (None, name) else f"{e['category']} / {name}"
+        lines += [f"## {entry_day(e) or today:%d/%m/%Y}: {label}", "",
+                  f"- Bài ảnh trên Page{at(e.get('publish_at'))}: https://www.facebook.com/{e['post_id']}"]
+        if e.get("reel_id"):
+            lines.append(f"- Reels{at(e.get('reel_publish_at'))}: https://www.facebook.com/reel/{e['reel_id']}")
+        lines += ["", "```text", e["group_caption"], "```", ""]
     GROUP_CAPTION_FILE.write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -1441,8 +1429,9 @@ def run_queue_preview(config: dict) -> int:
     lines = ["# Lịch đăng sắp tới", ""]
     vn = timezone(timedelta(hours=7))
     day = datetime.now(vn).date()
-    if posted_today(state):
-        day += timedelta(days=1)
+    taken = [d for d in (entry_day(e) for e in state["posted"].values()) if d]
+    if taken and max(taken) >= day:
+        day = max(taken) + timedelta(days=1)
     for n, q in enumerate(state["queue"]):
         product = pending.get(q["id"])
         if not product:
@@ -1644,6 +1633,8 @@ def main() -> int:
                         help="Cập nhật số liệu hiệu quả và bao_cao.md ngay.")
     parser.add_argument("--save-videos", action="store_true",
                         help="Lưu bù video Reels đã đăng vào thư mục 'Video' trên Drive.")
+    parser.add_argument("--schedule-all", action="store_true",
+                        help="Làm và hẹn giờ trước tất cả mẫu đang chờ trên Drive (mỗi ngày 1 mẫu).")
     parser.add_argument("--check", action="store_true",
                         help="Chỉ kiểm tra Drive, khoá AI và token Facebook, không đăng gì.")
     parser.add_argument("--demo", type=Path, metavar="THU_MUC",
@@ -1671,20 +1662,51 @@ def main() -> int:
     if args.demo:
         return run_demo(config, args.demo)
     check_setup(config, args.dry_run)
+    if args.schedule_all:
+        return run_schedule_all(config)
+    return post_next(config, args.dry_run)
+
+
+SCHEDULE_ALL_DAYS = 60  # Facebook cho hẹn giờ trước tối đa vài tháng; giữ trong 60 ngày cho chắc
+
+
+def run_schedule_all(config: dict) -> int:
+    """Làm và hẹn giờ trước tất cả mẫu đang chờ, mỗi ngày 1 mẫu, nối tiếp các ngày đã có bài."""
+    if not config.get("publish_times"):
+        print('Cần "publish_times" trong config.json để hẹn giờ.')
+        return 1
+    count = 0
+    while True:
+        code = post_next(config, False, max_days=SCHEDULE_ALL_DAYS)
+        if code == NOTHING_TO_POST:
+            break
+        if code != 0:
+            print(f"Dừng sau {count} mẫu vì lỗi ở mẫu tiếp theo.")
+            return code
+        count += 1
+    print(f"Đã lên lịch thêm {count} mẫu.")
+    return 0
+
+
+NOTHING_TO_POST = 10  # mã trả về nội bộ: không còn mẫu / không còn ngày trống
+
+
+def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
+    """Làm 1 mẫu tiếp theo trong hàng đợi: đăng ngay hoặc hẹn giờ vào ngày trống gần nhất."""
     root_folder_id = folder_id_from(config["drive_folder"])
     state = load_state()
-    if config.get("paused") and not args.dry_run:
+    if config.get("paused") and not dry_run:
         print('Tool đang tạm dừng ("paused": true trong config.json), không đăng bài.')
         return 0
-    if not args.dry_run:
+    if not dry_run:
         refresh_stats_if_due(state)
     times = config.get("publish_times")  # vd {"photo": "11:30", "reel": "20:00"}: nhờ Facebook hẹn giờ
     publish_day = None
-    if times and not args.dry_run:
-        publish_day = next_publish_day(state, times)
+    if times and not dry_run:
+        publish_day = next_publish_day(state, times, max_days=max_days)
         if publish_day is None:
             print("Đã hẹn giờ bài cho hôm nay và ngày mai rồi, lượt chạy này bỏ qua.")
-            return 0
+            return NOTHING_TO_POST if max_days > 1 else 0
         print(f"Hẹn giờ bài cho ngày {publish_day:%d/%m}: ảnh {times['photo']}, Reels {times['reel']}.")
     elif os.environ.get("SCHEDULED_RUN") == "1":
         if not in_post_window(config):
@@ -1693,15 +1715,15 @@ def main() -> int:
             print("Hôm nay đã đăng bài rồi, lượt chạy dự phòng này bỏ qua.")
             return 0
     drive = make_drive()
-    if not args.dry_run:
+    if not dry_run:
         mark_done_backlog(state)
 
     product = pick_next_product(drive, root_folder_id, state, config.get("skip_folders", []))
-    if not args.dry_run:
+    if not dry_run:
         save_state(state)
     if product is None:
         print("Không còn mẫu nào chưa đăng. Hãy thêm thư mục mẫu mới vào Drive.")
-        return 0
+        return NOTHING_TO_POST if max_days > 1 else 0
 
     folder = product["folder"]
     label = folder["name"] if product["category"] == folder["name"] else f"{product['category']} / {folder['name']}"
@@ -1732,7 +1754,7 @@ def main() -> int:
     video_path, reel_style, extra_videos = None, None, []
     if config.get("reel", True):
         OUTPUT_DIR.mkdir(exist_ok=True)
-        if args.dry_run and os.environ.get("REEL_STYLE") == "all":
+        if dry_run and os.environ.get("REEL_STYLE") == "all":
             styles = list(stylelab.ROTATION)  # bản xem trước: dựng thử tất cả các kiểu
         else:
             styles = [choose_reel_style(config, state)]
@@ -1744,7 +1766,7 @@ def main() -> int:
             extra_videos.append((style, path))
         reel_style, video_path = extra_videos[0]
 
-    if args.dry_run:
+    if dry_run:
         # Lưu bản xem trước (ảnh AI chọn, caption, video) để duyệt trước khi bật đăng thật.
         preview = OUTPUT_DIR / "preview"
         preview.mkdir(parents=True, exist_ok=True)
@@ -1782,7 +1804,7 @@ def main() -> int:
     # Lưu ngay sau khi đăng bài ảnh để lỗi Reels không làm bài ảnh bị đăng lại hôm sau.
     state["posted"][folder["id"]] = entry
     save_state(state)
-    write_group_caption_file(label, content["group_caption"], post_id, photo_at=photo_at)
+    write_group_caption_file(state)
     if mark_done(folder):
         entry["marked_done"] = True
         save_state(state)
@@ -1804,7 +1826,7 @@ def main() -> int:
         if reel_at:
             entry["reel_publish_at"] = reel_at.isoformat()
         save_state(state)
-        write_group_caption_file(label, content["group_caption"], post_id, reel_id, photo_at, reel_at)
+        write_group_caption_file(state)
         if reel_at:
             print(f"Đã hẹn giờ Reels lúc {reel_at:%H:%M %d/%m}: https://www.facebook.com/reel/{reel_id}")
         else:
