@@ -106,7 +106,9 @@ Caption nhóm của các ngày trước nằm ở `group_caption` trong `posted.
 - Muốn đăng lại một mẫu: xoá mục của nó trong `posted.json`.
 - Nhận làm theo yêu cầu: câu trong `"custom_order"` (config.json) luôn được nhắc trong caption bài đăng và caption chia sẻ nhóm (Reels nhắc ngắn; dòng chữ nhỏ trên video đặt bằng `"reel_subline"`); xoá dòng này nếu tạm ngưng nhận đơn riêng.
 - Lịch đăng cố định: thứ tự mẫu chờ đăng lưu ở `"queue"` trong `posted.json`. Mẫu đã có lịch giữ nguyên chỗ; mẫu mới thêm vào Drive luôn xếp vào **cuối** lịch (luân phiên danh mục giữa các mẫu mới), không chen lên trước. Log mỗi lượt chạy in ra dòng "Lịch đăng: …".
-- Khung giờ đăng: lượt chạy theo lịch chỉ đăng từ 9h tới trước 15h (giờ VN), đổi bằng `"post_window": [9, 15]` trong `config.json`. GitHub hay chạy lịch trễ nhiều giờ nên workflow đặt 7 lượt (9:03, 9:41, 10:19, 11:23, 12:31, 13:37, 14:41); lượt đầu tiên chạy được trong khung sẽ đăng, các lượt sau và lượt trễ ra ngoài khung tự bỏ qua. Bấm chạy tay thì không bị giới hạn.
+- Giờ đăng: `"publish_times": {"photo": "11:30", "reel": "20:00"}` (giờ VN). Công cụ nhờ Facebook hẹn giờ nên bài lên đúng phút dù GitHub chạy trễ; mỗi lượt chạy hẹn bài cho ngày gần nhất còn trống (hôm nay nếu còn trước giờ đăng ảnh ít nhất 15 phút, không thì ngày mai). Xoá `publish_times` để quay lại kiểu đăng ngay trong khung `post_window`.
+- Báo cáo hiệu quả: `bao_cao.md` cập nhật mỗi ngày (cảm xúc, bình luận, chia sẻ, tiếp cận, lượt xem Reels). Token cần thêm quyền `pages_read_user_content` và `read_insights` để có đủ số liệu.
+- `"reel_style": "auto"`: dùng đều các kiểu tới khi mỗi kiểu có 2 Reels có số liệu, sau đó chỉ xoay vòng 4 kiểu được xem nhiều nhất.
 - Tạm dừng đăng bài: đặt `"paused": true` trong `config.json` (chạy thử dry_run vẫn được); đặt lại `false` để đăng tiếp.
 - Chỉnh ảnh tự động: tool tự cân bằng trắng theo nền, làm sáng nhẹ, tăng nét trước khi đăng (ảnh gốc trên Drive giữ nguyên). Muốn đăng ảnh gốc thì đặt `"retouch_photos": false`. Ảnh HEIC từ iPhone được tự đổi sang JPEG.
 - **Đánh dấu mẫu đã đăng:** sau khi đăng, tool thêm "(DONE)" vào tên thư mục mẫu trên Drive (cần cài Apps Script

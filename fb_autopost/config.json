@@ -4,8 +4,12 @@
   "shop_info": "Hàng có sẵn, giao trong ngày nội thành TP.HCM. Đặt hàng: inbox Page hoặc nhắn Zalo 0393682903.",
   "custom_order": "Ngoài các sản phẩm có sẵn, shop còn nhận làm mẫu theo yêu cầu: ai cần làm theo mẫu tuỳ theo nhu cầu, sở thích thì nhắn tin hoặc gọi 0393682903.",
   "reel": true,
-  "reel_style": "rotate",
+  "reel_style": "auto",
   "retouch_photos": true,
   "paused": false,
-  "reel_subline": "Hàng có sẵn · Nhận làm theo yêu cầu"
+  "reel_subline": "Hàng có sẵn · Nhận làm theo yêu cầu",
+  "publish_times": {
+    "photo": "11:30",
+    "reel": "20:00"
+  }
 }
