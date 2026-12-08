@@ -21,9 +21,11 @@ Ngoài mẫu có sẵn này, mình cũng nhận làm theo yêu cầu, ai thích 
 - Reels (lên Page lúc 20:00): https://www.facebook.com/reel/4499787796940657
 
 ```text
-Chào cả nhà, mình vừa hoàn thành chiếc túi len màu vàng kết hợp nắp lon tái chế trông khá lạ mắt và cá tính. Mình rất thích phần đế da có đinh tán cứng cáp cùng quai xích vàng đi kèm. Mẫu này mình làm sẵn để tiện giao nhanh, ai thích mẫu hoặc màu khác thì cứ nhắn hoặc gọi mình nhận làm theo yêu cầu riêng nhé. Ghé Page hoặc Zalo 0393682903 trao đổi thêm với mình nha.
+Gom nắp lon mãi mới đủ để đan chiếc túi vàng này đó mọi người ☀️ Mình xen từng hàng nắp lon ánh bạc vào len vàng, thêm quai xích và một charm hoạt hình cho vui mắt, đế da nâu có đinh tán để đặt xuống không lo bẩn.
 
-#phukienlenhandmade #tuilenhandmade
+Mình cũng nhận làm theo yêu cầu, ai thích màu khác hay kiểu riêng thì cứ nhắn hoặc gọi mình 0393682903 nhé. Bạn nào thích thì ghé Page mình xem thêm ảnh.
+
+#tuilenhandmade #taiche
 ```
 
 ## 11/12/2026: Túi xách / Túi len cam nắp lon - 600K
@@ -32,8 +34,11 @@ Chào cả nhà, mình vừa hoàn thành chiếc túi len màu vàng kết hợ
 - Reels (lên Page lúc 20:00): https://www.facebook.com/reel/990550273832634
 
 ```text
-Chào cả nhà, mình vừa hoàn thành chiếc túi len màu cam kết hợp nắp lon tái chế này, nhìn cá tính và nổi bật ghê. Mình thích cách đan xen kẽ từng lớp kim loại sáng bóng với len thủ công, vừa lạ mắt vừa giữ phom túi rất chắc chắn. Bạn nào thích mẫu này thì ghé Page mình xem thêm nhé. Mình cũng nhận làm theo yêu cầu, ai thích mẫu hoặc màu riêng thì cứ nhắn hoặc gọi 0393682903 nha.
-#tuilenhandmade #phukienlenhandmade
+Lại thêm một chiếc túi nắp lon ra lò, lần này là màu cam 🍊 Mình thích nhất lúc xếp các lớp nắp lon cho đều, đan xong đứng xa nhìn thấy lấp lánh mà vui cả ngày. Đáy túi mình làm cứng để giữ phom, quai gọn đeo không vướng.
+
+Ai muốn đổi màu len hay kiểu quai thì mình nhận làm theo yêu cầu, cứ nhắn hoặc gọi mình 0393682903. Mọi người góp ý giúp mình với nha!
+
+#tuilenhandmade #dothucong
 ```
 
 ## 12/12/2026: Túi xách / Túi len hồng nắp lon - 600K
@@ -42,11 +47,11 @@ Chào cả nhà, mình vừa hoàn thành chiếc túi len màu cam kết hợp 
 - Reels (lên Page lúc 20:00): https://www.facebook.com/reel/1457601373018193
 
 ```text
-Chào mọi người trong hội, mình vừa hoàn thành chiếc túi len hồng kết hợp nắp lon độc đáo này. Mình rất thích sự phối hợp giữa len thủ công mềm mại và những chiếc nắp lon sáng bóng tạo hiệu ứng lạ mắt.
+Sắp Noel nên mình đan một chiếc màu hồng thật ngọt 🎀 Vẫn là len đan tay xen nắp lon như mấy mẫu trước, nhưng màu hồng lên lại dịu hơn hẳn. Form túi đứng, đáy có đinh tán, quai chắc tay.
 
-Túi có đáy cứng cáp và quai đeo chắc chắn lắm. Bạn nào thích mẫu này thì ghé Page hoặc nhắn Zalo 0393682903 cho mình nhé.
+Nếu ai đang tìm quà mà muốn màu hợp người nhận, mình cũng nhận làm theo yêu cầu, nhắn hoặc gọi mình 0393682903 nhé. Thích thì ghé Page mình xem thêm ảnh nha.
 
-Mình cũng nhận làm theo yêu cầu riêng, ai cần mẫu nào cứ nhắn mình nha.
+#tuilenhandmade #quatanghandmade
 ```
 
 ## 13/12/2026: Túi xách / Túi len xanh nắp lon - 600K
@@ -55,9 +60,11 @@ Mình cũng nhận làm theo yêu cầu riêng, ai cần mẫu nào cứ nhắn 
 - Reels (lên Page lúc 20:00): https://www.facebook.com/reel/1699634988522262
 
 ```text
-Chào cả nhà, mình vừa hoàn thành chiếc túi len xanh phối nắp lon này, nhìn cá tính và lạ mắt lắm nên khoe với mọi người. Chiếc túi được đan tay từng mũi kết hợp hàng khoen lon ánh bạc rất tỉ mỉ.
+Mẫu xanh đậm này là chiếc mình đeo thử nhiều nhất trong bộ túi nắp lon 💙 Màu len trầm nên phối áo trắng, jean đều hợp, mấy hàng nắp lon ánh bạc bắt sáng rất xinh. Mình làm quai đeo chéo và nút bấm ở miệng túi cho tiện.
 
-Mình cũng nhận làm theo yêu cầu, ai thích mẫu hay màu sắc riêng thì cứ nhắn hoặc gọi cho mình qua số 0393682903 nhé.
+Mình nhận làm theo yêu cầu nếu bạn thích màu hay kiểu riêng, cứ nhắn hoặc gọi mình 0393682903. Ai thích thì ghé Page mình chơi nha.
+
+#tuilenhandmade #handmadevietnam
 ```
 
 ## 14/12/2026: Túi xách / Túi quai xách phối 3 màu - 550K
@@ -66,9 +73,9 @@ Mình cũng nhận làm theo yêu cầu, ai thích mẫu hay màu sắc riêng t
 - Reels (lên Page lúc 20:00): https://www.facebook.com/reel/2145293602755817
 
 ```text
-Chào cả nhà, mình vừa hoàn thiện xong mẫu túi xách đan tay phối ba màu này. Mình rất thích sự kết hợp màu sắc nhã nhặn nhưng vẫn nổi bật của em nó, từng mũi đan được mình chăm chút khá kỹ để form túi giữ được độ cứng cáp tự nhiên.
+Đổi gió một chút sau loạt túi nắp lon: chiếc túi xách phối ba màu len 🧶 Mình chọn ba màu cho hài hoà, đan đều tay từng hàng, quai xách liền thân nên cầm rất gọn, dáng túi đứng vững.
 
-Ai yêu thích các sản phẩm len handmade có thể ghé Page xem thêm nhé. Mình cũng nhận làm theo yêu cầu, ai thích mẫu hoặc màu sắc riêng thì cứ nhắn hoặc gọi mình qua số 0393682903 nhé.
+Ai muốn phối màu theo ý mình thì mình nhận làm theo yêu cầu, nhắn hoặc gọi mình 0393682903 nhé. Mọi người thấy phối màu vậy ổn không, góp ý giúp mình với!
 
-#tuilenhandmade #phukienlenhandmade
+#tuilenhandmade #dothucong
 ```
