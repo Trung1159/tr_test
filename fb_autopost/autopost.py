@@ -14,6 +14,7 @@ import argparse
 import base64
 import html
 import io
+import math
 import json
 import mimetypes
 import os
@@ -989,6 +990,62 @@ def write_group_caption_file(label: str, caption: str, post_id: str, reel_id: st
 # Kiểm tra cài đặt (không đăng gì)
 # ---------------------------------------------------------------------------
 
+def run_queue_preview(config: dict) -> int:
+    """Xem trước lịch đăng: mỗi mẫu chờ đăng 1 ảnh ghép (ảnh nhỏ của mọi ảnh), báo mẫu trùng ảnh nhau."""
+    import hashlib
+    state = load_state()
+    drive = make_drive()
+    if pick_next_product(drive, folder_id_from(config["drive_folder"]), state,
+                         config.get("skip_folders", [])) is None:
+        print("Không có mẫu nào chờ đăng.")
+        return 0
+    # lấy lại danh sách mẫu (pick_next_product chỉ trả mẫu đầu), theo đúng thứ tự lịch
+    pending = {}
+    for item in drive.list_children(folder_id_from(config["drive_folder"])):
+        if item["mimeType"] == FOLDER_MIME and not is_skipped(item["name"], config.get("skip_folders", [])):
+            for product in find_products(drive, item, item["name"], state["posted"]):
+                if not product["posted"]:
+                    pending[product["folder"]["id"]] = product
+    out_dir = OUTPUT_DIR / "preview"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    seen: dict[str, str] = {}
+    lines = ["# Lịch đăng sắp tới", ""]
+    vn = timezone(timedelta(hours=7))
+    day = datetime.now(vn).date()
+    if posted_today(state):
+        day += timedelta(days=1)
+    for n, q in enumerate(state["queue"]):
+        product = pending.get(q["id"])
+        if not product:
+            continue
+        thumbs, hashes = [], []
+        for f in product["images"]:
+            data = drive.download(f)
+            hashes.append(hashlib.md5(data).hexdigest())
+            try:
+                img = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
+                img.thumbnail((360, 360))
+                thumbs.append(img)
+            except Exception as exc:
+                print(f"  Không mở được ảnh {f['name']}: {exc}")
+        key = "|".join(sorted(hashes))
+        dup = seen.get(key)
+        seen.setdefault(key, q["name"])
+        cols = min(len(thumbs), 5) or 1
+        rows = math.ceil(len(thumbs) / cols) if thumbs else 1
+        sheet = Image.new("RGB", (cols * 370 + 10, rows * 370 + 10), "white")
+        for i, t in enumerate(thumbs):
+            sheet.paste(t, (10 + (i % cols) * 370, 10 + (i // cols) * 370))
+        fname = f"lich_{n + 1:02d}.jpg"
+        sheet.save(out_dir / fname, quality=80)
+        date = (day + timedelta(days=n)).strftime("%d/%m")
+        warn = f" — ⚠️ ẢNH GIỐNG HỆT mẫu '{dup}'" if dup else ""
+        print(f"{date}: {q['category']} / {q['name']} ({len(product['images'])} ảnh){warn}")
+        lines.append(f"- {date}: **{q['category']} / {q['name']}** ({len(product['images'])} ảnh){warn} → `{fname}`")
+    (out_dir / "lich_dang.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return 0
+
+
 def run_checks(config: dict) -> int:
     failures = 0
 
@@ -1117,6 +1174,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Tự động đăng 1 mẫu lên Facebook Page.")
     parser.add_argument("--dry-run", action="store_true",
                         help="Chỉ viết caption và tạo video, không đăng lên Facebook, không lưu trạng thái.")
+    parser.add_argument("--queue-preview", action="store_true",
+                        help="Xem trước lịch đăng (ảnh ghép từng mẫu), không đăng gì.")
     parser.add_argument("--check", action="store_true",
                         help="Chỉ kiểm tra Drive, khoá AI và token Facebook, không đăng gì.")
     parser.add_argument("--demo", type=Path, metavar="THU_MUC",
@@ -1126,6 +1185,8 @@ def main() -> int:
     config = load_config()
     if args.check:
         return run_checks(config)
+    if args.queue_preview:
+        return run_queue_preview(config)
     if args.demo:
         return run_demo(config, args.demo)
     check_setup(config, args.dry_run)
