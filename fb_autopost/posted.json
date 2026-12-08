@@ -19,14 +19,17 @@
       "reel_caption": "Túi len cam xinh xắn, năng động cho nàng dạo phố! 🍊 Nhanh tay inbox hoặc Zalo 0393682903 chốt đơn ngay! #reels #tuilen #handmade",
       "stats": {
         "photo": {
-          "error": "Facebook API lỗi: {'message': \"(#10) This endpoint requires the 'pages_read_user_content' permission or the 'Page Public Content Access' feature. Refer to https://developers.facebook.com/docs/apps/review/login-permissions#manage-pages and https://developers.facebook.com/docs/apps/review/feature#refe",
-          "comments_error": "Facebook API lỗi: {'message': \"(#10) This endpoint requires the 'pages_read_user_content' permission or the 'Page Public Content Access' feature. Refer to https://developers.facebook.com/docs/apps/review/login-permissions#manage-pages and https://developers.facebook.com/docs/apps/review/feature#refe"
+          "reactions": 0,
+          "shares": 1,
+          "comments": 0,
+          "reach": 1
         },
-        "updated": "2026-12-08T15:27+07:00",
+        "updated": "2026-12-08T15:50+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
-          "insights_error": "Facebook API lỗi: {'message': '(#200) read_insights permission missing (https://developers.facebook.com/docs/permissions/reference/read_insights)', 'type': 'OAuthException', 'code': 200, 'fbtrace_id': 'A4_QzDPzXcFuJDNTtMUYqn4'}"
+          "avg_watch_ms": 7117,
+          "plays": 21
         }
       }
     },
@@ -47,7 +50,22 @@
       "reel_style": "sale_pop",
       "marked_done": true,
       "reel_id": "1868609114730426",
-      "reel_caption": "Túi len hồng xinh xắn cho nàng thơ xuống phố! 🌸 Giao ngay trong ngày nội thành TP.HCM, chốt đơn liền tay qua Zalo 0393682903 nhé! #reels #tuilen #tuixach"
+      "reel_caption": "Túi len hồng xinh xắn cho nàng thơ xuống phố! 🌸 Giao ngay trong ngày nội thành TP.HCM, chốt đơn liền tay qua Zalo 0393682903 nhé! #reels #tuilen #tuixach",
+      "stats": {
+        "photo": {
+          "reactions": 0,
+          "shares": 2,
+          "comments": 0,
+          "reach": 1
+        },
+        "updated": "2026-12-08T15:50+07:00",
+        "reel": {
+          "reactions": 0,
+          "comments": 0,
+          "avg_watch_ms": 21198,
+          "plays": 14
+        }
+      }
     },
     "1GuXMlbPV2yf0-8SVSMup6t_kWMyWa1kf": {
       "name": "Túi len xanh phối trắng - 550K",
@@ -102,5 +120,5 @@
       "category": "Túi xách"
     }
   ],
-  "stats_updated": "2026-12-08T15:27+07:00"
+  "stats_updated": "2026-12-08T15:50+07:00"
 }
