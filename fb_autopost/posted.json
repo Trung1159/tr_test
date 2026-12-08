@@ -20,12 +20,13 @@
       "stats": {
         "photo": {
           "error": "Facebook API lỗi: {'message': \"(#10) This endpoint requires the 'pages_read_user_content' permission or the 'Page Public Content Access' feature. Refer to https://developers.facebook.com/docs/apps/review/login-permissions#manage-pages and https://developers.facebook.com/docs/apps/review/feature#refe",
-          "insights_error": "Facebook API lỗi: {'message': '(#100) The value must be a valid insights metric', 'type': 'OAuthException', 'code': 100, 'fbtrace_id': 'AvBmgHomiaHuwUWIlakQoxQ'}"
+          "comments_error": "Facebook API lỗi: {'message': \"(#10) This endpoint requires the 'pages_read_user_content' permission or the 'Page Public Content Access' feature. Refer to https://developers.facebook.com/docs/apps/review/login-permissions#manage-pages and https://developers.facebook.com/docs/apps/review/feature#refe"
         },
-        "updated": "2026-12-08T15:26+07:00",
+        "updated": "2026-12-08T15:27+07:00",
         "reel": {
-          "error": "Facebook API lỗi: {'message': '(#100) Tried accessing nonexisting field (reactions)', 'type': 'OAuthException', 'code': 100, 'fbtrace_id': 'AvEVxqQ3SikqdOOAqf5CS8y'}",
-          "insights_error": "Facebook API lỗi: {'message': '(#200) read_insights permission missing (https://developers.facebook.com/docs/permissions/reference/read_insights)', 'type': 'OAuthException', 'code': 200, 'fbtrace_id': 'A9DhlVano94Mz9WOgrlBzOW'}"
+          "reactions": 0,
+          "comments": 0,
+          "insights_error": "Facebook API lỗi: {'message': '(#200) read_insights permission missing (https://developers.facebook.com/docs/permissions/reference/read_insights)', 'type': 'OAuthException', 'code': 200, 'fbtrace_id': 'A4_QzDPzXcFuJDNTtMUYqn4'}"
         }
       }
     },
@@ -66,5 +67,5 @@
       "category": "Túi xách"
     }
   ],
-  "stats_updated": "2026-12-08T15:26+07:00"
+  "stats_updated": "2026-12-08T15:27+07:00"
 }
