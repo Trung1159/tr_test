@@ -1442,6 +1442,7 @@ def run_checks(config: dict) -> int:
         report(False, "Chưa có GEMINI_API_KEY hoặc ANTHROPIC_API_KEY")
 
     # Facebook
+    raw = clean_fb_token()
     token = os.environ.get("FB_PAGE_ACCESS_TOKEN", "")
     page_id = os.environ.get("FB_PAGE_ID", "")
     if not token:
@@ -1449,7 +1450,8 @@ def run_checks(config: dict) -> int:
         return 1
     me = requests.get(graph_url("me"), params={"fields": "id,name", "access_token": token}, timeout=60).json()
     if "error" in me:
-        report(False, f"Token Facebook không dùng được: {me['error'].get('message')}")
+        report(False, f"Token Facebook không dùng được: {me['error'].get('message')} "
+                      f"(token đã dán: {describe_token(raw)})")
         return 1
     same_page = me.get("id") == page_id
     report(same_page,
@@ -1518,6 +1520,30 @@ def run_demo(config: dict, demo_dir: Path) -> int:
 # Main
 # ---------------------------------------------------------------------------
 
+def clean_fb_token() -> str:
+    """Bỏ khoảng trắng, xuống dòng, dấu nháy lỡ dán kèm token (vd copy cả "access_token": "EAA...")."""
+    raw = os.environ.get("FB_PAGE_ACCESS_TOKEN", "")
+    found = re.search(r"EAA[A-Za-z0-9]+", raw)
+    token = found.group(0) if found else raw.strip().strip('"\'').strip()
+    if token:
+        os.environ["FB_PAGE_ACCESS_TOKEN"] = token
+    return raw
+
+
+def describe_token(raw: str) -> str:
+    """Mô tả hình dạng token (không lộ nội dung) để biết dán sai chỗ nào."""
+    notes = [f"dài {len(raw)} ký tự"]
+    if not raw.strip().startswith("EAA"):
+        notes.append(f"không bắt đầu bằng EAA (bắt đầu bằng {raw.strip()[:3]!r})" if raw.strip() else "rỗng")
+    if any(c in raw for c in " \n\r\t"):
+        notes.append("có khoảng trắng/xuống dòng")
+    if any(c in raw for c in "\"'{}:,"):
+        notes.append("có dấu nháy hoặc ký tự JSON (có thể đã copy cả dòng \"access_token\": ...)")
+    if raw.count("EAA") > 1:
+        notes.append("có hơn 1 token dán liền nhau")
+    return ", ".join(notes)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Tự động đăng 1 mẫu lên Facebook Page.")
     parser.add_argument("--dry-run", action="store_true",
@@ -1533,6 +1559,7 @@ def main() -> int:
     parser.add_argument("--demo", type=Path, metavar="THU_MUC",
                         help="Chạy thử với ảnh trong 1 thư mục trên máy (không cần Drive, không đăng gì).")
     args = parser.parse_args()
+    clean_fb_token()
 
     config = load_config()
     if args.check:
