@@ -569,6 +569,9 @@ def pick_next_product(drive, root_folder_id: str, state: dict, skip=()) -> dict 
     # Bỏ khỏi hàng đợi mẫu đã đăng/đã (DONE). Mẫu tạm không thấy trên Drive vẫn giữ chỗ.
     queue = [q for q in state.get("queue", []) if q["id"] not in posted and q["id"] not in done_ids]
     queued = {q["id"] for q in queue}
+    for q in queue:  # tên thư mục (giá) có thể vừa được sửa trên Drive
+        if q["id"] in pending:
+            q["name"] = pending[q["id"]]["folder"]["name"]
 
     # Xếp mẫu mới vào cuối hàng, luân phiên danh mục.
     count = {name: c["posted"] for name, c in categories.items()}
