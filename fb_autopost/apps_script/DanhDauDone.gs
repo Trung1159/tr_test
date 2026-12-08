@@ -61,7 +61,15 @@ function luuVideo(up) {
   if (!folder) return tra({ ok: false, error: 'Không mở được thư mục video ' + VIDEO_FOLDER_ID });
   const name = String(up.name || 'reel.mp4').replace(/[\/]/g, '-');
   const old = folder.getFilesByName(name);
-  if (old.hasNext()) { const f = old.next(); return tra({ ok: true, id: f.getId(), url: f.getUrl(), existed: true }); }
+  if (old.hasNext()) {
+    const f = old.next();
+    // Ghi đè nội dung file chữ (caption.txt) khi được yêu cầu; video thì giữ nguyên
+    if (up.overwrite && /^text\//.test(up.mime || '')) {
+      f.setContent(Utilities.newBlob(Utilities.base64Decode(up.data)).getDataAsString('UTF-8'));
+      return tra({ ok: true, id: f.getId(), url: f.getUrl(), updated: true });
+    }
+    return tra({ ok: true, id: f.getId(), url: f.getUrl(), existed: true });
+  }
   const blob = Utilities.newBlob(Utilities.base64Decode(up.data), up.mime || 'video/mp4', name);
   const file = folder.createFile(blob);
   return tra({ ok: true, id: file.getId(), url: file.getUrl() });
