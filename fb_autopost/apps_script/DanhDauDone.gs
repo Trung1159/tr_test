@@ -14,13 +14,13 @@
  *   bấm biểu tượng bút chì → Phiên bản: "Phiên bản mới" → Triển khai (URL giữ nguyên).
  *
  * An toàn: chỉ nhận yêu cầu có đúng mã bí mật, chỉ đổi tên mục nằm trong thư mục sản phẩm
- * ROOT_ID và chỉ thêm đuôi " (DONE)"; video Reels chỉ được lưu mới vào thư mục VIDEO_FOLDER
- * (thư mục "video FB" bên trong thư mục "Claude") – không xoá, không di chuyển gì.
+ * ROOT_ID và chỉ thêm đuôi " (DONE)"; video Reels chỉ được lưu mới vào thư mục VIDEO_FOLDER_ID
+ * – không xoá, không di chuyển gì.
  */
 const ROOT_ID = '1elgckYJg6xup25YIJuWxya3yE6Qwjdnq';
 const DONE = ' (DONE)';
-const VIDEO_FOLDER = 'video FB';   // thư mục lưu video Reels để tự đăng TikTok
-const VIDEO_PARENT = 'Claude';     // nằm bên trong thư mục này
+// Thư mục "Video" lưu video Reels để tự đăng TikTok (mã lấy từ link thư mục)
+const VIDEO_FOLDER_ID = '1bzQtOAjwRf0mPJucRNyvtvkS5VLuYMK_';
 
 function taoMaBiMat() {
   const ma = Utilities.getUuid().replace(/-/g, '');
@@ -53,27 +53,12 @@ function doPost(e) {
 }
 
 function thuMucVideo() {
-  const saved = PropertiesService.getScriptProperties().getProperty('VIDEO_FOLDER_ID');
-  if (saved) {
-    try { return DriveApp.getFolderById(saved); } catch (err) { /* thư mục đã bị xoá: tìm lại */ }
-  }
-  const it = DriveApp.getFoldersByName(VIDEO_FOLDER);
-  while (it.hasNext()) {
-    const f = it.next();
-    const parents = f.getParents();
-    while (parents.hasNext()) {
-      if (parents.next().getName() === VIDEO_PARENT) {
-        PropertiesService.getScriptProperties().setProperty('VIDEO_FOLDER_ID', f.getId());
-        return f;
-      }
-    }
-  }
-  return null;
+  try { return DriveApp.getFolderById(VIDEO_FOLDER_ID); } catch (err) { return null; }
 }
 
 function luuVideo(up) {
   const folder = thuMucVideo();
-  if (!folder) return tra({ ok: false, error: 'Không tìm thấy thư mục "' + VIDEO_FOLDER + '" trong "' + VIDEO_PARENT + '"' });
+  if (!folder) return tra({ ok: false, error: 'Không mở được thư mục video ' + VIDEO_FOLDER_ID });
   const name = String(up.name || 'reel.mp4').replace(/[\/]/g, '-');
   const old = folder.getFilesByName(name);
   if (old.hasNext()) { const f = old.next(); return tra({ ok: true, id: f.getId(), url: f.getUrl(), existed: true }); }
