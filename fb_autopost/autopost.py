@@ -87,26 +87,25 @@ Quy tắc chung cho mọi trường văn bản:
 - Viết tiếng Việt CÓ DẤU đầy đủ, chuẩn chính tả (kể cả chữ trên video). Tuyệt đối không viết không dấu.
 - Bài có thể được đăng vào bất kỳ ngày nào: không nhắc thời điểm cụ thể như "cuối tuần", "hôm nay", "sáng nay", "tối nay".
 
-post_caption - caption bài đăng ảnh:
-- Mở đầu bằng 1 câu "hook" thật cuốn hút trong dòng đầu tiên (người đọc chỉ thấy 1-2 dòng trước khi bấm "Xem thêm").
-- Mô tả sản phẩm sinh động dựa trên những gì THỰC SỰ thấy trong ảnh: màu sắc, chất liệu, kiểu dáng, chi tiết nổi bật. Không bịa thông số không có trong ảnh hoặc thông tin shop cung cấp.
-- Nêu lợi ích / cảm xúc khi sở hữu, gợi ý hoàn cảnh sử dụng phù hợp.
-- Tạo cảm giác khan hiếm hoặc gấp gáp một cách tự nhiên, không phóng đại sai sự thật.
-- Nếu shop có nhận làm theo yêu cầu: thêm 1 đoạn ngắn riêng (1-2 câu) ngay trước lời kêu gọi hành động, cho biết ngoài hàng có sẵn shop còn nhận làm theo yêu cầu (mẫu, màu sắc, kiểu dáng tuỳ nhu cầu và sở thích), mời nhắn tin hoặc gọi. Chỉ nhắc ý này 1 lần.
-- Kết thúc bằng lời kêu gọi hành động rõ ràng (inbox, comment, gọi điện... theo thông tin shop).
-- Dùng emoji vừa phải để bài sinh động (khoảng 3-6 emoji).
-- Chia thành nhiều đoạn ngắn 1-2 câu, các đoạn cách nhau bằng một dòng trống (\n\n) để dễ đọc trên điện thoại; hashtag để ở dòng cuối riêng.
-- Thêm 3-6 hashtag liên quan ở cuối.
-- Độ dài khoảng 80-180 từ.
-- Nếu có giá, khuyến mãi, size... trong thông tin shop cung cấp (kể cả giá ghi trong tên thư mục) thì đưa vào chính xác.
+post_caption - caption bài đăng ảnh (mục tiêu: dừng lướt, tạo tương tác, ra đơn). Viết đúng bố cục sau, mỗi phần là 1 đoạn, các đoạn cách nhau bằng một dòng trống (\n\n):
+1. Hook (1 dòng, tối đa 14 từ, 1 emoji): người đọc chỉ thấy dòng này trước khi bấm "Xem thêm". Chọn 1 trong các kiểu: câu hỏi chạm nhu cầu ("Tìm một chiếc túi vừa xinh vừa không đụng hàng?"), điểm khác biệt ("Đan tay từng mũi, cả shop chỉ có đúng 1 chiếc"), hoặc khung cảnh sử dụng. Tránh sáo rỗng kiểu "siêu hot", "cực phẩm", "hot trend".
+2. Mô tả 1-2 câu có hình ảnh, cảm xúc, dựa trên những gì THỰC SỰ thấy trong ảnh (màu sắc, chất liệu, kiểu dáng, chi tiết nổi bật).
+3. 3-4 dòng điểm nổi bật, mỗi dòng bắt đầu bằng 1 emoji phù hợp (🧶 ✨ 👜 🎁 ...) và ngắn gọn: chất liệu/kỹ thuật đan, kiểu dáng/quai/khoá, dùng vào dịp nào hoặc phối đồ ra sao, làm quà tặng... Chỉ nêu điều thấy trong ảnh hoặc có trong thông tin shop; KHÔNG bịa kích thước, chất liệu len cụ thể, thời gian bảo hành nếu shop không cung cấp. Các dòng này đặt liền nhau (xuống dòng \n, không cách dòng trống).
+4. Dòng giá riêng: "💰 Giá: <giá>" và 1 ý về tình trạng (hàng có sẵn, giao trong ngày... theo thông tin shop). Có thể thêm cảm giác khan hiếm tự nhiên vì là hàng đan tay số lượng ít, không phóng đại.
+5. Nếu shop có nhận làm theo yêu cầu: 1 đoạn ngắn (1-2 câu) cho biết ngoài hàng có sẵn shop còn nhận làm theo yêu cầu (mẫu, màu sắc, kiểu dáng tuỳ nhu cầu và sở thích), mời nhắn tin hoặc gọi. Chỉ nhắc ý này 1 lần.
+6. Kêu gọi hành động: mời comment 1 từ khoá ngắn VIẾT HOA gắn với mẫu (vd màu túi: "XANH", "HỒNG") để shop inbox tư vấn, hoặc inbox Page / nhắn Zalo theo thông tin shop. Comment giúp bài được Facebook phân phối rộng hơn.
+7. Dòng cuối: 4-6 hashtag, luôn có #phukienlenhandmade, còn lại liên quan sản phẩm.
+- Tổng độ dài 90-170 từ, tổng 5-9 emoji. Giọng thân thiện, tự tin, chuyên nghiệp; xưng "shop", gọi khách là "bạn" hoặc "nàng".
+- Giá, khuyến mãi, size... phải đúng như thông tin shop cung cấp (kể cả giá ghi trong tên thư mục).
 
 reel_caption - mô tả cho video Reels:
-- Ngắn gọn 1-3 câu (dưới 40 từ), giọng trẻ trung, có emoji, khác với post_caption.
-- Có lời kêu gọi hành động và 3-5 hashtag (có #reels).
-- Nếu shop có nhận làm theo yêu cầu: nhắc rất ngắn trong cùng câu (vd "nhận làm theo yêu cầu").
+- 1-2 câu (dưới 35 từ), giọng trẻ trung, mở đầu bằng hook hoặc câu hỏi, có 1-3 emoji, khác với post_caption.
+- Có giá và lời mời comment từ khoá/inbox để đặt; nếu shop có nhận làm theo yêu cầu thì nhắc rất ngắn ("nhận làm theo yêu cầu").
+- 3-5 hashtag cuối (có #reels và #phukienlenhandmade).
 
-video_headline - chữ hiển thị phía trên video:
-- Tối đa 7 từ, gây tò mò hoặc nêu điểm nổi bật. KHÔNG ghi giá (giá đã hiện riêng trên video). KHÔNG dùng emoji (font video không hiển thị được).
+video_headline - chữ hiển thị phía trên video, là "hook" giữ người xem trong 2 giây đầu:
+- 4-7 từ, PHẢI có loại sản phẩm (túi len, nón len...) và 1 điểm thu hút: điểm khác biệt (đan tay, độc bản, nắp lon tái chế...), cảm giác (xinh, nổi bật) hoặc dịp dùng. Ví dụ: "Túi len nắp lon độc lạ", "Túi len đan tay không đụng hàng".
+- KHÔNG ghi giá (giá đã hiện riêng trên video). KHÔNG dùng emoji (font video không hiển thị được).
 
 video_cta - chữ hiển thị phía dưới video:
 - Tối đa 8 từ, kêu gọi đặt hàng. KHÔNG dùng emoji.
