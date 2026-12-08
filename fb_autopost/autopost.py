@@ -1194,6 +1194,10 @@ def _fmt(v) -> str:
     return "–" if v is None else f"{v:,}".replace(",", ".") if isinstance(v, int) else f"{v:.0f}"
 
 
+def _sec(ms) -> str:
+    return "–" if ms is None else f"{ms / 1000:.1f} giây"
+
+
 def write_report(state: dict) -> None:
     now = datetime.now(VN_TZ)
     rows, by_style, missing = [], {}, set()
@@ -1212,14 +1216,16 @@ def write_report(state: dict) -> None:
         name = re.sub(r"\s*\(DONE\)", "", e.get("name", ""))
         rows.append(f"| {day:%d/%m} | {name} | {e.get('reel_style', '–')} | {_fmt(ph.get('reach'))} | "
                     f"{_fmt(ph.get('reactions'))} / {_fmt(ph.get('comments'))} / {_fmt(ph.get('shares'))} | "
-                    f"{_fmt(rl.get('plays'))} | {_fmt(rl.get('reactions'))} / {_fmt(rl.get('comments'))} |")
+                    f"{_fmt(rl.get('plays'))} | {_sec(rl.get('avg_watch_ms'))} | "
+                    f"{_fmt(rl.get('reactions'))} / {_fmt(rl.get('comments'))} |")
         if e.get("reel_style") and (score := reel_score(e)) is not None:
             by_style.setdefault(e["reel_style"], []).append((score, rl))
     lines = [f"# Báo cáo hiệu quả bài đăng", "", f"Cập nhật: {now:%H:%M %d/%m/%Y} (giờ VN). "
              "Số liệu lấy từ Facebook, bài mới lên dưới 6 tiếng chưa tính.", "",
              "## 14 ngày gần nhất", "",
-             "| Ngày | Mẫu | Kiểu Reels | Ảnh: tiếp cận | Ảnh: cảm xúc / bình luận / chia sẻ | Reels: lượt xem | Reels: cảm xúc / bình luận |",
-             "|---|---|---|---|---|---|---|", *rows, ""]
+             "| Ngày | Mẫu | Kiểu Reels | Ảnh: tiếp cận | Ảnh: cảm xúc / bình luận / chia sẻ | Reels: lượt xem "
+             "| Reels: xem TB | Reels: cảm xúc / bình luận |",
+             "|---|---|---|---|---|---|---|---|", *rows, ""]
     if by_style:
         lines += ["## Theo kiểu Reels", "", "| Kiểu | Số Reels | Lượt xem TB | Cảm xúc + bình luận TB |", "|---|---|---|---|"]
         avg = lambda xs: sum(xs) / len(xs) if xs else None
