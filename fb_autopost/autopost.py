@@ -557,13 +557,16 @@ def mark_done(item: dict) -> bool:
     return False
 
 
-def save_to_video_folder(name: str, data: bytes, mime: str) -> str | None:
-    """Lưu 1 file vào thư mục "Video" trên Drive (trong thư mục sản phẩm) qua Apps Script; trả link."""
+def save_to_video_folder(name: str, data: bytes, mime: str, overwrite: bool = False) -> str | None:
+    """Lưu 1 file vào thư mục "Video" trên Drive (trong thư mục sản phẩm) qua Apps Script; trả link.
+
+    overwrite=True: file chữ đã có cùng tên thì ghi đè nội dung (cần bản Apps Script mới)."""
     url, token = os.environ.get("DRIVE_RENAME_URL"), os.environ.get("DRIVE_RENAME_TOKEN")
     if not (url and token):
         return None
     payload = {"token": token, "upload": {"name": name, "mime": mime,
-                                          "data": base64.b64encode(data).decode("ascii")}}
+                                          "data": base64.b64encode(data).decode("ascii"),
+                                          "overwrite": overwrite}}
     try:
         res = requests.post(url, json=payload, timeout=300).json()
     except (requests.RequestException, ValueError) as exc:
@@ -573,19 +576,31 @@ def save_to_video_folder(name: str, data: bytes, mime: str) -> str | None:
         print(f"Không lưu được '{name}' vào Drive: {res.get('error')} "
               "(nếu lỗi là thiếu chức năng, hãy cập nhật code Apps Script DanhDauDone.gs)")
         return None
+    if overwrite and res.get("existed"):
+        print(f"Không ghi đè được '{name}': Apps Script là bản cũ, hãy dán code DanhDauDone.gs mới "
+              "và triển khai phiên bản mới.")
+        return None
     return res.get("url")
+
+
+def tiktok_base_name(entry: dict) -> str:
+    day = entry_day(entry) or datetime.now(VN_TZ).date()
+    name = re.sub(r"\s*\(DONE\)", "", entry.get("name", "reel"))
+    return f"{day:%Y-%m-%d} " + re.sub(r'[\\/:*?"<>|]', "-", name)
+
+
+def save_tiktok_caption(entry: dict, caption: str, overwrite: bool = False) -> bool:
+    tags = " ".join(t for t in ("#tiktok", "#xuhuong", "#handmade", "#tuilen") if t not in caption)
+    text = f"{caption.replace('#reels', '').strip()} {tags}\n"
+    return bool(save_to_video_folder(tiktok_base_name(entry) + " - caption.txt", text.encode("utf-8"),
+                                     "text/plain", overwrite))
 
 
 def save_reel_for_tiktok(entry: dict, video_path: Path, caption: str) -> None:
     """Lưu video Reels + caption vào Drive để tự đăng TikTok."""
-    day = entry_day(entry) or datetime.now(VN_TZ).date()
-    name = re.sub(r"\s*\(DONE\)", "", entry.get("name", "reel"))
-    base = f"{day:%Y-%m-%d} " + re.sub(r'[\\/:*?"<>|]', "-", name)
-    link = save_to_video_folder(base + ".mp4", video_path.read_bytes(), "video/mp4")
+    link = save_to_video_folder(tiktok_base_name(entry) + ".mp4", video_path.read_bytes(), "video/mp4")
     if link:
-        tags = " ".join(t for t in ("#tiktok", "#xuhuong", "#handmade", "#tuilen") if t not in caption)
-        text = f"{caption.replace('#reels', '').strip()} {tags}\n"
-        save_to_video_folder(base + " - caption.txt", text.encode("utf-8"), "text/plain")
+        save_tiktok_caption(entry, caption)
         entry["tiktok_video"] = link
         print(f"Đã lưu video cho TikTok vào Drive: {link}")
 
@@ -1238,6 +1253,15 @@ def run_update_captions() -> int:
             except Exception as exc:
                 failed += 1
                 print(f"[LỖI] {name}: {key}: {exc}")
+        # File caption TikTok trên Drive theo caption Reels mới
+        if entry.get("tiktok_video") and entry.get("reel_caption") and \
+                entry.get("tiktok_caption") != entry["reel_caption"]:
+            if save_tiktok_caption(entry, entry["reel_caption"], overwrite=True):
+                entry["tiktok_caption"] = entry["reel_caption"]
+                print(f"[OK]  {name}: đã cập nhật file caption TikTok trên Drive")
+            else:
+                failed += 1
+                print(f"[LỖI] {name}: chưa cập nhật được file caption TikTok trên Drive")
     save_state(state)
     write_group_caption_file(state)
     return 1 if failed else 0
