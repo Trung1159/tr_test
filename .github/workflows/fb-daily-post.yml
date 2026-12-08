@@ -22,6 +22,10 @@ on:
         description: "Chỉ kiểm tra cài đặt (Drive, khoá AI, token Facebook)"
         type: boolean
         default: false
+      queue_preview:
+        description: "Xem trước lịch đăng (ảnh ghép từng mẫu), không đăng gì"
+        type: boolean
+        default: false
       reel_style:
         description: "Kiểu Reels (để trống = xoay vòng; 'all' = dựng thử mọi kiểu khi chạy thử)"
         type: string
@@ -66,6 +70,8 @@ jobs:
         run: |
           if [ "${{ inputs.check_only }}" = "true" ]; then
             python fb_autopost/autopost.py --check
+          elif [ "${{ inputs.queue_preview }}" = "true" ]; then
+            python fb_autopost/autopost.py --queue-preview
           elif [ "${{ inputs.dry_run }}" = "true" ]; then
             python fb_autopost/autopost.py --dry-run
           else
@@ -73,7 +79,7 @@ jobs:
           fi
 
       - name: Show group caption
-        if: ${{ always() && !inputs.dry_run && !inputs.check_only }}
+        if: ${{ always() && !inputs.dry_run && !inputs.check_only && !inputs.queue_preview }}
         run: |
           if [ -f fb_autopost/caption_nhom.md ] && git status --porcelain fb_autopost/caption_nhom.md | grep -q .; then
             cat fb_autopost/caption_nhom.md >> "$GITHUB_STEP_SUMMARY"
@@ -91,7 +97,7 @@ jobs:
           retention-days: 7
 
       - name: Save preview to branch preview-output
-        if: ${{ inputs.dry_run && !inputs.check_only }}
+        if: ${{ (inputs.dry_run || inputs.queue_preview) && !inputs.check_only }}
         run: |
           cd fb_autopost/output/preview
           git init -q -b preview-output
@@ -101,7 +107,7 @@ jobs:
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" preview-output
 
       - name: Save posted state
-        if: ${{ always() && !inputs.dry_run && !inputs.check_only }}
+        if: ${{ always() && !inputs.dry_run && !inputs.check_only && !inputs.queue_preview }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
