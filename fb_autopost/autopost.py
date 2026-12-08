@@ -519,7 +519,8 @@ def download_file(service, file: dict) -> bytes:
 
 
 # Thư mục không phải sản phẩm (thư viện style, mã nguồn dựng video...) để chung trong Drive.
-SKIP_FOLDERS = {"style", "remotion", "node_modules", "public", "src", "stylelab", "promo", "clips"}
+SKIP_FOLDERS = {"style", "remotion", "node_modules", "public", "src", "stylelab", "promo", "clips",
+                "video", "videos", "video fb", "video tiktok"}
 
 
 def is_skipped(name: str, extra=()) -> bool:
@@ -556,7 +557,7 @@ def mark_done(item: dict) -> bool:
 
 
 def save_to_video_folder(name: str, data: bytes, mime: str) -> str | None:
-    """Lưu 1 file vào thư mục "video FB" (trong "Claude") trên Drive qua Apps Script; trả link."""
+    """Lưu 1 file vào thư mục "Video" trên Drive (trong thư mục sản phẩm) qua Apps Script; trả link."""
     url, token = os.environ.get("DRIVE_RENAME_URL"), os.environ.get("DRIVE_RENAME_TOKEN")
     if not (url and token):
         return None
@@ -1497,9 +1498,9 @@ def run_checks(config: dict) -> int:
             report(bool(data.get("ok")), "Apps Script đánh dấu (DONE)" + ("" if data.get("ok") else f": {data.get('error')}"))
             if data.get("ok") and "video_folder" not in data:
                 print("[--]  Apps Script là bản cũ: dán code DanhDauDone.gs mới và triển khai phiên bản mới "
-                      "để lưu video vào thư mục 'video FB'")
+                      "để lưu video vào thư mục 'Video'")
             elif data.get("ok"):
-                report(bool(data["video_folder"]), "Thư mục Drive 'video FB' (trong 'Claude')"
+                report(bool(data["video_folder"]), "Thư mục Drive 'Video' lưu video TikTok"
                        + ("" if data["video_folder"] else ": không tìm thấy"))
         except (requests.RequestException, ValueError) as exc:
             report(False, f"Apps Script đánh dấu (DONE): {exc}")
@@ -1642,7 +1643,7 @@ def main() -> int:
     parser.add_argument("--stats", action="store_true",
                         help="Cập nhật số liệu hiệu quả và bao_cao.md ngay.")
     parser.add_argument("--save-videos", action="store_true",
-                        help="Lưu bù video Reels đã đăng vào thư mục 'video FB' trên Drive.")
+                        help="Lưu bù video Reels đã đăng vào thư mục 'Video' trên Drive.")
     parser.add_argument("--check", action="store_true",
                         help="Chỉ kiểm tra Drive, khoá AI và token Facebook, không đăng gì.")
     parser.add_argument("--demo", type=Path, metavar="THU_MUC",
