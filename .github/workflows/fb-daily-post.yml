@@ -21,9 +21,9 @@ on:
         type: boolean
         default: false
       tool:
-        description: "Công cụ phụ: schedule_test (thử hẹn giờ rồi xoá), stats (cập nhật báo cáo), save_videos (lưu bù video Reels vào Drive)"
+        description: "Công cụ phụ: schedule_test (thử hẹn giờ rồi xoá), stats (cập nhật báo cáo), save_videos (lưu bù video Reels vào Drive), schedule_all (làm và hẹn giờ trước mọi mẫu đang chờ)"
         type: choice
-        options: ["none", "schedule_test", "stats", "save_videos"]
+        options: ["none", "schedule_all", "schedule_test", "stats", "save_videos"]
         default: "none"
       reel_style:
         description: "Kiểu Reels (để trống = xoay vòng; 'all' = dựng thử mọi kiểu khi chạy thử)"
@@ -75,6 +75,8 @@ jobs:
             python fb_autopost/autopost.py --queue-preview
           elif [ "${{ inputs.tool }}" = "schedule_test" ]; then
             python fb_autopost/autopost.py --schedule-test
+          elif [ "${{ inputs.tool }}" = "schedule_all" ]; then
+            python fb_autopost/autopost.py --schedule-all
           elif [ "${{ inputs.tool }}" = "save_videos" ]; then
             python fb_autopost/autopost.py --save-videos
           elif [ "${{ inputs.tool }}" = "stats" ]; then
