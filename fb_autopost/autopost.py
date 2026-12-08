@@ -165,7 +165,7 @@ def in_post_window(config: dict) -> bool:
     GitHub có thể chạy lịch trễ nhiều giờ; nếu không chặn, lượt 9:00 bị trễ tới tối
     sẽ đăng bài vào buổi tối (hoặc sang ngày khác) thay vì sáng hôm sau.
     """
-    start, end = config.get("post_window", [8, 15])
+    start, end = config.get("post_window", [9, 15])
     hour = datetime.now(timezone(timedelta(hours=7))).hour
     if start <= hour < end:
         return True
