@@ -98,6 +98,8 @@ mỗi ngày sau khi đăng bài, tool viết thêm một **caption riêng cho nh
 2. Mỗi ngày mở file → bấm link bài ảnh → **Chia sẻ → Chia sẻ lên nhóm** → dán caption.
 3. Nên tham gia nhóm bằng Page (nếu nhóm cho phép), mỗi ngày chỉ chia sẻ 2-3 nhóm và đọc kỹ nội quy đăng bán.
 
+Cần sửa caption bài đã hẹn giờ: ghi vào `caption_updates.json` rồi chạy workflow với ô *tool* = `update_captions`.
+
 Caption nhóm của các ngày trước nằm ở `group_caption` trong `posted.json`.
 
 ## Video cho TikTok (tự đăng)

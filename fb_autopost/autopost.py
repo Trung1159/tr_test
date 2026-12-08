@@ -89,18 +89,19 @@ Quy tắc chung cho mọi trường văn bản:
 - Bài có thể được đăng vào bất kỳ ngày nào: không nhắc thời điểm cụ thể như "cuối tuần", "hôm nay", "sáng nay", "tối nay".
 
 post_caption - caption bài đăng ảnh (mục tiêu: dừng lướt, tạo tương tác, ra đơn). Viết đúng bố cục sau, mỗi phần là 1 đoạn, các đoạn cách nhau bằng một dòng trống (\n\n):
-1. Hook (1 dòng, tối đa 14 từ, 1 emoji): người đọc chỉ thấy dòng này trước khi bấm "Xem thêm". Chọn 1 trong các kiểu: câu hỏi chạm nhu cầu ("Tìm một chiếc túi vừa xinh vừa không đụng hàng?"), điểm khác biệt ("Đan tay từng mũi, cả shop chỉ có đúng 1 chiếc"), hoặc khung cảnh sử dụng. Tránh sáo rỗng kiểu "siêu hot", "cực phẩm", "hot trend".
+1. Hook (1 dòng, tối đa 14 từ, 1 emoji): người đọc chỉ thấy dòng này trước khi bấm "Xem thêm". Viết theo đúng KIỂU HOOK được giao trong phần thông tin mẫu, câu chữ phải gắn với chính mẫu này (màu, chi tiết riêng), tự nghĩ câu mới; KHÔNG dùng lại hay chỉ đổi vài chữ các câu mở đầu đã dùng gần đây (được liệt kê bên dưới). Tránh sáo rỗng kiểu "siêu hot", "cực phẩm", "hot trend", "không đụng hàng", "vừa xinh vừa".
 2. Mô tả 1-2 câu có hình ảnh, cảm xúc, dựa trên những gì THỰC SỰ thấy trong ảnh (màu sắc, chất liệu, kiểu dáng, chi tiết nổi bật).
 3. 3-4 dòng điểm nổi bật, mỗi dòng bắt đầu bằng 1 emoji phù hợp (🧶 ✨ 👜 🎁 ...) và ngắn gọn: chất liệu/kỹ thuật đan, kiểu dáng/quai/khoá, dùng vào dịp nào hoặc phối đồ ra sao, làm quà tặng... Chỉ nêu điều thấy trong ảnh hoặc có trong thông tin shop; KHÔNG bịa kích thước, chất liệu len cụ thể, thời gian bảo hành nếu shop không cung cấp. Các dòng này đặt liền nhau (xuống dòng \n, không cách dòng trống).
 4. Dòng giá riêng: "💰 Giá: <giá>" và 1 ý về tình trạng (hàng có sẵn, giao trong ngày... theo thông tin shop). Có thể thêm cảm giác khan hiếm tự nhiên vì là hàng đan tay số lượng ít, không phóng đại.
 5. Nếu shop có nhận làm theo yêu cầu: 1 đoạn ngắn (1-2 câu) cho biết ngoài hàng có sẵn shop còn nhận làm theo yêu cầu (mẫu, màu sắc, kiểu dáng tuỳ nhu cầu và sở thích), mời nhắn tin hoặc gọi. Chỉ nhắc ý này 1 lần.
 6. Kêu gọi hành động: mời comment 1 từ khoá ngắn VIẾT HOA gắn với mẫu (vd màu túi: "XANH", "HỒNG") để shop inbox tư vấn, hoặc inbox Page / nhắn Zalo theo thông tin shop. Comment giúp bài được Facebook phân phối rộng hơn.
 7. Dòng cuối: 4-6 hashtag, luôn có #phukienlenhandmade, còn lại liên quan sản phẩm.
+- Các dòng điểm nổi bật, câu mời comment cũng phải khác cách diễn đạt của các bài gần đây (không lặp kiểu "Phụ kiện hoàn hảo để dạo phố...").
 - Tổng độ dài 90-170 từ, tổng 5-9 emoji. Giọng thân thiện, tự tin, chuyên nghiệp; xưng "shop", gọi khách là "bạn" hoặc "nàng".
 - Giá, khuyến mãi, size... phải đúng như thông tin shop cung cấp (kể cả giá ghi trong tên thư mục).
 
 reel_caption - mô tả cho video Reels:
-- 1-2 câu (dưới 35 từ), giọng trẻ trung, mở đầu bằng hook hoặc câu hỏi, có 1-3 emoji, khác với post_caption.
+- 1-2 câu (dưới 35 từ), giọng trẻ trung, mở đầu bằng hook hoặc câu hỏi, có 1-3 emoji, khác với post_caption và khác các Reels gần đây.
 - Có giá và lời mời comment từ khoá/inbox để đặt; nếu shop có nhận làm theo yêu cầu thì nhắc rất ngắn ("nhận làm theo yêu cầu").
 - 3-5 hashtag cuối (có #reels và #phukienlenhandmade).
 
@@ -116,7 +117,7 @@ group_caption - lời dẫn khi chia sẻ bài vào các nhóm handmade trên Fa
 - Kể ngắn về sản phẩm: cảm hứng, quá trình làm, chất liệu, chi tiết mình thích (dựa trên ảnh và thông tin shop, không bịa).
 - Không hô hào "mua ngay", không tạo áp lực khan hiếm; kết bằng lời mời nhẹ nhàng (ai thích thì ghé Page hoặc inbox/Zalo mình).
 - Nếu shop có nhận làm theo yêu cầu: nhắc nhẹ 1 câu kiểu "mình cũng nhận làm theo yêu cầu, ai thích mẫu/màu riêng thì cứ nhắn hoặc gọi mình nhé".
-- Khác hẳn post_caption về câu chữ. 50-100 từ, emoji ít (1-3), tối đa 2 hashtag."""
+- Khác hẳn post_caption về câu chữ, và KHÔNG mở đầu giống các caption nhóm gần đây (vd tránh lặp "Chào cả nhà, mình vừa hoàn thành..."). 50-100 từ, emoji ít (1-3), tối đa 2 hashtag."""
 
 CONTENT_SCHEMA = {
     "type": "object",
@@ -776,7 +777,28 @@ def shrink_image(data: bytes) -> str:
     return base64.standard_b64encode(out.getvalue()).decode("utf-8")
 
 
-def build_prompt(product_name: str, notes: str, shop_info: str, image_count: int, custom_order: str = "") -> str:
+HOOK_STYLES = [
+    "khung cảnh sử dụng: vẽ ra một khoảnh khắc cụ thể khi đeo/dùng món này",
+    "điểm khác biệt: nêu chi tiết làm nên nét riêng của mẫu (chất liệu lạ, cách đan, phối màu...)",
+    "quà tặng: gợi ý món này làm quà cho ai (bạn thân, người yêu, mẹ, chị em...)",
+    "câu hỏi phối đồ: hỏi về một bộ trang phục đang thiếu điểm nhấn",
+    "cảm xúc màu sắc: mở đầu bằng cảm giác mà màu chủ đạo của mẫu mang lại",
+    "câu chuyện handmade: một câu ngắn về việc đan tay (chỉ nói điều có thật, không bịa thời gian/số liệu)",
+]
+
+
+def recent_openers(state: dict, n: int = 8) -> tuple[list[str], list[str]]:
+    """Câu mở đầu của các bài ảnh và Reels gần đây, để AI tránh lặp lại."""
+    entries = sorted(state["posted"].values(), key=lambda e: e.get("publish_at") or e.get("posted_at") or "")[-n:]
+    hooks = [re.split(r"(?<=[.!?])\s", e["caption"].strip().split("\n")[0])[0][:140]
+             for e in entries if e.get("caption")]
+    reels = [re.split(r"(?<=[.!?])\s", e["reel_caption"].strip())[0] for e in entries if e.get("reel_caption")]
+    groups = [re.split(r"(?<=[.!?])\s", e["group_caption"].strip())[0][:90] for e in entries if e.get("group_caption")]
+    return hooks, reels + [f"(caption nhóm) {g}" for g in groups]
+
+
+def build_prompt(product_name: str, notes: str, shop_info: str, image_count: int, custom_order: str = "",
+                 hook_style: str = "", recent_hooks=(), recent_reels=()) -> str:
     context = [f"Danh mục / tên thư mục mẫu: {product_name}"]
     if price := PRICE_RE.search(product_name.split("/")[-1]):
         context.append(f"Giá bán (ghi trong tên thư mục): {price.group(0).strip()}")
@@ -787,18 +809,27 @@ def build_prompt(product_name: str, notes: str, shop_info: str, image_count: int
     if custom_order:
         context.append("Shop có nhận làm theo yêu cầu (BẮT BUỘC nhắc trong post_caption và group_caption):\n"
                        + custom_order)
+    if hook_style:
+        context.append(f"KIỂU HOOK cho post_caption của bài này: {hook_style}.")
+    if recent_hooks:
+        context.append("Câu mở đầu các bài gần đây (KHÔNG lặp lại, không bắt chước cấu trúc):\n"
+                       + "\n".join(f"- {h}" for h in recent_hooks))
+    if recent_reels:
+        context.append("Câu mở đầu các Reels gần đây (không lặp lại):\n" + "\n".join(f"- {h}" for h in recent_reels))
     context.append(f"Có {image_count} ảnh (Ảnh 1 đến Ảnh {image_count}). "
                    "Hãy chọn ảnh và viết nội dung cho bài đăng ảnh và video Reels của mẫu này.")
     return "\n\n".join(context)
 
 
 def write_content(product_name: str, images: list[bytes], notes: str, shop_info: str,
-                  custom_order: str = "") -> dict:
+                  custom_order: str = "", state: dict | None = None) -> dict:
     """Trả về dict gồm các caption và "selected": chỉ số (từ 0) của ảnh được chọn để đăng.
 
     Dùng Claude nếu có ANTHROPIC_API_KEY, ngược lại dùng gói miễn phí của Gemini.
     """
-    prompt = build_prompt(product_name, notes, shop_info, len(images), custom_order)
+    hooks, reels = recent_openers(state) if state else ([], [])
+    style = HOOK_STYLES[len(state["posted"]) % len(HOOK_STYLES)] if state else ""
+    prompt = build_prompt(product_name, notes, shop_info, len(images), custom_order, style, hooks, reels)
     encoded = [shrink_image(b) for b in images]
     if os.environ.get("ANTHROPIC_API_KEY"):
         text = write_with_claude(product_name, encoded, prompt)
@@ -1171,6 +1202,45 @@ REEL_METRICS = {"blue_reels_play_count": "plays", "post_impressions_unique": "re
 def fb_get(path: str, **params) -> dict:
     params["access_token"] = os.environ["FB_PAGE_ACCESS_TOKEN"]
     return check_fb(requests.get(graph_url(path), params=params, timeout=60))
+
+
+CAPTION_UPDATES_FILE = Path(__file__).parent / "caption_updates.json"
+
+
+def run_update_captions() -> int:
+    """Sửa caption các bài đã đăng/đã hẹn giờ theo caption_updates.json ({id thư mục mẫu: {caption, reel_caption}})."""
+    if not CAPTION_UPDATES_FILE.exists():
+        print("Không có caption_updates.json.")
+        return 0
+    updates = json.loads(CAPTION_UPDATES_FILE.read_text(encoding="utf-8"))
+    state, failed = load_state(), 0
+    token = os.environ["FB_PAGE_ACCESS_TOKEN"]
+    for folder_id, new in updates.items():
+        entry = state["posted"].get(folder_id)
+        if not entry:
+            print(f"Bỏ qua {folder_id}: không có trong posted.json")
+            continue
+        name = entry.get("name")
+        if (new.get("group_caption") or "").strip():  # chỉ dùng để chia sẻ nhóm thủ công, không có trên Facebook
+            entry["group_caption"] = new["group_caption"].strip()
+        jobs = [("caption", entry.get("post_id"), "message"), ("reel_caption", entry.get("reel_id"), "description")]
+        for key, obj_id, field in jobs:
+            text = (new.get(key) or "").strip()
+            if not text or not obj_id or entry.get(key) == text:
+                continue
+            try:
+                check_fb(requests.post(graph_url(obj_id), data={field: text, "access_token": token}, timeout=60))
+                got = fb_get(obj_id, fields=field).get(field, "")
+                if got.strip() != text:
+                    raise RuntimeError("Facebook chưa nhận nội dung mới")
+                entry[key] = text
+                print(f"[OK]  {name}: đã sửa {'caption bài ảnh' if key == 'caption' else 'caption Reels'}")
+            except Exception as exc:
+                failed += 1
+                print(f"[LỖI] {name}: {key}: {exc}")
+    save_state(state)
+    write_group_caption_file(state)
+    return 1 if failed else 0
 
 
 def _total(data: dict, edge: str):
@@ -1635,6 +1705,8 @@ def main() -> int:
                         help="Lưu bù video Reels đã đăng vào thư mục 'Video' trên Drive.")
     parser.add_argument("--schedule-all", action="store_true",
                         help="Làm và hẹn giờ trước tất cả mẫu đang chờ trên Drive (mỗi ngày 1 mẫu).")
+    parser.add_argument("--update-captions", action="store_true",
+                        help="Sửa caption các bài đã hẹn/đã đăng theo caption_updates.json.")
     parser.add_argument("--check", action="store_true",
                         help="Chỉ kiểm tra Drive, khoá AI và token Facebook, không đăng gì.")
     parser.add_argument("--demo", type=Path, metavar="THU_MUC",
@@ -1651,6 +1723,8 @@ def main() -> int:
         return run_schedule_test()
     if args.save_videos:
         return run_save_videos()
+    if args.update_captions:
+        return run_update_captions()
     if args.stats:
         state = load_state()
         refresh_stats(state)
@@ -1735,7 +1809,8 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
                       for f in product["notes"]).strip()
 
     content = write_content(label, [data for _, data, _ in images], notes,
-                            config.get("shop_info", "").strip(), config.get("custom_order", "").strip())
+                            config.get("shop_info", "").strip(), config.get("custom_order", "").strip(),
+                            state)
     all_images = images
     images = [images[i] for i in content["selected"]]
     reel_imgs = reel_images(all_images, content["selected"])
