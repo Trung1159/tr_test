@@ -104,6 +104,7 @@ Caption nhóm của các ngày trước nằm ở `group_caption` trong `posted.
 
 - Đổi giờ đăng: sửa dòng `cron` trong `.github/workflows/fb-daily-post.yml` (giờ UTC, VN = UTC+7). Ví dụ 20:00 tối VN là `"0 13 * * *"`.
 - Muốn đăng lại một mẫu: xoá mục của nó trong `posted.json`.
+- Nhận làm theo yêu cầu: câu trong `"custom_order"` (config.json) luôn được nhắc trong caption bài đăng và caption chia sẻ nhóm; xoá dòng này nếu tạm ngưng nhận đơn riêng.
 - Lịch đăng cố định: thứ tự mẫu chờ đăng lưu ở `"queue"` trong `posted.json`. Mẫu đã có lịch giữ nguyên chỗ; mẫu mới thêm vào Drive luôn xếp vào **cuối** lịch (luân phiên danh mục giữa các mẫu mới), không chen lên trước. Log mỗi lượt chạy in ra dòng "Lịch đăng: …".
 - Khung giờ đăng: lượt chạy theo lịch chỉ đăng từ 9h tới trước 15h (giờ VN), đổi bằng `"post_window": [9, 15]` trong `config.json`. GitHub hay chạy lịch trễ nhiều giờ nên workflow đặt 7 lượt (9:03, 9:41, 10:19, 11:23, 12:31, 13:37, 14:41); lượt đầu tiên chạy được trong khung sẽ đăng, các lượt sau và lượt trễ ra ngoài khung tự bỏ qua. Bấm chạy tay thì không bị giới hạn.
 - Tạm dừng đăng bài: đặt `"paused": true` trong `config.json` (chạy thử dry_run vẫn được); đặt lại `false` để đăng tiếp.
