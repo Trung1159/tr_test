@@ -21,6 +21,7 @@ import os
 import random
 import re
 import sys
+import subprocess
 import time
 import unicodedata
 from datetime import datetime, timedelta, timezone
@@ -152,14 +153,44 @@ def load_state() -> dict:
     return {"posted": {}}
 
 
+VN_TZ = timezone(timedelta(hours=7))
+MIN_SCHEDULE_LEAD = timedelta(minutes=15)  # Facebook cần hẹn giờ ít nhất 10 phút sau thời điểm gọi API
+
+
+def entry_day(entry: dict):
+    """Ngày (giờ VN) bài của mẫu này lên Page: ngày hẹn giờ nếu có, không thì ngày đăng."""
+    when = entry.get("publish_at") or entry.get("posted_at")
+    return datetime.fromisoformat(when).astimezone(VN_TZ).date() if when else None
+
+
+def day_taken(state: dict, day) -> bool:
+    return any(entry_day(e) == day for e in state["posted"].values())
+
+
 def posted_today(state: dict) -> bool:
-    """Đã có bài đăng trong ngày hôm nay (giờ Việt Nam) chưa."""
-    vn = timezone(timedelta(hours=7))
-    today = datetime.now(vn).date()
-    return any(
-        datetime.fromisoformat(entry["posted_at"]).astimezone(vn).date() == today
-        for entry in state["posted"].values() if entry.get("posted_at")
-    )
+    """Hôm nay (giờ Việt Nam) đã có bài (đã đăng hoặc đã hẹn giờ) chưa."""
+    return day_taken(state, datetime.now(VN_TZ).date())
+
+
+def slot_time(day, hhmm: str) -> datetime:
+    h, m = (int(x) for x in hhmm.split(":"))
+    return datetime(day.year, day.month, day.day, h, m, tzinfo=VN_TZ)
+
+
+def next_publish_day(state: dict, times: dict, now: datetime | None = None):
+    """Ngày gần nhất còn trống để hẹn giờ: hôm nay nếu còn kịp giờ đăng bài ảnh, không thì ngày mai.
+
+    Chỉ hẹn trước tối đa tới ngày mai, nên dù GitHub chạy lịch trễ bao nhiêu, chỉ cần mỗi ngày có
+    1 lượt chạy là mỗi ngày có đúng 1 bài, đăng đúng giờ.
+    """
+    now = now or datetime.now(VN_TZ)
+    today = now.astimezone(VN_TZ).date()
+    for day in (today, today + timedelta(days=1)):
+        if slot_time(day, times["photo"]) - now < MIN_SCHEDULE_LEAD:
+            continue
+        if not day_taken(state, day):
+            return day
+    return None
 
 
 def in_post_window(config: dict) -> bool:
@@ -362,7 +393,45 @@ def choose_reel_style(config: dict, state: dict) -> str:
     if setting in stylelab.STYLES:
         return setting
     order = [s for s in config.get("reel_styles", stylelab.ROTATION) if s in stylelab.STYLES] or stylelab.ROTATION
+    if setting == "auto":
+        return auto_reel_style(order, state)
     return order[len(state["posted"]) % len(order)]
+
+
+AUTO_MIN_SAMPLES = 2   # mỗi kiểu cần ít nhất 2 Reels có số liệu trước khi so sánh
+AUTO_KEEP = 4          # sau đó chỉ xoay vòng giữa 4 kiểu hiệu quả nhất
+
+
+def reel_score(entry: dict) -> float | None:
+    """Điểm 1 Reels: lượt xem nếu Facebook cho đọc, không thì tổng tương tác (x20 cho cùng thang)."""
+    st = entry.get("stats", {}).get("reel") or {}
+    if st.get("plays") is not None:
+        return float(st["plays"])
+    eng = [st.get(k) for k in ("reactions", "comments", "shares")]
+    if any(v is not None for v in eng):
+        return 20.0 * sum(v or 0 for v in eng)
+    return None
+
+
+def auto_reel_style(order: list[str], state: dict) -> str:
+    """Thử đều mọi kiểu trước; khi đủ số liệu thì chỉ dùng các kiểu được xem nhiều nhất."""
+    entries = sorted(state["posted"].values(), key=lambda e: e.get("publish_at") or e.get("posted_at") or "")
+    samples: dict[str, list[float]] = {s: [] for s in order}
+    used = {s: 0 for s in order}
+    for e in entries:
+        style = e.get("reel_style")
+        if style in samples:
+            used[style] = sum(1 for x in entries if x.get("reel_style") == style)
+            if (score := reel_score(e)) is not None:
+                samples[style].append(score)
+    last_use = {s: max((i for i, e in enumerate(entries) if e.get("reel_style") == s), default=-1) for s in order}
+    lacking = [s for s in order if len(samples[s]) < AUTO_MIN_SAMPLES]
+    if lacking:
+        # ưu tiên kiểu dùng ít nhất, rồi kiểu lâu chưa dùng
+        return min(lacking, key=lambda s: (used[s], last_use[s], order.index(s)))
+    ranked = sorted(order, key=lambda s: -sum(samples[s]) / len(samples[s]))
+    best = ranked[:AUTO_KEEP]
+    return min(best, key=lambda s: last_use[s])
 
 
 def make_reel(drive, root_folder_id, images: list[bytes], content: dict, label: str, style: str,
@@ -980,16 +1049,21 @@ def check_fb(resp: requests.Response) -> dict:
     return data
 
 
-def post_to_facebook(caption: str, images: list[tuple[str, bytes, str]]) -> str:
+def post_to_facebook(caption: str, images: list[tuple[str, bytes, str]],
+                     publish_at: datetime | None = None) -> str:
+    """Đăng bài nhiều ảnh; có publish_at thì nhờ Facebook hẹn giờ đăng."""
     page_id = os.environ["FB_PAGE_ID"]
     token = os.environ["FB_PAGE_ACCESS_TOKEN"]
 
-    # Bước 1: tải từng ảnh lên ở trạng thái chưa xuất bản.
+    # Bước 1: tải từng ảnh lên ở trạng thái chưa xuất bản (bài hẹn giờ cần ảnh "temporary").
     media_ids = []
     for name, data, mime in images:
+        form = {"published": "false", "access_token": token}
+        if publish_at:
+            form["temporary"] = "true"
         resp = requests.post(
             graph_url(f"{page_id}/photos"),
-            data={"published": "false", "access_token": token},
+            data=form,
             files={"source": (name, data, mime)},
             timeout=120,
         )
@@ -997,6 +1071,9 @@ def post_to_facebook(caption: str, images: list[tuple[str, bytes, str]]) -> str:
 
     # Bước 2: tạo bài đăng gắn tất cả ảnh kèm caption.
     payload = {"message": caption, "access_token": token}
+    if publish_at:
+        payload["published"] = "false"
+        payload["scheduled_publish_time"] = str(int(publish_at.timestamp()))
     for i, media_id in enumerate(media_ids):
         payload[f"attached_media[{i}]"] = json.dumps({"media_fbid": media_id})
     resp = requests.post(graph_url(f"{page_id}/feed"), data=payload, timeout=120)
@@ -1004,21 +1081,217 @@ def post_to_facebook(caption: str, images: list[tuple[str, bytes, str]]) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Số liệu hiệu quả và báo cáo
+# ---------------------------------------------------------------------------
+
+REPORT_FILE = Path(__file__).parent / "bao_cao.md"
+STATS_DAYS = 21                       # lấy số liệu các bài trong 21 ngày gần nhất
+STATS_EVERY = timedelta(hours=20)     # mỗi ngày cập nhật 1 lần
+STATS_MIN_AGE = timedelta(hours=6)    # bài mới lên chưa đủ số liệu
+REEL_METRICS = {"blue_reels_play_count": "plays", "post_impressions_unique": "reach",
+                "post_video_avg_time_watched": "avg_watch_ms"}
+
+
+def fb_get(path: str, **params) -> dict:
+    params["access_token"] = os.environ["FB_PAGE_ACCESS_TOKEN"]
+    return check_fb(requests.get(graph_url(path), params=params, timeout=60))
+
+
+def _total(data: dict, edge: str):
+    return (data.get(edge) or {}).get("summary", {}).get("total_count")
+
+
+def fetch_post_stats(post_id: str) -> dict:
+    st: dict = {}
+    try:
+        d = fb_get(post_id, fields="reactions.summary(total_count).limit(0),"
+                                   "comments.summary(total_count).limit(0),shares")
+        st.update(reactions=_total(d, "reactions"), comments=_total(d, "comments"),
+                  shares=(d.get("shares") or {}).get("count", 0))
+    except Exception as exc:
+        st["error"] = str(exc)[:300]
+    try:
+        d = fb_get(f"{post_id}/insights", metric="post_impressions_unique")
+        if d.get("data"):
+            st["reach"] = d["data"][0]["values"][0]["value"]
+    except Exception as exc:
+        st["insights_error"] = str(exc)[:300]
+    return st
+
+
+def fetch_reel_stats(video_id: str) -> dict:
+    st: dict = {}
+    try:
+        d = fb_get(video_id, fields="reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)")
+        st.update(reactions=_total(d, "reactions"), comments=_total(d, "comments"))
+    except Exception as exc:
+        st["error"] = str(exc)[:300]
+    try:
+        for item in fb_get(f"{video_id}/video_insights").get("data", []):
+            value = (item.get("values") or [{}])[0].get("value")
+            if item.get("name") in REEL_METRICS and isinstance(value, (int, float)):
+                st[REEL_METRICS[item["name"]]] = value
+    except Exception as exc:
+        st["insights_error"] = str(exc)[:300]
+    return st
+
+
+def refresh_stats(state: dict) -> None:
+    now = datetime.now(VN_TZ)
+    for entry in state["posted"].values():
+        day = entry_day(entry)
+        when = entry.get("publish_at") or entry.get("posted_at")
+        if not when or not entry.get("post_id") or now - datetime.fromisoformat(when) < STATS_MIN_AGE:
+            continue
+        if (now.date() - day).days > STATS_DAYS:
+            continue
+        stats = {"photo": fetch_post_stats(entry["post_id"]), "updated": now.isoformat(timespec="minutes")}
+        if entry.get("reel_id"):
+            stats["reel"] = fetch_reel_stats(entry["reel_id"])
+        entry["stats"] = stats
+    state["stats_updated"] = now.isoformat(timespec="minutes")
+    write_report(state)
+
+
+def refresh_stats_if_due(state: dict) -> None:
+    """Cập nhật số liệu mỗi ngày 1 lần; lỗi ở đây không được làm hỏng việc đăng bài."""
+    if not os.environ.get("FB_PAGE_ACCESS_TOKEN"):
+        return
+    last = state.get("stats_updated")
+    if last and datetime.now(VN_TZ) - datetime.fromisoformat(last) < STATS_EVERY:
+        return
+    try:
+        refresh_stats(state)
+        save_state(state)
+        print("Đã cập nhật số liệu hiệu quả (bao_cao.md).")
+    except Exception as exc:
+        print(f"Không cập nhật được số liệu hiệu quả: {exc}")
+
+
+def _fmt(v) -> str:
+    return "–" if v is None else f"{v:,}".replace(",", ".") if isinstance(v, int) else f"{v:.0f}"
+
+
+def write_report(state: dict) -> None:
+    now = datetime.now(VN_TZ)
+    rows, by_style, missing = [], {}, set()
+    entries = sorted(state["posted"].values(), key=lambda e: e.get("publish_at") or e.get("posted_at") or "",
+                     reverse=True)
+    for e in entries:
+        day = entry_day(e)
+        if not day or (now.date() - day).days > 14:
+            continue
+        ph = (e.get("stats") or {}).get("photo") or {}
+        rl = (e.get("stats") or {}).get("reel") or {}
+        for st in (ph, rl):
+            if st.get("insights_error"):
+                missing.add(st["insights_error"])
+        name = re.sub(r"\s*\(DONE\)", "", e.get("name", ""))
+        rows.append(f"| {day:%d/%m} | {name} | {e.get('reel_style', '–')} | {_fmt(ph.get('reach'))} | "
+                    f"{_fmt(ph.get('reactions'))} / {_fmt(ph.get('comments'))} / {_fmt(ph.get('shares'))} | "
+                    f"{_fmt(rl.get('plays'))} | {_fmt(rl.get('reactions'))} / {_fmt(rl.get('comments'))} |")
+        if e.get("reel_style") and (score := reel_score(e)) is not None:
+            by_style.setdefault(e["reel_style"], []).append((score, rl))
+    lines = [f"# Báo cáo hiệu quả bài đăng", "", f"Cập nhật: {now:%H:%M %d/%m/%Y} (giờ VN). "
+             "Số liệu lấy từ Facebook, bài mới lên dưới 6 tiếng chưa tính.", "",
+             "## 14 ngày gần nhất", "",
+             "| Ngày | Mẫu | Kiểu Reels | Ảnh: tiếp cận | Ảnh: cảm xúc / bình luận / chia sẻ | Reels: lượt xem | Reels: cảm xúc / bình luận |",
+             "|---|---|---|---|---|---|---|", *rows, ""]
+    if by_style:
+        lines += ["## Theo kiểu Reels", "", "| Kiểu | Số Reels | Lượt xem TB | Cảm xúc + bình luận TB |", "|---|---|---|---|"]
+        avg = lambda xs: sum(xs) / len(xs) if xs else None
+        ranked = sorted(by_style.items(), key=lambda kv: -avg([s for s, _ in kv[1]]))
+        for style, items in ranked:
+            plays = [r["plays"] for _, r in items if r.get("plays") is not None]
+            eng = [(r.get("reactions") or 0) + (r.get("comments") or 0) for _, r in items]
+            lines.append(f"| {style} | {len(items)} | {_fmt(avg(plays))} | {_fmt(avg(eng))} |")
+        lines += ["", f"Khi mỗi kiểu có đủ {AUTO_MIN_SAMPLES} Reels có số liệu, công cụ chỉ xoay vòng "
+                  f"{AUTO_KEEP} kiểu đứng đầu bảng này.", ""]
+    if missing:
+        lines += ["> Facebook chưa cho đọc số tiếp cận / lượt xem với token hiện tại (thường do thiếu quyền "
+                  "`read_insights`). Cảm xúc, bình luận, chia sẻ vẫn đọc được.", ""]
+    REPORT_FILE.write_text("\n".join(lines), encoding="utf-8")
+    if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(summary, "a", encoding="utf-8") as fh:
+            fh.write("\n".join(lines) + "\n")
+
+
+def run_schedule_test() -> int:
+    """Thử hẹn giờ 1 bài ảnh và 1 Reels (7 ngày sau) rồi xoá ngay, để chắc Facebook nhận hẹn giờ."""
+    from PIL import ImageDraw
+    token = os.environ["FB_PAGE_ACCESS_TOKEN"]
+    when = datetime.now(VN_TZ) + timedelta(days=7)
+    ok = True
+
+    def delete(obj_id: str, kind: str) -> None:
+        for attempt in range(6):
+            resp = requests.delete(graph_url(obj_id), params={"access_token": token}, timeout=60)
+            try:
+                check_fb(resp)
+                print(f"Đã xoá {kind} thử {obj_id}.")
+                return
+            except Exception as exc:
+                print(f"Xoá {kind} {obj_id} lỗi (lần {attempt + 1}): {exc}")
+                time.sleep(30)
+        print(f"!!! CHƯA XOÁ ĐƯỢC {kind} thử {obj_id}, cần xoá tay trong Meta Business Suite.")
+
+    img = Image.new("RGB", (1080, 1080), (240, 230, 220))
+    ImageDraw.Draw(img).text((60, 60), "TEST hen gio - se xoa", fill=(0, 0, 0))
+    buf = io.BytesIO()
+    img.save(buf, "JPEG")
+    try:
+        pid = post_to_facebook("Bài thử hẹn giờ (sẽ xoá ngay)", [("test.jpg", buf.getvalue(), "image/jpeg")], when)
+        info = fb_get(pid, fields="is_published,scheduled_publish_time")
+        print(f"Hẹn giờ bài ảnh OK: {pid} {info}")
+        if info.get("is_published"):
+            ok = False
+            print("!!! Bài ảnh thử lại ĐÃ ĐĂNG công khai, xoá ngay.")
+        delete(pid, "bài ảnh")
+    except Exception as exc:
+        ok = False
+        print(f"Hẹn giờ bài ảnh LỖI: {exc}")
+
+    OUTPUT_DIR.mkdir(exist_ok=True)
+    video = OUTPUT_DIR / "schedule_test.mp4"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=0xEEDDCC:s=1080x1920:d=4:r=30",
+                    "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", "4", "-c:v", "libx264",
+                    "-pix_fmt", "yuv420p", "-c:a", "aac", str(video)], check=True)
+    try:
+        vid = reel.post_reel(video, "Reels thử hẹn giờ (sẽ xoá ngay)", graph_url, check_fb, when)
+        time.sleep(20)
+        info = fb_get(vid, fields="status,published,scheduled_publish_time")
+        print(f"Hẹn giờ Reels OK: {vid} {info}")
+        if info.get("published"):
+            ok = False
+            print("!!! Reels thử lại ĐÃ ĐĂNG công khai, xoá ngay.")
+        delete(vid, "Reels")
+    except Exception as exc:
+        ok = False
+        print(f"Hẹn giờ Reels LỖI: {exc}")
+    print("KẾT QUẢ: hẹn giờ dùng được." if ok else "KẾT QUẢ: hẹn giờ CHƯA dùng được, xem lỗi ở trên.")
+    return 0 if ok else 1
+
+
+# ---------------------------------------------------------------------------
 # Caption chia sẻ vào nhóm (đăng thủ công)
 # ---------------------------------------------------------------------------
 
-def write_group_caption_file(label: str, caption: str, post_id: str, reel_id: str | None = None) -> None:
+def write_group_caption_file(label: str, caption: str, post_id: str, reel_id: str | None = None,
+                             photo_at: datetime | None = None, reel_at: datetime | None = None) -> None:
     """Ghi caption nhóm của bài hôm nay vào caption_nhom.md để mở trên điện thoại và copy."""
-    today = datetime.now(timezone(timedelta(hours=7))).strftime("%d/%m/%Y")
+    day = (photo_at or datetime.now(VN_TZ)).astimezone(VN_TZ).strftime("%d/%m/%Y")
+    at = lambda t: f" (lên Page lúc {t.astimezone(VN_TZ):%H:%M})" if t else ""
     lines = [
-        f"# Caption chia sẻ vào nhóm - {today}",
+        f"# Caption chia sẻ vào nhóm - {day}",
         "",
         f"Mẫu: **{label}**",
         "",
-        f"- Bài ảnh trên Page: https://www.facebook.com/{post_id}",
+        f"- Bài ảnh trên Page{at(photo_at)}: https://www.facebook.com/{post_id}",
     ]
     if reel_id:
-        lines.append(f"- Reels: https://www.facebook.com/reel/{reel_id}")
+        lines.append(f"- Reels{at(reel_at)}: https://www.facebook.com/reel/{reel_id}")
+    if photo_at:
+        lines.append("- Link chỉ mở được sau giờ lên Page; chia sẻ vào nhóm sau giờ đó.")
     lines += [
         "",
         "Cách dùng: mở link bài ảnh → Chia sẻ → Chia sẻ lên nhóm → dán caption dưới đây.",
@@ -1227,6 +1500,10 @@ def main() -> int:
                         help="Chỉ viết caption và tạo video, không đăng lên Facebook, không lưu trạng thái.")
     parser.add_argument("--queue-preview", action="store_true",
                         help="Xem trước lịch đăng (ảnh ghép từng mẫu), không đăng gì.")
+    parser.add_argument("--schedule-test", action="store_true",
+                        help="Thử hẹn giờ 1 bài ảnh + 1 Reels rồi xoá ngay.")
+    parser.add_argument("--stats", action="store_true",
+                        help="Cập nhật số liệu hiệu quả và bao_cao.md ngay.")
     parser.add_argument("--check", action="store_true",
                         help="Chỉ kiểm tra Drive, khoá AI và token Facebook, không đăng gì.")
     parser.add_argument("--demo", type=Path, metavar="THU_MUC",
@@ -1238,6 +1515,16 @@ def main() -> int:
         return run_checks(config)
     if args.queue_preview:
         return run_queue_preview(config)
+    if args.schedule_test:
+        return run_schedule_test()
+    if args.stats:
+        state = load_state()
+        refresh_stats(state)
+        save_state(state)
+        for e in state["posted"].values():
+            if e.get("stats"):
+                print(e.get("name"), json.dumps(e["stats"], ensure_ascii=False))
+        return 0
     if args.demo:
         return run_demo(config, args.demo)
     check_setup(config, args.dry_run)
@@ -1246,11 +1533,22 @@ def main() -> int:
     if config.get("paused") and not args.dry_run:
         print('Tool đang tạm dừng ("paused": true trong config.json), không đăng bài.')
         return 0
-    if os.environ.get("SCHEDULED_RUN") == "1" and not in_post_window(config):
-        return 0
-    if os.environ.get("SCHEDULED_RUN") == "1" and posted_today(state):
-        print("Hôm nay đã đăng bài rồi, lượt chạy dự phòng này bỏ qua.")
-        return 0
+    if not args.dry_run:
+        refresh_stats_if_due(state)
+    times = config.get("publish_times")  # vd {"photo": "11:30", "reel": "20:00"}: nhờ Facebook hẹn giờ
+    publish_day = None
+    if times and not args.dry_run:
+        publish_day = next_publish_day(state, times)
+        if publish_day is None:
+            print("Đã hẹn giờ bài cho hôm nay và ngày mai rồi, lượt chạy này bỏ qua.")
+            return 0
+        print(f"Hẹn giờ bài cho ngày {publish_day:%d/%m}: ảnh {times['photo']}, Reels {times['reel']}.")
+    elif os.environ.get("SCHEDULED_RUN") == "1":
+        if not in_post_window(config):
+            return 0
+        if posted_today(state):
+            print("Hôm nay đã đăng bài rồi, lượt chạy dự phòng này bỏ qua.")
+            return 0
     drive = make_drive()
     if not args.dry_run:
         mark_done_backlog(state)
@@ -1317,8 +1615,13 @@ def main() -> int:
         print(f"Dry run: không đăng lên Facebook. Bản xem trước lưu ở {preview}")
         return 0
 
-    post_id = post_to_facebook(content["post_caption"], images)
-    print(f"Đã đăng bài ảnh: https://www.facebook.com/{post_id}")
+    photo_at = slot_time(publish_day, times["photo"]) if publish_day else None
+    reel_at = slot_time(publish_day, times["reel"]) if publish_day else None
+    post_id = post_to_facebook(content["post_caption"], images, photo_at)
+    if photo_at:
+        print(f"Đã hẹn giờ bài ảnh lúc {photo_at:%H:%M %d/%m}: https://www.facebook.com/{post_id}")
+    else:
+        print(f"Đã đăng bài ảnh: https://www.facebook.com/{post_id}")
 
     entry = {
         "name": folder["name"],
@@ -1331,17 +1634,19 @@ def main() -> int:
     }
     if reel_style:
         entry["reel_style"] = reel_style
+    if photo_at:
+        entry["publish_at"] = photo_at.isoformat()
     # Lưu ngay sau khi đăng bài ảnh để lỗi Reels không làm bài ảnh bị đăng lại hôm sau.
     state["posted"][folder["id"]] = entry
     save_state(state)
-    write_group_caption_file(label, content["group_caption"], post_id)
+    write_group_caption_file(label, content["group_caption"], post_id, photo_at=photo_at)
     if mark_done(folder):
         entry["marked_done"] = True
         save_state(state)
 
     if video_path:
         try:
-            reel_id = reel.post_reel(video_path, content["reel_caption"], graph_url, check_fb)
+            reel_id = reel.post_reel(video_path, content["reel_caption"], graph_url, check_fb, reel_at)
         except Exception as exc:
             entry["reel_error"] = str(exc)
             save_state(state)
@@ -1349,9 +1654,14 @@ def main() -> int:
             return 1
         entry["reel_id"] = reel_id
         entry["reel_caption"] = content["reel_caption"]
+        if reel_at:
+            entry["reel_publish_at"] = reel_at.isoformat()
         save_state(state)
-        write_group_caption_file(label, content["group_caption"], post_id, reel_id)
-        print(f"Đã đăng Reels: https://www.facebook.com/reel/{reel_id}")
+        write_group_caption_file(label, content["group_caption"], post_id, reel_id, photo_at, reel_at)
+        if reel_at:
+            print(f"Đã hẹn giờ Reels lúc {reel_at:%H:%M %d/%m}: https://www.facebook.com/reel/{reel_id}")
+        else:
+            print(f"Đã đăng Reels: https://www.facebook.com/reel/{reel_id}")
     return 0
 
 
