@@ -100,6 +100,15 @@ mỗi ngày sau khi đăng bài, tool viết thêm một **caption riêng cho nh
 
 Caption nhóm của các ngày trước nằm ở `group_caption` trong `posted.json`.
 
+## Video cho TikTok (tự đăng)
+
+Mỗi lần đăng Reels, tool lưu luôn video vào thư mục Drive **Claude → video FB**, tên file dạng
+`2026-12-09 Túi len xanh phối trắng - 550K.mp4`, kèm file `... - caption.txt` (caption ngắn + hashtag TikTok)
+để copy khi đăng. Việc lưu đi qua Apps Script `apps_script/DanhDauDone.gs`. Khi code này có bản mới,
+dán đè toàn bộ code → Lưu → **Triển khai → Quản lý triển khai** → bấm bút chì → *Phiên bản mới* →
+**Triển khai** (URL giữ nguyên). Chạy *check_only* để kiểm tra: dòng "Thư mục Drive 'video FB'" phải là [OK].
+Lưu bù video của các ngày trước (trong vòng 7 ngày): chạy workflow với ô *tool* = `save_videos`.
+
 ## Tuỳ chỉnh
 
 - Đổi giờ đăng: sửa dòng `cron` trong `.github/workflows/fb-daily-post.yml` (giờ UTC, VN = UTC+7). Ví dụ 20:00 tối VN là `"0 13 * * *"`.

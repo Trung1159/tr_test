@@ -21,9 +21,9 @@ on:
         type: boolean
         default: false
       tool:
-        description: "Công cụ phụ: schedule_test (thử hẹn giờ rồi xoá), stats (cập nhật báo cáo)"
+        description: "Công cụ phụ: schedule_test (thử hẹn giờ rồi xoá), stats (cập nhật báo cáo), save_videos (lưu bù video Reels vào Drive)"
         type: choice
-        options: ["none", "schedule_test", "stats"]
+        options: ["none", "schedule_test", "stats", "save_videos"]
         default: "none"
       reel_style:
         description: "Kiểu Reels (để trống = xoay vòng; 'all' = dựng thử mọi kiểu khi chạy thử)"
@@ -32,6 +32,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: fb-daily-post
@@ -66,6 +67,7 @@ jobs:
           REEL_STYLE: ${{ inputs.reel_style }}
           DRIVE_RENAME_URL: ${{ secrets.DRIVE_RENAME_URL }}
           DRIVE_RENAME_TOKEN: ${{ secrets.DRIVE_RENAME_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           if [ "${{ inputs.check_only }}" = "true" ]; then
             python fb_autopost/autopost.py --check
@@ -73,6 +75,8 @@ jobs:
             python fb_autopost/autopost.py --queue-preview
           elif [ "${{ inputs.tool }}" = "schedule_test" ]; then
             python fb_autopost/autopost.py --schedule-test
+          elif [ "${{ inputs.tool }}" = "save_videos" ]; then
+            python fb_autopost/autopost.py --save-videos
           elif [ "${{ inputs.tool }}" = "stats" ]; then
             python fb_autopost/autopost.py --stats
           elif [ "${{ inputs.dry_run }}" = "true" ]; then

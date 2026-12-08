@@ -555,6 +555,81 @@ def mark_done(item: dict) -> bool:
     return False
 
 
+def save_to_video_folder(name: str, data: bytes, mime: str) -> str | None:
+    """Lưu 1 file vào thư mục "video FB" (trong "Claude") trên Drive qua Apps Script; trả link."""
+    url, token = os.environ.get("DRIVE_RENAME_URL"), os.environ.get("DRIVE_RENAME_TOKEN")
+    if not (url and token):
+        return None
+    payload = {"token": token, "upload": {"name": name, "mime": mime,
+                                          "data": base64.b64encode(data).decode("ascii")}}
+    try:
+        res = requests.post(url, json=payload, timeout=300).json()
+    except (requests.RequestException, ValueError) as exc:
+        print(f"Không lưu được '{name}' vào Drive: {exc}")
+        return None
+    if not res.get("ok"):
+        print(f"Không lưu được '{name}' vào Drive: {res.get('error')} "
+              "(nếu lỗi là thiếu chức năng, hãy cập nhật code Apps Script DanhDauDone.gs)")
+        return None
+    return res.get("url")
+
+
+def save_reel_for_tiktok(entry: dict, video_path: Path, caption: str) -> None:
+    """Lưu video Reels + caption vào Drive để tự đăng TikTok."""
+    day = entry_day(entry) or datetime.now(VN_TZ).date()
+    name = re.sub(r"\s*\(DONE\)", "", entry.get("name", "reel"))
+    base = f"{day:%Y-%m-%d} " + re.sub(r'[\\/:*?"<>|]', "-", name)
+    link = save_to_video_folder(base + ".mp4", video_path.read_bytes(), "video/mp4")
+    if link:
+        tags = " ".join(t for t in ("#tiktok", "#xuhuong", "#handmade", "#tuilen") if t not in caption)
+        text = f"{caption.replace('#reels', '').strip()} {tags}\n"
+        save_to_video_folder(base + " - caption.txt", text.encode("utf-8"), "text/plain")
+        entry["tiktok_video"] = link
+        print(f"Đã lưu video cho TikTok vào Drive: {link}")
+
+
+def run_save_videos() -> int:
+    """Lưu bù video Reels đã đăng (lấy từ artifact "reel-video" của GitHub Actions) vào Drive."""
+    import tempfile
+    import zipfile
+    repo, gh_token = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_TOKEN")
+    if not (repo and gh_token):
+        print("Cần GITHUB_REPOSITORY và GITHUB_TOKEN (chạy trong GitHub Actions).")
+        return 1
+    headers = {"Authorization": f"Bearer {gh_token}", "Accept": "application/vnd.github+json"}
+    resp = requests.get(f"https://api.github.com/repos/{repo}/actions/artifacts",
+                        params={"name": "reel-video", "per_page": 100}, headers=headers, timeout=60)
+    resp.raise_for_status()
+    artifacts = [a for a in resp.json().get("artifacts", []) if not a.get("expired")]
+    state, saved, missing = load_state(), 0, []
+    for entry in state["posted"].values():
+        if not entry.get("reel_id") or entry.get("tiktok_video"):
+            continue
+        posted = datetime.fromisoformat(entry["posted_at"])
+        match = [a for a in artifacts if timedelta(0) <= datetime.fromisoformat(
+            a["created_at"].replace("Z", "+00:00")) - posted <= timedelta(minutes=15)]
+        if not match:
+            missing.append(entry.get("name"))
+            continue
+        with tempfile.TemporaryDirectory() as tmp:
+            data = requests.get(match[0]["archive_download_url"], headers=headers, timeout=300)
+            data.raise_for_status()
+            zip_path = Path(tmp) / "a.zip"
+            zip_path.write_bytes(data.content)
+            with zipfile.ZipFile(zip_path) as zf:
+                videos = [n for n in zf.namelist() if n.endswith(".mp4") and "/" not in n]
+                if not videos:
+                    missing.append(entry.get("name"))
+                    continue
+                video = Path(tmp) / "reel.mp4"
+                video.write_bytes(zf.read(max(videos, key=lambda n: zf.getinfo(n).file_size)))
+            save_reel_for_tiktok(entry, video, entry.get("reel_caption", ""))
+            saved += bool(entry.get("tiktok_video"))
+    save_state(state)
+    print(f"Đã lưu bù {saved} video." + (f" Không còn video (quá 7 ngày) cho: {', '.join(missing)}" if missing else ""))
+    return 0
+
+
 def mark_done_backlog(state: dict) -> None:
     """Đánh dấu (DONE) cho các mẫu đã đăng trước đó mà chưa đổi tên được."""
     if not os.environ.get("DRIVE_RENAME_URL"):
@@ -1420,6 +1495,12 @@ def run_checks(config: dict) -> int:
             data = requests.post(os.environ["DRIVE_RENAME_URL"],
                                  json={"token": os.environ["DRIVE_RENAME_TOKEN"], "ping": True}, timeout=90).json()
             report(bool(data.get("ok")), "Apps Script đánh dấu (DONE)" + ("" if data.get("ok") else f": {data.get('error')}"))
+            if data.get("ok") and "video_folder" not in data:
+                print("[--]  Apps Script là bản cũ: dán code DanhDauDone.gs mới và triển khai phiên bản mới "
+                      "để lưu video vào thư mục 'video FB'")
+            elif data.get("ok"):
+                report(bool(data["video_folder"]), "Thư mục Drive 'video FB' (trong 'Claude')"
+                       + ("" if data["video_folder"] else ": không tìm thấy"))
         except (requests.RequestException, ValueError) as exc:
             report(False, f"Apps Script đánh dấu (DONE): {exc}")
     else:
@@ -1560,6 +1641,8 @@ def main() -> int:
                         help="Thử hẹn giờ 1 bài ảnh + 1 Reels rồi xoá ngay.")
     parser.add_argument("--stats", action="store_true",
                         help="Cập nhật số liệu hiệu quả và bao_cao.md ngay.")
+    parser.add_argument("--save-videos", action="store_true",
+                        help="Lưu bù video Reels đã đăng vào thư mục 'video FB' trên Drive.")
     parser.add_argument("--check", action="store_true",
                         help="Chỉ kiểm tra Drive, khoá AI và token Facebook, không đăng gì.")
     parser.add_argument("--demo", type=Path, metavar="THU_MUC",
@@ -1574,6 +1657,8 @@ def main() -> int:
         return run_queue_preview(config)
     if args.schedule_test:
         return run_schedule_test()
+    if args.save_videos:
+        return run_save_videos()
     if args.stats:
         state = load_state()
         refresh_stats(state)
@@ -1711,6 +1796,10 @@ def main() -> int:
             return 1
         entry["reel_id"] = reel_id
         entry["reel_caption"] = content["reel_caption"]
+        try:
+            save_reel_for_tiktok(entry, video_path, content["reel_caption"])
+        except Exception as exc:  # lưu Drive lỗi không được làm hỏng lượt đăng
+            print(f"Không lưu được video vào Drive: {exc}")
         if reel_at:
             entry["reel_publish_at"] = reel_at.isoformat()
         save_state(state)
