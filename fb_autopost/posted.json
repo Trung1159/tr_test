@@ -24,12 +24,12 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-09T13:49+07:00",
+        "updated": "2026-12-09T22:30+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
-          "avg_watch_ms": 5569,
-          "plays": 32
+          "avg_watch_ms": 4554,
+          "plays": 45
         }
       },
       "tiktok_video": "https://drive.google.com/file/d/1iZEK0Nya5ai0tsIzes4kiCmRyu-zEGdt/view?usp=drivesdk"
@@ -59,12 +59,12 @@
           "comments": 0,
           "reach": 2
         },
-        "updated": "2026-12-09T13:49+07:00",
+        "updated": "2026-12-09T22:30+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
-          "avg_watch_ms": 13883,
-          "plays": 29
+          "avg_watch_ms": 10666,
+          "plays": 41
         }
       },
       "tiktok_video": "https://drive.google.com/file/d/1aKG7EgkvehZr5YGgwY1KxrUm2_tgXnvr/view?usp=drivesdk"
@@ -88,7 +88,22 @@
       "reel_id": "1120945330905055",
       "reel_caption": "Túi len xanh phối trắng đan tay xinh xắn đi chơi! 💚 Giá 550K, shop nhận làm theo yêu cầu. Bình luận hoặc inbox để đặt nhé!\n#reels #phukienlenhandmade #tuilen #tuideocheo",
       "reel_publish_at": "2026-12-09T20:00:00+07:00",
-      "tiktok_video": "https://drive.google.com/file/d/15Zq8gHc1goi7DywemXWbAnGytTAuOiOR/view?usp=drivesdk"
+      "tiktok_video": "https://drive.google.com/file/d/15Zq8gHc1goi7DywemXWbAnGytTAuOiOR/view?usp=drivesdk",
+      "stats": {
+        "photo": {
+          "reactions": 1,
+          "shares": 2,
+          "comments": 0,
+          "reach": 1
+        },
+        "updated": "2026-12-09T22:30+07:00",
+        "reel": {
+          "reactions": 0,
+          "comments": 0,
+          "avg_watch_ms": 2944,
+          "plays": 6
+        }
+      }
     },
     "1i7PPdc0S5zr72U-GNdhWXkhst4E8FKRp": {
       "name": "Túi len vàng nắp lon - 600K",
@@ -204,5 +219,5 @@
     }
   },
   "queue": [],
-  "stats_updated": "2026-12-09T13:49+07:00"
+  "stats_updated": "2026-12-09T22:30+07:00"
 }
