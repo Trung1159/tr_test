@@ -195,3 +195,21 @@ Lập theo skill `content-strategy` và `social` (marketingskills / social-media
 - Hẹn ngay: Actions → chạy workflow với tool = `content_schedule`.
 - Muốn thêm hoặc sửa bài chưa hẹn: sửa `content_plan.json`. Bài đã hẹn thì sửa trong Meta Business Suite
   → Nội dung → Đã lên lịch.
+
+## Reels kiểu "story" (mặc định từ 12/2026)
+
+Mẫu Reels mới dựng bằng Remotion (`reel_remotion/src/story/`), áp dụng skill `video`, `ad-creative`
+(thông số video dọc, vùng an toàn) và `reels-scripting`:
+
+- Câu mở đầu hiện **ngay khung hình đầu tiên** trên ảnh đẹp nhất (trước đây là màn chữ 2,8 giây,
+  người xem bỏ đi ở khoảng giây thứ 3).
+- Cảnh cắt nhanh 0,9 giây, mỗi cảnh có 1 ý ngắn (video_beats); ảnh đặt trọn khung, không cắt mất túi.
+- Giá bật ra, rồi cảnh kêu gọi (comment từ khoá, Inbox Page, Zalo). Tổng khoảng 10-11 giây.
+- Chữ trắng viền đen, đặt trong vùng an toàn 720x1200 giữa khung để không bị nút của Facebook/TikTok che.
+
+`config.json` → `"reel_style": "story"` (đổi lại `"auto"` nếu muốn xoay vòng các kiểu cũ).
+AI viết thêm `video_beats` (3 ý ngắn) cho mỗi mẫu mới.
+
+**Làm lại Reels các mẫu đã có:** Actions → tool = `remake_reels`. Kịch bản chữ nằm trong `reel_scripts.json`.
+Reels còn đang hẹn giờ được thay bằng bản mới vào đúng giờ cũ. Reels đã lên Page thì giữ nguyên, và bản mới
+được hẹn thành Reels mới lúc 20:00 các ngày trống tiếp theo. Video mới được lưu vào thư mục Video với đuôi "bản mới".

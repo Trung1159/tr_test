@@ -23,7 +23,7 @@ on:
       tool:
         description: "Công cụ phụ: schedule_test (thử hẹn giờ rồi xoá), stats (cập nhật báo cáo), save_videos (lưu bù video Reels vào Drive), schedule_all (làm và hẹn giờ trước mọi mẫu đang chờ), update_captions (sửa caption theo caption_updates.json), remotion_test (dựng thử Reels Remotion)"
         type: choice
-        options: ["none", "schedule_all", "content_schedule", "update_captions", "remotion_test", "schedule_test", "stats", "save_videos"]
+        options: ["none", "schedule_all", "remake_reels", "content_schedule", "update_captions", "remotion_test", "schedule_test", "stats", "save_videos"]
         default: "none"
       reel_style:
         description: "Kiểu Reels (để trống = xoay vòng; 'all' = dựng thử mọi kiểu khi chạy thử)"
@@ -84,6 +84,8 @@ jobs:
             python fb_autopost/autopost.py --schedule-test
           elif [ "${{ inputs.tool }}" = "schedule_all" ]; then
             python fb_autopost/autopost.py --schedule-all
+          elif [ "${{ inputs.tool }}" = "remake_reels" ]; then
+            python fb_autopost/autopost.py --remake-reels
           elif [ "${{ inputs.tool }}" = "content_schedule" ]; then
             python fb_autopost/autopost.py --content-schedule
           elif [ "${{ inputs.tool }}" = "remotion_test" ]; then

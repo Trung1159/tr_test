@@ -90,3 +90,43 @@ def render_card(background: bytes, tag: str, title: str, lines: list[str], accen
         raise RuntimeError(f"Remotion still lỗi: {(res.stderr or res.stdout)[-800:]}")
     shutil.rmtree(job, ignore_errors=True)
     return Path(out_path)
+
+
+def render_story(images: list[bytes], hook: str, beats: list[str], price: str | None, note: str, cta: str,
+                 contact: str, brand: str, out_path: Path, accent: tuple[int, int, int] | None = None,
+                 music: bytes | None = None, music_start: float = 0.0, price_sfx: bytes | None = None) -> Path:
+    """Reels kiểu "story": câu mở đầu ngay khung hình đầu, cảnh 0,9 giây, giá bật ra, lời kêu gọi (~10-12 giây)."""
+    if not available():
+        raise RuntimeError("Chưa cài Remotion (chạy npm ci trong fb_autopost/reel_remotion)")
+    shutil.rmtree(JOB, ignore_errors=True)
+    JOB.mkdir(parents=True)
+    names, first = [], None
+    for i, data in enumerate(images[:7], 1):
+        img = _save_jpeg(data, JOB / f"{i}.jpg", max_side=1920)
+        first = first or img
+        names.append(f"job/{i}.jpg")
+    if accent is None and first is not None:
+        import stylelab
+        accent = stylelab.accent_from(first)
+    props = {
+        "images": names, "hook": hook, "beats": [b for b in beats if b][:4], "price": price, "note": note,
+        "cta": cta, "contact": contact, "brand": brand, "accent": "#%02x%02x%02x" % (accent or (176, 112, 74)),
+        "music": None, "musicStart": float(music_start), "priceSfx": None,
+    }
+    if music:
+        (JOB / "music.mp3").write_bytes(music)
+        props["music"] = "job/music.mp3"
+    if price_sfx:
+        (JOB / "price.mp3").write_bytes(price_sfx)
+        props["priceSfx"] = "job/price.mp3"
+    props_file = JOB / "props.json"
+    props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
+    cmd = ["npx", "remotion", "render", "src/index.ts", "StoryReel", str(Path(out_path).resolve()),
+           f"--props={props_file}", "--log=error"]
+    if os.environ.get("REMOTION_BROWSER_EXECUTABLE"):
+        cmd.append(f"--browser-executable={os.environ['REMOTION_BROWSER_EXECUTABLE']}")
+    res = subprocess.run(cmd, cwd=PROJECT, capture_output=True, text=True, timeout=RENDER_TIMEOUT)
+    if res.returncode != 0 or not Path(out_path).exists():
+        raise RuntimeError(f"Remotion render lỗi: {(res.stderr or res.stdout)[-800:]}")
+    shutil.rmtree(JOB, ignore_errors=True)
+    return Path(out_path)
