@@ -37,6 +37,7 @@ from pillow_heif import register_heif_opener
 
 import enhance
 import reel
+import remotion_reel
 import stylelab
 
 # Ảnh chụp từ iPhone thường là HEIC: cho Pillow đọc được và nhận diện đúng đuôi file.
@@ -522,12 +523,22 @@ def make_reel(drive, root_folder_id, images: list[bytes], content: dict, label: 
         if got:
             sfx[sound_id] = got[0]
     print(f"Kiểu Reels: {style} – {cfg['label']}" + (f", SFX: {', '.join(sorted(sfx))}" if sfx else ""))
+    brand = config.get("reel_brand", "Phụ kiện len · Handmade")
+    subline = config.get("reel_subline", "Hàng có sẵn · Giao trong ngày TP.HCM")
+    if style in stylelab.REMOTION_STYLES:
+        try:
+            return remotion_reel.render(
+                images, headline, content["video_cta"], price, brand, subline, out_path,
+                music=music, music_start=start, price_sfx=sfx.get(cfg.get("sfx", {}).get("price")),
+            )
+        except Exception as exc:  # Remotion lỗi: dựng bằng kiểu cũ để vẫn có Reels
+            print(f"Dựng Reels bằng Remotion lỗi ({exc}), dùng kiểu lux_gold.")
+            style = "lux_gold"
+            content["_actual_style"] = style
     try:
         return stylelab.build(
             images, style, headline, content["video_cta"], out_path, music, price,
-            brand=config.get("reel_brand", "Phụ kiện len · Handmade"),
-            subline=config.get("reel_subline", "Hàng có sẵn · Giao trong ngày TP.HCM"),
-            music_start=start, sfx=sfx,
+            brand=brand, subline=subline, music_start=start, sfx=sfx,
         )
     except Exception as exc:  # không để lỗi dựng video kiểu mới làm hỏng bài đăng
         print(f"Dựng kiểu {style} lỗi ({exc}), dùng kiểu video cơ bản.")
@@ -707,6 +718,30 @@ def run_save_videos() -> int:
             saved += bool(entry.get("tiktok_video"))
     save_state(state)
     print(f"Đã lưu bù {saved} video." + (f" Không còn video (quá 7 ngày) cho: {', '.join(missing)}" if missing else ""))
+    return 0
+
+
+def run_remotion_test(config: dict) -> int:
+    """Dựng thử Reels kiểu Remotion cho mẫu đăng gần nhất và lưu vào thư mục Video trên Drive để xem."""
+    state = load_state()
+    folder_id, entry = max(state["posted"].items(), key=lambda kv: kv[1].get("publish_at") or kv[1]["posted_at"])
+    drive = make_drive()
+    wanted = entry.get("images") or []
+    files = [f for f in drive.list_children(folder_id) if f["mimeType"].startswith(IMAGE_MIME_PREFIX)]
+    files.sort(key=lambda f: wanted.index(f["name"]) if f["name"] in wanted else 99)
+    images = [to_postable(f["name"], drive.download(f), f["mimeType"])[1] for f in files[:6]]
+    name = re.sub(r"\s*\(DONE\)", "", entry["name"])
+    content = {"video_headline": entry.get("video_headline") or default_headline(name),
+               "video_cta": entry.get("video_cta") or "Comment để đặt hàng"}
+    OUTPUT_DIR.mkdir(exist_ok=True)
+    out = OUTPUT_DIR / "remotion_test.mp4"
+    root = folder_id_from(config["drive_folder"])
+    path = make_reel(drive, root, images, content, f"{entry.get('category', '')} / {name}", "kinetic", config, out)
+    if content.get("_actual_style"):
+        print("Remotion lỗi, video thử là kiểu cũ.")
+        return 1
+    link = save_to_video_folder(f"THỬ Remotion - {name}.mp4", path.read_bytes(), "video/mp4")
+    print(f"Video thử Remotion: {link or path}")
     return 0
 
 
@@ -1837,6 +1872,8 @@ def main() -> int:
                         help="Làm và hẹn giờ trước tất cả mẫu đang chờ trên Drive (mỗi ngày 1 mẫu).")
     parser.add_argument("--update-captions", action="store_true",
                         help="Sửa caption các bài đã hẹn/đã đăng theo caption_updates.json.")
+    parser.add_argument("--remotion-test", action="store_true",
+                        help="Dựng thử Reels kiểu Remotion cho mẫu gần nhất, lưu vào thư mục Video trên Drive.")
     parser.add_argument("--check", action="store_true",
                         help="Chỉ kiểm tra Drive, khoá AI và token Facebook, không đăng gì.")
     parser.add_argument("--demo", type=Path, metavar="THU_MUC",
@@ -1855,6 +1892,8 @@ def main() -> int:
         return run_save_videos()
     if args.update_captions:
         return run_update_captions()
+    if args.remotion_test:
+        return run_remotion_test(config)
     if args.stats:
         state = load_state()
         refresh_stats(state)
@@ -1968,7 +2007,7 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
             path = make_reel(drive, root_folder_id, [data for _, data, _ in reel_imgs], content, label, style,
                              config, OUTPUT_DIR / f"reel_{folder['id']}_{style}.mp4")
             print(f"Đã tạo video Reels: {path}")
-            extra_videos.append((style, path))
+            extra_videos.append((content.pop("_actual_style", style), path))
         reel_style, video_path = extra_videos[0]
 
     if dry_run:
@@ -2006,6 +2045,7 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
         entry["reel_style"] = reel_style
     if content.get("review"):
         entry["caption_review"] = content["review"]
+    entry["video_headline"], entry["video_cta"] = content["video_headline"], content["video_cta"]
     if photo_at:
         entry["publish_at"] = photo_at.isoformat()
     # Lưu ngay sau khi đăng bài ảnh để lỗi Reels không làm bài ảnh bị đăng lại hôm sau.

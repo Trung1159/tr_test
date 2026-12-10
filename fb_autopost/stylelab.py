@@ -46,7 +46,8 @@ SEPIA, CARD_WHITE, TERRACOTTA = (74, 52, 44), (252, 250, 246), (176, 82, 62)
 CREAM, ESPRESSO, FOAM = (239, 227, 211), (78, 52, 40), (250, 244, 235)
 
 # Thứ tự xoay vòng: xen kẽ kiểu sang/tối với kiểu tươi/sáng để Page không bị đơn điệu.
-ROTATION = ["lux_gold", "sale_pop", "dreamy", "magazine", "clean_white", "polaroid", "latte"]
+ROTATION = ["lux_gold", "sale_pop", "dreamy", "magazine", "clean_white", "polaroid", "latte", "kinetic"]
+REMOTION_STYLES = {"kinetic"}  # dựng bằng Remotion (remotion_reel.py), không qua build() ở đây
 
 STYLES = {
     "lux_gold": {
@@ -97,6 +98,13 @@ STYLES = {
         "vignette": 0.15, "grain": 1.5, "price_at": 1.1,
         "music": ["mk_528", "mk_234", "mk_33", "mk_1072"],
         "sfx": {"price": "mk_3060"},
+    },
+    "kinetic": {
+        "label": "Chữ động Remotion (spring, chuyển cảnh trượt/quét, nhãn giá bật)",
+        "shot": 3.0, "td": 0.6, "transition": "dip_gold", "grade": "luxury_gold",
+        "vignette": 0.3, "grain": 0, "letterbox": False, "price_at": 1.0,
+        "music": ["mk_695", "mk_13", "mk_475", "mk_158"],
+        "sfx": {"price": "mk_2358"},
     },
 }
 
