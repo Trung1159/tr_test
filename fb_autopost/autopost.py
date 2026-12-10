@@ -1872,6 +1872,8 @@ def main() -> int:
                         help="Làm và hẹn giờ trước tất cả mẫu đang chờ trên Drive (mỗi ngày 1 mẫu).")
     parser.add_argument("--update-captions", action="store_true",
                         help="Sửa caption các bài đã hẹn/đã đăng theo caption_updates.json.")
+    parser.add_argument("--content-schedule", action="store_true",
+                        help="Hẹn giờ các bài không bán hàng trong content_plan.json (28 ngày tới).")
     parser.add_argument("--remotion-test", action="store_true",
                         help="Dựng thử Reels kiểu Remotion cho mẫu gần nhất, lưu vào thư mục Video trên Drive.")
     parser.add_argument("--check", action="store_true",
@@ -1905,9 +1907,81 @@ def main() -> int:
     if args.demo:
         return run_demo(config, args.demo)
     check_setup(config, args.dry_run)
+    if args.content_schedule:
+        return run_content_schedule(config)
     if args.schedule_all:
         return run_schedule_all(config)
-    return post_next(config, args.dry_run)
+    code = post_next(config, args.dry_run)
+    if not args.dry_run and not config.get("paused") and os.environ.get("SCHEDULED_RUN") == "1":
+        try:  # mỗi lượt chạy tự động: hẹn thêm bài nội dung vừa lọt vào khung 28 ngày
+            run_content_schedule(config)
+        except Exception as exc:
+            print(f"Lịch nội dung lỗi (bỏ qua): {exc}")
+    return code
+
+
+# ---------------------------------------------------------------------------
+# Lịch bài không bán hàng (content_plan.json): mẹo phối đồ, giữ túi bền, hậu trường, bình chọn...
+# ---------------------------------------------------------------------------
+
+CONTENT_PLAN_FILE = Path(__file__).parent / "content_plan.json"
+CONTENT_HORIZON = timedelta(days=28)  # chỉ hẹn giờ trước tối đa 28 ngày; bài xa hơn để lượt chạy sau
+
+
+def run_content_schedule(config: dict) -> int:
+    """Hẹn giờ trên Facebook các bài trong content_plan.json chưa hẹn (trong 28 ngày tới)."""
+    if not CONTENT_PLAN_FILE.exists():
+        return 0
+    plan = json.loads(CONTENT_PLAN_FILE.read_text(encoding="utf-8"))
+    state = load_state()
+    done = state.setdefault("content_posts", {})
+    now = datetime.now(VN_TZ)
+    brand = config.get("reel_brand", "Phụ kiện len · Handmade")
+    retouch = bool(config.get("retouch_photos"))
+    drive, folders, count, failed = None, {}, 0, 0
+
+    def photo(ref: dict) -> tuple[str, bytes, str]:
+        if ref["folder"] not in folders:
+            folders[ref["folder"]] = drive.list_children(ref["folder"])
+        for f in folders[ref["folder"]]:
+            if f["name"] == ref["image"]:
+                return to_postable(f["name"], drive.download(f), f["mimeType"], retouch)
+        raise RuntimeError(f"Không thấy ảnh {ref['image']} trong thư mục {ref['folder']}")
+
+    for item in plan.get("posts", []):
+        if item["id"] in done:
+            continue
+        at = datetime.strptime(f"{item['date']} {item.get('time', '17:00')}", "%Y-%m-%d %H:%M").replace(tzinfo=VN_TZ)
+        if at < now + MIN_SCHEDULE_LEAD:
+            print(f"Bỏ qua bài {item['id']}: đã quá giờ đăng.")
+            done[item["id"]] = {"skipped": "quá giờ", "publish_at": at.isoformat()}
+            save_state(state)
+            continue
+        if at > now + CONTENT_HORIZON:
+            continue
+        try:
+            drive = drive or make_drive()
+            images = []
+            card = item.get("card")
+            if card:
+                bg = photo(item["bg"])[1]
+                OUTPUT_DIR.mkdir(exist_ok=True)
+                out = remotion_reel.render_card(bg, card["tag"], card["title"], card.get("lines", []),
+                                                card.get("accent", "#c0622a"), brand,
+                                                OUTPUT_DIR / f"card_{item['id']}.jpg")
+                images.append((out.name, out.read_bytes(), "image/jpeg"))
+            images += [photo(ref) for ref in item.get("photos", [])]
+            post_id = post_to_facebook(item["caption"], images, at)
+        except Exception as exc:  # 1 bài lỗi không chặn các bài khác
+            failed += 1
+            print(f"Lỗi khi hẹn bài {item['id']}: {exc}")
+            continue
+        done[item["id"]] = {"post_id": post_id, "publish_at": at.isoformat(), "pillar": item.get("pillar")}
+        save_state(state)
+        count += 1
+        print(f"Đã hẹn bài '{item['card']['title'] if card else item['id']}' lúc {at:%H:%M %d/%m}: {post_id}")
+    print(f"Lịch nội dung: hẹn thêm {count} bài, lỗi {failed}.")
+    return 1 if failed else 0
 
 
 SCHEDULE_ALL_DAYS = 60  # Facebook cho hẹn giờ trước tối đa vài tháng; giữ trong 60 ngày cho chắc
