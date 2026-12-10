@@ -138,6 +138,20 @@ Lưu bù video của các ngày trước (trong vòng 7 ngày): chạy workflow 
 - Không muốn chia sẻ Drive công khai: tạo service account Google Cloud, chia sẻ thư mục cho email service account,
   rồi thêm secret `GOOGLE_SERVICE_ACCOUNT_JSON` (nội dung file JSON). Tool sẽ tự dùng cách này khi có secret.
 
+## Cách AI viết caption (áp dụng bộ skill social-media-skills)
+
+Bộ skill [social-media-skills](https://github.com/charlie947/social-media-skills) (MIT) được cài ở `.claude/skills/`
+và áp dụng vào tool như sau:
+- **Giọng thương hiệu** (`voice-builder`): [`voice.md`](voice.md) mô tả shop, khách hàng, giọng văn, điều không bao giờ viết.
+  Sửa file này là đổi giọng mọi caption từ lần chạy sau.
+- **Góc mở đầu + khung bài** (`hook-generator`, `post-formatter`): mỗi bài được giao 1 trong 8 cặp góc hook
+  (khung cảnh, điểm khác biệt, quà tặng, phối đồ, cảm xúc màu, chuyện đan tay, con số thật, đảo ngược quan niệm)
+  với khung AIDA / PAS / BAB, xoay vòng; AI được xem các câu mở đầu gần đây để không lặp.
+- **Tự chấm và sửa** (`post-scorer`, bước QA của `reels-scripting`): sau bản nháp, AI chấm 5 tiêu chí
+  (hook, giá trị, bố cục, giọng, sẵn sàng đăng; tổng /50). Dưới 42 điểm thì dùng bản AI tự sửa (vẫn giữ đúng giá
+  và thông tin thật). Điểm lưu ở `caption_review` trong `posted.json`.
+- **Chữ đầu video Reels** (`reels-scripting`): phải gây tò mò trong 2 giây đầu, caption Reels khớp với chữ trên video.
+
 ## Chạy trên máy tính (không bắt buộc)
 
 ```bash
