@@ -124,6 +124,10 @@ video_headline - chữ hiển thị phía trên video, là "hook" giữ người
 - Phải tạo tò mò hoặc bất ngờ ngay trong 2 giây đầu; không mở đầu bằng "Mình"/"Shop"; không nói hết mọi thứ, để hình ảnh trong video làm phần còn lại.
 - KHÔNG ghi giá (giá đã hiện riêng trên video). KHÔNG dùng emoji (font video không hiển thị được).
 
+video_beats - 3 dòng chữ rất ngắn hiện lần lượt trên các cảnh của video (mỗi cảnh chưa tới 1 giây):
+- Mỗi dòng 2-6 từ, tối đa 28 ký tự, nói 1 chi tiết THẤY trong ảnh hoặc có trong thông tin shop (màu len, nắp lon, quai, đế, khoá, dịp dùng...).
+- Không giá, không emoji, không lặp lại video_headline. Ví dụ: "Len cam đan tay", "Quai đeo chéo rảnh tay".
+
 video_cta - chữ hiển thị phía dưới video:
 - Tối đa 8 từ, kêu gọi đặt hàng. KHÔNG dùng emoji.
 
@@ -141,16 +145,19 @@ CONTENT_SCHEMA = {
         "reel_caption": {"type": "string"},
         "video_headline": {"type": "string"},
         "video_cta": {"type": "string"},
+        "video_beats": {"type": "array", "items": {"type": "string"}},
         "group_caption": {"type": "string"},
         "selected_images": {"type": "array", "items": {"type": "integer"}},
     },
-    "required": ["selected_images", "post_caption", "reel_caption", "video_headline", "video_cta", "group_caption"],
+    "required": ["selected_images", "post_caption", "reel_caption", "video_headline", "video_cta", "video_beats",
+                 "group_caption"],
     "additionalProperties": False,
 }
 GEMINI_SCHEMA = {
     "type": "OBJECT",
     "properties": {
-        key: {"type": "ARRAY", "items": {"type": "INTEGER"}} if spec["type"] == "array" else {"type": "STRING"}
+        key: {"type": "ARRAY", "items": {"type": "INTEGER" if spec["items"]["type"] == "integer" else "STRING"}}
+        if spec["type"] == "array" else {"type": "STRING"}
         for key, spec in CONTENT_SCHEMA["properties"].items()
     },
     "required": CONTENT_SCHEMA["required"],
@@ -229,7 +236,7 @@ def entry_day(entry: dict):
 
 
 def day_taken(state: dict, day) -> bool:
-    return any(entry_day(e) == day for e in state["posted"].values())
+    return any(entry_day(e) == day for e in state["posted"].values()) or day in remake_repost_days(state)
 
 
 def posted_today(state: dict) -> bool:
@@ -525,7 +532,19 @@ def make_reel(drive, root_folder_id, images: list[bytes], content: dict, label: 
     print(f"Kiểu Reels: {style} – {cfg['label']}" + (f", SFX: {', '.join(sorted(sfx))}" if sfx else ""))
     brand = config.get("reel_brand", "Phụ kiện len · Handmade")
     subline = config.get("reel_subline", "Hàng có sẵn · Giao trong ngày TP.HCM")
-    if style in stylelab.REMOTION_STYLES:
+    if style == "story":
+        try:
+            return remotion_reel.render_story(
+                images, content.get("video_hook") or headline, content.get("video_beats") or [], price,
+                config.get("reel_note", "Hàng có sẵn\nGiao trong ngày TP.HCM"), content["video_cta"],
+                config.get("reel_contact", "Inbox Page · Zalo 0393682903"), brand, out_path,
+                music=music, music_start=start, price_sfx=sfx.get(cfg.get("sfx", {}).get("price")),
+            )
+        except Exception as exc:  # Remotion lỗi: dựng bằng kiểu cũ để vẫn có Reels
+            print(f"Dựng Reels kiểu story lỗi ({exc}), dùng kiểu lux_gold.")
+            style = "lux_gold"
+            content["_actual_style"] = style
+    elif style in stylelab.REMOTION_STYLES:
         try:
             return remotion_reel.render(
                 images, headline, content["video_cta"], price, brand, subline, out_path,
@@ -957,7 +976,10 @@ def write_content(product_name: str, images: list[bytes], notes: str, shop_info:
 
     data = json.loads(text)
     review = review_content(product_name, prompt, data)
-    result = {k: str(v).strip() for k, v in data.items() if k != "selected_images"}
+    result = {k: str(v).strip() for k, v in data.items() if k not in ("selected_images", "video_beats")}
+    beats = data.get("video_beats") if isinstance(data.get("video_beats"), list) else []
+    result["video_beats"] = [restore_diacritics(str(b).strip(), product_name) for b in beats
+                             if str(b).strip() and not lacks_diacritics(str(b))][:3]
     if not result.get("post_caption"):
         raise RuntimeError("AI trả về caption rỗng.")
     result["selected"] = select_images(data.get("selected_images"), len(images))
@@ -1872,6 +1894,8 @@ def main() -> int:
                         help="Làm và hẹn giờ trước tất cả mẫu đang chờ trên Drive (mỗi ngày 1 mẫu).")
     parser.add_argument("--update-captions", action="store_true",
                         help="Sửa caption các bài đã hẹn/đã đăng theo caption_updates.json.")
+    parser.add_argument("--remake-reels", action="store_true",
+                        help="Dựng lại Reels các mẫu đã có bằng mẫu story (reel_scripts.json) và hẹn giờ.")
     parser.add_argument("--content-schedule", action="store_true",
                         help="Hẹn giờ các bài không bán hàng trong content_plan.json (28 ngày tới).")
     parser.add_argument("--remotion-test", action="store_true",
@@ -1909,6 +1933,8 @@ def main() -> int:
     check_setup(config, args.dry_run)
     if args.content_schedule:
         return run_content_schedule(config)
+    if args.remake_reels:
+        return run_remake_reels(config)
     if args.schedule_all:
         return run_schedule_all(config)
     code = post_next(config, args.dry_run)
@@ -1982,6 +2008,112 @@ def run_content_schedule(config: dict) -> int:
         count += 1
         print(f"Đã hẹn bài '{item['card']['title'] if card else item['id']}' lúc {at:%H:%M %d/%m}: {post_id}")
     print(f"Lịch nội dung: hẹn thêm {count} bài, lỗi {failed}.")
+    return 1 if failed else 0
+
+
+# ---------------------------------------------------------------------------
+# Làm lại Reels bằng mẫu "story" (reel_scripts.json)
+# ---------------------------------------------------------------------------
+
+REEL_SCRIPTS_FILE = Path(__file__).parent / "reel_scripts.json"
+REMAKE_LEAD = timedelta(minutes=40)  # Reels hẹn giờ còn ít hơn 40 phút thì coi như đã lên, không thay
+
+
+def remake_repost_days(state: dict) -> set:
+    return {datetime.fromisoformat(r["publish_at"]).astimezone(VN_TZ).date()
+            for r in state.get("reel_remakes", {}).values() if r.get("mode") == "repost" and r.get("publish_at")}
+
+
+def delete_fb_object(obj_id: str) -> bool:
+    try:
+        resp = requests.delete(graph_url(obj_id), params={"access_token": os.environ["FB_PAGE_ACCESS_TOKEN"]},
+                               timeout=60)
+        return bool(check_fb(resp).get("success", True))
+    except Exception as exc:
+        print(f"Không xoá được {obj_id}: {exc}")
+        return False
+
+
+def run_remake_reels(config: dict) -> int:
+    """Dựng lại Reels của các mẫu đã có bằng mẫu "story".
+
+    - Reels còn đang hẹn giờ: đăng bản mới vào đúng giờ cũ rồi xoá bản cũ (chưa ai xem nên không mất gì).
+    - Reels đã lên Page: giữ bản cũ, hẹn bản mới thành 1 Reels mới vào 20:00 các ngày trống tiếp theo.
+    """
+    scripts = json.loads(REEL_SCRIPTS_FILE.read_text(encoding="utf-8")).get("reels", {})
+    times = config.get("publish_times") or {"reel": "20:00"}
+    state = load_state()
+    remakes = state.setdefault("reel_remakes", {})
+    now = datetime.now(VN_TZ)
+    drive = make_drive()
+    root = folder_id_from(config["drive_folder"])
+    retouch = config.get("retouch_photos", True)
+    entries = sorted(state["posted"].items(), key=lambda kv: entry_day(kv[1]) or now.date())
+    # Reels đang hẹn giờ làm trước vì có hạn giờ; Reels đăng lại làm sau
+    pending = [kv for kv in entries if slot_time(entry_day(kv[1]), times["reel"]) > now + REMAKE_LEAD]
+    entries = pending + [kv for kv in entries if kv not in pending]
+    done, failed = 0, 0
+    for folder_id, entry in entries:
+        if remakes.get(folder_id, {}).get("reel_id"):
+            continue
+        script = scripts.get(folder_id)
+        if not script:
+            print(f"Chưa có kịch bản trong reel_scripts.json cho {entry['name']}, bỏ qua.")
+            continue
+        name = re.sub(r"\s*\(DONE\)", "", entry["name"])
+        try:
+            files = [f for f in drive.list_children(folder_id) if f["mimeType"].startswith(IMAGE_MIME_PREFIX)]
+            files.sort(key=lambda f: f["name"])
+            wanted = [Path(n).stem.lower() for n in entry.get("images") or []]
+            all_images = [to_postable(f["name"], drive.download(f), f["mimeType"], retouch) for f in files]
+            selected = [i for w in wanted for i, f in enumerate(files) if Path(f["name"]).stem.lower() == w]
+            imgs = reel_images(all_images, selected or [0])
+            content = {"video_headline": script["hook"], "video_hook": script["hook"],
+                       "video_beats": script.get("beats", []),
+                       "video_cta": script.get("cta") or entry.get("video_cta") or "Inbox Page để đặt"}
+            OUTPUT_DIR.mkdir(exist_ok=True)
+            path = make_reel(drive, root, [d for _, d, _ in imgs], content, f"{entry.get('category', '')} / {name}",
+                             "story", config, OUTPUT_DIR / f"story_{folder_id}.mp4")
+            if content.get("_actual_style"):
+                raise RuntimeError("Remotion lỗi, không dùng bản dựng kiểu cũ")
+            reel_at = slot_time(entry_day(entry), times["reel"])
+            if reel_at > now + REMAKE_LEAD:
+                new_id = reel.post_reel(path, entry.get("reel_caption") or script.get("repost_caption", ""),
+                                        graph_url, check_fb, reel_at)
+                old_id = entry.get("reel_id")
+                deleted = delete_fb_object(old_id) if old_id else False
+                remakes[folder_id] = {"mode": "replace", "reel_id": new_id, "old_reel_id": old_id,
+                                      "old_deleted": deleted, "publish_at": reel_at.isoformat()}
+                entry.update(reel_id=new_id, reel_style="story", video_hook=script["hook"],
+                             video_beats=script.get("beats", []))
+                print(f"Thay Reels {name} ({reel_at:%H:%M %d/%m}): {new_id}"
+                      + ("" if deleted else f" (CHƯA xoá được bản cũ {old_id}, hãy xoá tay)"))
+                label = tiktok_base_name(entry)
+            else:
+                taken = remake_repost_days(state)
+                day = max(now.date(), max(entry_day(e) for e in state["posted"].values())) + timedelta(days=1)
+                while day in taken:
+                    day += timedelta(days=1)
+                at = slot_time(day, times["reel"])
+                caption = script.get("repost_caption") or entry.get("reel_caption", "")
+                new_id = reel.post_reel(path, caption, graph_url, check_fb, at)
+                remakes[folder_id] = {"mode": "repost", "reel_id": new_id, "publish_at": at.isoformat(),
+                                      "caption": caption}
+                print(f"Hẹn Reels mới cho {name} lúc {at:%H:%M %d/%m}: {new_id}")
+                label = f"{day:%Y-%m-%d} " + re.sub(r'[\\/:*?"<>|]', "-", name)
+                save_to_video_folder(label + " - bản mới - caption.txt",
+                                     (caption.replace("#reels", "").strip() + " #tiktok #handmade\n").encode("utf-8"),
+                                     "text/plain", overwrite=True)
+            save_state(state)
+            link = save_to_video_folder(label + " - bản mới.mp4", path.read_bytes(), "video/mp4")
+            if link:
+                remakes[folder_id]["drive"] = link
+                save_state(state)
+            done += 1
+        except Exception as exc:
+            failed += 1
+            print(f"Lỗi khi làm lại Reels {name}: {exc}")
+    print(f"Làm lại Reels: xong {done}, lỗi {failed}.")
     return 1 if failed else 0
 
 
@@ -2121,6 +2253,8 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
     if content.get("review"):
         entry["caption_review"] = content["review"]
     entry["video_headline"], entry["video_cta"] = content["video_headline"], content["video_cta"]
+    if content.get("video_beats"):
+        entry["video_beats"] = content["video_beats"]
     if photo_at:
         entry["publish_at"] = photo_at.isoformat()
     # Lưu ngay sau khi đăng bài ảnh để lỗi Reels không làm bài ảnh bị đăng lại hôm sau.

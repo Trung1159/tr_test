@@ -1,5 +1,7 @@
 import {CalculateMetadataFunction, Composition, Still} from 'remotion';
 import {CardProps, TipCard} from './card/TipCard';
+import {StoryReel} from './story/StoryReel';
+import {storyFrames, StoryProps} from './story/types';
 import {ProductReel} from './reel/ProductReel';
 import {FPS, ReelProps, totalFrames} from './reel/types';
 
@@ -20,6 +22,25 @@ const sample: ReelProps = {
   priceSfx: null,
 };
 
+const storyMetadata: CalculateMetadataFunction<StoryProps> = ({props}) => ({
+  durationInFrames: storyFrames(props.images.length),
+});
+
+const sampleStory: StoryProps = {
+  images: ['sample/1.jpg', 'sample/2.jpg', 'sample/3.jpg', 'sample/4.jpg', 'sample/5.jpg', 'sample/6.jpg'],
+  hook: 'Đoán xem\ntúi này làm từ gì?',
+  beats: ['Len cam đan tay', 'Xen từng lớp nắp lon', 'Đáy cứng giữ phom'],
+  price: '600K',
+  note: 'Hàng có sẵn\nGiao trong ngày TP.HCM',
+  cta: 'Comment "CAM" để đặt',
+  contact: 'Inbox Page · Zalo 0393682903',
+  brand: 'Phụ kiện len · Handmade',
+  accent: '#c0622a',
+  music: null,
+  musicStart: 0,
+  priceSfx: null,
+};
+
 const sampleCard: CardProps = {
   image: 'sample/2.jpg',
   tag: 'MẸO PHỐI ĐỒ',
@@ -32,6 +53,16 @@ const sampleCard: CardProps = {
 export const RemotionRoot: React.FC = () => (
   <>
   <Still id="TipCard" component={TipCard} width={1080} height={1350} defaultProps={sampleCard} />
+  <Composition
+    id="StoryReel"
+    component={StoryReel}
+    fps={FPS}
+    width={1080}
+    height={1920}
+    durationInFrames={storyFrames(sampleStory.images.length)}
+    defaultProps={sampleStory}
+    calculateMetadata={storyMetadata}
+  />
   <Composition
     id="ProductReel"
     component={ProductReel}
