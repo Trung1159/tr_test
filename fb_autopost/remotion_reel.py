@@ -1,0 +1,69 @@
+"""Dựng Reels bằng Remotion (thư mục reel_remotion/, React). Dùng cho kiểu "kinetic".
+
+Python chuẩn bị ảnh, nhạc và props JSON, rồi gọi `npx remotion render`. Cần Node.js và
+`npm ci` trong reel_remotion/ (workflow GitHub Actions đã cài sẵn).
+"""
+from __future__ import annotations
+
+import io
+import json
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+from PIL import Image, ImageOps
+
+PROJECT = Path(__file__).parent / "reel_remotion"
+JOB = PROJECT / "public" / "job"
+RENDER_TIMEOUT = 900
+
+
+def available() -> bool:
+    return (PROJECT / "node_modules" / "remotion").exists() and shutil.which("npx") is not None
+
+
+def _save_jpeg(data: bytes, path: Path, max_side: int = 1600) -> Image.Image:
+    img = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
+    img.thumbnail((max_side, max_side))
+    img.save(path, "JPEG", quality=90)
+    return img
+
+
+def render(images: list[bytes], headline: str, cta: str, price: str | None, brand: str, subline: str,
+           out_path: Path, accent: tuple[int, int, int] | None = None, music: bytes | None = None,
+           music_start: float = 0.0, price_sfx: bytes | None = None) -> Path:
+    if not available():
+        raise RuntimeError("Chưa cài Remotion (chạy npm ci trong fb_autopost/reel_remotion)")
+    shutil.rmtree(JOB, ignore_errors=True)
+    JOB.mkdir(parents=True)
+    names, first = [], None
+    for i, data in enumerate(images[:8], 1):
+        img = _save_jpeg(data, JOB / f"{i}.jpg")
+        first = first or img
+        names.append(f"job/{i}.jpg")
+    if accent is None and first is not None:
+        import stylelab
+        accent = stylelab.accent_from(first)
+    props = {
+        "images": names, "headline": headline, "cta": cta, "price": price, "brand": brand,
+        "subline": subline, "accent": "#%02x%02x%02x" % (accent or (176, 112, 74)),
+        "music": None, "musicStart": float(music_start), "priceSfx": None,
+    }
+    if music:
+        (JOB / "music.mp3").write_bytes(music)
+        props["music"] = "job/music.mp3"
+    if price_sfx:
+        (JOB / "price.mp3").write_bytes(price_sfx)
+        props["priceSfx"] = "job/price.mp3"
+    props_file = JOB / "props.json"
+    props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
+    cmd = ["npx", "remotion", "render", "src/index.ts", "ProductReel", str(Path(out_path).resolve()),
+           f"--props={props_file}", "--log=error"]
+    if os.environ.get("REMOTION_BROWSER_EXECUTABLE"):
+        cmd.append(f"--browser-executable={os.environ['REMOTION_BROWSER_EXECUTABLE']}")
+    res = subprocess.run(cmd, cwd=PROJECT, capture_output=True, text=True, timeout=RENDER_TIMEOUT)
+    if res.returncode != 0 or not Path(out_path).exists():
+        raise RuntimeError(f"Remotion render lỗi: {(res.stderr or res.stdout)[-800:]}")
+    shutil.rmtree(JOB, ignore_errors=True)
+    return Path(out_path)

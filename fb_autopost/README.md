@@ -161,6 +161,16 @@ Bộ [marketingskills](https://github.com/coreyhaines31/marketingskills) (MIT) c
 - **Reels** (`social`, phần short-form video): mời lưu/gửi video cho bạn bè khi hợp (quà tặng, phối đồ),
   vì Facebook ưu tiên Reels được lưu và chia sẻ.
 
+## Reels dựng bằng Remotion (kiểu "kinetic")
+
+Thư mục [`reel_remotion/`](reel_remotion/) là dự án [Remotion](https://www.remotion.dev) (React) dựng Reels kiểu mới:
+chữ mở đầu hiện từng từ bằng hiệu ứng lò xo trong 1 giây đầu, ảnh trong khung bo góc trên nền mờ với zoom chậm,
+chuyển cảnh trượt/quét, nhãn giá bật ra, cảnh kết có nút lời kêu gọi nhấp nháy. Kiểu này nằm trong vòng xoay
+(`reel_style: auto`); nếu Remotion lỗi, tool tự dựng bằng kiểu `lux_gold` để vẫn có Reels.
+Dựng thử với mẫu gần nhất: chạy workflow với ô *tool* = `remotion_test` (video thử lưu vào thư mục Video trên Drive).
+Skill Remotion chính thức được cài ở `.claude/skills/remotion-*`. Giấy phép Remotion: miễn phí cho cá nhân và
+công ty tối đa 3 người.
+
 ## Chạy trên máy tính (không bắt buộc)
 
 ```bash
