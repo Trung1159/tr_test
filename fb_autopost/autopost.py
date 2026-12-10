@@ -1943,8 +1943,9 @@ def run_content_schedule(config: dict) -> int:
     def photo(ref: dict) -> tuple[str, bytes, str]:
         if ref["folder"] not in folders:
             folders[ref["folder"]] = drive.list_children(ref["folder"])
+        want = Path(ref["image"]).stem.lower()  # khớp theo tên gốc, bỏ đuôi (.HEIC, .JPG, .jpg...)
         for f in folders[ref["folder"]]:
-            if f["name"] == ref["image"]:
+            if Path(f["name"]).stem.lower() == want and f["mimeType"].startswith(IMAGE_MIME_PREFIX):
                 return to_postable(f["name"], drive.download(f), f["mimeType"], retouch)
         raise RuntimeError(f"Không thấy ảnh {ref['image']} trong thư mục {ref['folder']}")
 
