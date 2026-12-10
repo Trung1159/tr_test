@@ -1,7 +1,7 @@
 # Giọng thương hiệu: PHỤ KIỆN LEN Handmade
 
 Tool đọc file này mỗi lần viết caption (bài ảnh, Reels, chia sẻ nhóm). Bạn sửa trực tiếp ở đây
-khi muốn đổi giọng văn; lần chạy sau sẽ dùng ngay. Dựa theo skill `voice-builder`.
+khi muốn đổi giọng văn; lần chạy sau sẽ dùng ngay. Dựa theo skill `voice-builder` (social-media-skills) và `copywriting`/`social` (marketingskills).
 
 ## Shop là ai
 - Shop nhỏ đan và móc tay phụ kiện len: túi xách, nón, túi đựng bình nước. Mỗi mẫu làm số lượng ít.
@@ -29,3 +29,5 @@ khi muốn đổi giọng văn; lần chạy sau sẽ dùng ngay. Dựa theo ski
 - Không dùng từ sáo rỗng: "siêu hot", "cực phẩm", "hot trend", "không đụng hàng", "vừa xinh vừa".
 - Không hối thúc quá đà ("mua ngay kẻo hết", "sale sốc") khi không có thật.
 - Không viết không dấu, không dùng tiếng lóng khó hiểu.
+- Không dùng "văn AI": "không chỉ... mà còn...", tự hỏi tự đáp ("Điểm đặc biệt? Chính là..."),
+  cụm sáo ("nâng tầm phong cách", "điểm nhấn hoàn hảo", "không thể bỏ qua"), dấu gạch ngang dài.
