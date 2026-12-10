@@ -102,11 +102,13 @@ post_caption - caption bài đăng ảnh (mục tiêu: dừng lướt, tạo tư
 
 reel_caption - mô tả cho video Reels:
 - 1-2 câu (dưới 35 từ), giọng trẻ trung, mở đầu bằng hook hoặc câu hỏi, có 1-3 emoji, khác với post_caption và khác các Reels gần đây.
+- Khớp ý với chữ trên video (video_headline), nói tiếp điều video gợi ra.
 - Có giá và lời mời comment từ khoá/inbox để đặt; nếu shop có nhận làm theo yêu cầu thì nhắc rất ngắn ("nhận làm theo yêu cầu").
 - 3-5 hashtag cuối (có #reels và #phukienlenhandmade).
 
 video_headline - chữ hiển thị phía trên video, là "hook" giữ người xem trong 2 giây đầu:
 - 4-7 từ, PHẢI có loại sản phẩm (túi len, nón len...) và 1 điểm thu hút: điểm khác biệt (đan tay, độc bản, nắp lon tái chế...), cảm giác (xinh, nổi bật) hoặc dịp dùng. Ví dụ: "Túi len nắp lon độc lạ", "Túi len đan tay không đụng hàng".
+- Phải tạo tò mò hoặc bất ngờ ngay trong 2 giây đầu; không mở đầu bằng "Mình"/"Shop"; không nói hết mọi thứ, để hình ảnh trong video làm phần còn lại.
 - KHÔNG ghi giá (giá đã hiện riêng trên video). KHÔNG dùng emoji (font video không hiển thị được).
 
 video_cta - chữ hiển thị phía dưới video:
@@ -141,6 +143,54 @@ GEMINI_SCHEMA = {
     "required": CONTENT_SCHEMA["required"],
     "propertyOrdering": CONTENT_SCHEMA["required"],
 }
+def gemini_schema(schema: dict) -> dict:
+    """Chuyển JSON schema (dạng dùng cho Claude) sang dạng schema của Gemini."""
+    kinds = {"string": "STRING", "integer": "INTEGER", "number": "NUMBER", "boolean": "BOOLEAN"}
+    out = {"type": "OBJECT", "properties": {}, "required": schema["required"],
+           "propertyOrdering": schema["required"]}
+    for key, spec in schema["properties"].items():
+        if spec["type"] == "array":
+            out["properties"][key] = {"type": "ARRAY", "items": {"type": kinds[spec["items"]["type"]]}}
+        elif spec["type"] == "object":
+            out["properties"][key] = gemini_schema(spec)
+        else:
+            out["properties"][key] = {"type": kinds[spec["type"]]}
+    return out
+
+
+# Vòng tự chấm điểm và sửa (theo skill post-scorer / reels-scripting, bộ social-media-skills).
+REVIEW_MIN_SCORE = 42   # tổng /50: dưới mức này thì dùng bản AI đã sửa
+REVIEW_FIELDS = ["post_caption", "reel_caption", "video_headline", "group_caption"]
+REVIEW_SYSTEM_PROMPT = """Bạn là biên tập viên nội dung bán hàng trên Facebook, khó tính và trung thực.
+Nhận bản nháp nội dung cho 1 mẫu phụ kiện len (caption bài ảnh, caption Reels, chữ đầu video, caption chia sẻ nhóm)
+cùng thông tin mẫu, giọng thương hiệu và các câu mở đầu đã dùng gần đây.
+
+Chấm post_caption theo 5 tiêu chí, mỗi tiêu chí 1-10, có lý do ngắn:
+1. hook: dòng đầu có khiến người đang lướt dừng lại không? Cụ thể (màu, chi tiết, khung cảnh, con số có thật) hay chung chung? Có khác hẳn các câu mở đầu gần đây không?
+2. value: người đọc có thấy rõ món này đẹp ở đâu, dùng vào dịp nào, hợp với ai không?
+3. structure: dễ đọc trên điện thoại (đoạn ngắn, dòng ý nổi bật), đi đúng khung bài được giao, lời kêu gọi rõ ràng.
+4. voice: đúng giọng thương hiệu, không sáo rỗng, không bị lặp cách nói của các bài gần đây.
+5. readiness: đủ giá, ý nhận làm theo yêu cầu, từ khoá comment, hashtag; không có thông tin bịa.
+
+Sau đó viết lại các trường để đạt điểm cao nhất có thể:
+- Giữ đúng mọi thông tin thật (giá, chi tiết sản phẩm, số điện thoại, giao hàng, nhận làm theo yêu cầu). Tuyệt đối không thêm thông tin không có trong bản nháp hoặc thông tin mẫu.
+- Giữ bố cục 7 phần của post_caption và các giới hạn độ dài của từng trường như bản nháp.
+- video_headline: 4-7 từ, có loại sản phẩm, tạo tò mò hoặc bất ngờ trong 2 giây đầu, không giá, không emoji, không mở đầu bằng "Mình"/"Shop".
+- reel_caption khớp ý với chữ trên video.
+- Nếu một trường đã tốt, giữ nguyên.
+- Tiếng Việt có dấu đầy đủ."""
+REVIEW_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "hook": {"type": "integer"}, "value": {"type": "integer"}, "structure": {"type": "integer"},
+        "voice": {"type": "integer"}, "readiness": {"type": "integer"},
+        "notes": {"type": "string"},
+        **{k: {"type": "string"} for k in REVIEW_FIELDS},
+    },
+    "required": ["hook", "value", "structure", "voice", "readiness", "notes", *REVIEW_FIELDS],
+    "additionalProperties": False,
+}
+VOICE_FILE = Path(__file__).parent / "voice.md"
 PRICE_RE = re.compile(r"\d[\d.,]*\s*(?:k|K|nghìn|ngàn|đ|vnđ|VNĐ|vnd|VND|đồng)(?![\w])")
 
 
@@ -792,13 +842,16 @@ def shrink_image(data: bytes) -> str:
     return base64.standard_b64encode(out.getvalue()).decode("utf-8")
 
 
+# Góc mở đầu (theo skill hook-generator) ghép với khung bài (theo skill post-formatter), xoay vòng mỗi bài.
 HOOK_STYLES = [
-    "khung cảnh sử dụng: vẽ ra một khoảnh khắc cụ thể khi đeo/dùng món này",
-    "điểm khác biệt: nêu chi tiết làm nên nét riêng của mẫu (chất liệu lạ, cách đan, phối màu...)",
-    "quà tặng: gợi ý món này làm quà cho ai (bạn thân, người yêu, mẹ, chị em...)",
-    "câu hỏi phối đồ: hỏi về một bộ trang phục đang thiếu điểm nhấn",
-    "cảm xúc màu sắc: mở đầu bằng cảm giác mà màu chủ đạo của mẫu mang lại",
-    "câu chuyện handmade: một câu ngắn về việc đan tay (chỉ nói điều có thật, không bịa thời gian/số liệu)",
+    "khung cảnh sử dụng: vẽ ra một khoảnh khắc cụ thể khi đeo/dùng món này | khung AIDA: chú ý → thích thú → muốn có → hành động",
+    "điểm khác biệt: nêu chi tiết làm nên nét riêng của mẫu (chất liệu lạ, cách đan, phối màu...) | khung AIDA",
+    "quà tặng: gợi ý món này làm quà cho ai (bạn thân, người yêu, mẹ, chị em...) | khung BAB: trước (băn khoăn chọn quà) → sau (món quà ưng ý) → cầu nối (mẫu này)",
+    "câu hỏi phối đồ: hỏi về một bộ trang phục đang thiếu điểm nhấn | khung PAS: vấn đề → làm rõ cảm giác thiếu → giải pháp là mẫu này",
+    "cảm xúc màu sắc: mở đầu bằng cảm giác mà màu chủ đạo của mẫu mang lại | khung AIDA",
+    "câu chuyện handmade: một câu ngắn về việc đan tay (chỉ nói điều có thật, không bịa thời gian/số liệu) | khung kể chuyện: câu chuyện → điều đặc biệt → mời bạn sở hữu",
+    "con số có thật: mở đầu bằng 1 con số đúng sự thật (giá, giao trong ngày, 1 mẫu có sẵn...) | khung AIDA",
+    "đảo ngược quan niệm: nêu một suy nghĩ phổ biến rồi lật lại (vd đồ len không chỉ để mặc mùa lạnh) | khung PAS",
 ]
 
 
@@ -815,6 +868,8 @@ def recent_openers(state: dict, n: int = 8) -> tuple[list[str], list[str]]:
 def build_prompt(product_name: str, notes: str, shop_info: str, image_count: int, custom_order: str = "",
                  hook_style: str = "", recent_hooks=(), recent_reels=()) -> str:
     context = [f"Danh mục / tên thư mục mẫu: {product_name}"]
+    if VOICE_FILE.exists():
+        context.append("GIỌNG THƯƠNG HIỆU (bắt buộc tuân theo):\n" + VOICE_FILE.read_text(encoding="utf-8").strip())
     if price := PRICE_RE.search(product_name.split("/")[-1]):
         context.append(f"Giá bán (ghi trong tên thư mục): {price.group(0).strip()}")
     if notes:
@@ -825,7 +880,8 @@ def build_prompt(product_name: str, notes: str, shop_info: str, image_count: int
         context.append("Shop có nhận làm theo yêu cầu (BẮT BUỘC nhắc trong post_caption và group_caption):\n"
                        + custom_order)
     if hook_style:
-        context.append(f"KIỂU HOOK cho post_caption của bài này: {hook_style}.")
+        context.append(f"KIỂU HOOK và KHUNG BÀI cho post_caption của bài này (khung bài định hướng phần hook, mô tả "
+                       f"và các dòng điểm nổi bật; vẫn giữ bố cục 7 phần): {hook_style}.")
     if recent_hooks:
         context.append("Câu mở đầu các bài gần đây (KHÔNG lặp lại, không bắt chước cấu trúc):\n"
                        + "\n".join(f"- {h}" for h in recent_hooks))
@@ -852,6 +908,7 @@ def write_content(product_name: str, images: list[bytes], notes: str, shop_info:
         text = write_with_gemini(product_name, encoded, prompt)
 
     data = json.loads(text)
+    review = review_content(product_name, prompt, data)
     result = {k: str(v).strip() for k, v in data.items() if k != "selected_images"}
     if not result.get("post_caption"):
         raise RuntimeError("AI trả về caption rỗng.")
@@ -867,7 +924,41 @@ def write_content(product_name: str, images: list[bytes], notes: str, shop_info:
         result["video_cta"] = "Inbox đặt hàng ngay"
     if custom_order:
         ensure_custom_order(result, custom_order)
+    if review:
+        result["review"] = review
     return result
+
+
+def review_content(product_name: str, prompt: str, data: dict) -> dict | None:
+    """Cho AI tự chấm bản nháp (5 tiêu chí, /50) và sửa; dùng bản sửa nếu điểm thấp. Lỗi thì giữ bản nháp."""
+    draft = {k: data.get(k, "") for k in REVIEW_FIELDS}
+    ask = (prompt + "\n\nBẢN NHÁP CẦN CHẤM VÀ SỬA:\n" + json.dumps(draft, ensure_ascii=False, indent=2))
+    try:
+        if os.environ.get("ANTHROPIC_API_KEY"):
+            text = write_with_claude(product_name, [], ask, REVIEW_SYSTEM_PROMPT, REVIEW_SCHEMA)
+        else:
+            text = write_with_gemini(product_name, [], ask, REVIEW_SYSTEM_PROMPT, REVIEW_SCHEMA)
+        res = json.loads(text)
+    except Exception as exc:
+        print(f"Bỏ qua bước tự chấm caption: {exc}")
+        return None
+    keys = ["hook", "value", "structure", "voice", "readiness"]
+    scores = {k: max(1, min(10, int(res.get(k) or 0))) for k in keys}
+    total = sum(scores.values())
+    print(f"Tự chấm caption: {total}/50 {scores} - {res.get('notes', '')}")
+    used = False
+    if total < REVIEW_MIN_SCORE:
+        price = PRICE_RE.search(product_name.split("/")[-1])
+        for k in REVIEW_FIELDS:
+            new = str(res.get(k) or "").strip()
+            if not new or (k == "post_caption" and price and price.group(0).strip() not in new):
+                continue  # bản sửa làm mất giá: giữ bản nháp
+            if k == "video_headline" and (len(new.split()) > 8 or lacks_diacritics(new)):
+                continue
+            data[k] = new
+            used = True
+        print("Dùng bản caption AI đã sửa." if used else "Bản sửa không đạt kiểm tra, giữ bản nháp.")
+    return {"score": total, **scores, "revised": used, "notes": str(res.get("notes", ""))[:300]}
 
 
 CUSTOM_ORDER_RE = re.compile(r"(làm|đan|móc|nhận)[^.!?\n]{0,40}theo\s+(yêu\s+cầu|nhu\s+cầu|mẫu|ý|sở\s+thích)"
@@ -1031,7 +1122,8 @@ def select_images(chosen, count: int) -> list[int]:
     return picked
 
 
-def write_with_claude(product_name: str, images_b64: list[str], prompt: str) -> str:
+def write_with_claude(product_name: str, images_b64: list[str], prompt: str,
+                      system: str = "", schema: dict | None = None) -> str:
     client = anthropic.Anthropic()
     content = []
     for number, data in enumerate(images_b64, start=1):
@@ -1043,8 +1135,8 @@ def write_with_claude(product_name: str, images_b64: list[str], prompt: str) -> 
     response = client.messages.create(
         model=os.environ.get("CLAUDE_MODEL", "claude-haiku-5-5"),
         max_tokens=16000,
-        system=CAPTION_SYSTEM_PROMPT,
-        output_config={"effort": "medium", "format": {"type": "json_schema", "schema": CONTENT_SCHEMA}},
+        system=system or CAPTION_SYSTEM_PROMPT,
+        output_config={"effort": "medium", "format": {"type": "json_schema", "schema": schema or CONTENT_SCHEMA}},
         messages=[{"role": "user", "content": content}],
     )
     if response.stop_reason == "refusal":
@@ -1082,18 +1174,19 @@ def gemini_models() -> list[str]:
     return list(dict.fromkeys(preferred + others))[:GEMINI_MAX_MODELS]
 
 
-def write_with_gemini(product_name: str, images_b64: list[str], prompt: str) -> str:
+def write_with_gemini(product_name: str, images_b64: list[str], prompt: str,
+                      system: str = "", schema: dict | None = None) -> str:
     parts = []
     for number, data in enumerate(images_b64, start=1):
         parts.append({"text": f"Ảnh {number}:"})
         parts.append({"inline_data": {"mime_type": "image/jpeg", "data": data}})
     parts.append({"text": prompt})
     body = {
-        "system_instruction": {"parts": [{"text": CAPTION_SYSTEM_PROMPT}]},
+        "system_instruction": {"parts": [{"text": system or CAPTION_SYSTEM_PROMPT}]},
         "contents": [{"role": "user", "parts": parts}],
         "generationConfig": {
             "responseMimeType": "application/json",
-            "responseSchema": GEMINI_SCHEMA,
+            "responseSchema": gemini_schema(schema) if schema else GEMINI_SCHEMA,
         },
     }
     models = gemini_models()
@@ -1898,6 +1991,8 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
     }
     if reel_style:
         entry["reel_style"] = reel_style
+    if content.get("review"):
+        entry["caption_review"] = content["review"]
     if photo_at:
         entry["publish_at"] = photo_at.isoformat()
     # Lưu ngay sau khi đăng bài ảnh để lỗi Reels không làm bài ảnh bị đăng lại hôm sau.
