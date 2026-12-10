@@ -67,3 +67,26 @@ def render(images: list[bytes], headline: str, cta: str, price: str | None, bran
         raise RuntimeError(f"Remotion render lỗi: {(res.stderr or res.stdout)[-800:]}")
     shutil.rmtree(JOB, ignore_errors=True)
     return Path(out_path)
+
+
+def render_card(background: bytes, tag: str, title: str, lines: list[str], accent: str, brand: str,
+                out_path: Path) -> Path:
+    """Ảnh thẻ 1080x1350 (mẹo, bình chọn...) với ảnh sản phẩm thật làm nền: `npx remotion still`."""
+    if not available():
+        raise RuntimeError("Chưa cài Remotion (chạy npm ci trong fb_autopost/reel_remotion)")
+    job = PROJECT / "public" / "job"
+    shutil.rmtree(job, ignore_errors=True)
+    job.mkdir(parents=True)
+    _save_jpeg(background, job / "bg.jpg", max_side=1800)
+    props = {"image": "job/bg.jpg", "tag": tag, "title": title, "lines": lines, "accent": accent, "brand": brand}
+    props_file = job / "props.json"
+    props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
+    cmd = ["npx", "remotion", "still", "src/index.ts", "TipCard", str(Path(out_path).resolve()),
+           f"--props={props_file}", "--image-format=jpeg", "--jpeg-quality=92", "--log=error"]
+    if os.environ.get("REMOTION_BROWSER_EXECUTABLE"):
+        cmd.append(f"--browser-executable={os.environ['REMOTION_BROWSER_EXECUTABLE']}")
+    res = subprocess.run(cmd, cwd=PROJECT, capture_output=True, text=True, timeout=300)
+    if res.returncode != 0 or not Path(out_path).exists():
+        raise RuntimeError(f"Remotion still lỗi: {(res.stderr or res.stdout)[-800:]}")
+    shutil.rmtree(job, ignore_errors=True)
+    return Path(out_path)

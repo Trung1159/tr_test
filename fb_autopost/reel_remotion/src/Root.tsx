@@ -1,4 +1,5 @@
-import {CalculateMetadataFunction, Composition} from 'remotion';
+import {CalculateMetadataFunction, Composition, Still} from 'remotion';
+import {CardProps, TipCard} from './card/TipCard';
 import {ProductReel} from './reel/ProductReel';
 import {FPS, ReelProps, totalFrames} from './reel/types';
 
@@ -19,7 +20,18 @@ const sample: ReelProps = {
   priceSfx: null,
 };
 
+const sampleCard: CardProps = {
+  image: 'sample/2.jpg',
+  tag: 'MẸO PHỐI ĐỒ',
+  title: '3 cách phối túi len màu nổi với đồ basic',
+  lines: ['Áo trắng, quần jean: để túi làm điểm nhấn', 'Đồ be, nâu: chọn túi cam, vàng ấm', 'Đồ đen: túi hồng, xanh cho sáng bộ đồ'],
+  accent: '#c98a1b',
+  brand: 'Phụ kiện len · Handmade',
+};
+
 export const RemotionRoot: React.FC = () => (
+  <>
+  <Still id="TipCard" component={TipCard} width={1080} height={1350} defaultProps={sampleCard} />
   <Composition
     id="ProductReel"
     component={ProductReel}
@@ -30,4 +42,5 @@ export const RemotionRoot: React.FC = () => (
     defaultProps={sample}
     calculateMetadata={calculateMetadata}
   />
+  </>
 );

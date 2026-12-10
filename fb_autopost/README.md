@@ -180,3 +180,18 @@ export GEMINI_API_KEY=... FB_PAGE_ACCESS_TOKEN=...
 python autopost.py --dry-run   # xem thử caption
 python autopost.py             # đăng thật
 ```
+
+## Lịch bài không bán hàng (content_plan.json)
+
+Ngoài bài bán hàng (11:30) và Reels (20:00), Page có thêm bài **không bán hàng** lúc 17:00 thứ 3, 5, 7:
+mẹo phối đồ, cách giữ túi len bền, hậu trường đồ đan tay, bình chọn màu, gợi ý quà Noel/Tết.
+Lập theo skill `content-strategy` và `social` (marketingskills / social-media-skills): xen kẽ các trụ nội dung
+để Page có thêm người theo dõi, không chỉ đăng bán.
+
+- Mỗi bài có 1 **ảnh thẻ** 1080x1350 dựng bằng Remotion (`reel_remotion/src/card/TipCard.tsx`): ảnh sản phẩm
+  thật làm nền, chữ mẹo phía trên, kèm thêm ảnh sản phẩm nếu bài cần.
+- Tool tự hẹn giờ trên Facebook các bài trong **28 ngày tới**. Mỗi lượt chạy tự động sẽ hẹn thêm bài vừa lọt
+  vào khung 28 ngày. Bài đã hẹn được ghi trong `posted.json` (mục `content_posts`), không hẹn lại.
+- Hẹn ngay: Actions → chạy workflow với tool = `content_schedule`.
+- Muốn thêm hoặc sửa bài chưa hẹn: sửa `content_plan.json`. Bài đã hẹn thì sửa trong Meta Business Suite
+  → Nội dung → Đã lên lịch.
