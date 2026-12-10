@@ -138,7 +138,7 @@ Lưu bù video của các ngày trước (trong vòng 7 ngày): chạy workflow 
 - Không muốn chia sẻ Drive công khai: tạo service account Google Cloud, chia sẻ thư mục cho email service account,
   rồi thêm secret `GOOGLE_SERVICE_ACCOUNT_JSON` (nội dung file JSON). Tool sẽ tự dùng cách này khi có secret.
 
-## Cách AI viết caption (áp dụng bộ skill social-media-skills)
+## Cách AI viết caption (áp dụng bộ skill social-media-skills và marketingskills)
 
 Bộ skill [social-media-skills](https://github.com/charlie947/social-media-skills) (MIT) được cài ở `.claude/skills/`
 và áp dụng vào tool như sau:
@@ -151,6 +151,15 @@ và áp dụng vào tool như sau:
   (hook, giá trị, bố cục, giọng, sẵn sàng đăng; tổng /50). Dưới 42 điểm thì dùng bản AI tự sửa (vẫn giữ đúng giá
   và thông tin thật). Điểm lưu ở `caption_review` trong `posted.json`.
 - **Chữ đầu video Reels** (`reels-scripting`): phải gây tò mò trong 2 giây đầu, caption Reels khớp với chữ trên video.
+
+Bộ [marketingskills](https://github.com/coreyhaines31/marketingskills) (MIT) cũng được cài ở `.claude/skills/`; phần áp dụng vào tool:
+- **Không "văn AI"** (`copywriting`, `social`, `copy-editing`): cấm kiểu "không chỉ... mà còn...", tự hỏi tự đáp,
+  liệt kê phủ định, cụm sáo ("nâng tầm phong cách", "điểm nhấn hoàn hảo"...), câu mồi tương tác rỗng, gạch ngang dài.
+  Bước tự chấm trừ điểm nặng khi gặp các lỗi này.
+- **Tâm lý mua hàng trung thực** (`marketing-psychology`): 1 hành động chính trong lời kêu gọi (comment từ khoá);
+  nhấn việc khách tự chọn màu/kiểu khi nhắc làm theo yêu cầu; khan hiếm chỉ nói khi đúng sự thật, không bịa đánh giá.
+- **Reels** (`social`, phần short-form video): mời lưu/gửi video cho bạn bè khi hợp (quà tặng, phối đồ),
+  vì Facebook ưu tiên Reels được lưu và chia sẻ.
 
 ## Chạy trên máy tính (không bắt buộc)
 

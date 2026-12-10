@@ -87,6 +87,17 @@ selected_images - số thứ tự (N trong nhãn "Ảnh N") của các ảnh s�
 Quy tắc chung cho mọi trường văn bản:
 - Viết tiếng Việt CÓ DẤU đầy đủ, chuẩn chính tả (kể cả chữ trên video). Tuyệt đối không viết không dấu.
 - Bài có thể được đăng vào bất kỳ ngày nào: không nhắc thời điểm cụ thể như "cuối tuần", "hôm nay", "sáng nay", "tối nay".
+- Viết như người thật, tránh "văn AI" (theo skill copywriting/social, bộ marketingskills):
+  + Không dùng kiểu đối lập dàn dựng: "Không chỉ là X mà còn là Y", "Không phải X, mà là Y". Nói thẳng điều muốn nói kèm lý do cụ thể.
+  + Không liệt kê phủ định: "Không A, không B, chỉ có C".
+  + Không tự hỏi tự đáp hay úp mở bằng dấu hai chấm: "Điểm đặc biệt? Chính là...", "Bí mật nằm ở: ...".
+  + Không dùng cụm sáo: "nâng tầm phong cách", "điểm nhấn hoàn hảo", "không thể bỏ qua", "món đồ không thể thiếu", "hoàn hảo cho mọi dịp", "khiến bạn tỏa sáng", "chân ái", "đốn tim".
+  + Không câu mồi tương tác rỗng ("Bạn thấy sao?", "Đồng ý không?"); chỉ hỏi khi thật sự muốn khách trả lời.
+  + Không dùng dấu gạch ngang dài (—). Mỗi chi tiết phải cụ thể (màu, chất liệu, chi tiết thấy trong ảnh), không khen chung chung.
+- Tâm lý mua hàng, dùng trung thực (theo skill marketing-psychology):
+  + Chỉ 1 hành động chính trong lời kêu gọi (comment từ khoá); inbox/Zalo chỉ là lựa chọn phụ. Càng ít lựa chọn khách càng dễ hành động.
+  + Khi nhắc nhận làm theo yêu cầu, nhấn vào việc khách được tự chọn màu, kiểu: món đồ mình góp ý tạo ra thì mình quý hơn.
+  + Khan hiếm chỉ nói khi đúng sự thật (đồ đan tay làm số lượng ít); không bịa "chỉ còn 1 chiếc", không bịa đánh giá hay số khách đã mua.
 
 post_caption - caption bài đăng ảnh (mục tiêu: dừng lướt, tạo tương tác, ra đơn). Viết đúng bố cục sau, mỗi phần là 1 đoạn, các đoạn cách nhau bằng một dòng trống (\n\n):
 1. Hook (1 dòng, tối đa 14 từ, 1 emoji): người đọc chỉ thấy dòng này trước khi bấm "Xem thêm". Viết theo đúng KIỂU HOOK được giao trong phần thông tin mẫu, câu chữ phải gắn với chính mẫu này (màu, chi tiết riêng), tự nghĩ câu mới; KHÔNG dùng lại hay chỉ đổi vài chữ các câu mở đầu đã dùng gần đây (được liệt kê bên dưới). Tránh sáo rỗng kiểu "siêu hot", "cực phẩm", "hot trend", "không đụng hàng", "vừa xinh vừa".
@@ -103,6 +114,7 @@ post_caption - caption bài đăng ảnh (mục tiêu: dừng lướt, tạo tư
 reel_caption - mô tả cho video Reels:
 - 1-2 câu (dưới 35 từ), giọng trẻ trung, mở đầu bằng hook hoặc câu hỏi, có 1-3 emoji, khác với post_caption và khác các Reels gần đây.
 - Khớp ý với chữ trên video (video_headline), nói tiếp điều video gợi ra.
+- Reels được Facebook ưu tiên khi được lưu và chia sẻ: nếu hợp (quà tặng, phối đồ), mời gửi video cho người bạn hợp với món này.
 - Có giá và lời mời comment từ khoá/inbox để đặt; nếu shop có nhận làm theo yêu cầu thì nhắc rất ngắn ("nhận làm theo yêu cầu").
 - 3-5 hashtag cuối (có #reels và #phukienlenhandmade).
 
@@ -169,7 +181,7 @@ Chấm post_caption theo 5 tiêu chí, mỗi tiêu chí 1-10, có lý do ngắn:
 1. hook: dòng đầu có khiến người đang lướt dừng lại không? Cụ thể (màu, chi tiết, khung cảnh, con số có thật) hay chung chung? Có khác hẳn các câu mở đầu gần đây không?
 2. value: người đọc có thấy rõ món này đẹp ở đâu, dùng vào dịp nào, hợp với ai không?
 3. structure: dễ đọc trên điện thoại (đoạn ngắn, dòng ý nổi bật), đi đúng khung bài được giao, lời kêu gọi rõ ràng.
-4. voice: đúng giọng thương hiệu, không sáo rỗng, không bị lặp cách nói của các bài gần đây.
+4. voice: đúng giọng thương hiệu, đọc như người thật viết; trừ điểm nặng nếu có "văn AI": đối lập dàn dựng ("không chỉ... mà còn..."), tự hỏi tự đáp, cụm sáo ("nâng tầm phong cách", "điểm nhấn hoàn hảo"...), khen chung chung, lặp cách nói của các bài gần đây.
 5. readiness: đủ giá, ý nhận làm theo yêu cầu, từ khoá comment, hashtag; không có thông tin bịa.
 
 Sau đó viết lại các trường để đạt điểm cao nhất có thể:
@@ -177,6 +189,7 @@ Sau đó viết lại các trường để đạt điểm cao nhất có thể:
 - Giữ bố cục 7 phần của post_caption và các giới hạn độ dài của từng trường như bản nháp.
 - video_headline: 4-7 từ, có loại sản phẩm, tạo tò mò hoặc bất ngờ trong 2 giây đầu, không giá, không emoji, không mở đầu bằng "Mình"/"Shop".
 - reel_caption khớp ý với chữ trên video.
+- Lời kêu gọi chỉ 1 hành động chính (comment từ khoá).
 - Nếu một trường đã tốt, giữ nguyên.
 - Tiếng Việt có dấu đầy đủ."""
 REVIEW_SCHEMA = {
