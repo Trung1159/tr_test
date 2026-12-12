@@ -24,12 +24,12 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-10T22:37+07:00",
+        "updated": "2026-12-12T10:29+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
-          "avg_watch_ms": 4872,
-          "plays": 62
+          "avg_watch_ms": 4627,
+          "plays": 66
         }
       },
       "tiktok_video": "https://drive.google.com/file/d/1iZEK0Nya5ai0tsIzes4kiCmRyu-zEGdt/view?usp=drivesdk"
@@ -59,12 +59,12 @@
           "comments": 0,
           "reach": 2
         },
-        "updated": "2026-12-10T22:37+07:00",
+        "updated": "2026-12-12T10:29+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
-          "avg_watch_ms": 7824,
-          "plays": 58
+          "avg_watch_ms": 7353,
+          "plays": 62
         }
       },
       "tiktok_video": "https://drive.google.com/file/d/1aKG7EgkvehZr5YGgwY1KxrUm2_tgXnvr/view?usp=drivesdk"
@@ -96,12 +96,12 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-10T22:37+07:00",
+        "updated": "2026-12-12T10:29+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
-          "avg_watch_ms": 5791,
-          "plays": 21
+          "avg_watch_ms": 4831,
+          "plays": 26
         }
       }
     },
@@ -133,12 +133,12 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-10T22:37+07:00",
+        "updated": "2026-12-12T10:29+07:00",
         "reel": {
-          "reactions": 0,
+          "reactions": 1,
           "comments": 0,
-          "avg_watch_ms": 4804,
-          "plays": 4
+          "avg_watch_ms": 3445,
+          "plays": 9
         }
       }
     },
@@ -168,7 +168,22 @@
         "Len cam đan tay",
         "Xen từng lớp nắp lon",
         "Đáy cứng giữ phom"
-      ]
+      ],
+      "stats": {
+        "photo": {
+          "reactions": 1,
+          "shares": 3,
+          "comments": 0,
+          "reach": 1
+        },
+        "updated": "2026-12-12T10:29+07:00",
+        "reel": {
+          "reactions": 0,
+          "comments": 0,
+          "avg_watch_ms": 7236,
+          "plays": 2
+        }
+      }
     },
     "1jeTGrXgG_jI3Wtu8tg0FzP3JeHK9FGAq": {
       "name": "Túi len hồng nắp lon - 600K",
@@ -258,7 +273,7 @@
     }
   },
   "queue": [],
-  "stats_updated": "2026-12-10T22:37+07:00",
+  "stats_updated": "2026-12-12T10:29+07:00",
   "content_posts": {
     "2026-12-15-phoi-do": {
       "post_id": "868906756308717_122149309245139912",
