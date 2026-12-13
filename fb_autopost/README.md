@@ -239,4 +239,6 @@ mặt bàn gỗ, vải linen, khăn len... kèm đồ trang trí theo mùa (Noel
 
 Thử: Actions → tool = `scene_test` (lưu vào thư mục Video trên Drive với đuôi "ảnh ghép nền", kèm ảnh trước/sau ở nhánh
 `preview-output`). Duyệt xong thì bật `"scene_photo": true` trong `config.json`: bài ảnh mới có ảnh ghép ở vị trí thứ 2.
-Cần khoá Gemini dùng được model tạo ảnh (có thể đặt `GEMINI_IMAGE_MODEL`).
+Cần khoá Gemini dùng được model tạo ảnh. Gói miễn phí **không** có hạn mức tạo ảnh: tạo khoá ở một project Google
+có bật thanh toán rồi lưu vào secret `GEMINI_IMAGE_API_KEY` (caption vẫn dùng `GEMINI_API_KEY` miễn phí).
+Đổi model bằng biến `GEMINI_IMAGE_MODEL` nếu cần.
