@@ -225,3 +225,18 @@ Chiếc túi là ảnh thật được cắt ra, không vẽ lại bằng AI, n�
 - Tắt: `"studio_photo": false` trong `config.json`.
 - Thử trên các mẫu đã có: Actions → tool = `studio_test`. Ảnh được lưu vào thư mục Video trên Drive
   (đuôi "ảnh nền trơn"), kèm ảnh ghép trước/sau ở nhánh `preview-output`.
+
+## Ảnh ghép nền AI (đang chờ duyệt, mặc định tắt)
+
+`scene.py` đặt chiếc túi thật (tách nền bằng rembg) lên một khung cảnh flat-lay do Gemini tạo:
+mặt bàn gỗ, vải linen, khăn len... kèm đồ trang trí theo mùa (Noel 1-26/12, Tết 27/12-15/2, ngày thường).
+
+Để ảnh chân thật:
+- Túi giữ nguyên ảnh thật, AI chỉ tạo nền trống. Nền chụp từ trên xuống, khớp góc chụp của shop.
+- Đồ trang trí chỉ nằm ở mép ảnh, xa túi, để khách không đoán sai kích thước túi.
+- Gemini tự kiểm tra lại nền (giữa ảnh trống, không có túi hay chữ); nền chưa đạt thì tạo lại.
+- Bóng đổ theo hướng sáng của nền, hạt ảnh phủ đều cả bức.
+
+Thử: Actions → tool = `scene_test` (lưu vào thư mục Video trên Drive với đuôi "ảnh ghép nền", kèm ảnh trước/sau ở nhánh
+`preview-output`). Duyệt xong thì bật `"scene_photo": true` trong `config.json`: bài ảnh mới có ảnh ghép ở vị trí thứ 2.
+Cần khoá Gemini dùng được model tạo ảnh (có thể đặt `GEMINI_IMAGE_MODEL`).
