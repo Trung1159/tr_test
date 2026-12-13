@@ -39,6 +39,7 @@ import enhance
 import reel
 import remotion_reel
 import stylelab
+import scene
 import studio
 
 # Ảnh chụp từ iPhone thường là HEIC: cho Pillow đọc được và nhận diện đúng đuôi file.
@@ -1895,6 +1896,8 @@ def main() -> int:
                         help="Làm và hẹn giờ trước tất cả mẫu đang chờ trên Drive (mỗi ngày 1 mẫu).")
     parser.add_argument("--update-captions", action="store_true",
                         help="Sửa caption các bài đã hẹn/đã đăng theo caption_updates.json.")
+    parser.add_argument("--scene-test", action="store_true",
+                        help="Tạo ảnh ghép túi vào nền AI cho các mẫu đã có, lưu vào Drive để duyệt.")
     parser.add_argument("--studio-test", action="store_true",
                         help="Tạo ảnh nền trơn (rembg) cho các mẫu đã có, lưu vào Drive để xem.")
     parser.add_argument("--remake-reels", action="store_true",
@@ -1925,6 +1928,8 @@ def main() -> int:
         return run_remotion_test(config)
     if args.studio_test:
         return run_studio_test(config)
+    if args.scene_test:
+        return run_scene_test(config)
     if args.stats:
         state = load_state()
         refresh_stats(state)
@@ -2173,6 +2178,63 @@ def run_studio_test(config: dict) -> int:
     return 1 if failed and not thumbs else 0
 
 
+def make_scene_photo(image: tuple[str, bytes, str], day, seed: int = 0) -> tuple[str, bytes, str] | None:
+    """Ảnh ghép túi thật vào nền flat-lay AI tạo (scene.py); lỗi thì bỏ qua, bài vẫn đăng bình thường."""
+    name, data, _ = image
+    theme = scene.theme_for(day)
+    try:
+        out, label = scene.scene_image(data, theme, seed=seed)
+    except Exception as exc:
+        print(f"Không tạo được ảnh ghép nền từ {name}: {exc}")
+        return None
+    print(f"Đã tạo ảnh ghép nền từ {name} (nền {label})")
+    return f"ghep-nen_{Path(name).stem}.jpg", out, "image/jpeg"
+
+
+def run_scene_test(config: dict) -> int:
+    """Tạo ảnh ghép nền (Noel, Tết, thường ngày) cho các mẫu đã có, lưu vào Drive và ảnh ghép xem trước."""
+    from datetime import date
+    state = load_state()
+    drive = make_drive()
+    preview = OUTPUT_DIR / "preview"
+    preview.mkdir(parents=True, exist_ok=True)
+    days = [date(2026, 12, 20), date(2027, 1, 10), date(2027, 3, 10)]  # Noel, Tết, thường ngày
+    thumbs, failed = [], 0
+    items = sorted(state["posted"].items(), key=lambda kv: entry_day(kv[1]) or datetime.now(VN_TZ).date())
+    for i, (folder_id, entry) in enumerate(items):
+        name = re.sub(r"\s*\(DONE\)", "", entry["name"])
+        files = [f for f in drive.list_children(folder_id) if f["mimeType"].startswith(IMAGE_MIME_PREFIX)]
+        wanted = [Path(n).stem.lower() for n in entry.get("images") or []]
+        files.sort(key=lambda f: wanted.index(Path(f["name"]).stem.lower())
+                   if Path(f["name"]).stem.lower() in wanted else 99)
+        if not files:
+            continue
+        photo = to_postable(files[0]["name"], drive.download(files[0]), files[0]["mimeType"])
+        day = days[i % len(days)]
+        got = make_scene_photo(photo, day, seed=i)
+        if not got:
+            failed += 1
+            continue
+        link = save_to_video_folder(f"{name} - ảnh ghép nền {scene.theme_for(day)}.jpg", got[1], "image/jpeg")
+        print(f"Ảnh ghép nền {name}: {link or '(chưa lưu được lên Drive)'}")
+        pair = Image.new("RGB", (640, 400), "white")
+        before = ImageOps.exif_transpose(Image.open(io.BytesIO(photo[1]))).convert("RGB")
+        before.thumbnail((320, 400))
+        after = Image.open(io.BytesIO(got[1]))
+        after.thumbnail((320, 400))
+        pair.paste(before, ((320 - before.width) // 2, (400 - before.height) // 2))
+        pair.paste(after, (320 + (320 - after.width) // 2, (400 - after.height) // 2))
+        thumbs.append(pair)
+        after.save(preview / f"ghep_{i + 1}.jpg", quality=85)
+    if thumbs:
+        sheet = Image.new("RGB", (1280, 400 * ((len(thumbs) + 1) // 2)), "white")
+        for i, t in enumerate(thumbs):
+            sheet.paste(t, ((i % 2) * 640, (i // 2) * 400))
+        sheet.save(preview / "anh_ghep_nen.jpg", quality=82)
+    print(f"Ảnh ghép nền: xong {len(thumbs)}, lỗi {failed}.")
+    return 1 if failed and not thumbs else 0
+
+
 SCHEDULE_ALL_DAYS = 60  # Facebook cho hẹn giờ trước tối đa vài tháng; giữ trong 60 ngày cho chắc
 
 
@@ -2250,6 +2312,10 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
         studio_img = make_studio_photo(images[0])
         if studio_img:  # ảnh nền trơn đặt thứ 2: ảnh thật vẫn đứng đầu bài
             images.insert(1, studio_img)
+    if config.get("scene_photo", False) and images and not dry_run:
+        scene_img = make_scene_photo(images[0], publish_day or datetime.now(VN_TZ).date())
+        if scene_img:  # ảnh ghép nền đặt thứ 2, ngay sau ảnh thật
+            images.insert(1, scene_img)
     print(f"AI chọn {len(images)} ảnh để đăng: {', '.join(name for name, _, _ in images)}")
     if len(images) < MIN_SELECTED_IMAGES:
         print(f"Lưu ý: mẫu này chỉ có {len(images)} ảnh, ít hơn {MIN_SELECTED_IMAGES} ảnh nên bài có thể kém cân đối.")

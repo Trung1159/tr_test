@@ -1,0 +1,226 @@
+"""Ảnh ghép nền: túi thật (tách nền bằng rembg) đặt lên khung cảnh flat-lay do AI tạo.
+
+Nguyên tắc giữ chân thật:
+- Chiếc túi là ảnh thật, không bị AI vẽ lại. Chỉ cắt viền 1px để bỏ quầng sáng của nền cũ.
+- Nền chụp từ trên xuống (flat-lay), khớp góc chụp ảnh sản phẩm của shop.
+- Đồ trang trí chỉ nằm ở mép ảnh, xa túi, để khách không đoán sai kích thước túi.
+- Bóng đổ theo hướng sáng của nền; hạt ảnh phủ đều cả bức để túi và nền liền nhau.
+"""
+from __future__ import annotations
+
+import base64
+import io
+import json
+import os
+import random
+import re
+import time
+from datetime import date
+
+import numpy as np
+import requests
+from PIL import Image, ImageFilter, ImageOps
+
+API = "https://generativelanguage.googleapis.com/v1beta/models"
+SIZE = (1080, 1350)
+
+SURFACES = {
+    "everyday": [
+        ("a light natural oak wooden table with visible fine grain",
+         "a few dried white flowers, a small ceramic cup of latte, a pair of tortoiseshell sunglasses"),
+        ("a soft beige linen tablecloth with gentle natural wrinkles",
+         "a sprig of eucalyptus, a small open notebook with a pencil, a few loose cotton threads"),
+        ("a warm cream knitted blanket texture",
+         "two balls of yarn in muted colors, a wooden crochet hook, a small dried flower bouquet"),
+        ("a pale terrazzo stone surface",
+         "a glass of iced tea, a small potted succulent, a folded silk scarf"),
+        ("a white rattan woven tray texture on a pale wooden floor",
+         "a straw sun hat brim, a few seashells, a small bottle of perfume"),
+    ],
+    "noel": [
+        ("a warm white knitted wool blanket",
+         "pine branches, small red Christmas ornaments, a strand of warm fairy lights, a few pine cones"),
+        ("a rustic light wooden table",
+         "a small wrapped gift box with red ribbon, cinnamon sticks, dried orange slices, a sprig of pine"),
+        ("a soft cream linen cloth",
+         "a mug of hot cocoa with marshmallows, a red and white candy cane, golden star ornaments"),
+    ],
+    "tet": [
+        ("a light wooden table with a soft red silk cloth partly visible at one edge",
+         "a few red lucky money envelopes, a small branch of yellow apricot blossoms (hoa mai), mandarin oranges"),
+        ("a cream linen cloth",
+         "pink peach blossom branches (hoa đào) at the corner, a small plate of candied fruits, red envelopes"),
+        ("a pale bamboo mat texture",
+         "a pot of tea with a small cup, kumquat leaves, gold and red Tet decorations at the corners"),
+    ],
+}
+
+PROMPT = """Photorealistic flat-lay background photo, shot straight from directly above (top-down, 90 degrees), vertical 4:5 frame.
+Surface: {surface}.
+Props: {props}. Place ALL props only along the outer edges and in the corners, partly cropped by the frame edge.
+The central area (about 60% of the width and 55% of the height) must be completely EMPTY plain surface, with nothing on it, reserved for placing a product later.
+Soft natural window daylight coming from the upper left, soft realistic shadows falling toward the lower right, cozy and warm, high detail, looks like a real photo taken with a camera.
+No bag, no handbag, no purse, no clothing, no people, no hands, no text, no letters, no logo, no watermark."""
+
+CHECK_PROMPT = """Look at this background photo. Answer in JSON:
+- center_empty: true if the central area (middle 60% of width, middle 55% of height) is plain empty surface with no object on it.
+- has_bag: true if any bag, handbag or purse appears anywhere.
+- has_text: true if any readable text, letters, logo or watermark appears.
+- top_down: true if the photo is shot from directly above (flat-lay)."""
+
+
+def theme_for(day: date) -> str:
+    """Noel từ 1/12 đến 26/12; Tết từ 27/12 đến 15/2; còn lại là nền thường ngày."""
+    if day.month == 12 and day.day <= 26:
+        return "noel"
+    if (day.month == 12 and day.day > 26) or day.month == 1 or (day.month == 2 and day.day <= 15):
+        return "tet"
+    return "everyday"
+
+
+def _key() -> str:
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        raise RuntimeError("Chưa có GEMINI_API_KEY")
+    return key
+
+
+def image_models() -> list[str]:
+    """Model Gemini tạo được ảnh mà khoá này dùng được, ưu tiên bản Flash (nhanh, rẻ)."""
+    preferred = [m for m in [os.environ.get("GEMINI_IMAGE_MODEL")] if m]
+    try:
+        resp = requests.get(API, headers={"x-goog-api-key": _key()}, params={"pageSize": 1000}, timeout=30)
+        names = [m["name"].removeprefix("models/") for m in resp.json().get("models", [])
+                 if "generateContent" in m.get("supportedGenerationMethods", [])]
+    except (requests.RequestException, ValueError):
+        names = []
+    found = [n for n in names if "image" in n and "imagen" not in n and "tts" not in n]
+    found = sorted(found, key=lambda n: ("flash" not in n, [-int(x) for x in re.findall(r"\d+", n)][:3]))
+    return list(dict.fromkeys(preferred + found)) or ["gemini-2.5-flash-image"]
+
+
+def _generate(model: str, prompt: str) -> bytes:
+    body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "4:5"}}}
+    for attempt in range(3):
+        resp = requests.post(f"{API}/{model}:generateContent", headers={"x-goog-api-key": _key()},
+                             json=body, timeout=180)
+        if resp.status_code == 400 and "imageConfig" in body["generationConfig"] and "image" in resp.text.lower():
+            body["generationConfig"].pop("imageConfig")  # model cũ chưa nhận tỉ lệ khung: tự cắt 4:5 sau
+            continue
+        if resp.status_code in (429, 500, 503) and attempt < 2:
+            time.sleep(20 * (attempt + 1))
+            continue
+        data = resp.json()
+        if resp.status_code >= 400:
+            raise RuntimeError(f"{model}: HTTP {resp.status_code} {data.get('error', {}).get('message', '')[:200]}")
+        for cand in data.get("candidates") or []:
+            for part in cand.get("content", {}).get("parts", []):
+                inline = part.get("inlineData") or part.get("inline_data")
+                if inline and inline.get("data"):
+                    return base64.b64decode(inline["data"])
+        raise RuntimeError(f"{model}: không trả về ảnh ({data.get('promptFeedback') or 'không rõ'})")
+    raise RuntimeError(f"{model}: lỗi tạm thời nhiều lần")
+
+
+def check_background(data: bytes, text_model: str = "gemini-flash-latest") -> dict:
+    """Nhờ Gemini xem nền: giữa ảnh trống chưa, có túi/chữ không, có đúng góc từ trên xuống không."""
+    small = Image.open(io.BytesIO(data)).convert("RGB")
+    small.thumbnail((768, 768))
+    buf = io.BytesIO()
+    small.save(buf, "JPEG", quality=85)
+    schema = {"type": "OBJECT", "properties": {k: {"type": "BOOLEAN"} for k in
+                                               ("center_empty", "has_bag", "has_text", "top_down")},
+              "required": ["center_empty", "has_bag", "has_text", "top_down"]}
+    body = {"contents": [{"role": "user", "parts": [
+        {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(buf.getvalue()).decode()}},
+        {"text": CHECK_PROMPT}]}],
+        "generationConfig": {"responseMimeType": "application/json", "responseSchema": schema}}
+    for attempt in range(3):
+        resp = requests.post(f"{API}/{text_model}:generateContent", headers={"x-goog-api-key": _key()},
+                             json=body, timeout=90)
+        if resp.status_code in (429, 500, 503) and attempt < 2:
+            time.sleep(15)
+            continue
+        resp.raise_for_status()
+        parts = resp.json()["candidates"][0]["content"]["parts"]
+        return json.loads("".join(p.get("text", "") for p in parts))
+    raise RuntimeError("không kiểm tra được nền")
+
+
+def make_background(theme: str, rng: random.Random, tries: int = 3) -> tuple[bytes, str]:
+    """Tạo 1 nền đạt yêu cầu (giữa trống, không túi, không chữ, từ trên xuống). Trả (ảnh, mô tả)."""
+    models = image_models()
+    last = "không rõ"
+    options = SURFACES[theme][:]
+    rng.shuffle(options)
+    for i in range(tries):
+        surface, props = options[i % len(options)]
+        prompt = PROMPT.format(surface=surface, props=props)
+        for model in models[:3]:
+            try:
+                data = _generate(model, prompt)
+            except Exception as exc:
+                last = str(exc)
+                print(f"Tạo nền bằng {model} lỗi: {last}")
+                continue
+            try:
+                verdict = check_background(data)
+            except Exception as exc:  # không kiểm tra được thì vẫn dùng, ghép xong còn duyệt bằng mắt
+                print(f"Không kiểm tra được nền ({exc}), vẫn dùng.")
+                return data, f"{theme}: {surface} ({model})"
+            if verdict.get("center_empty") and not verdict.get("has_bag") and not verdict.get("has_text") \
+                    and verdict.get("top_down", True):
+                return data, f"{theme}: {surface} ({model})"
+            last = f"nền chưa đạt {verdict}"
+            print(f"Nền {model} chưa đạt ({verdict}), tạo lại.")
+            break
+    raise RuntimeError(f"Không tạo được nền đạt yêu cầu: {last}")
+
+
+def _clean_edge(cut: Image.Image) -> Image.Image:
+    """Bỏ quầng màu nền cũ ở viền (co mặt nạ 1px, làm mềm nhẹ). Không đụng tới phần trong của túi."""
+    alpha = cut.getchannel("A").filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
+    out = cut.copy()
+    out.putalpha(alpha)
+    return out
+
+
+def compose(cut: Image.Image, background: bytes, size: tuple[int, int] = SIZE, seed: int = 0) -> bytes:
+    """Đặt túi (RGBA đã tách nền) vào giữa nền, bóng đổ xuống dưới-phải theo ánh sáng từ trên-trái."""
+    w, h = size
+    bg = ImageOps.fit(Image.open(io.BytesIO(background)).convert("RGB"), size, Image.LANCZOS)
+    obj = _clean_edge(cut)
+    fit = min(w * 0.62 / obj.width, h * 0.56 / obj.height)
+    obj = obj.resize((max(1, int(obj.width * fit)), max(1, int(obj.height * fit))), Image.LANCZOS)
+    x, y = (w - obj.width) // 2, int(h * 0.50 - obj.height / 2)
+    alpha = obj.getchannel("A")
+
+    def layer(offset: tuple[int, int], blur: float, strength: float) -> np.ndarray:
+        canvas = Image.new("L", size, 0)
+        canvas.paste(alpha, (x + offset[0], y + offset[1]))
+        return np.asarray(canvas.filter(ImageFilter.GaussianBlur(blur)), dtype=np.float32) / 255 * strength
+
+    # Bóng: sát chân (tiếp xúc) + bóng mềm rộng. Nhân vào nền để giữ vân gỗ/vải bên dưới bóng.
+    shade = 1 - np.clip(layer((5, 7), 5, 0.38) + layer((22, 30), 32, 0.30), 0, 0.6)
+    base = np.asarray(bg, dtype=np.float32) * shade[..., None]
+    out = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), "RGB")
+    out.paste(obj, (x, y), obj)
+
+    # Hạt ảnh rất nhẹ phủ cả bức để túi và nền như cùng 1 lần chụp (không đổi màu túi)
+    grain = np.random.default_rng(seed).normal(0, 2.2, (h, w, 1))
+    final = np.clip(np.asarray(out, dtype=np.float32) + grain, 0, 255).astype(np.uint8)
+    buf = io.BytesIO()
+    Image.fromarray(final, "RGB").save(buf, "JPEG", quality=92)
+    return buf.getvalue()
+
+
+def scene_image(product: bytes, theme: str, seed: int = 0) -> tuple[bytes, str]:
+    """Ảnh ghép hoàn chỉnh từ ảnh sản phẩm thật. Trả (JPEG, mô tả nền)."""
+    import studio
+    src_size = ImageOps.exif_transpose(Image.open(io.BytesIO(product))).size
+    cut = studio.cutout(product)
+    scale = min(1600 / max(src_size), 1)
+    studio.check_mask(cut, (int(src_size[0] * scale), int(src_size[1] * scale)))
+    background, label = make_background(theme, random.Random(seed))
+    return compose(cut, background, seed=seed), label
