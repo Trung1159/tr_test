@@ -2211,8 +2211,15 @@ def run_scene_test(config: dict) -> int:
             continue
         photo = to_postable(files[0]["name"], drive.download(files[0]), files[0]["mimeType"])
         day = days[i % len(days)]
-        got = make_scene_photo(photo, day, seed=i)
-        if not got:
+        try:
+            out, label = scene.scene_image(photo[1], scene.theme_for(day), seed=i)
+            got = (photo[0], out, "image/jpeg")
+            print(f"Đã tạo ảnh ghép nền {name} (nền {label})", flush=True)
+        except scene.QuotaError as exc:
+            print(f"Dừng thử: khoá Gemini không tạo được ảnh ({exc})")
+            return 1
+        except Exception as exc:
+            print(f"Không tạo được ảnh ghép nền {name}: {exc}", flush=True)
             failed += 1
             continue
         link = save_to_video_folder(f"{name} - ảnh ghép nền {scene.theme_for(day)}.jpg", got[1], "image/jpeg")

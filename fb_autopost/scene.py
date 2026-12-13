@@ -99,17 +99,24 @@ def image_models() -> list[str]:
     return list(dict.fromkeys(preferred + found)) or ["gemini-2.5-flash-image"]
 
 
+class QuotaError(RuntimeError):
+    """Khoá Gemini không còn (hoặc không có) hạn mức tạo ảnh: dừng ngay, không thử lại."""
+
+
 def _generate(model: str, prompt: str) -> bytes:
     body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
             "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "4:5"}}}
     for attempt in range(3):
         resp = requests.post(f"{API}/{model}:generateContent", headers={"x-goog-api-key": _key()},
-                             json=body, timeout=180)
+                             json=body, timeout=120)
         if resp.status_code == 400 and "imageConfig" in body["generationConfig"] and "image" in resp.text.lower():
             body["generationConfig"].pop("imageConfig")  # model cũ chưa nhận tỉ lệ khung: tự cắt 4:5 sau
             continue
+        if resp.status_code == 429 and re.search(r"quota|limit", resp.text, re.I) and \
+                re.search(r"limit: 0|free_tier|billing|per day|PerDay", resp.text, re.I):
+            raise QuotaError(f"{model}: hết hạn mức tạo ảnh ({resp.text[:300]})")
         if resp.status_code in (429, 500, 503) and attempt < 2:
-            time.sleep(20 * (attempt + 1))
+            time.sleep(15 * (attempt + 1))
             continue
         data = resp.json()
         if resp.status_code >= 400:
@@ -151,6 +158,7 @@ def check_background(data: bytes, text_model: str = "gemini-flash-latest") -> di
 def make_background(theme: str, rng: random.Random, tries: int = 3) -> tuple[bytes, str]:
     """Tạo 1 nền đạt yêu cầu (giữa trống, không túi, không chữ, từ trên xuống). Trả (ảnh, mô tả)."""
     models = image_models()
+    print(f"Model tạo ảnh: {', '.join(models[:3])}", flush=True)
     last = "không rõ"
     options = SURFACES[theme][:]
     rng.shuffle(options)
@@ -159,7 +167,15 @@ def make_background(theme: str, rng: random.Random, tries: int = 3) -> tuple[byt
         prompt = PROMPT.format(surface=surface, props=props)
         for model in models[:3]:
             try:
+                t0 = time.time()
                 data = _generate(model, prompt)
+                print(f"Đã tạo nền bằng {model} ({time.time() - t0:.0f}s)", flush=True)
+            except QuotaError as exc:
+                last = str(exc)
+                print(f"Tạo nền bằng {model}: {last}", flush=True)
+                if model == models[min(2, len(models) - 1)]:
+                    raise
+                continue
             except Exception as exc:
                 last = str(exc)
                 print(f"Tạo nền bằng {model} lỗi: {last}")

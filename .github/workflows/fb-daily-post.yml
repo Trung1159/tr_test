@@ -71,6 +71,7 @@ jobs:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
           SCHEDULED_RUN: ${{ github.event_name == 'schedule' && '1' || '0' }}
+          PYTHONUNBUFFERED: "1"
           REEL_STYLE: ${{ inputs.reel_style }}
           DRIVE_RENAME_URL: ${{ secrets.DRIVE_RENAME_URL }}
           DRIVE_RENAME_TOKEN: ${{ secrets.DRIVE_RENAME_TOKEN }}
