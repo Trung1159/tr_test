@@ -24,12 +24,12 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-12T10:29+07:00",
+        "updated": "2026-12-13T16:43+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
-          "avg_watch_ms": 4627,
-          "plays": 66
+          "avg_watch_ms": 4522,
+          "plays": 68
         }
       },
       "tiktok_video": "https://drive.google.com/file/d/1iZEK0Nya5ai0tsIzes4kiCmRyu-zEGdt/view?usp=drivesdk"
@@ -59,12 +59,12 @@
           "comments": 0,
           "reach": 2
         },
-        "updated": "2026-12-12T10:29+07:00",
+        "updated": "2026-12-13T16:43+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
-          "avg_watch_ms": 7353,
-          "plays": 62
+          "avg_watch_ms": 7057,
+          "plays": 65
         }
       },
       "tiktok_video": "https://drive.google.com/file/d/1aKG7EgkvehZr5YGgwY1KxrUm2_tgXnvr/view?usp=drivesdk"
@@ -96,12 +96,12 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-12T10:29+07:00",
+        "updated": "2026-12-13T16:43+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
-          "avg_watch_ms": 4831,
-          "plays": 26
+          "avg_watch_ms": 4602,
+          "plays": 28
         }
       }
     },
@@ -133,12 +133,12 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-12T10:29+07:00",
+        "updated": "2026-12-13T16:43+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
-          "avg_watch_ms": 3445,
-          "plays": 9
+          "avg_watch_ms": 3089,
+          "plays": 11
         }
       }
     },
@@ -176,12 +176,12 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-12T10:29+07:00",
+        "updated": "2026-12-13T16:43+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
-          "avg_watch_ms": 7236,
-          "plays": 2
+          "avg_watch_ms": 4162,
+          "plays": 4
         }
       }
     },
@@ -212,7 +212,22 @@
         "Len hồng đan tay",
         "Xen nắp lon lấp lánh",
         "Nhận làm màu theo ý"
-      ]
+      ],
+      "stats": {
+        "photo": {
+          "reactions": 0,
+          "shares": 3,
+          "comments": 0,
+          "reach": 1
+        },
+        "updated": "2026-12-13T16:43+07:00",
+        "reel": {
+          "reactions": 0,
+          "comments": 0,
+          "avg_watch_ms": 0,
+          "plays": 0
+        }
+      }
     },
     "1Q12g3nA_V3MkkeuyFLwN0NeKKhLnmpUG": {
       "name": "Túi len xanh nắp lon - 600K",
@@ -273,7 +288,7 @@
     }
   },
   "queue": [],
-  "stats_updated": "2026-12-12T10:29+07:00",
+  "stats_updated": "2026-12-13T16:43+07:00",
   "content_posts": {
     "2026-12-15-phoi-do": {
       "post_id": "868906756308717_122149309245139912",
