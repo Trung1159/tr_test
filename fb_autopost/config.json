@@ -11,5 +11,6 @@
   "publish_times": {
     "photo": "11:30",
     "reel": "20:00"
-  }
+  },
+  "studio_photo": true
 }

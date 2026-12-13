@@ -39,6 +39,7 @@ import enhance
 import reel
 import remotion_reel
 import stylelab
+import studio
 
 # Ảnh chụp từ iPhone thường là HEIC: cho Pillow đọc được và nhận diện đúng đuôi file.
 register_heif_opener()
@@ -1894,6 +1895,8 @@ def main() -> int:
                         help="Làm và hẹn giờ trước tất cả mẫu đang chờ trên Drive (mỗi ngày 1 mẫu).")
     parser.add_argument("--update-captions", action="store_true",
                         help="Sửa caption các bài đã hẹn/đã đăng theo caption_updates.json.")
+    parser.add_argument("--studio-test", action="store_true",
+                        help="Tạo ảnh nền trơn (rembg) cho các mẫu đã có, lưu vào Drive để xem.")
     parser.add_argument("--remake-reels", action="store_true",
                         help="Dựng lại Reels các mẫu đã có bằng mẫu story (reel_scripts.json) và hẹn giờ.")
     parser.add_argument("--content-schedule", action="store_true",
@@ -1920,6 +1923,8 @@ def main() -> int:
         return run_update_captions()
     if args.remotion_test:
         return run_remotion_test(config)
+    if args.studio_test:
+        return run_studio_test(config)
     if args.stats:
         state = load_state()
         refresh_stats(state)
@@ -2117,6 +2122,57 @@ def run_remake_reels(config: dict) -> int:
     return 1 if failed else 0
 
 
+def make_studio_photo(image: tuple[str, bytes, str]) -> tuple[str, bytes, str] | None:
+    """Ảnh nền trơn (studio.py, rembg) từ 1 ảnh sản phẩm; lỗi thì bỏ qua, bài vẫn đăng bình thường."""
+    name, data, _ = image
+    try:
+        out = studio.studio_image(data)
+    except Exception as exc:
+        print(f"Không tạo được ảnh nền trơn từ {name}: {exc}")
+        return None
+    print(f"Đã tạo ảnh nền trơn từ {name}")
+    return f"nen-tron_{Path(name).stem}.jpg", out, "image/jpeg"
+
+
+def run_studio_test(config: dict) -> int:
+    """Tạo ảnh nền trơn cho các mẫu đã có, lưu vào thư mục Video trên Drive và ảnh ghép xem trước."""
+    state = load_state()
+    drive = make_drive()
+    preview = OUTPUT_DIR / "preview"
+    preview.mkdir(parents=True, exist_ok=True)
+    thumbs, failed = [], 0
+    for folder_id, entry in sorted(state["posted"].items(), key=lambda kv: entry_day(kv[1]) or datetime.now(VN_TZ).date()):
+        name = re.sub(r"\s*\(DONE\)", "", entry["name"])
+        files = [f for f in drive.list_children(folder_id) if f["mimeType"].startswith(IMAGE_MIME_PREFIX)]
+        wanted = [Path(n).stem.lower() for n in entry.get("images") or []]
+        files.sort(key=lambda f: wanted.index(Path(f["name"]).stem.lower())
+                   if Path(f["name"]).stem.lower() in wanted else 99)
+        if not files:
+            continue
+        photo = to_postable(files[0]["name"], drive.download(files[0]), files[0]["mimeType"])
+        got = make_studio_photo(photo)
+        if not got:
+            failed += 1
+            continue
+        link = save_to_video_folder(f"{name} - ảnh nền trơn.jpg", got[1], "image/jpeg")
+        print(f"Ảnh nền trơn {name}: {link or '(chưa lưu được lên Drive)'}")
+        pair = Image.new("RGB", (640, 400), "white")
+        before = ImageOps.exif_transpose(Image.open(io.BytesIO(photo[1]))).convert("RGB")
+        before.thumbnail((320, 400))
+        after = Image.open(io.BytesIO(got[1]))
+        after.thumbnail((320, 400))
+        pair.paste(before, ((320 - before.width) // 2, (400 - before.height) // 2))
+        pair.paste(after, (320 + (320 - after.width) // 2, (400 - after.height) // 2))
+        thumbs.append(pair)
+    if thumbs:
+        sheet = Image.new("RGB", (1280, 400 * ((len(thumbs) + 1) // 2)), "white")
+        for i, t in enumerate(thumbs):
+            sheet.paste(t, ((i % 2) * 640, (i // 2) * 400))
+        sheet.save(preview / "anh_nen_tron.jpg", quality=80)
+    print(f"Ảnh nền trơn: xong {len(thumbs)}, lỗi {failed}.")
+    return 1 if failed and not thumbs else 0
+
+
 SCHEDULE_ALL_DAYS = 60  # Facebook cho hẹn giờ trước tối đa vài tháng; giữ trong 60 ngày cho chắc
 
 
@@ -2190,6 +2246,10 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
     all_images = images
     images = [images[i] for i in content["selected"]]
     reel_imgs = reel_images(all_images, content["selected"])
+    if config.get("studio_photo", True) and images:
+        studio_img = make_studio_photo(images[0])
+        if studio_img:  # ảnh nền trơn đặt thứ 2: ảnh thật vẫn đứng đầu bài
+            images.insert(1, studio_img)
     print(f"AI chọn {len(images)} ảnh để đăng: {', '.join(name for name, _, _ in images)}")
     if len(images) < MIN_SELECTED_IMAGES:
         print(f"Lưu ý: mẫu này chỉ có {len(images)} ảnh, ít hơn {MIN_SELECTED_IMAGES} ảnh nên bài có thể kém cân đối.")
