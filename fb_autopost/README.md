@@ -213,3 +213,15 @@ AI viết thêm `video_beats` (3 ý ngắn) cho mỗi mẫu mới.
 **Làm lại Reels các mẫu đã có:** Actions → tool = `remake_reels`. Kịch bản chữ nằm trong `reel_scripts.json`.
 Reels còn đang hẹn giờ được thay bằng bản mới vào đúng giờ cũ. Reels đã lên Page thì giữ nguyên, và bản mới
 được hẹn thành Reels mới lúc 20:00 các ngày trống tiếp theo. Video mới được lưu vào thư mục Video với đuôi "bản mới".
+
+## Ảnh nền trơn (tách nền bằng rembg)
+
+Mỗi bài ảnh có thêm 1 ảnh **nền trơn**: tool tách nền ảnh đầu tiên bằng [rembg](https://github.com/danielgatis/rembg)
+(model `isnet-general-use`), rồi đặt túi lên nền màu nhạt cùng tông với túi, có bóng đổ mềm, khung 4:5 (`studio.py`).
+Chiếc túi là ảnh thật được cắt ra, không vẽ lại bằng AI, nên màu len và chi tiết đúng như hàng thật.
+
+- Ảnh nền trơn đứng thứ 2 trong bài, ảnh thật vẫn đứng đầu.
+- Tách nền lỗi (vật thể quá nhỏ, hoặc không tách được) thì bỏ qua, bài vẫn đăng bình thường.
+- Tắt: `"studio_photo": false` trong `config.json`.
+- Thử trên các mẫu đã có: Actions → tool = `studio_test`. Ảnh được lưu vào thư mục Video trên Drive
+  (đuôi "ảnh nền trơn"), kèm ảnh ghép trước/sau ở nhánh `preview-output`.
