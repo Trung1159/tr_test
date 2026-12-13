@@ -79,7 +79,8 @@ def theme_for(day: date) -> str:
 
 
 def _key() -> str:
-    key = os.environ.get("GEMINI_API_KEY")
+    # Khoá riêng cho tạo ảnh (project Google có bật thanh toán) để caption vẫn dùng khoá miễn phí
+    key = os.environ.get("GEMINI_IMAGE_API_KEY") or os.environ.get("GEMINI_API_KEY")
     if not key:
         raise RuntimeError("Chưa có GEMINI_API_KEY")
     return key
