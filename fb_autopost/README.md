@@ -228,7 +228,7 @@ Chiếc túi là ảnh thật được cắt ra, không vẽ lại bằng AI, n�
 
 ## Ảnh ghép nền AI (đang chờ duyệt, mặc định tắt)
 
-`scene.py` đặt chiếc túi thật (tách nền bằng rembg) lên một khung cảnh flat-lay do Gemini tạo:
+`scene.py` đặt chiếc túi thật (tách nền bằng rembg) lên một khung cảnh flat-lay do AI tạo:
 mặt bàn gỗ, vải linen, khăn len... kèm đồ trang trí theo mùa (Noel 1-26/12, Tết 27/12-15/2, ngày thường).
 
 Để ảnh chân thật:
@@ -239,6 +239,10 @@ mặt bàn gỗ, vải linen, khăn len... kèm đồ trang trí theo mùa (Noel
 
 Thử: Actions → tool = `scene_test` (lưu vào thư mục Video trên Drive với đuôi "ảnh ghép nền", kèm ảnh trước/sau ở nhánh
 `preview-output`). Duyệt xong thì bật `"scene_photo": true` trong `config.json`: bài ảnh mới có ảnh ghép ở vị trí thứ 2.
-Cần khoá Gemini dùng được model tạo ảnh. Gói miễn phí **không** có hạn mức tạo ảnh: tạo khoá ở một project Google
-có bật thanh toán rồi lưu vào secret `GEMINI_IMAGE_API_KEY` (caption vẫn dùng `GEMINI_API_KEY` miễn phí).
-Đổi model bằng biến `GEMINI_IMAGE_MODEL` nếu cần.
+Nguồn tạo nền (theo thứ tự ưu tiên):
+1. **Cloudflare Workers AI** (FLUX.1 schnell, miễn phí 10.000 neuron/ngày, đủ hơn trăm nền): secret
+   `CLOUDFLARE_ACCOUNT_ID` và `CLOUDFLARE_API_TOKEN` (token tạo từ trang Workers AI → Use REST API).
+2. Gemini tạo ảnh: cần khoá ở project Google có bật thanh toán, lưu vào secret `GEMINI_IMAGE_API_KEY`
+   (gói Gemini miễn phí không có hạn mức tạo ảnh). Đổi model bằng biến `GEMINI_IMAGE_MODEL` nếu cần.
+
+Việc kiểm tra nền dùng `GEMINI_API_KEY` miễn phí như phần viết caption.

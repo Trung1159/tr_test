@@ -131,6 +131,64 @@ def _generate(model: str, prompt: str) -> bytes:
     raise RuntimeError(f"{model}: lỗi tạm thời nhiều lần")
 
 
+CF_MODEL = "@cf/black-forest-labs/flux-1-schnell"
+
+
+def cloudflare_ready() -> bool:
+    return bool(os.environ.get("CLOUDFLARE_ACCOUNT_ID") and os.environ.get("CLOUDFLARE_API_TOKEN"))
+
+
+def _cloudflare(prompt: str) -> bytes:
+    """Tạo ảnh bằng FLUX.1 schnell trên Cloudflare Workers AI (gói miễn phí 10.000 neuron/ngày)."""
+    url = (f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CLOUDFLARE_ACCOUNT_ID'].strip()}"
+           f"/ai/run/{os.environ.get('CLOUDFLARE_IMAGE_MODEL', CF_MODEL)}")
+    headers = {"Authorization": f"Bearer {os.environ['CLOUDFLARE_API_TOKEN'].strip()}"}
+    # Tên tham số số bước khác nhau giữa các bản tài liệu: thử lần lượt, cuối cùng chỉ gửi prompt
+    bodies = [{"prompt": prompt, "steps": 8}, {"prompt": prompt, "num_steps": 8}, {"prompt": prompt}]
+    last = ""
+    for body in bodies:
+        for attempt in range(3):
+            resp = requests.post(url, headers=headers, json=body, timeout=120)
+            if resp.status_code in (429, 500, 502, 503) and attempt < 2:
+                time.sleep(10 * (attempt + 1))
+                continue
+            break
+        if resp.status_code in (401, 403):
+            raise QuotaError(f"Cloudflare từ chối token/Account ID (HTTP {resp.status_code}): {resp.text[:200]}")
+        try:
+            data = resp.json()
+        except ValueError:
+            data = {}
+        if resp.status_code == 200 and data.get("success", True):
+            result = data.get("result", data)
+            image = result.get("image") if isinstance(result, dict) else None
+            if image:
+                return base64.b64decode(image)
+        last = f"HTTP {resp.status_code} {resp.text[:300]}"
+        if resp.status_code == 429 or "neuron" in resp.text.lower() and "limit" in resp.text.lower():
+            raise QuotaError(f"Cloudflare hết hạn mức hôm nay: {last}")
+    raise RuntimeError(f"Cloudflare không trả về ảnh: {last}")
+
+
+def _to_portrait(data: bytes) -> bytes:
+    """FLUX trả ảnh vuông: cắt giữa thành khung 4:5."""
+    img = Image.open(io.BytesIO(data)).convert("RGB")
+    out = io.BytesIO()
+    ImageOps.fit(img, (img.height * 4 // 5, img.height), Image.LANCZOS).save(out, "JPEG", quality=95)
+    return out.getvalue()
+
+
+def generators() -> list[tuple[str, object]]:
+    """Nguồn tạo nền theo thứ tự ưu tiên: Cloudflare (miễn phí) rồi Gemini (cần khoá có thanh toán)."""
+    gens = []
+    if cloudflare_ready():
+        gens.append(("cloudflare flux-1-schnell", lambda prompt: _to_portrait(_cloudflare(prompt))))
+    if os.environ.get("GEMINI_IMAGE_API_KEY") or not gens:
+        for model in image_models()[:3]:
+            gens.append((model, lambda prompt, m=model: _generate(m, prompt)))
+    return gens
+
+
 def check_background(data: bytes, text_model: str = "gemini-flash-latest") -> dict:
     """Nhờ Gemini xem nền: giữa ảnh trống chưa, có túi/chữ không, có đúng góc từ trên xuống không."""
     small = Image.open(io.BytesIO(data)).convert("RGB")
@@ -145,7 +203,8 @@ def check_background(data: bytes, text_model: str = "gemini-flash-latest") -> di
         {"text": CHECK_PROMPT}]}],
         "generationConfig": {"responseMimeType": "application/json", "responseSchema": schema}}
     for attempt in range(3):
-        resp = requests.post(f"{API}/{text_model}:generateContent", headers={"x-goog-api-key": _key()},
+        resp = requests.post(f"{API}/{text_model}:generateContent",
+                             headers={"x-goog-api-key": os.environ.get("GEMINI_API_KEY") or _key()},
                              json=body, timeout=90)
         if resp.status_code in (429, 500, 503) and attempt < 2:
             time.sleep(15)
@@ -158,42 +217,41 @@ def check_background(data: bytes, text_model: str = "gemini-flash-latest") -> di
 
 def make_background(theme: str, rng: random.Random, tries: int = 3) -> tuple[bytes, str]:
     """Tạo 1 nền đạt yêu cầu (giữa trống, không túi, không chữ, từ trên xuống). Trả (ảnh, mô tả)."""
-    models = image_models()
-    print(f"Model tạo ảnh: {', '.join(models[:3])}", flush=True)
+    gens = generators()
+    print(f"Nguồn tạo nền: {', '.join(name for name, _ in gens)}", flush=True)
     last = "không rõ"
     options = SURFACES[theme][:]
     rng.shuffle(options)
     for i in range(tries):
         surface, props = options[i % len(options)]
         prompt = PROMPT.format(surface=surface, props=props)
-        for model in models[:3]:
+        for n, (name, gen) in enumerate(gens):
             try:
                 t0 = time.time()
-                data = _generate(model, prompt)
-                print(f"Đã tạo nền bằng {model} ({time.time() - t0:.0f}s)", flush=True)
+                data = gen(prompt)
+                print(f"Đã tạo nền bằng {name} ({time.time() - t0:.0f}s)", flush=True)
             except QuotaError as exc:
                 last = str(exc)
-                print(f"Tạo nền bằng {model}: {last}", flush=True)
-                if model == models[min(2, len(models) - 1)]:
+                print(f"Tạo nền bằng {name}: {last}", flush=True)
+                if n == len(gens) - 1:
                     raise
                 continue
             except Exception as exc:
                 last = str(exc)
-                print(f"Tạo nền bằng {model} lỗi: {last}")
+                print(f"Tạo nền bằng {name} lỗi: {last}", flush=True)
                 continue
             try:
                 verdict = check_background(data)
             except Exception as exc:  # không kiểm tra được thì vẫn dùng, ghép xong còn duyệt bằng mắt
-                print(f"Không kiểm tra được nền ({exc}), vẫn dùng.")
-                return data, f"{theme}: {surface} ({model})"
+                print(f"Không kiểm tra được nền ({exc}), vẫn dùng.", flush=True)
+                return data, f"{theme}: {surface} ({name})"
             if verdict.get("center_empty") and not verdict.get("has_bag") and not verdict.get("has_text") \
                     and verdict.get("top_down", True):
-                return data, f"{theme}: {surface} ({model})"
+                return data, f"{theme}: {surface} ({name})"
             last = f"nền chưa đạt {verdict}"
-            print(f"Nền {model} chưa đạt ({verdict}), tạo lại.")
+            print(f"Nền {name} chưa đạt ({verdict}), tạo lại.", flush=True)
             break
     raise RuntimeError(f"Không tạo được nền đạt yêu cầu: {last}")
-
 
 def _clean_edge(cut: Image.Image) -> Image.Image:
     """Bỏ quầng màu nền cũ ở viền (co mặt nạ 1px, làm mềm nhẹ). Không đụng tới phần trong của túi."""
