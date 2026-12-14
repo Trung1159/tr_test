@@ -8,8 +8,15 @@ import {staticFile} from 'remotion';
  * - handwritten: Pacifico + Baloo 2, chữ viết tay ấm áp, nhãn kem
  * - magazine: Playfair Display nghiêng + Lexend giãn chữ, kiểu tạp chí
  * - bold: Sigmar + Paytone One, chữ in hoa vàng viền đen, khối đổ bóng cứng
+ * Các kiểu lấy từ thư viện style (stylelib, mục font/text):
+ * - keo: Cherry Bomb One "kẹo dẻo" tròn mập, chữ trắng viền màu sản phẩm, dòng 2 vàng (preset p_round_fun)
+ * - kawaii: Gluten + Nunito, chữ trắng viền đen, dòng 2 hồng, nhãn hồng (preset p_kawaii_stretch + p_pink_pill)
+ * - lenxu: Fuzzy Bubbles nét xù như sợi len, kem viền màu sản phẩm, nhãn kem (preset p_bubble_round)
+ * - viral: Vina Sans in hoa vàng viền đen kiểu TikTok + nhãn Bungee Shade (preset p_hook_yellow + p_shade_poster)
  */
-export type TextStyle = 'sticker' | 'handwritten' | 'magazine' | 'bold';
+export type TextStyle = 'sticker' | 'handwritten' | 'magazine' | 'bold' | 'keo' | 'kawaii' | 'lenxu' | 'viral';
+
+export const TEXT_STYLES: TextStyle[] = ['sticker', 'handwritten', 'magazine', 'bold', 'keo', 'kawaii', 'lenxu', 'viral'];
 
 export const FONTS = {
   grand: 'Grandstander',
@@ -20,6 +27,12 @@ export const FONTS = {
   sigmar: 'Sigmar',
   paytone: 'Paytone One',
   dancing: 'Dancing Script',
+  cherry: 'Cherry Bomb One',
+  gluten: 'Gluten',
+  nunito: 'Nunito',
+  fuzzy: 'Fuzzy Bubbles',
+  vina: 'Vina Sans',
+  shade: 'Bungee Shade',
 };
 
 const files: [string, string, string][] = [
@@ -31,6 +44,12 @@ const files: [string, string, string][] = [
   [FONTS.sigmar, 'Sigmar.ttf', '400'],
   [FONTS.paytone, 'PaytoneOne.ttf', '400'],
   [FONTS.dancing, 'DancingScript.ttf', '400 700'],
+  [FONTS.cherry, 'CherryBombOne.ttf', '400'],
+  [FONTS.gluten, 'Gluten.ttf', '100 900'],
+  [FONTS.nunito, 'Nunito.ttf', '200 1000'],
+  [FONTS.fuzzy, 'FuzzyBubbles.ttf', '700'],
+  [FONTS.vina, 'VinaSans.ttf', '400'],
+  [FONTS.shade, 'BungeeShade.ttf', '400'],
 ];
 
 for (const [family, file, weight] of files) {
@@ -72,3 +91,6 @@ export const fit = (text: string, base: number, width: number, wf: number, min =
 
 export const SUN = '#ffd84a';
 export const CREAM = '#fff6e8';
+export const PINK = '#ff4fa3';
+export const BLUSH = '#ffd6e8';
+export const LEMON = '#ffe600';
