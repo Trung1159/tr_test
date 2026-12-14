@@ -24,6 +24,17 @@ khi muốn đổi giọng văn; lần chạy sau sẽ dùng ngay. Dựa theo ski
 ## Cách kết
 - Một lời mời hành động rõ ràng: comment 1 từ khoá, inbox Page hoặc nhắn Zalo.
 
+## Điều đang hiệu quả (tham khảo nội dung len handmade tương tác cao, 12/2026)
+- Chi tiết thật thắng lời khen: 1 con số có thật (số nắp lon, số giờ móc, kích thước) hoặc 1 chi tiết nhìn thấy
+  được làm người đọc tin và nhớ hơn "xinh", "đẹp". Số liệu lấy từ file `info.txt` trong thư mục mẫu.
+- Cho người đọc lý do để GỬI bài cho một người cụ thể: quà cho ai, hợp với cô bạn nào. Lượt gửi/chia sẻ giúp bài
+  đến được người chưa theo dõi Page (Instagram và Facebook đều coi đây là tín hiệu mạnh cho người lạ).
+- Hậu trường và quá trình làm (tay đang móc, từng nắp lon được móc vào, đóng gói đơn) được xem và lưu nhiều hơn
+  ảnh sản phẩm tĩnh. Video tự quay luôn được ưu tiên hơn video ghép từ ảnh.
+- Túi nắp lon là đồ tái chế: kể câu chuyện nắp lon được gom và móc lại (chỉ kể điều có thật).
+- Quà tặng (Noel, Tết, sinh nhật, người yêu) là góc bán chạy nhất của đồ len handmade.
+- Hashtag ít và cụ thể (3-5 thẻ: loại sản phẩm, khu vực, dịp dùng), tránh thẻ chung chung.
+
 ## Không bao giờ
 - Không bịa thông tin: kích thước, loại len, thời gian đan, số lượng còn lại, đánh giá của khách.
 - Không dùng từ sáo rỗng: "siêu hot", "cực phẩm", "hot trend", "không đụng hàng", "vừa xinh vừa".

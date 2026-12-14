@@ -104,12 +104,12 @@ Quy tắc chung cho mọi trường văn bản:
 
 post_caption - caption bài đăng ảnh (mục tiêu: dừng lướt, tạo tương tác, ra đơn). Viết đúng bố cục sau, mỗi phần là 1 đoạn, các đoạn cách nhau bằng một dòng trống (\n\n):
 1. Hook (1 dòng, tối đa 14 từ, 1 emoji): người đọc chỉ thấy dòng này trước khi bấm "Xem thêm". Viết theo đúng KIỂU HOOK được giao trong phần thông tin mẫu, câu chữ phải gắn với chính mẫu này (màu, chi tiết riêng), tự nghĩ câu mới; KHÔNG dùng lại hay chỉ đổi vài chữ các câu mở đầu đã dùng gần đây (được liệt kê bên dưới). Tránh sáo rỗng kiểu "siêu hot", "cực phẩm", "hot trend", "không đụng hàng", "vừa xinh vừa".
-2. Mô tả 1-2 câu có hình ảnh, cảm xúc, dựa trên những gì THỰC SỰ thấy trong ảnh (màu sắc, chất liệu, kiểu dáng, chi tiết nổi bật).
+2. Mô tả 1-2 câu có hình ảnh, cảm xúc, dựa trên những gì THỰC SỰ thấy trong ảnh (màu sắc, chất liệu, kiểu dáng, chi tiết nổi bật). Nếu thông tin shop có số liệu thật (số nắp lon, số giờ đan, loại len, kích thước) thì dùng 1 con số trong phần này: con số thật làm người đọc tin và nhớ hơn lời khen.
 3. 3-4 dòng điểm nổi bật, mỗi dòng bắt đầu bằng 1 emoji phù hợp (🧶 ✨ 👜 🎁 ...) và ngắn gọn: chất liệu/kỹ thuật đan, kiểu dáng/quai/khoá, dùng vào dịp nào hoặc phối đồ ra sao, làm quà tặng... Chỉ nêu điều thấy trong ảnh hoặc có trong thông tin shop; KHÔNG bịa kích thước, chất liệu len cụ thể, thời gian bảo hành nếu shop không cung cấp. Các dòng này đặt liền nhau (xuống dòng \n, không cách dòng trống).
 4. Dòng giá riêng: "💰 Giá: <giá>" và 1 ý về tình trạng (hàng có sẵn, giao trong ngày... theo thông tin shop). Có thể thêm cảm giác khan hiếm tự nhiên vì là hàng đan tay số lượng ít, không phóng đại.
 5. Nếu shop có nhận làm theo yêu cầu: 1 đoạn ngắn (1-2 câu) cho biết ngoài hàng có sẵn shop còn nhận làm theo yêu cầu (mẫu, màu sắc, kiểu dáng tuỳ nhu cầu và sở thích), mời nhắn tin hoặc gọi. Chỉ nhắc ý này 1 lần.
 6. Kêu gọi hành động: mời comment 1 từ khoá ngắn VIẾT HOA gắn với mẫu (vd màu túi: "XANH", "HỒNG") để shop inbox tư vấn, hoặc inbox Page / nhắn Zalo theo thông tin shop. Comment giúp bài được Facebook phân phối rộng hơn.
-7. Dòng cuối: 4-6 hashtag, luôn có #phukienlenhandmade, còn lại liên quan sản phẩm.
+7. Dòng cuối: 3-5 hashtag cụ thể: luôn có #phukienlenhandmade, 1-2 thẻ đúng loại sản phẩm (vd #tuilenhandmade, #tuinaplon), 1 thẻ khu vực (vd #tuilenhcm) hoặc dịp dùng (vd #quatanghandmade). Không dùng thẻ chung chung đứng một mình như #handmade, #crochet, #fyp.
 - Các dòng điểm nổi bật, câu mời comment cũng phải khác cách diễn đạt của các bài gần đây (không lặp kiểu "Phụ kiện hoàn hảo để dạo phố...").
 - Tổng độ dài 90-170 từ, tổng 5-9 emoji. Giọng thân thiện, tự tin, chuyên nghiệp; xưng "shop", gọi khách là "bạn" hoặc "nàng".
 - Giá, khuyến mãi, size... phải đúng như thông tin shop cung cấp (kể cả giá ghi trong tên thư mục).
@@ -189,7 +189,7 @@ cùng thông tin mẫu, giọng thương hiệu và các câu mở đầu đã d
 
 Chấm post_caption theo 5 tiêu chí, mỗi tiêu chí 1-10, có lý do ngắn:
 1. hook: dòng đầu có khiến người đang lướt dừng lại không? Cụ thể (màu, chi tiết, khung cảnh, con số có thật) hay chung chung? Có khác hẳn các câu mở đầu gần đây không?
-2. value: người đọc có thấy rõ món này đẹp ở đâu, dùng vào dịp nào, hợp với ai không?
+2. value: người đọc có thấy rõ món này đẹp ở đâu, dùng vào dịp nào, hợp với ai không? Có cho người đọc 1 lý do cụ thể để lưu bài hoặc gửi cho một người bạn không (gửi/chia sẻ là tín hiệu giúp bài đến được người chưa theo dõi Page)?
 3. structure: dễ đọc trên điện thoại (đoạn ngắn, dòng ý nổi bật), đi đúng khung bài được giao, lời kêu gọi rõ ràng.
 4. voice: đúng giọng thương hiệu, đọc như người thật viết; trừ điểm nặng nếu có "văn AI": đối lập dàn dựng ("không chỉ... mà còn..."), tự hỏi tự đáp, cụm sáo ("nâng tầm phong cách", "điểm nhấn hoàn hảo"...), khen chung chung, lặp cách nói của các bài gần đây.
 5. readiness: đủ giá, ý nhận làm theo yêu cầu, từ khoá comment, hashtag; không có thông tin bịa.
@@ -923,6 +923,13 @@ HOOK_STYLES = [
     "câu chuyện handmade: một câu ngắn về việc đan tay (chỉ nói điều có thật, không bịa thời gian/số liệu) | khung kể chuyện: câu chuyện → điều đặc biệt → mời bạn sở hữu",
     "con số có thật: mở đầu bằng 1 con số đúng sự thật (giá, giao trong ngày, 1 mẫu có sẵn...) | khung AIDA",
     "đảo ngược quan niệm: nêu một suy nghĩ phổ biến rồi lật lại (vd đồ len không chỉ để mặc mùa lạnh) | khung PAS",
+    # 3 kiểu dưới thêm sau khi tham khảo nội dung len handmade tương tác cao (TikTok, Reels, Facebook, 12/2026)
+    "POV: mở bằng \"POV:\" đặt người đọc vào 1 khoảnh khắc cụ thể với món này (vd được hỏi mua túi ở đâu, "
+    "mở hộp quà) | khung kể chuyện: khoảnh khắc → chi tiết làm nên khoảnh khắc đó → mời sở hữu",
+    "gửi cho bạn: gọi đúng 1 kiểu người hợp với mẫu (cô bạn mê màu này, người hay mang nhiều đồ lặt vặt...) để người "
+    "đọc muốn gửi bài cho người đó | khung AIDA",
+    "từ nguyên liệu đến thành phẩm: mở bằng chất liệu hoặc công đoạn thấy được (sợi len, nắp lon tái chế, từng hàng "
+    "mũi móc); chỉ nêu số liệu (số nắp lon, số giờ đan...) khi có trong thông tin shop | khung kể chuyện",
 ]
 
 
