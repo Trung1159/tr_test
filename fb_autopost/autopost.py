@@ -1402,13 +1402,15 @@ def fb_get(path: str, **params) -> dict:
 
 def _image_visible(src: str) -> bool:
     """Ảnh trên Facebook có xem được không (ảnh bị xoá thì tải lỗi hoặc ra 1 màu xám)."""
-    try:
-        resp = requests.get(src, timeout=60)
-        resp.raise_for_status()
-        img = Image.open(io.BytesIO(resp.content)).convert("L")
-        return img.width > 20 and ImageStat.Stat(img).stddev[0] > 4
-    except Exception:
-        return False
+    for attempt in range(2):  # tải lỗi lẻ tẻ thì thử lại 1 lần
+        try:
+            resp = requests.get(src, timeout=60)
+            resp.raise_for_status()
+            img = Image.open(io.BytesIO(resp.content)).convert("L")
+            return img.width > 20 and ImageStat.Stat(img).stddev[0] > 4
+        except Exception:
+            time.sleep(3)
+    return False
 
 
 def _fb_status(obj_id: str, kind: str) -> str:
@@ -1551,10 +1553,11 @@ def run_repost_today(config: dict) -> int:
 
 
 def _fb_gone(obj_id: str) -> bool:
-    """Bài không còn trên Facebook (đã bị xoá, kể cả xoá tay)."""
+    """Bài không còn lên Page được: đã bị xoá (kể cả xoá tay), hoặc còn đó nhưng chưa đăng và đã bị gỡ giờ hẹn
+    (xoá bài hẹn giờ trong Meta Business Suite đôi khi chỉ gỡ lịch, bài nằm lại dạng nháp)."""
     try:
-        fb_get(obj_id, fields="id")
-        return False
+        info = fb_get(obj_id, fields="is_published,scheduled_publish_time")
+        return not info.get("is_published") and not info.get("scheduled_publish_time")
     except Exception as exc:
         return "does not exist" in str(exc) or "'code': 100" in str(exc)
 
