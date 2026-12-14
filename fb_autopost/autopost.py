@@ -2218,8 +2218,9 @@ def run_scene_test(config: dict) -> int:
             got = (photo[0], out, "image/jpeg")
             print(f"Đã tạo ảnh ghép nền {name} (nền {label})", flush=True)
         except scene.QuotaError as exc:
-            print(f"Dừng thử: khoá Gemini không tạo được ảnh ({exc})")
-            return 1
+            print(f"Dừng thử: nguồn tạo nền hết hạn mức hoặc sai khoá ({exc})", flush=True)
+            failed += len(items) - i
+            break
         except Exception as exc:
             print(f"Không tạo được ảnh ghép nền {name}: {exc}", flush=True)
             failed += 1

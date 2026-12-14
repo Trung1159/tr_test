@@ -240,7 +240,8 @@ mặt bàn gỗ, vải linen, khăn len... kèm đồ trang trí theo mùa (Noel
 Thử: Actions → tool = `scene_test` (lưu vào thư mục Video trên Drive với đuôi "ảnh ghép nền", kèm ảnh trước/sau ở nhánh
 `preview-output`). Duyệt xong thì bật `"scene_photo": true` trong `config.json`: bài ảnh mới có ảnh ghép ở vị trí thứ 2.
 Nguồn tạo nền (theo thứ tự ưu tiên):
-1. **Cloudflare Workers AI** (FLUX.1 schnell, miễn phí 10.000 neuron/ngày, đủ hơn trăm nền): secret
+1. **Cloudflare Workers AI** (FLUX.1 schnell, miễn phí 10.000 neuron/ngày, khoảng 100 nền, đặt lại lúc 7:00 sáng giờ VN;
+   mỗi bài đăng chỉ tốn 1–3 nền, còn một lần `scene_test` tốn tới ~24 nền): secret
    `CLOUDFLARE_ACCOUNT_ID` và `CLOUDFLARE_API_TOKEN` (token tạo từ trang Workers AI → Use REST API).
 2. Gemini tạo ảnh: cần khoá ở project Google có bật thanh toán, lưu vào secret `GEMINI_IMAGE_API_KEY`
    (gói Gemini miễn phí không có hạn mức tạo ảnh). Đổi model bằng biến `GEMINI_IMAGE_MODEL` nếu cần.
