@@ -1387,6 +1387,15 @@ def fb_get(path: str, **params) -> dict:
 def _fb_status(obj_id: str, kind: str) -> str:
     """Trạng thái thật trên Facebook của 1 bài ảnh hoặc Reels (chỉ đọc)."""
     fields = "is_published,scheduled_publish_time" if kind != "reel" else "status,published,scheduled_publish_time"
+    photos = ""
+    if kind != "reel":
+        try:
+            att = fb_get(obj_id, fields="attachments{type,subattachments.limit(20){type,media}}").get("attachments")
+            items = [a for x in (att or {}).get("data", []) for a in ((x.get("subattachments") or {}).get("data")
+                                                                       or [x])]
+            photos = f", {sum(1 for a in items if a.get('media'))} ảnh còn trên Facebook"
+        except Exception as exc:
+            photos = f", không đọc được ảnh đính kèm ({str(exc)[:80]})"
     try:
         info = fb_get(obj_id, fields=fields)
     except Exception as exc:
@@ -1399,6 +1408,7 @@ def _fb_status(obj_id: str, kind: str) -> str:
         when = datetime.fromisoformat(str(when).replace("+0000", "+00:00")).astimezone(VN_TZ).strftime("%H:%M %d/%m")
     phase = (info.get("status") or {}).get("video_status")
     extra = f", video {phase}" if phase and phase != "ready" else ""
+    extra += photos
     if published:
         return f"ĐÃ ĐĂNG{extra}"
     if when:
@@ -1458,19 +1468,44 @@ def run_check_schedule(days: int = 7) -> int:
     return 0
 
 
-def run_publish_overdue(grace_min: int = 30, lookback_days: int = 3) -> int:
+def recreate_post_now(config: dict, folder_id: str, entry: dict) -> str:
+    """Đăng lại ngay bài ảnh của 1 mẫu (cùng caption đang có trên Facebook, cùng bộ ảnh), xác nhận đã lên,
+    rồi xoá bản hẹn giờ hỏng. Trả ID bài mới."""
+    old_id = entry["post_id"]
+    try:
+        caption = fb_get(old_id, fields="message").get("message") or entry["caption"]
+    except Exception:
+        caption = entry["caption"]
+    drive = make_drive()
+    retouch = config.get("retouch_photos", True)
+    files = [f for f in drive.list_children(folder_id) if f["mimeType"].startswith(IMAGE_MIME_PREFIX)]
+    wanted = [Path(n).stem.lower() for n in entry.get("images") or []]
+    files = sorted((f for f in files if Path(f["name"]).stem.lower() in wanted),
+                   key=lambda f: wanted.index(Path(f["name"]).stem.lower())) or files[:6]
+    images = [to_postable(f["name"], drive.download(f), f["mimeType"], retouch) for f in files]
+    new_id = post_to_facebook(caption, images)
+    time.sleep(5)
+    if not fb_get(new_id, fields="is_published").get("is_published"):
+        raise RuntimeError(f"bài mới {new_id} chưa lên")
+    deleted = delete_fb_object(old_id)
+    entry.update(post_id=new_id, failed_post_id=old_id, failed_post_deleted=deleted,
+                 posted_at=datetime.now(VN_TZ).isoformat(timespec="minutes"))
+    return new_id
+
+
+def run_publish_overdue(config: dict, grace_min: int = 30, lookback_days: int = 3) -> int:
     """Bài ảnh / bài nội dung đã quá giờ hẹn mà Facebook chưa cho lên: chuyển sang đã đăng ngay.
 
     Chỉ đổi trạng thái của chính bài đã hẹn (không tạo bài mới nên không bị trùng)."""
     state = load_state()
     now = datetime.now(VN_TZ)
-    posts = [(e.get("publish_at"), re.sub(r"\s*\(DONE\)", "", e["name"]), e["post_id"])
-             for e in state["posted"].values() if e.get("post_id") and e.get("publish_at")]
-    posts += [(c.get("publish_at"), k, c["post_id"]) for k, c in (state.get("content_posts") or {}).items()
+    posts = [(e.get("publish_at"), re.sub(r"\s*\(DONE\)", "", e["name"]), e["post_id"], fid)
+             for fid, e in state["posted"].items() if e.get("post_id") and e.get("publish_at")]
+    posts += [(c.get("publish_at"), k, c["post_id"], None) for k, c in (state.get("content_posts") or {}).items()
               if c.get("post_id") and c.get("publish_at")]
     token = os.environ["FB_PAGE_ACCESS_TOKEN"]
     fixed = failed = 0
-    for when, name, post_id in sorted(posts):
+    for when, name, post_id, folder_id in sorted(posts, key=lambda r: r[0]):
         at = datetime.fromisoformat(when).astimezone(VN_TZ)
         if not (now - timedelta(days=lookback_days) <= at <= now - timedelta(minutes=grace_min)):
             continue
@@ -1478,8 +1513,21 @@ def run_publish_overdue(grace_min: int = 30, lookback_days: int = 3) -> int:
             if fb_get(post_id, fields="is_published").get("is_published"):
                 continue
             print(f"{name} (hẹn {at:%H:%M %d/%m}) quá giờ chưa lên, cho lên ngay...", flush=True)
-            check_fb(requests.post(graph_url(post_id), data={"is_published": "true", "access_token": token},
-                                   timeout=60))
+            try:
+                check_fb(requests.post(graph_url(post_id), data={"is_published": "true", "access_token": token},
+                                       timeout=60))
+            except Exception as exc:
+                if not folder_id:
+                    raise
+                # Facebook không đăng được bản hẹn giờ (thường do ảnh đính kèm đã hết hạn): đăng lại bài mới
+                print(f"   Facebook không đăng được bản hẹn giờ ({exc}). Đăng lại bài mới cùng caption và ảnh...",
+                      flush=True)
+                new_id = recreate_post_now(config, folder_id, state["posted"][folder_id])
+                save_state(state)
+                print(f"   -> ĐÃ LÊN PAGE (bài mới): https://www.facebook.com/{new_id}; bản hỏng đã xoá: "
+                      f"{state['posted'][folder_id]['failed_post_deleted']}", flush=True)
+                fixed += 1
+                continue
             time.sleep(5)
             if fb_get(post_id, fields="is_published").get("is_published"):
                 print(f"   -> ĐÃ LÊN PAGE: https://www.facebook.com/{post_id}", flush=True)
@@ -2045,7 +2093,7 @@ def main() -> int:
     if args.scene_test:
         return run_scene_test(config)
     if args.publish_overdue:
-        return run_publish_overdue()
+        return run_publish_overdue(config)
     if args.check_schedule:
         return run_check_schedule()
     if args.stats:
