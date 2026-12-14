@@ -23,7 +23,7 @@ on:
       tool:
         description: "Công cụ phụ: schedule_test (thử hẹn giờ rồi xoá), stats (cập nhật báo cáo), save_videos (lưu bù video Reels vào Drive), schedule_all (làm và hẹn giờ trước mọi mẫu đang chờ), update_captions (sửa caption theo caption_updates.json), remotion_test (dựng thử Reels Remotion)"
         type: choice
-        options: ["none", "schedule_all", "remake_reels", "content_schedule", "update_captions", "remotion_test", "studio_test", "scene_test", "schedule_test", "stats", "check_schedule", "publish_overdue", "repost_today", "refresh_content", "content_preview", "save_videos"]
+        options: ["none", "schedule_all", "remake_reels", "content_schedule", "update_captions", "remotion_test", "studio_test", "scene_test", "schedule_test", "stats", "check_schedule", "publish_overdue", "repost_today", "refresh_content", "content_preview", "clip_test", "shift_reposts", "save_videos"]
         default: "none"
       reel_style:
         description: "Kiểu Reels (để trống = xoay vòng; 'all' = dựng thử mọi kiểu khi chạy thử)"
@@ -110,6 +110,10 @@ jobs:
             python fb_autopost/autopost.py --refresh-content
           elif [ "${{ inputs.tool }}" = "publish_overdue" ]; then
             python fb_autopost/autopost.py --publish-overdue
+          elif [ "${{ inputs.tool }}" = "clip_test" ]; then
+            python fb_autopost/autopost.py --clip-test
+          elif [ "${{ inputs.tool }}" = "shift_reposts" ]; then
+            python fb_autopost/autopost.py --shift-reposts
           elif [ "${{ inputs.tool }}" = "check_schedule" ]; then
             python fb_autopost/autopost.py --check-schedule
           elif [ "${{ inputs.tool }}" = "stats" ]; then
@@ -139,8 +143,12 @@ jobs:
           retention-days: 7
 
       - name: Save preview to branch preview-output
-        if: ${{ (inputs.dry_run || inputs.queue_preview || inputs.tool == 'studio_test' || inputs.tool == 'scene_test' || inputs.tool == 'content_preview') && !inputs.check_only }}
+        # Mọi lượt chạy có bản xem trước (chạy thử, ảnh/Reels của mẫu trong lịch theo ngày) đều đẩy lên nhánh này
+        if: ${{ always() && !inputs.check_only }}
         run: |
+          if [ ! -d fb_autopost/output/preview ] || [ -z "$(ls -A fb_autopost/output/preview)" ]; then
+            echo "Không có bản xem trước."; exit 0
+          fi
           cd fb_autopost/output/preview
           git init -q -b preview-output
           git config user.name "github-actions[bot]"

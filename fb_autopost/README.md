@@ -259,3 +259,30 @@ không ảnh nào đạt thì bỏ qua ảnh ghép, bài vẫn đăng bình thư
 
 Ảnh ghép đã duyệt ghi trong `scene_approved.json` (theo ID thư mục mẫu): `scene_test` bỏ qua các mẫu này.
 Muốn làm lại mẫu nào thì xoá mục của mẫu đó.
+
+## Lịch mẫu theo ngày (product_plan.json)
+
+Dùng khi bạn muốn chọn mẫu nào lên ngày nào (vd 6 mẫu nón từ 15/12 đến 20/12).
+
+- Mỗi mẫu chỉ được làm (ảnh nền AI, Reels, caption) **từ 07:05 sáng hôm trước ngày đăng**, ngay sau khi
+  hạn mức Cloudflare được đặt lại (07:00). Không làm trước nhiều ngày, nhiều mẫu cùng lúc.
+- Mẫu chưa tới lượt thì để yên. Trong lúc lịch còn mẫu chưa đăng, hàng đợi thường tạm dừng.
+- `"scene": true`: bài ảnh có thêm ảnh ghép nền AI (nón dùng nền chụp ngang mặt bàn, túi dùng nền flat-lay).
+- Đổi thứ tự: đổi `date` của các mẫu. Lỡ ngày (không lượt chạy nào kịp) thì log báo `!!! Lịch mẫu: đã lỡ giờ`.
+- Ảnh bài đăng, Reels và caption của mẫu vừa hẹn được đẩy lên nhánh `preview-output` để duyệt.
+
+`shift_reposts`: dời các Reels đăng lại (mẫu cũ) đang hẹn vào các ngày trong lịch ra sau ngày cuối của lịch, để
+mỗi tối chỉ có Reels của mẫu đăng hôm đó.
+
+## Reels từ video quay (clipreel.py)
+
+Thư mục mẫu có video (.MOV, .MP4) thì Reels được dựng từ video thật, xen ảnh chi tiết:
+
+1. Video về khung dọc 1080x1920, 30 hình/giây. Video HDR của iPhone được chuyển về màu thường.
+2. Chấm độ nét, độ rung, độ sáng từng khúc 0,2 giây; Gemini xem bản video nhỏ và chỉ ra đoạn đẹp nhất.
+3. Mở đầu bằng đoạn đẹp nhất kèm câu hook → 2-3 đoạn 1,8 giây xen 2 ảnh chi tiết, mỗi cảnh 1 ý ngắn →
+   giá bật ra trên đoạn video sản phẩm rõ → lời kêu gọi. Tắt tiếng gốc, dùng nhạc nền thư viện.
+4. Ảnh các đoạn đã chọn lưu ở `reels_doan_cat.jpg` (nhánh `preview-output`).
+
+Dựng thử không đăng: tool `clip_test` (mẫu tiếp theo trong lịch). Video lỗi thì Reels tự dựng từ ảnh như cũ.
+Tắt hẳn: `"video_reels": false` trong config.json.

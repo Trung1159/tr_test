@@ -156,3 +156,58 @@ def render_story(images: list[bytes], hook: str, beats: list[str], price: str | 
         raise RuntimeError(f"Remotion render lỗi: {(res.stderr or res.stdout)[-800:]}")
     shutil.rmtree(JOB, ignore_errors=True)
     return Path(out_path)
+
+
+def render_clips(hook_cut, middle_cuts, price_cut, photos: list[bytes], end_photo: bytes, hook: str,
+                 beats: list[str], price: str | None, note: str, cta: str, contact: str, brand: str, out_path: Path,
+                 accent: tuple[int, int, int] | None = None, music: bytes | None = None, music_start: float = 0.0,
+                 price_sfx: bytes | None = None) -> Path:
+    """Reels từ video quay thật (clipreel.Cut) xen ảnh chi tiết, dựng bằng composition ClipReel."""
+    if not available():
+        raise RuntimeError("Chưa cài Remotion (chạy npm ci trong fb_autopost/reel_remotion)")
+    shutil.rmtree(JOB, ignore_errors=True)
+    JOB.mkdir(parents=True)
+    copied: dict[str, str] = {}
+
+    def video(cut) -> dict:
+        key = str(cut.src)
+        if key not in copied:
+            copied[key] = f"job/v{len(copied)}.mp4"
+            shutil.copyfile(cut.src, PROJECT / "public" / copied[key])
+        return {"kind": "video", "src": copied[key], "start": round(cut.start, 2), "duration": round(cut.duration, 2)}
+
+    photo_names = []
+    for i, data in enumerate(photos[:2], 1):
+        _save_jpeg(data, JOB / f"p{i}.jpg", max_side=1920)
+        photo_names.append(f"job/p{i}.jpg")
+    end = _save_jpeg(end_photo, JOB / "end.jpg", max_side=1920)
+    shots = [video(hook_cut)]
+    for i, cut in enumerate(middle_cuts):
+        shots.append(video(cut))
+        if i < len(photo_names) and i < len(middle_cuts) - 1:  # ảnh chi tiết xen giữa 2 đoạn video
+            shots.append({"kind": "photo", "src": photo_names[i], "duration": 1.0})
+    if accent is None:
+        import stylelab
+        accent = stylelab.accent_from(end)
+    props = {
+        "shots": shots, "hook": hook, "beats": [b for b in beats if b][:4], "priceShot": video(price_cut),
+        "price": price, "note": note, "endPhoto": "job/end.jpg", "cta": cta, "contact": contact, "brand": brand,
+        "accent": "#%02x%02x%02x" % accent, "music": None, "musicStart": float(music_start), "priceSfx": None,
+    }
+    if music:
+        (JOB / "music.mp3").write_bytes(music)
+        props["music"] = "job/music.mp3"
+    if price_sfx:
+        (JOB / "price.mp3").write_bytes(price_sfx)
+        props["priceSfx"] = "job/price.mp3"
+    props_file = JOB / "props.json"
+    props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
+    cmd = ["npx", "remotion", "render", "src/index.ts", "ClipReel", str(Path(out_path).resolve()),
+           f"--props={props_file}", "--log=error"]
+    if os.environ.get("REMOTION_BROWSER_EXECUTABLE"):
+        cmd.append(f"--browser-executable={os.environ['REMOTION_BROWSER_EXECUTABLE']}")
+    res = subprocess.run(cmd, cwd=PROJECT, capture_output=True, text=True, timeout=RENDER_TIMEOUT)
+    if res.returncode != 0 or not Path(out_path).exists():
+        raise RuntimeError(f"Remotion render lỗi: {(res.stderr or res.stdout)[-800:]}")
+    shutil.rmtree(JOB, ignore_errors=True)
+    return Path(out_path)
