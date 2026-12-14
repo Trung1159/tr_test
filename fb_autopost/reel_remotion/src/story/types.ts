@@ -1,3 +1,5 @@
+import {TextStyle} from '../text/theme';
+
 export type StoryProps = {
   /** Ảnh sản phẩm trong public/, ảnh đầu là ảnh mở đầu */
   images: string[];
@@ -17,6 +19,8 @@ export type StoryProps = {
   music: string | null;
   musicStart: number;
   priceSfx: string | null;
+  /** Kiểu chữ: sticker (mặc định), handwritten, magazine, bold */
+  textStyle?: TextStyle;
 };
 
 export const FPS = 30;

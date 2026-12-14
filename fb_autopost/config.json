@@ -14,5 +14,6 @@
     "reel_alt": "18:00"
   },
   "studio_photo": true,
-  "scene_photo": false
+  "scene_photo": false,
+  "reel_text_style": "sticker"
 }

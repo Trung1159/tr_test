@@ -551,6 +551,7 @@ def make_reel(drive, root_folder_id, images: list[bytes], content: dict, label: 
                 config.get("reel_note", "Hàng có sẵn\nGiao trong ngày TP.HCM"), content["video_cta"],
                 config.get("reel_contact", "Inbox Page · Zalo 0393682903"), brand, out_path,
                 music=music, music_start=start, price_sfx=sfx.get(cfg.get("sfx", {}).get("price")),
+                text_style=config.get("reel_text_style", "sticker"),
             )
         except Exception as exc:  # Remotion lỗi: dựng bằng kiểu cũ để vẫn có Reels
             print(f"Dựng Reels kiểu story lỗi ({exc}), dùng kiểu lux_gold.")
@@ -600,6 +601,7 @@ def make_clip_reel(drive, videos: list[dict], images: list[bytes], content: dict
         content.get("video_beats") or [], price, config.get("reel_note", "Hàng có sẵn\nGiao trong ngày TP.HCM"),
         content["video_cta"], config.get("reel_contact", "Inbox Page · Zalo 0393682903"), brand, out_path,
         music=music, music_start=music_start, price_sfx=price_sfx,
+        text_style=config.get("reel_text_style", "sticker"),
     )
     content["_actual_style"] = "clips"
     shutil.rmtree(CLIP_WORK, ignore_errors=True)

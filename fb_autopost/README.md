@@ -284,5 +284,10 @@ Thư mục mẫu có video (.MOV, .MP4) thì Reels được dựng từ video th
    giá bật ra trên đoạn video sản phẩm rõ → lời kêu gọi. Tắt tiếng gốc, dùng nhạc nền thư viện.
 4. Ảnh các đoạn đã chọn lưu ở `reels_doan_cat.jpg` (nhánh `preview-output`).
 
+Kiểu chữ trên Reels (`"reel_text_style"` trong config.json, áp dụng cho Reels từ video và kiểu story):
+`sticker` (mặc định: Grandstander + Baloo 2, chữ kem viền màu sản phẩm, nhãn bo tròn), `handwritten`
+(Pacifico, viết tay), `magazine` (Playfair Display + Lexend), `bold` (Sigmar + Paytone One, in hoa vàng viền đen).
+Font ở `reel_remotion/public/fonts/` (Google Fonts, OFL), đều có đủ dấu tiếng Việt.
+
 Dựng thử không đăng: tool `clip_test` (mẫu tiếp theo trong lịch). Video lỗi thì Reels tự dựng từ ảnh như cũ.
 Tắt hẳn: `"video_reels": false` trong config.json.

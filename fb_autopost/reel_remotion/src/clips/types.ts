@@ -1,3 +1,5 @@
+import {TextStyle} from '../text/theme';
+
 /** Một cảnh trong Reels: đoạn cắt từ video quay thật, hoặc 1 ảnh chụp chi tiết */
 export type ClipShot =
   | {kind: 'video'; src: string; /** giây bắt đầu trong file video */ start: number; /** giây */ duration: number}
@@ -21,6 +23,8 @@ export type ClipReelProps = {
   music: string | null;
   musicStart: number;
   priceSfx: string | null;
+  /** Kiểu chữ: sticker (mặc định), handwritten, magazine, bold */
+  textStyle?: TextStyle;
 };
 
 export const FPS = 30;
