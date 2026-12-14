@@ -1,5 +1,5 @@
 {
- "note": "Lịch bài không bán hàng (Thứ 3, 5, 7 lúc 17:00). Tool tự hẹn giờ các bài trong 28 ngày tới; bài đã hẹn được ghi trong posted.json (content_posts). Sửa bài chưa hẹn thì sửa ở đây.",
+ "note": "Lịch bài không bán hàng (Thứ 3, 5, 7 lúc 17:00). Tool tự hẹn giờ các bài trong 2 ngày tới; bài đã hẹn được ghi trong posted.json (content_posts). Sửa bài chưa hẹn thì sửa ở đây.",
  "posts": [
   {
    "id": "2026-12-15-phoi-do",
@@ -29,34 +29,61 @@
    "time": "17:00"
   },
   {
-   "id": "2026-12-17-binh-chon",
-   "date": "2026-12-17",
+   "id": "2026-12-16-bo-suu-tap-nap-lon",
+   "date": "2026-12-16",
+   "time": "17:00",
    "pillar": "Tương tác",
-   "card": {
-    "tag": "BÌNH CHỌN",
-    "title": "Hồng hay xanh: bạn chọn chiếc nào?",
-    "accent": "#d0537a",
-    "lines": [
-     "Comment 1: túi hồng nắp lon",
-     "Comment 2: túi xanh nắp lon"
+   "collage": {
+    "tag": "BỘ SƯU TẬP NẮP LON",
+    "title": "Bạn chọn màu nào?",
+    "footer": "Comment số bạn chọn: 1, 2, 3 hay 4",
+    "accent": "#c98a1b",
+    "items": [
+     {
+      "folder": "1i7PPdc0S5zr72U-GNdhWXkhst4E8FKRp",
+      "image": "IMG_0802.jpg",
+      "label": "Vàng",
+      "swatch": "#e2b93b"
+     },
+     {
+      "folder": "1OaRkbS4RzDEE3EtnBRti6dIlShQh2mst",
+      "image": "IMG_0849.jpg",
+      "label": "Cam",
+      "swatch": "#d9732b"
+     },
+     {
+      "folder": "1jeTGrXgG_jI3Wtu8tg0FzP3JeHK9FGAq",
+      "image": "IMG_0852.jpg",
+      "label": "Hồng",
+      "swatch": "#c2306a"
+     },
+     {
+      "folder": "1Q12g3nA_V3MkkeuyFLwN0NeKKhLnmpUG",
+      "image": "IMG_0832.jpg",
+      "label": "Xanh",
+      "swatch": "#26467a"
+     }
     ]
    },
-   "bg": {
-    "folder": "1jeTGrXgG_jI3Wtu8tg0FzP3JeHK9FGAq",
-    "image": "IMG_0852.jpg"
-   },
    "photos": [
+    {
+     "folder": "1i7PPdc0S5zr72U-GNdhWXkhst4E8FKRp",
+     "image": "IMG_0805.jpg"
+    },
+    {
+     "folder": "1OaRkbS4RzDEE3EtnBRti6dIlShQh2mst",
+     "image": "IMG_0842.jpg"
+    },
     {
      "folder": "1jeTGrXgG_jI3Wtu8tg0FzP3JeHK9FGAq",
      "image": "IMG_0853.jpg"
     },
     {
      "folder": "1Q12g3nA_V3MkkeuyFLwN0NeKKhLnmpUG",
-     "image": "IMG_0832.jpg"
+     "image": "IMG_0834.jpg"
     }
    ],
-   "caption": "Hai chiếc túi cùng kiểu nắp lon, chỉ khác màu len. Nếu chỉ được chọn một, bạn lấy chiếc nào?\n\n1️⃣ Hồng nắp lon: ngọt, hợp đồ trắng và đồ pastel.\n2️⃣ Xanh nắp lon: mát mắt, đeo chéo tiện đi chơi cả ngày.\n\nComment 1 hoặc 2 cho shop biết nhé. Shop đang muốn xem màu nào được thương hơn để làm thêm mẫu cùng tông 😊\n\n#phukienlen #tuilen #tuinaplon #handmade",
-   "time": "17:00"
+   "caption": "Bốn chiếc túi nắp lon, bốn màu len. Nếu chỉ được mang một chiếc ra phố, bạn chọn số mấy? 🧶\n\n1️⃣ Vàng: len vàng nhạt, quai xích vàng, kèm móc treo nhỏ.\n2️⃣ Cam: miệng túi len cam, nút hoa móc len.\n3️⃣ Hồng: len hồng đậm, quai len bản to.\n4️⃣ Xanh: len xanh đậm, quai dây len xoắn.\n\nCả bốn chiếc đều giá 600K, nắp lon và len được móc tay từng hàng.\nThích kiểu nắp lon mà muốn màu khác? Shop nhận làm theo màu bạn chọn, nhắn tin hoặc gọi 0393682903.\n\nComment số bạn chọn nhé. Màu nào hợp với cô bạn thân thì gửi bài này cho bạn ấy xem thử 💛\n\n#phukienlenhandmade #tuinaplon #tuilenhcm #quatanghandmade"
   },
   {
    "id": "2026-12-19-giu-tui-ben",
