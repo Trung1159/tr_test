@@ -1342,45 +1342,61 @@ def post_to_facebook(caption: str, images: list[tuple[str, bytes, str]],
     page_id = os.environ["FB_PAGE_ID"]
     token = os.environ["FB_PAGE_ACCESS_TOKEN"]
 
-    # Bước 1: tải từng ảnh lên ở trạng thái chưa xuất bản (bài hẹn giờ cần ảnh "temporary").
-    media_ids = []
-    for name, data, mime in images:
-        form = {"published": "false", "access_token": token}
-        if publish_at:
-            form["temporary"] = "true"
-        for attempt in range(4):  # Facebook hay trả lỗi tạm thời (is_transient / code 1, 2): đợi rồi thử lại
-            resp = requests.post(
-                graph_url(f"{page_id}/photos"),
-                data=form,
-                files={"source": (name, data, mime)},
-                timeout=120,
-            )
-            try:
-                media_ids.append(check_fb(resp)["id"])
-                break
-            except RuntimeError as exc:
-                transient = "is_transient': True" in str(exc) or "'code': 2" in str(exc) or "'code': 1," in str(exc)
-                if not transient or attempt == 3:
-                    raise
-                print(f"Tải ảnh {name} lỗi tạm thời, thử lại sau {20 * (attempt + 1)}s...", flush=True)
-                time.sleep(20 * (attempt + 1))
+    def upload_all() -> list[str]:
+        # Tải từng ảnh lên ở trạng thái chưa xuất bản (bài hẹn giờ cần ảnh "temporary").
+        ids = []
+        for name, data, mime in images:
+            form = {"published": "false", "access_token": token}
+            if publish_at:
+                form["temporary"] = "true"
+            for attempt in range(4):  # Facebook hay trả lỗi tạm thời (is_transient / code 1, 2): đợi rồi thử lại
+                resp = requests.post(graph_url(f"{page_id}/photos"), data=form,
+                                     files={"source": (name, data, mime)}, timeout=120)
+                try:
+                    ids.append(check_fb(resp)["id"])
+                    break
+                except RuntimeError as exc:
+                    transient = "is_transient': True" in str(exc) or "'code': 2" in str(exc) or "'code': 1," in str(exc)
+                    if not transient or attempt == 3:
+                        raise
+                    print(f"Tải ảnh {name} lỗi tạm thời, thử lại sau {20 * (attempt + 1)}s...", flush=True)
+                    time.sleep(20 * (attempt + 1))
+        return ids
 
-    # Bước 2: tạo bài đăng gắn tất cả ảnh kèm caption.
-    payload = {"message": caption, "access_token": token}
-    if publish_at:
-        payload["published"] = "false"
-        payload["scheduled_publish_time"] = str(int(publish_at.timestamp()))
-    for i, media_id in enumerate(media_ids):
-        payload[f"attached_media[{i}]"] = json.dumps({"media_fbid": media_id})
-    for attempt in range(4):
+    def already_created() -> str | None:
+        # Lỗi tạm thời đôi khi vẫn tạo được bài: tìm bài cùng caption vừa tạo để không đăng trùng
+        try:
+            where = f"{page_id}/scheduled_posts" if publish_at else f"{page_id}/feed"
+            for p in fb_get(where, fields="id,message,created_time", limit=10).get("data", []):
+                if (p.get("message") or "").strip() == caption.strip():
+                    return p["id"]
+        except Exception as exc:
+            print(f"Không kiểm tra được bài trùng: {exc}", flush=True)
+        return None
+
+    for round_ in range(3):
+        media_ids = upload_all()
+        payload = {"message": caption, "access_token": token}
+        if publish_at:
+            payload["published"] = "false"
+            payload["scheduled_publish_time"] = str(int(publish_at.timestamp()))
+        for i, media_id in enumerate(media_ids):
+            payload[f"attached_media[{i}]"] = json.dumps({"media_fbid": media_id})
         resp = requests.post(graph_url(f"{page_id}/feed"), data=payload, timeout=120)
         try:
             return check_fb(resp)["id"]
         except RuntimeError as exc:
-            if "is_transient': True" not in str(exc) or attempt == 3:
+            # Lỗi tạm thời, hoặc ảnh đã tải hỏng sau lỗi tạm thời: tải lại toàn bộ ảnh rồi tạo bài lại
+            retry = "is_transient': True" in str(exc) or "valid media id" in str(exc)
+            if not retry or round_ == 2:
                 raise
-            print(f"Tạo bài lỗi tạm thời, thử lại sau {20 * (attempt + 1)}s...", flush=True)
-            time.sleep(20 * (attempt + 1))
+            time.sleep(30 * (round_ + 1))
+            found = already_created()
+            if found:
+                print(f"Bài đã được tạo dù Facebook báo lỗi: {found}", flush=True)
+                return found
+            print(f"Tạo bài lỗi ({str(exc)[:120]}), tải lại ảnh và thử lại...", flush=True)
+    raise RuntimeError("không tạo được bài")
 
 
 # ---------------------------------------------------------------------------
