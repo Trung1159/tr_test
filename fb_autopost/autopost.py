@@ -1348,13 +1348,22 @@ def post_to_facebook(caption: str, images: list[tuple[str, bytes, str]],
         form = {"published": "false", "access_token": token}
         if publish_at:
             form["temporary"] = "true"
-        resp = requests.post(
-            graph_url(f"{page_id}/photos"),
-            data=form,
-            files={"source": (name, data, mime)},
-            timeout=120,
-        )
-        media_ids.append(check_fb(resp)["id"])
+        for attempt in range(4):  # Facebook hay trả lỗi tạm thời (is_transient / code 1, 2): đợi rồi thử lại
+            resp = requests.post(
+                graph_url(f"{page_id}/photos"),
+                data=form,
+                files={"source": (name, data, mime)},
+                timeout=120,
+            )
+            try:
+                media_ids.append(check_fb(resp)["id"])
+                break
+            except RuntimeError as exc:
+                transient = "is_transient': True" in str(exc) or "'code': 2" in str(exc) or "'code': 1," in str(exc)
+                if not transient or attempt == 3:
+                    raise
+                print(f"Tải ảnh {name} lỗi tạm thời, thử lại sau {20 * (attempt + 1)}s...", flush=True)
+                time.sleep(20 * (attempt + 1))
 
     # Bước 2: tạo bài đăng gắn tất cả ảnh kèm caption.
     payload = {"message": caption, "access_token": token}
@@ -1363,8 +1372,15 @@ def post_to_facebook(caption: str, images: list[tuple[str, bytes, str]],
         payload["scheduled_publish_time"] = str(int(publish_at.timestamp()))
     for i, media_id in enumerate(media_ids):
         payload[f"attached_media[{i}]"] = json.dumps({"media_fbid": media_id})
-    resp = requests.post(graph_url(f"{page_id}/feed"), data=payload, timeout=120)
-    return check_fb(resp)["id"]
+    for attempt in range(4):
+        resp = requests.post(graph_url(f"{page_id}/feed"), data=payload, timeout=120)
+        try:
+            return check_fb(resp)["id"]
+        except RuntimeError as exc:
+            if "is_transient': True" not in str(exc) or attempt == 3:
+                raise
+            print(f"Tạo bài lỗi tạm thời, thử lại sau {20 * (attempt + 1)}s...", flush=True)
+            time.sleep(20 * (attempt + 1))
 
 
 # ---------------------------------------------------------------------------
