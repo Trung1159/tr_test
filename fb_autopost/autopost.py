@@ -38,6 +38,7 @@ from pillow_heif import register_heif_opener
 
 import clipreel
 import enhance
+import free_ai
 import gemini_quota
 import reel
 import remotion_reel
@@ -66,7 +67,7 @@ REEL_IMAGES = 6  # Reels dùng 5–6 ảnh (khoảng 16–20 giây), lấy thêm
 MAX_FOLDER_DEPTH = 2
 # Gemini miễn phí: thời gian chờ mỗi lần gọi, số vòng thử lại và thời gian nghỉ giữa các vòng.
 GEMINI_TIMEOUT = 120
-GEMINI_ROUNDS = 4
+GEMINI_ROUNDS = 2
 GEMINI_RETRY_WAIT = 60
 GEMINI_MAX_MODELS = 4
 GEMINI_BEST_TRIES = 3
@@ -1034,7 +1035,7 @@ def write_content(product_name: str, images: list[bytes], notes: str, shop_info:
     if os.environ.get("ANTHROPIC_API_KEY"):
         text = write_with_claude(product_name, encoded, prompt)
     else:
-        text = write_with_gemini(product_name, encoded, prompt)
+        text = write_with_ai(product_name, encoded, prompt)
 
     data = json.loads(text)
     review = review_content(product_name, prompt, data)
@@ -1274,6 +1275,16 @@ def write_with_claude(product_name: str, images_b64: list[str], prompt: str,
     if response.stop_reason == "refusal":
         raise RuntimeError(f"Claude từ chối viết caption cho mẫu '{product_name}'.")
     return next((b.text for b in response.content if b.type == "text"), "")
+
+
+def write_with_ai(product_name: str, images_b64: list[str], prompt: str) -> str:
+    """Caption: Gemini trước (viết hay nhất); hết lượt / quá tải / lỗi thì dự phòng miễn phí Gemma → Cloudflare."""
+    if os.environ.get("GEMINI_API_KEY"):
+        try:
+            return write_with_gemini(product_name, images_b64, prompt)
+        except RuntimeError as exc:
+            print(f"Gemini không viết được caption ({exc}); chuyển sang dự phòng miễn phí.")
+    return free_ai.write_free(images_b64, prompt, CAPTION_SYSTEM_PROMPT, CONTENT_SCHEMA)
 
 
 def gemini_models() -> list[str]:
@@ -2242,6 +2253,8 @@ def main() -> int:
                         help="Xoá bài nội dung đang hẹn giờ xa và hẹn lại (chỉ hẹn trước 2 ngày).")
     parser.add_argument("--publish-overdue", action="store_true",
                         help="Cho lên ngay các bài đã quá giờ hẹn 30 phút mà Facebook chưa đăng.")
+    parser.add_argument("--ai-test", action="store_true",
+                        help="Thử viết caption bằng các model dự phòng miễn phí (Gemma, Cloudflare), không đăng gì.")
     parser.add_argument("--clip-test", action="store_true",
                         help="Dựng thử Reels từ video quay cho mẫu tiếp theo trong lịch, không đăng")
     parser.add_argument("--shift-reposts", action="store_true",
@@ -2292,6 +2305,8 @@ def main() -> int:
         return run_scene_test(config)
     if args.content_preview:
         return run_content_preview(config)
+    if args.ai_test:
+        return run_ai_test(config)
     if args.clip_test:
         return run_clip_test(config)
     if args.shift_reposts:
@@ -2564,6 +2579,56 @@ def run_shift_reposts(config: dict) -> int:
         save_state(state)
     print(f"Dời Reels đăng lại: xong {len(moving) - failed}, lỗi {failed}.")
     return 1 if failed else 0
+
+
+def run_ai_test(config: dict) -> int:
+    """Viết thử caption cho mẫu tiếp theo trong lịch bằng từng model dự phòng (Gemma, Cloudflare), không đăng gì."""
+    state = load_state()
+    items = plan_pending(state)
+    if not items:
+        print("Không có mẫu trong lịch để thử.")
+        return 1
+    item = items[0]
+    drive = make_drive()
+    product = product_from_folder(drive, item)
+    label = f"{item.get('category', '')} / {item['name']}"
+    images = [drive.download(f) for f in product["images"][:MAX_CANDIDATE_IMAGES]]
+    notes = "\n".join(drive.download(f).decode("utf-8", errors="ignore").strip() for f in product["notes"]).strip()
+    hooks, reels = recent_openers(state)
+    style = HOOK_STYLES[len(state["posted"]) % len(HOOK_STYLES)]
+    prompt = build_prompt(label, notes, config.get("shop_info", "").strip(), len(images),
+                          config.get("custom_order", "").strip(), style, hooks, reels)
+    encoded = [shrink_image(b) for b in images]
+    preview = OUTPUT_DIR / "preview"
+    preview.mkdir(parents=True, exist_ok=True)
+    report, ok = [f"# Thử model dự phòng – {label}\n"], 0
+    for name, fn in (("Gemma", free_ai.write_gemma), ("Cloudflare", free_ai.write_cloudflare)):
+        started = time.time()
+        try:
+            text = fn(encoded, prompt, CAPTION_SYSTEM_PROMPT, CONTENT_SCHEMA)
+        except Exception as exc:  # noqa: BLE001 - chỉ là lượt thử, ghi lỗi lại
+            text = None
+            print(f"{name} lỗi: {exc}")
+        took = time.time() - started
+        if not text:
+            report.append(f"## {name}: KHÔNG viết được ({took:.0f} giây)\n")
+            continue
+        ok += 1
+        data = json.loads(text)
+        report.append(f"## {name} ({took:.0f} giây)\n")
+        for key in ("video_headline", "video_cta", "video_beats", "selected_images", "post_caption", "reel_caption"):
+            report.append(f"**{key}**:\n{data.get(key)}\n")
+    try:
+        verdict = free_ai.ask_image_json(images[0], scene.SUBJECTS["hat"]["check"] or scene.CHECK_PROMPT,
+                                         {"type": "OBJECT", "properties": {k: {"type": "BOOLEAN"} for k in (
+                                             "center_empty", "has_bag", "has_text", "top_down")},
+                                          "required": ["center_empty", "has_bag", "has_text", "top_down"]})
+        report.append(f"## Gemma kiểm tra ảnh (ảnh sản phẩm 1, chỉ để thử đường gọi)\n{verdict}\n")
+    except Exception as exc:  # noqa: BLE001
+        report.append(f"## Gemma kiểm tra ảnh: lỗi {exc}\n")
+    (preview / "ai_test.md").write_text("\n".join(report), encoding="utf-8")
+    print("\n".join(report))
+    return 0 if ok == 2 else 1
 
 
 def run_clip_test(config: dict) -> int:

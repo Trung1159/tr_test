@@ -21,6 +21,7 @@ import numpy as np
 import requests
 from PIL import Image, ImageFilter, ImageOps
 
+import free_ai
 import gemini_quota
 
 API = "https://generativelanguage.googleapis.com/v1beta/models"
@@ -242,6 +243,15 @@ def generators() -> list[tuple[str, object]]:
 
 
 def _ask_gemini(data: bytes, prompt: str, schema: dict, side: int = 768) -> dict:
+    """Hỏi Gemini về 1 ảnh; Gemini hết lượt / lỗi thì hỏi Gemma (dự phòng miễn phí, cùng khoá)."""
+    try:
+        return _ask_gemini_only(data, prompt, schema, side)
+    except Exception as exc:  # noqa: BLE001 - lỗi gì cũng thử dự phòng; dự phòng lỗi nữa thì bên gọi tự xử lý
+        print(f"Gemini không kiểm tra được ảnh ({exc}); hỏi Gemma.", flush=True)
+        return free_ai.ask_image_json(data, prompt, schema, side)
+
+
+def _ask_gemini_only(data: bytes, prompt: str, schema: dict, side: int = 768) -> dict:
     """Hỏi Gemini (khoá miễn phí, model chữ) về 1 ảnh, trả JSON theo schema. Thử lại khi máy chủ bận."""
     small = Image.open(io.BytesIO(data)).convert("RGB")
     small.thumbnail((side, side))

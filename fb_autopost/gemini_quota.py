@@ -22,7 +22,7 @@ def mark(model: str, status: int, text: str) -> bool:
     """Ghi nhận model hết lượt ngày; trả về True nếu đúng là hết lượt ngày."""
     if day_quota_out(status, text):
         if model not in DAY_OUT:
-            print(f"Gemini '{model}' đã hết lượt miễn phí hôm nay, chuyển sang model khác.", flush=True)
+            print(f"Model Google '{model}' đã hết lượt miễn phí hôm nay, chuyển sang model khác.", flush=True)
         DAY_OUT.add(model)
         return True
     return False

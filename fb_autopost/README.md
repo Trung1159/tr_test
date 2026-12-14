@@ -69,7 +69,14 @@ Repo → *Settings → Secrets and variables → Actions → New repository secr
 | `FB_PAGE_ACCESS_TOKEN` | Xem bên dưới |
 
 > **Lưu ý gói miễn phí Gemini:** giới hạn số lượt gọi mỗi ngày (1 bài/ngày dư sức) và Google có thể dùng
-> ảnh/thông tin bạn gửi để cải thiện sản phẩm của họ. Giới hạn này do Google quyết định và có thể thay đổi.
+> ảnh/thông tin bạn gửi để cải thiện sản phẩm của họ. Giới hạn này do Google quyết định và có thể thay đổi
+> (12/2026: gemini-flash-latest chỉ 20 lượt/ngày, hồi lúc 15:00 giờ VN).
+>
+> **Dự phòng miễn phí khi Gemini hết lượt / quá tải** (tự động, không cần khoá mới):
+> Gemini Flash → Gemini Flash-Lite → **Gemma** (model mở của Google, cùng `GEMINI_API_KEY`, hạn mức riêng)
+> → **Cloudflare Workers AI** (Llama 4 Scout / Gemma 3 / Mistral Small, cùng khoá Cloudflare dùng cho ảnh nền,
+> mỗi lần viết vài trăm trong 10.000 neurons/ngày). Kiểm tra ảnh nền cũng chuyển sang Gemma khi Gemini hết lượt.
+> Model hết lượt trong ngày được bỏ qua ngay, không chờ thử lại. Thử các model dự phòng: tool `ai_test` (không đăng gì).
 >
 > **Muốn dùng Claude sau này** (caption tốt hơn, khoảng 50đ/bài với Claude Haiku 5.5): thêm secret `ANTHROPIC_API_KEY`
 > tạo ở [console.anthropic.com](https://console.anthropic.com/settings/keys). Có khoá này tool tự chuyển sang Claude,
