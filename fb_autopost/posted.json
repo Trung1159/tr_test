@@ -295,42 +295,44 @@
     "2026-12-15-phoi-do": {
       "post_id": "868906756308717_122149309245139912",
       "publish_at": "2026-12-15T17:00:00+07:00",
-      "pillar": "Mẹo phối đồ"
+      "pillar": "Mẹo phối đồ",
+      "refresh": true
     },
     "2026-12-17-binh-chon": {
       "post_id": "868906756308717_122149309503139912",
       "publish_at": "2026-12-17T17:00:00+07:00",
-      "pillar": "Tương tác"
+      "pillar": "Tương tác",
+      "refresh": true
     },
     "2026-12-22-qua-noel": {
       "post_id": "868906756308717_122149309977139912",
       "publish_at": "2026-12-22T17:00:00+07:00",
-      "pillar": "Gợi ý quà"
+      "pillar": "Gợi ý quà",
+      "refresh": true
     },
     "2026-12-24-giang-sinh": {
       "post_id": "868906756308717_122149310079139912",
       "publish_at": "2026-12-24T17:00:00+07:00",
-      "pillar": "Cộng đồng"
+      "pillar": "Cộng đồng",
+      "refresh": true
     },
     "2026-12-26-khong-giong-het": {
       "post_id": "868906756308717_122149310355139912",
       "publish_at": "2026-12-26T17:00:00+07:00",
-      "pillar": "Hậu trường"
-    },
-    "2026-12-31-cam-on-2026": {
-      "post_id": "868906756308717_122149310757139912",
-      "publish_at": "2026-12-31T17:00:00+07:00",
-      "pillar": "Cộng đồng"
+      "pillar": "Hậu trường",
+      "refresh": true
     },
     "2027-01-02-dat-lam-rieng": {
       "post_id": "868906756308717_122149310871139912",
       "publish_at": "2027-01-02T17:00:00+07:00",
-      "pillar": "Hậu trường"
+      "pillar": "Hậu trường",
+      "refresh": true
     },
     "2027-01-05-tet-phoi-do": {
       "post_id": "868906756308717_122149311081139912",
       "publish_at": "2027-01-05T17:00:00+07:00",
-      "pillar": "Mẹo phối đồ"
+      "pillar": "Mẹo phối đồ",
+      "refresh": true
     }
   },
   "reel_remakes": {
