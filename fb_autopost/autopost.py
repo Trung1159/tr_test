@@ -1550,23 +1550,49 @@ def run_repost_today(config: dict) -> int:
     return 0
 
 
+def _fb_gone(obj_id: str) -> bool:
+    """Bài không còn trên Facebook (đã bị xoá, kể cả xoá tay)."""
+    try:
+        fb_get(obj_id, fields="id")
+        return False
+    except Exception as exc:
+        return "does not exist" in str(exc) or "'code': 100" in str(exc)
+
+
+def refresh_flagged_content(state: dict) -> int:
+    """Bài nội dung đánh dấu cần làm lại: xoá bản hẹn giờ cũ (hoặc nhận ra đã bị xoá tay) để hẹn lại bằng ảnh mới.
+    Trả số bài còn chưa xoá được."""
+    left = 0
+    for key, item in list((state.get("content_posts") or {}).items()):
+        if not item.get("refresh"):
+            continue
+        if datetime.fromisoformat(item["publish_at"]) <= datetime.now(VN_TZ):
+            item.pop("refresh")  # đã tới giờ đăng, không làm lại nữa
+            continue
+        if delete_fb_object(item["post_id"]) or _fb_gone(item["post_id"]):
+            print(f"{key}: đã bỏ bản hẹn giờ cũ, sẽ hẹn lại bằng ảnh mới.", flush=True)
+            del state["content_posts"][key]
+        else:
+            print(f"{key}: chưa xoá được bản hẹn giờ cũ {item['post_id']} (hẹn {item['publish_at'][:16]}).",
+                  flush=True)
+            left += 1
+    save_state(state)
+    return left
+
+
 def run_refresh_content(config: dict) -> int:
-    """Xoá các bài nội dung đang hẹn giờ (ảnh đính kèm sẽ bị Facebook xoá trước giờ đăng) rồi hẹn lại:
-    bài trong 2 ngày tới hẹn lại ngay bằng ảnh mới, bài xa hơn để lượt chạy hằng ngày hẹn khi tới gần."""
+    """Làm lại các bài nội dung đang hẹn giờ (ảnh đính kèm sẽ bị Facebook xoá trước giờ đăng): xoá bản cũ, hẹn lại.
+    Bài trong 2 ngày tới hẹn lại ngay bằng ảnh mới, bài xa hơn để lượt chạy hằng ngày hẹn khi tới gần.
+    Bài Facebook chưa cho xoá được đánh dấu, mỗi lượt chạy hằng ngày thử xoá lại."""
     state = load_state()
     now = datetime.now(VN_TZ)
-    removed = 0
-    for key, item in list((state.get("content_posts") or {}).items()):
-        if not item.get("post_id") or datetime.fromisoformat(item["publish_at"]) <= now:
-            continue
-        ok = delete_fb_object(item["post_id"])
-        print(f"{key}: xoá bản hẹn giờ cũ {item['post_id']} -> {'xong' if ok else 'LỖI, cần xoá tay'}", flush=True)
-        if ok:
-            del state["content_posts"][key]
-            removed += 1
-    save_state(state)
-    print(f"Đã xoá {removed} bài hẹn giờ cũ. Hẹn lại các bài trong 2 ngày tới:", flush=True)
-    return run_content_schedule(config)
+    for item in (state.get("content_posts") or {}).values():
+        if item.get("post_id") and datetime.fromisoformat(item["publish_at"]) > now:
+            item["refresh"] = True
+    left = refresh_flagged_content(state)
+    print(f"Còn {left} bài chưa xoá được bản hẹn giờ cũ. Hẹn lại các bài trong 2 ngày tới:", flush=True)
+    run_content_schedule(config)
+    return 0
 
 
 def run_publish_overdue(config: dict, grace_min: int = 30, lookback_days: int = 3) -> int:
@@ -2199,7 +2225,8 @@ def main() -> int:
         return run_schedule_all(config)
     code = post_next(config, args.dry_run)
     if not args.dry_run and not config.get("paused") and os.environ.get("SCHEDULED_RUN") == "1":
-        try:  # mỗi lượt chạy tự động: hẹn thêm bài nội dung vừa lọt vào khung 2 ngày
+        try:  # mỗi lượt chạy tự động: làm lại bài nội dung còn bản hẹn giờ cũ, hẹn thêm bài lọt vào khung 2 ngày
+            refresh_flagged_content(load_state())
             run_content_schedule(config)
         except Exception as exc:
             print(f"Lịch nội dung lỗi (bỏ qua): {exc}")
