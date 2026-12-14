@@ -38,6 +38,7 @@ from pillow_heif import register_heif_opener
 
 import clipreel
 import enhance
+import gemini_quota
 import reel
 import remotion_reel
 import stylelab
@@ -1302,7 +1303,8 @@ def gemini_models() -> list[str]:
     )
     if available:
         preferred = [name for name in preferred if name in available] or preferred
-    return list(dict.fromkeys(preferred + others))[:GEMINI_MAX_MODELS]
+    models = [m for m in dict.fromkeys(preferred + others) if m not in gemini_quota.DAY_OUT]
+    return models[:GEMINI_MAX_MODELS]
 
 
 def write_with_gemini(product_name: str, images_b64: list[str], prompt: str,
@@ -1344,7 +1346,10 @@ def write_with_gemini(product_name: str, images_b64: list[str], prompt: str,
         data = resp.json()
         if resp.status_code == 429 or resp.status_code >= 500:
             last_error = f"{model}: HTTP {resp.status_code} {data.get('error', {}).get('message', '')}"
-            print(f"Gemini '{model}' tạm thời lỗi ({last_error}).")
+            if gemini_quota.mark(model, resp.status_code, resp.text):
+                models.remove(model)  # hết lượt ngày: thử lại vô ích, bỏ model này cho cả lượt chạy
+            else:
+                print(f"Gemini '{model}' tạm thời lỗi ({last_error}).")
             return None
         if resp.status_code >= 400:
             raise RuntimeError(f"Gemini API lỗi: {data.get('error', data)}")
@@ -1357,13 +1362,14 @@ def write_with_gemini(product_name: str, images_b64: list[str], prompt: str,
         return "".join(p.get("text", "") for p in candidates[0]["content"]["parts"])
 
     # Model tốt nhất viết hay hơn hẳn: thử nó thêm vài lần trước khi chuyển sang model nhẹ hơn.
+    best = models[0] if models else None
     for attempt in range(GEMINI_BEST_TRIES):
-        if not models:
-            break
+        if not models or models[0] != best:
+            break  # model tốt nhất không có / đã hết lượt ngày: sang các model khác luôn
         if attempt:
-            print(f"Chờ {GEMINI_BEST_WAIT} giây rồi thử lại '{models[0]}'...")
+            print(f"Chờ {GEMINI_BEST_WAIT} giây rồi thử lại '{best}'...")
             time.sleep(GEMINI_BEST_WAIT)
-        if (text := call(models[0])) is not None:
+        if (text := call(best)) is not None:
             return text
 
     # Gói miễn phí đôi khi chậm hoặc quá tải: thử lần lượt các model, lặp lại vài vòng.
@@ -1375,6 +1381,8 @@ def write_with_gemini(product_name: str, images_b64: list[str], prompt: str,
             if (text := call(model)) is not None:
                 return text
         if not models:
+            if gemini_quota.DAY_OUT:
+                raise RuntimeError(f"Các model Gemini đã hết lượt miễn phí hôm nay ({last_error}).")
             raise RuntimeError("Không tìm thấy model Gemini khả dụng; hãy đặt biến GEMINI_MODEL.")
     raise RuntimeError(f"Gemini không phản hồi sau {GEMINI_ROUNDS} lượt thử (lỗi cuối: {last_error}).")
 
