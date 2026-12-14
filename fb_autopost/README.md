@@ -42,6 +42,8 @@ Thư mục gốc chứa các **thư mục danh mục**. Trong mỗi danh mục:
   Mẫu có ít hơn 4 ảnh thì đăng tất cả (log sẽ ghi chú). Ảnh đã đăng được ghi ở `images` trong `posted.json`.
 - File `.txt` hoặc Google Docs trong thư mục mẫu là thông tin sản phẩm cho AI
   (ví dụ: `Giá 350k, size S-M-L, vải lụa`). Có thông tin này caption sẽ chốt đơn tốt hơn nhiều.
+  Nên ghi **số liệu thật** vì AI không được bịa: kích thước, loại len, số nắp lon, số giờ móc, cảm hứng làm mẫu.
+  Ví dụ: `Rộng 25cm, cao 20cm. Len cotton sữa. Khoảng 300 nắp lon, móc 3 ngày. Làm theo ý một khách thích màu cam.`
 - Mỗi bài tối đa 10 ảnh. Ảnh nên có đuôi `.jpg`, `.png`, `.webp`.
 - **Nhạc nền Reels:** đặt file `.mp3`/`.m4a` **trực tiếp trong thư mục gốc** (không phải trong thư mục mẫu).
   Mỗi ngày tool chọn ngẫu nhiên 1 bài. Không có nhạc thì video im lặng.
