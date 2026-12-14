@@ -1535,6 +1535,13 @@ def run_repost_today(config: dict) -> int:
         return 1
     for folder_id, entry in found:
         name = re.sub(r"\s*\(DONE\)", "", entry["name"])
+        if entry.get("failed_post_id") and not entry.get("failed_post_deleted"):
+            # Đã đăng lại rồi, chỉ còn bài hỏng chưa xoá được: xoá tiếp, không đăng thêm
+            entry["failed_post_deleted"] = delete_fb_object(entry["failed_post_id"])
+            save_state(state)
+            print(f"{name}: xoá bài hỏng {entry['failed_post_id']}: {entry['failed_post_deleted']}; "
+                  f"bài đang dùng {entry['post_id']}: {_fb_status(entry['post_id'], 'post')}", flush=True)
+            continue
         new_id = recreate_post_now(config, folder_id, entry)
         save_state(state)
         print(f"{name}: đã đăng lại https://www.facebook.com/{new_id} ; bài cũ {entry['failed_post_id']} "
@@ -2278,13 +2285,19 @@ def remake_repost_days(state: dict) -> set:
 
 
 def delete_fb_object(obj_id: str) -> bool:
-    try:
-        resp = requests.delete(graph_url(obj_id), params={"access_token": os.environ["FB_PAGE_ACCESS_TOKEN"]},
-                               timeout=60)
-        return bool(check_fb(resp).get("success", True))
-    except Exception as exc:
-        print(f"Không xoá được {obj_id}: {exc}")
-        return False
+    for attempt in range(4):  # lỗi tạm thời của Facebook: đợi rồi thử lại
+        try:
+            resp = requests.delete(graph_url(obj_id), params={"access_token": os.environ["FB_PAGE_ACCESS_TOKEN"]},
+                                   timeout=60)
+            return bool(check_fb(resp).get("success", True))
+        except Exception as exc:
+            if "is_transient': True" in str(exc) and attempt < 3:
+                print(f"Xoá {obj_id} lỗi tạm thời, thử lại sau {20 * (attempt + 1)}s...", flush=True)
+                time.sleep(20 * (attempt + 1))
+                continue
+            print(f"Không xoá được {obj_id}: {exc}")
+            return False
+    return False
 
 
 def run_remake_reels(config: dict) -> int:
