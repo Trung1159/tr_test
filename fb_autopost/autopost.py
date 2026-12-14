@@ -1537,7 +1537,7 @@ def run_repost_today(config: dict) -> int:
         name = re.sub(r"\s*\(DONE\)", "", entry["name"])
         if entry.get("failed_post_id") and not entry.get("failed_post_deleted"):
             # Đã đăng lại rồi, chỉ còn bài hỏng chưa xoá được: xoá tiếp, không đăng thêm
-            entry["failed_post_deleted"] = delete_fb_object(entry["failed_post_id"])
+            entry["failed_post_deleted"] = delete_fb_object(entry["failed_post_id"]) or _fb_gone(entry["failed_post_id"])
             save_state(state)
             print(f"{name}: xoá bài hỏng {entry['failed_post_id']}: {entry['failed_post_deleted']}; "
                   f"bài đang dùng {entry['post_id']}: {_fb_status(entry['post_id'], 'post')}", flush=True)
