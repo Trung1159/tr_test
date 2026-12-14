@@ -12,6 +12,7 @@ Quy trình mỗi lần chạy:
 
 import argparse
 import base64
+import shutil
 import html
 import io
 import math
@@ -35,6 +36,7 @@ from googleapiclient.http import MediaIoBaseDownload
 from PIL import Image, ImageOps, ImageStat
 from pillow_heif import register_heif_opener
 
+import clipreel
 import enhance
 import reel
 import remotion_reel
@@ -511,7 +513,7 @@ def auto_reel_style(order: list[str], state: dict) -> str:
 
 
 def make_reel(drive, root_folder_id, images: list[bytes], content: dict, label: str, style: str,
-              config: dict, out_path: Path) -> Path:
+              config: dict, out_path: Path, videos: list[dict] | None = None) -> Path:
     price_match = PRICE_RE.search(label.split("/")[-1])
     price = re.sub(r"\s+", "", price_match.group(0)).upper() if price_match else None
     headline = content["video_headline"]
@@ -536,6 +538,12 @@ def make_reel(drive, root_folder_id, images: list[bytes], content: dict, label: 
     print(f"Kiểu Reels: {style} – {cfg['label']}" + (f", SFX: {', '.join(sorted(sfx))}" if sfx else ""))
     brand = config.get("reel_brand", "Phụ kiện len · Handmade")
     subline = config.get("reel_subline", "Hàng có sẵn · Giao trong ngày TP.HCM")
+    if videos and drive and config.get("video_reels", True) and clipreel.available():
+        try:
+            return make_clip_reel(drive, videos, images, content, label, price, headline, brand, config, out_path,
+                                  music, start, sfx.get(cfg.get("sfx", {}).get("price")))
+        except Exception as exc:  # video lỗi: vẫn có Reels dựng từ ảnh
+            print(f"Dựng Reels từ video quay lỗi ({exc}), dựng từ ảnh như cũ.")
     if style == "story":
         try:
             return remotion_reel.render_story(
@@ -566,6 +574,36 @@ def make_reel(drive, root_folder_id, images: list[bytes], content: dict, label: 
     except Exception as exc:  # không để lỗi dựng video kiểu mới làm hỏng bài đăng
         print(f"Dựng kiểu {style} lỗi ({exc}), dùng kiểu video cơ bản.")
         return reel.build_reel(images, content["video_headline"], content["video_cta"], out_path, music)
+
+
+CLIP_WORK = OUTPUT_DIR / "clips"
+
+
+def make_clip_reel(drive, videos: list[dict], images: list[bytes], content: dict, label: str, price: str | None,
+                   headline: str, brand: str, config: dict, out_path: Path, music, music_start: float,
+                   price_sfx) -> Path:
+    """Reels từ video quay thật (chọn đoạn đẹp nhất) xen ảnh chi tiết. Lưu ảnh các đoạn đã chọn để duyệt."""
+    data = [(f["name"], drive.download(f)) for f in videos[:2]]
+    print(f"Dựng Reels từ video quay: {', '.join(n for n, _ in data)}", flush=True)
+    hook_cut, middles, price_cut, log = clipreel.prepare(data, label.split("/")[-1].strip(), CLIP_WORK)
+    preview = OUTPUT_DIR / "preview"
+    preview.mkdir(parents=True, exist_ok=True)
+    try:
+        clipreel.contact_sheet([("mo dau", hook_cut)] + [(f"giua {i + 1}", c) for i, c in enumerate(middles)]
+                               + [("gia", price_cut)], preview / "reels_doan_cat.jpg")
+        (preview / "reels_doan_cat.json").write_text(json.dumps(log, ensure_ascii=False, indent=1), encoding="utf-8")
+    except Exception as exc:
+        print(f"Không lưu được ảnh xem trước các đoạn cắt: {exc}")
+    photos = images[1:3] if len(images) >= 3 else images[:2]
+    path = remotion_reel.render_clips(
+        hook_cut, middles, price_cut, photos, images[0], content.get("video_hook") or headline,
+        content.get("video_beats") or [], price, config.get("reel_note", "Hàng có sẵn\nGiao trong ngày TP.HCM"),
+        content["video_cta"], config.get("reel_contact", "Inbox Page · Zalo 0393682903"), brand, out_path,
+        music=music, music_start=music_start, price_sfx=price_sfx,
+    )
+    content["_actual_style"] = "clips"
+    shutil.rmtree(CLIP_WORK, ignore_errors=True)
+    return path
 
 
 def make_drive():
@@ -800,7 +838,7 @@ def find_products(drive, folder: dict, category: str, posted: dict, depth: int =
     if depth > 0 and images:
         notes = [f for f in children if f["mimeType"] in TEXT_MIME_TYPES]
         yield {"folder": folder, "category": category, "posted": False,
-               "images": images[:MAX_CANDIDATE_IMAGES], "notes": notes}
+               "images": images[:MAX_CANDIDATE_IMAGES], "notes": notes, "videos": unique_videos(children)}
         return
 
     for child in children:
@@ -815,6 +853,16 @@ def find_products(drive, folder: dict, category: str, posted: dict, depth: int =
             else:
                 yield {"folder": single, "category": category, "posted": False,
                        "images": [child], "notes": []}
+
+
+def unique_videos(children: list[dict]) -> list[dict]:
+    """Video quay của mẫu (.MOV, .MP4), bỏ file trùng tên (tải lên 2 lần)."""
+    seen, out = set(), []
+    for f in children:
+        if f["mimeType"].startswith("video/") and f["name"].lower() not in seen:
+            seen.add(f["name"].lower())
+            out.append(f)
+    return out
 
 
 def pick_next_product(drive, root_folder_id: str, state: dict, skip=()) -> dict | None:
@@ -2184,6 +2232,10 @@ def main() -> int:
                         help="Xoá bài nội dung đang hẹn giờ xa và hẹn lại (chỉ hẹn trước 2 ngày).")
     parser.add_argument("--publish-overdue", action="store_true",
                         help="Cho lên ngay các bài đã quá giờ hẹn 30 phút mà Facebook chưa đăng.")
+    parser.add_argument("--clip-test", action="store_true",
+                        help="Dựng thử Reels từ video quay cho mẫu tiếp theo trong lịch, không đăng")
+    parser.add_argument("--shift-reposts", action="store_true",
+                        help="Dời Reels đăng lại trùng ngày trong lịch mẫu ra sau ngày cuối của lịch")
     parser.add_argument("--check-schedule", action="store_true",
                         help="Đối chiếu lịch đăng 7 ngày tới với trạng thái thật trên Facebook (chỉ đọc).")
     parser.add_argument("--stats", action="store_true",
@@ -2230,6 +2282,10 @@ def main() -> int:
         return run_scene_test(config)
     if args.content_preview:
         return run_content_preview(config)
+    if args.clip_test:
+        return run_clip_test(config)
+    if args.shift_reposts:
+        return run_shift_reposts(config)
     if args.repost_today:
         return run_repost_today(config)
     if args.refresh_content:
@@ -2425,6 +2481,112 @@ def delete_fb_object(obj_id: str) -> bool:
     return False
 
 
+def _fb_time(value) -> int | None:
+    """Giờ Facebook trả về (số giây hoặc chuỗi '2026-12-21T13:00:00+0000') → số giây."""
+    text = str(value or "")
+    if text.isdigit():
+        return int(text)
+    try:
+        return int(datetime.strptime(text, "%Y-%m-%dT%H:%M:%S%z").timestamp())
+    except ValueError:
+        return None
+
+
+def run_shift_reposts(config: dict) -> int:
+    """Dời các Reels đăng lại (mẫu cũ) đang hẹn vào các ngày trong product_plan.json ra sau ngày cuối của lịch,
+    để tối các ngày đó chỉ có Reels của mẫu đăng hôm đó. Thử đổi giờ trực tiếp trên Facebook; không được thì
+    đăng lại bản lưu trên Drive vào ngày mới rồi xoá bản cũ."""
+    from datetime import date
+    state = load_state()
+    remakes = state.get("reel_remakes", {})
+    plan_days = {date.fromisoformat(d["date"]) for d in load_plan().get("days", [])}
+    if not plan_days:
+        print("Chưa có lịch mẫu (product_plan.json), không có gì để dời.")
+        return 0
+    times = config.get("publish_times") or {"reel": "20:00"}
+    now = datetime.now(VN_TZ)
+    day_of = lambda r: datetime.fromisoformat(r["publish_at"]).astimezone(VN_TZ).date()  # noqa: E731
+    moving = sorted(((fid, r) for fid, r in remakes.items()
+                     if r.get("mode") == "repost" and r.get("publish_at") and day_of(r) in plan_days
+                     and datetime.fromisoformat(r["publish_at"]) > now + REMAKE_LEAD),
+                    key=lambda kv: kv[1]["publish_at"])
+    if not moving:
+        print("Không có Reels đăng lại nào trùng ngày trong lịch mẫu.")
+        return 0
+    occupied = remake_repost_days(state) - {day_of(r) for _, r in moving}
+    day = max(plan_days) + timedelta(days=1)
+    drive, token, failed = None, os.environ["FB_PAGE_ACCESS_TOKEN"], 0
+    for fid, r in moving:
+        while day in occupied:
+            day += timedelta(days=1)
+        new_at = slot_time(day, times["reel"])
+        old_id, old_day = r["reel_id"], day_of(r)
+        moved = False
+        try:  # 1) đổi giờ hẹn ngay trên Facebook
+            check_fb(requests.post(graph_url(old_id), data={"scheduled_publish_time": int(new_at.timestamp()),
+                                                            "access_token": token}, timeout=60))
+            got = check_fb(requests.get(graph_url(old_id), params={"fields": "scheduled_publish_time",
+                                                                   "access_token": token}, timeout=60))
+            moved = _fb_time(got.get("scheduled_publish_time")) == int(new_at.timestamp())
+        except Exception as exc:
+            print(f"Không đổi giờ trực tiếp được Reels {old_id}: {exc}")
+        if not moved:  # 2) đăng lại bản lưu trên Drive vào ngày mới rồi xoá bản cũ
+            try:
+                file_id = re.search(r"/file/d/([\w-]+)", r.get("drive", "")).group(1)
+                drive = drive or make_drive()
+                OUTPUT_DIR.mkdir(exist_ok=True)
+                path = OUTPUT_DIR / f"repost_{fid}.mp4"
+                path.write_bytes(drive.download({"id": file_id, "name": path.name, "mimeType": "video/mp4"}))
+                new_id = reel.post_reel(path, r.get("caption", ""), graph_url, check_fb, new_at)
+            except Exception as exc:
+                failed += 1
+                print(f"Không dời được Reels đăng lại {old_id} ({old_day:%d/%m}): {exc}")
+                continue
+            deleted = delete_fb_object(old_id)
+            r.update(reel_id=new_id, old_reel_id=old_id, old_deleted=deleted)
+            print(f"Đã đăng lại bản lưu vào {new_at:%H:%M %d/%m}: {new_id}"
+                  + ("" if deleted else f" (CHƯA xoá được bản cũ {old_id}, hãy xoá tay)"))
+        else:
+            print(f"Đã đổi giờ Reels {old_id}: {old_day:%d/%m} → {new_at:%H:%M %d/%m}")
+        r["publish_at"] = new_at.isoformat()
+        r["moved_from"] = old_day.isoformat()
+        occupied.add(day)
+        save_state(state)
+    print(f"Dời Reels đăng lại: xong {len(moving) - failed}, lỗi {failed}.")
+    return 1 if failed else 0
+
+
+def run_clip_test(config: dict) -> int:
+    """Dựng thử Reels từ video quay cho mẫu tiếp theo trong lịch (hoặc CLIP_FOLDER), không đăng gì."""
+    state = load_state()
+    plan = load_plan()
+    folder = os.environ.get("CLIP_FOLDER")
+    items = [d for d in plan.get("days", []) if d["folder"] == folder] if folder else plan_pending(state, plan)
+    if not items:
+        print("Không có mẫu để dựng thử.")
+        return 1
+    item = items[0]
+    drive = make_drive()
+    product = product_from_folder(drive, item)
+    if not product["videos"]:
+        print(f"{item['name']}: thư mục không có video quay.")
+        return 1
+    label = f"{item.get('category', '')} / {item['name']}"
+    retouch = config.get("retouch_photos", True)
+    all_images = [to_postable(f["name"], drive.download(f), f["mimeType"], retouch) for f in product["images"]]
+    notes = "\n".join(drive.download(f).decode("utf-8", errors="ignore").strip() for f in product["notes"]).strip()
+    content = write_content(label, [d for _, d, _ in all_images], notes, config.get("shop_info", "").strip(),
+                            config.get("custom_order", "").strip(), state)
+    reel_imgs = reel_images(all_images, content["selected"])
+    preview = OUTPUT_DIR / "preview"
+    preview.mkdir(parents=True, exist_ok=True)
+    path = make_reel(drive, folder_id_from(config["drive_folder"]), [d for _, d, _ in reel_imgs], content, label,
+                     "story", config, preview / "reels_thu.mp4", videos=product["videos"])
+    write_caption_md(preview / "caption.md", content, f"Mẫu: {label} (dựng thử, chưa đăng)\n\n")
+    print(f"Reels dựng thử: {path} (kiểu {content.get('_actual_style', 'story')})")
+    return 0 if content.get("_actual_style") == "clips" else 1
+
+
 def run_remake_reels(config: dict) -> int:
     """Dựng lại Reels của các mẫu đã có bằng mẫu "story".
 
@@ -2560,12 +2722,12 @@ def run_studio_test(config: dict) -> int:
 
 
 def make_scene_photo(image: tuple[str, bytes, str], day, seed: int = 0,
-                     extra: list[bytes] | None = None) -> tuple[str, bytes, str] | None:
+                     extra: list[bytes] | None = None, subject: str = "bag") -> tuple[str, bytes, str] | None:
     """Ảnh ghép túi thật vào nền flat-lay AI tạo (scene.py); lỗi thì bỏ qua, bài vẫn đăng bình thường."""
     name, data, _ = image
     theme = scene.theme_for(day)
     try:
-        out, label = scene.scene_image([data] + (extra or []), theme, seed=seed)
+        out, label = scene.scene_image([data] + (extra or []), theme, seed=seed, subject=subject)
     except Exception as exc:
         print(f"Không tạo được ảnh ghép nền từ {name}: {exc}")
         return None
@@ -2658,6 +2820,57 @@ def run_schedule_all(config: dict) -> int:
 
 NOTHING_TO_POST = 10  # mã trả về nội bộ: không còn mẫu / không còn ngày trống
 
+# ---------------------------------------------------------------------------
+# Lịch mẫu theo ngày (product_plan.json): mẫu nào đăng ngày nào do người dùng chọn.
+# Mỗi mẫu chỉ được làm (ảnh nền AI, Reels, caption) từ 07:05 sáng hôm trước ngày đăng, khi hạn mức
+# Cloudflare vừa được đặt lại, để không làm trước nhiều mẫu cùng lúc. Mẫu chưa tới lượt thì để yên.
+# Trong lúc lịch còn mẫu chưa đăng, hàng đợi thường tạm dừng.
+# ---------------------------------------------------------------------------
+
+PRODUCT_PLAN_FILE = Path(__file__).with_name("product_plan.json")
+PLAN_PREP_AT = "07:05"
+
+
+def load_plan() -> dict:
+    if not PRODUCT_PLAN_FILE.exists():
+        return {}
+    return json.loads(PRODUCT_PLAN_FILE.read_text(encoding="utf-8"))
+
+
+def plan_pending(state: dict, plan: dict | None = None) -> list[dict]:
+    plan = load_plan() if plan is None else plan
+    return sorted((d for d in plan.get("days", []) if d["folder"] not in state["posted"]), key=lambda d: d["date"])
+
+
+def plan_due(state: dict, times: dict, now: datetime) -> tuple[dict | None, str]:
+    """Mẫu trong lịch cần làm ngay bây giờ (đăng hôm nay hoặc ngày mai), hoặc (None, lý do)."""
+    from datetime import date
+    plan = load_plan()
+    start_after = datetime.fromisoformat(plan["start_after"]) if plan.get("start_after") else None
+    for item in plan_pending(state, plan):
+        day = date.fromisoformat(item["date"])
+        if slot_time(day, times["photo"]) < now + MIN_SCHEDULE_LEAD:
+            print(f"!!! Lịch mẫu: đã lỡ giờ đăng {item['name']} ngày {day:%d/%m}, cần xếp lại ngày cho mẫu này.")
+            continue
+        opens = slot_time(day - timedelta(days=1), PLAN_PREP_AT)
+        if start_after and start_after > opens:
+            opens = start_after
+        if now < opens:
+            return None, f"mẫu tiếp theo là {item['name']} (đăng {day:%d/%m}), làm từ {opens:%H:%M %d/%m}"
+        return item, ""
+    return None, "các mẫu trong lịch đã xong hoặc đã lỡ"
+
+
+def product_from_folder(drive, item: dict) -> dict:
+    """Mẫu trong lịch → dữ liệu mẫu như pick_next_product trả về."""
+    children = drive.list_children(item["folder"])
+    images = [f for f in children if f["mimeType"].startswith(IMAGE_MIME_PREFIX)]
+    if not images:
+        raise RuntimeError(f"Thư mục {item['name']} không có ảnh")
+    return {"folder": {"id": item["folder"], "name": item["name"]}, "category": item.get("category", ""),
+            "posted": False, "images": images[:MAX_CANDIDATE_IMAGES],
+            "notes": [f for f in children if f["mimeType"] in TEXT_MIME_TYPES], "videos": unique_videos(children)}
+
 
 def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
     """Làm 1 mẫu tiếp theo trong hàng đợi: đăng ngay hoặc hẹn giờ vào ngày trống gần nhất."""
@@ -2669,8 +2882,17 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
     if not dry_run:
         refresh_stats_if_due(state)
     times = config.get("publish_times")  # vd {"photo": "11:30", "reel": "20:00"}: nhờ Facebook hẹn giờ
-    publish_day = None
-    if times and not dry_run:
+    publish_day, plan_item = None, None
+    if times and not dry_run and plan_pending(state):
+        from datetime import date
+        plan_item, why = plan_due(state, times, datetime.now(VN_TZ))
+        if plan_item is None:
+            print(f"Lịch mẫu theo ngày: {why}. Lượt chạy này không làm mẫu nào.")
+            return NOTHING_TO_POST if max_days > 1 else 0
+        publish_day = date.fromisoformat(plan_item["date"])
+        print(f"Lịch mẫu theo ngày: làm {plan_item['name']} cho ngày {publish_day:%d/%m}: "
+              f"ảnh {times['photo']}, Reels {times['reel']}.")
+    elif times and not dry_run:
         publish_day = next_publish_day(state, times, max_days=max_days)
         if publish_day is None:
             print("Đã hẹn giờ bài cho hôm nay và ngày mai rồi, lượt chạy này bỏ qua.")
@@ -2686,7 +2908,10 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
     if not dry_run:
         mark_done_backlog(state)
 
-    product = pick_next_product(drive, root_folder_id, state, config.get("skip_folders", []))
+    if plan_item:
+        product = product_from_folder(drive, plan_item)
+    else:
+        product = pick_next_product(drive, root_folder_id, state, config.get("skip_folders", []))
     if not dry_run:
         save_state(state)
     if product is None:
@@ -2712,9 +2937,11 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
         studio_img = make_studio_photo(images[0])
         if studio_img:  # ảnh nền trơn đặt thứ 2: ảnh thật vẫn đứng đầu bài
             images.insert(1, studio_img)
-    if config.get("scene_photo", False) and images and not dry_run:
+    want_scene = plan_item.get("scene", False) if plan_item else config.get("scene_photo", False)
+    if want_scene and images and not dry_run:
         scene_img = make_scene_photo(images[0], publish_day or datetime.now(VN_TZ).date(),
-                                     extra=[d for n, d, _m in images[1:] if not n.startswith("nen-tron_")])
+                                     extra=[d for n, d, _m in images[1:] if not n.startswith("nen-tron_")],
+                                     subject=scene.subject_for(product["category"]))
         if scene_img:  # ảnh ghép nền đặt thứ 2, ngay sau ảnh thật
             images.insert(1, scene_img)
     print(f"AI chọn {len(images)} ảnh để đăng: {', '.join(name for name, _, _ in images)}")
@@ -2739,7 +2966,7 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
         for style in styles:
             print(f"Ảnh dùng cho Reels ({len(reel_imgs)}): {', '.join(name for name, _, _ in reel_imgs)}")
             path = make_reel(drive, root_folder_id, [data for _, data, _ in reel_imgs], content, label, style,
-                             config, OUTPUT_DIR / f"reel_{folder['id']}_{style}.mp4")
+                             config, OUTPUT_DIR / f"reel_{folder['id']}_{style}.mp4", videos=product.get("videos"))
             print(f"Đã tạo video Reels: {path}")
             extra_videos.append((content.pop("_actual_style", style), path))
         reel_style, video_path = extra_videos[0]
@@ -2758,6 +2985,16 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
         print(f"Dry run: không đăng lên Facebook. Bản xem trước lưu ở {preview}")
         return 0
 
+    if plan_item:
+        preview = OUTPUT_DIR / "preview"
+        preview.mkdir(parents=True, exist_ok=True)
+        for i, (name, data, _) in enumerate(images, 1):
+            small = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
+            small.thumbnail((1400, 1400))
+            small.save(preview / f"anh_{i:02d}_{Path(name).stem}.jpg", quality=86)
+        write_caption_md(preview / "caption.md", content, f"Mẫu: {label} (đăng {publish_day:%d/%m})\n\n")
+        if video_path:
+            shutil.copyfile(video_path, preview / "reels.mp4")
     photo_at = slot_time(publish_day, times["photo"]) if publish_day else None
     reel_at = slot_time(publish_day, times["reel"]) if publish_day else None
     if publish_day and publish_day in remake_repost_days(state):

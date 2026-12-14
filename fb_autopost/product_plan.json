@@ -1,0 +1,48 @@
+{
+ "note": "Lịch mẫu theo ngày. Mỗi mẫu được làm (ảnh nền AI, Reels từ video quay, caption) từ 07:05 sáng hôm trước ngày đăng; riêng mẫu đầu làm từ start_after. Mẫu chưa tới lượt thì để yên. Đổi thứ tự: đổi 'date' của các mẫu. Khi còn mẫu trong lịch chưa đăng, hàng đợi thường tạm dừng.",
+ "start_after": "2026-12-15T07:05:00+07:00",
+ "days": [
+  {
+   "date": "2026-12-15",
+   "folder": "1AguF5pQ19QjkXffplhlEu6y3DT7xRb2d",
+   "name": "Nón đỏ phối viền đen - 300K",
+   "category": "Nón",
+   "scene": true
+  },
+  {
+   "date": "2026-12-16",
+   "folder": "1qnE2B44x7etLW2tpAB1OEiTL3_OUQUlX",
+   "name": "Nón trắng phối viền xanh dương - 300K",
+   "category": "Nón",
+   "scene": true
+  },
+  {
+   "date": "2026-12-17",
+   "folder": "18A7PduDumjRv4x5u82bqkhoSpB0aIBM2",
+   "name": "Nón hồng phối viền nâu - 300K",
+   "category": "Nón",
+   "scene": true
+  },
+  {
+   "date": "2026-12-18",
+   "folder": "1hhCwdgSSDdxOrFHUohyc0gZiyYDgRNdO",
+   "name": "Nón trắng phối viền xanh lá - 300K",
+   "category": "Nón",
+   "scene": true
+  },
+  {
+   "date": "2026-12-19",
+   "folder": "17rkYBwUNxGfkw0f40-jH3atz5-MpOCE_",
+   "name": "Nón be phối viền nâu - 300K",
+   "category": "Nón",
+   "scene": true
+  },
+  {
+   "date": "2026-12-20",
+   "folder": "1nxeJVAyqU5hKJDgkUgcaIf2rg1iS4-X1",
+   "name": "Nón trắng phối viền nâu nhạt - 300K",
+   "category": "Nón",
+   "scene": true
+  }
+ ]
+}

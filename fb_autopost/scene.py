@@ -79,6 +79,46 @@ flat lay background. Judge ONLY how the bag cutout looks. Answer in JSON:
 - problem: one short sentence describing the main problem, or "" if none."""
 
 
+# Nón: nền chụp ngang tầm (hơi chếch từ trên), vì ảnh nón thật thường chụp từ phía trước, đặt lên nền
+# nhìn thẳng từ trên xuống sẽ trông như dán. Túi giữ nền flat-lay như cũ.
+HAT_PROMPT = """Photorealistic product photography scene, eye-level front view from a slightly high angle (about 20 degrees
+above the surface), like a real camera photo on a tabletop.
+Surface: {surface}, filling the lower half of the photo.
+Background: softly out of focus, warm and clean.
+Decorations: {props}, placed only near the far left and right edges and partly cropped by the frame.
+Large empty spot in the middle of the surface where a product will be placed: nothing in the center of the photo.
+Soft natural window daylight from the left, soft realistic shadows, warm cozy mood, high detail.
+No hat, no cap, no sun hat, no headwear, no bag, no people, no hands, no mannequin, no text, no letters, no logo,
+no watermark."""
+
+HAT_CHECK_PROMPT = """Look at this background photo. A crochet hat will be placed in its middle. Answer in JSON:
+- center_empty: true if the middle area (central 40% of the width and central 45% of the height) is mostly plain surface or blurred background. Small edges of decorations reaching slightly into it are fine.
+- has_bag: true if any hat, cap, headwear, bag or purse appears anywhere.
+- has_text: true if any readable text, letters, logo or watermark appears.
+- top_down: true if the photo looks like a front or slightly high tabletop view with a visible surface (not straight from above)."""
+
+HAT_COMPOSITE_PROMPT = """This photo shows a real handmade crochet hat that was cut out from another photo and placed on
+a tabletop background. Judge ONLY how the hat cutout looks. Answer in JSON:
+- cut_edge: true if part of the hat is missing or ends in an unnatural straight line (the original photo cropped it).
+- leftover_background: true if patches of the original photo's background (white/grey cloth, floor, table, a person)
+  or ragged white/grey fringes remain attached to the hat's outline.
+- angle_mismatch: true if the hat's perspective clearly does not match the surface (for example it is seen straight from
+  above or from below while the table is seen from the front), so it looks pasted on or floating.
+- problem: one short sentence describing the main problem, or "" if none."""
+
+SUBJECTS = {
+    "bag": {"prompt": None, "check": None, "composite": None, "y": 0.50, "fit": (0.62, 0.56), "drop": "\x00"},
+    "hat": {"prompt": HAT_PROMPT, "check": HAT_CHECK_PROMPT, "composite": HAT_COMPOSITE_PROMPT, "y": 0.56,
+            "fit": (0.60, 0.46), "drop": "hat"},
+}
+
+
+def subject_for(category: str) -> str:
+    """Danh mục Drive → loại sản phẩm cho ảnh ghép nền ("Nón" → nón, còn lại → túi)."""
+    c = (category or "").lower()
+    return "hat" if ("nón" in c or "mũ" in c or "hat" in c) else "bag"
+
+
 def theme_for(day: date) -> str:
     """Noel từ 1/12 đến 26/12; Tết từ 27/12 đến 15/2; còn lại là nền thường ngày."""
     if day.month == 12 and day.day <= 26:
@@ -223,35 +263,36 @@ def _ask_gemini(data: bytes, prompt: str, schema: dict, side: int = 768) -> dict
     raise RuntimeError("Gemini không trả lời")
 
 
-def check_background(data: bytes) -> dict:
+def check_background(data: bytes, subject: str = "bag") -> dict:
     """Nhờ Gemini xem nền: giữa ảnh trống chưa, có túi/chữ không, có đúng góc từ trên xuống không."""
     keys = ("center_empty", "has_bag", "has_text", "top_down")
     schema = {"type": "OBJECT", "properties": {k: {"type": "BOOLEAN"} for k in keys}, "required": list(keys)}
-    return _ask_gemini(data, CHECK_PROMPT, schema)
+    return _ask_gemini(data, SUBJECTS[subject]["check"] or CHECK_PROMPT, schema)
 
 
-def check_composite(data: bytes) -> dict:
+def check_composite(data: bytes, subject: str = "bag") -> dict:
     """Nhờ Gemini xem ảnh đã ghép: túi có bị cắt mép, dính nền cũ, hay chụp nghiêng lệch với nền không."""
     keys = ("cut_edge", "leftover_background", "angle_mismatch")
     schema = {"type": "OBJECT",
               "properties": {**{k: {"type": "BOOLEAN"} for k in keys}, "problem": {"type": "STRING"}},
               "required": [*keys, "problem"]}
-    verdict = _ask_gemini(data, COMPOSITE_PROMPT, schema, side=1024)
+    verdict = _ask_gemini(data, SUBJECTS[subject]["composite"] or COMPOSITE_PROMPT, schema, side=1024)
     verdict["ok"] = not any(verdict.get(k) for k in keys)
     return verdict
 
 
-def make_background(theme: str, rng: random.Random, tries: int = 3) -> tuple[bytes, str]:
+def make_background(theme: str, rng: random.Random, tries: int = 3, subject: str = "bag") -> tuple[bytes, str]:
     """Tạo 1 nền đạt yêu cầu (giữa trống, không túi, không chữ, từ trên xuống). Trả (ảnh, mô tả)."""
     gens = generators()
     print(f"Nguồn tạo nền: {', '.join(name for name, _ in gens)}", flush=True)
     last = "không rõ"
     fallback = None  # nền không có túi/chữ nhưng giữa chưa thật trống: dùng nếu không có nền tốt hơn
-    options = SURFACES[theme][:]
+    drop = SUBJECTS[subject]["drop"]  # bỏ đồ trang trí trùng loại sản phẩm (vd nón rơm khi ghép nón)
+    options = [(surf, ", ".join(p for p in props.split(", ") if drop not in p)) for surf, props in SURFACES[theme]]
     rng.shuffle(options)
     for i in range(tries):
         surface, props = options[i % len(options)]
-        prompt = PROMPT.format(surface=surface, props=props)
+        prompt = (SUBJECTS[subject]["prompt"] or PROMPT).format(surface=surface, props=props)
         for n, (name, gen) in enumerate(gens):
             try:
                 t0 = time.time()
@@ -268,7 +309,7 @@ def make_background(theme: str, rng: random.Random, tries: int = 3) -> tuple[byt
                 print(f"Tạo nền bằng {name} lỗi: {last}", flush=True)
                 continue
             try:
-                verdict = check_background(data)
+                verdict = check_background(data, subject)
             except Exception as exc:  # không kiểm tra được thì vẫn dùng, ghép xong còn duyệt bằng mắt
                 print(f"Không kiểm tra được nền ({exc}), vẫn dùng.", flush=True)
                 return data, f"{theme}: {surface} ({name})"
@@ -293,14 +334,16 @@ def _clean_edge(cut: Image.Image) -> Image.Image:
     return out
 
 
-def compose(cut: Image.Image, background: bytes, size: tuple[int, int] = SIZE, seed: int = 0) -> bytes:
+def compose(cut: Image.Image, background: bytes, size: tuple[int, int] = SIZE, seed: int = 0,
+            subject: str = "bag") -> bytes:
     """Đặt túi (RGBA đã tách nền) vào giữa nền, bóng đổ xuống dưới-phải theo ánh sáng từ trên-trái."""
     w, h = size
     bg = ImageOps.fit(Image.open(io.BytesIO(background)).convert("RGB"), size, Image.LANCZOS)
     obj = _clean_edge(cut)
-    fit = min(w * 0.62 / obj.width, h * 0.56 / obj.height)
+    fw, fh = SUBJECTS[subject]["fit"]
+    fit = min(w * fw / obj.width, h * fh / obj.height)
     obj = obj.resize((max(1, int(obj.width * fit)), max(1, int(obj.height * fit))), Image.LANCZOS)
-    x, y = (w - obj.width) // 2, int(h * 0.50 - obj.height / 2)
+    x, y = (w - obj.width) // 2, int(h * SUBJECTS[subject]["y"] - obj.height / 2)
     alpha = obj.getchannel("A")
 
     def layer(offset: tuple[int, int], blur: float, strength: float) -> np.ndarray:
@@ -309,7 +352,10 @@ def compose(cut: Image.Image, background: bytes, size: tuple[int, int] = SIZE, s
         return np.asarray(canvas.filter(ImageFilter.GaussianBlur(blur)), dtype=np.float32) / 255 * strength
 
     # Bóng: sát chân (tiếp xúc) + bóng mềm rộng. Nhân vào nền để giữ vân gỗ/vải bên dưới bóng.
-    shade = 1 - np.clip(layer((5, 7), 5, 0.38) + layer((22, 30), 32, 0.30), 0, 0.6)
+    if subject == "hat":  # nón đặt trên mặt bàn nhìn ngang: bóng tiếp xúc sát dưới vành + bóng mềm lệch phải
+        shade = 1 - np.clip(layer((3, 12), 7, 0.42) + layer((26, 20), 30, 0.26), 0, 0.6)
+    else:
+        shade = 1 - np.clip(layer((5, 7), 5, 0.38) + layer((22, 30), 32, 0.30), 0, 0.6)
     base = np.asarray(bg, dtype=np.float32) * shade[..., None]
     out = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), "RGB")
     out.paste(obj, (x, y), obj)
@@ -346,22 +392,22 @@ def pick_cutout(products: list[bytes]):
     return cutouts(products)[0]
 
 
-def scene_image(product: bytes | list[bytes], theme: str, seed: int = 0) -> tuple[bytes, str]:
+def scene_image(product: bytes | list[bytes], theme: str, seed: int = 0, subject: str = "bag") -> tuple[bytes, str]:
     """Ảnh ghép hoàn chỉnh từ ảnh sản phẩm thật (1 ảnh hoặc danh sách ảnh ưu tiên). Trả (JPEG, mô tả nền).
 
     Mỗi ảnh ghép được Gemini soát lại (cắt mép, dính nền cũ, chụp nghiêng). Ảnh gốc nào không đạt thì thử
     ảnh gốc khác trên cùng nền (không tốn thêm lượt tạo nền). Không ảnh nào đạt thì báo lỗi để bỏ qua.
     """
     cuts = cutouts(product if isinstance(product, list) else [product])
-    background, label = make_background(theme, random.Random(seed))
+    background, label = make_background(theme, random.Random(seed), subject=subject)
     problems = []
     for n, cut in enumerate(cuts):
-        out = compose(cut, background, seed=seed)
+        out = compose(cut, background, seed=seed, subject=subject)
         try:
-            verdict = check_composite(out)
+            verdict = check_composite(out, subject)
         except Exception as exc:  # không soát được thì dùng ảnh gốc ưu tiên nhất như trước
             print(f"Không soát được ảnh ghép ({exc}), dùng ảnh gốc ưu tiên nhất.", flush=True)
-            return compose(cuts[0], background, seed=seed), label
+            return compose(cuts[0], background, seed=seed, subject=subject), label
         if verdict["ok"]:
             return out, label + (f", ảnh gốc thứ {n + 1}" if n else "")
         problems.append(verdict.get("problem") or str(verdict))

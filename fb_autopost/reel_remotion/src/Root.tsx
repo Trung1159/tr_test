@@ -1,6 +1,8 @@
 import {CalculateMetadataFunction, Composition, Still} from 'remotion';
 import {CardProps, TipCard} from './card/TipCard';
 import {CollectionCard, CollectionProps} from './card/CollectionCard';
+import {ClipReel} from './clips/ClipReel';
+import {clipFrames, ClipReelProps, FPS as CLIP_FPS} from './clips/types';
 import {StoryReel} from './story/StoryReel';
 import {storyFrames, StoryProps} from './story/types';
 import {ProductReel} from './reel/ProductReel';
@@ -65,6 +67,32 @@ const sampleCollection: CollectionProps = {
   brand: 'Phụ kiện len · Handmade',
 };
 
+const clipMetadata: CalculateMetadataFunction<ClipReelProps> = ({props}) => ({
+  durationInFrames: clipFrames(props),
+});
+
+const sampleClip: ClipReelProps = {
+  shots: [
+    {kind: 'video', src: 'sample/clip.mp4', start: 0, duration: 2},
+    {kind: 'video', src: 'sample/clip.mp4', start: 2, duration: 1.6},
+    {kind: 'photo', src: 'sample/2.jpg', duration: 1},
+    {kind: 'video', src: 'sample/clip.mp4', start: 3.6, duration: 1.6},
+  ],
+  hook: 'Nón len đan tay\nđội lên là xinh',
+  beats: ['Viền phối màu nổi bật', 'Đan tay từng mũi', 'Che nắng nhẹ, đi chơi hợp'],
+  priceShot: {kind: 'video', src: 'sample/clip.mp4', start: 1, duration: 1.8},
+  price: '300K',
+  note: 'Nhận làm theo màu bạn thích',
+  endPhoto: 'sample/1.jpg',
+  cta: 'Comment "NÓN" để đặt',
+  contact: 'Inbox Page · Zalo 0393682903',
+  brand: 'Phụ kiện len · Handmade',
+  accent: '#b5463c',
+  music: null,
+  musicStart: 0,
+  priceSfx: null,
+};
+
 export const RemotionRoot: React.FC = () => (
   <>
   <Still id="TipCard" component={TipCard} width={1080} height={1350} defaultProps={sampleCard} />
@@ -78,6 +106,16 @@ export const RemotionRoot: React.FC = () => (
     durationInFrames={storyFrames(sampleStory.images.length)}
     defaultProps={sampleStory}
     calculateMetadata={storyMetadata}
+  />
+  <Composition
+    id="ClipReel"
+    component={ClipReel}
+    fps={CLIP_FPS}
+    width={1080}
+    height={1920}
+    durationInFrames={clipFrames(sampleClip)}
+    defaultProps={sampleClip}
+    calculateMetadata={clipMetadata}
   />
   <Composition
     id="ProductReel"

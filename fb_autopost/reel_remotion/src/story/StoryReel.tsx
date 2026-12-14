@@ -8,12 +8,12 @@ import {Photo} from './Photo';
 import {END_F, HOOK_F, middleCount, PRICE_F, SHOT_F, StoryProps} from './types';
 
 /** Chớp trắng 3 khung hình ở mỗi lần cắt cảnh, tạo nhịp như dựng tay */
-const Flash: React.FC = () => {
+export const Flash: React.FC = () => {
   const frame = useCurrentFrame();
   return <AbsoluteFill style={{backgroundColor: 'white', opacity: interpolate(frame, [0, 3], [0.55, 0], {extrapolateRight: 'clamp'})}} />;
 };
 
-const EndCard: React.FC<Pick<StoryProps, 'cta' | 'contact' | 'brand' | 'accent'> & {src: string}> = ({
+export const EndCard: React.FC<Pick<StoryProps, 'cta' | 'contact' | 'brand' | 'accent'> & {src: string}> = ({
   src,
   cta,
   contact,
