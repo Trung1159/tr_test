@@ -596,7 +596,7 @@ def make_clip_reel(drive, videos: list[dict], images: list[bytes], content: dict
         print(f"Không lưu được ảnh xem trước các đoạn cắt: {exc}")
     photos = images[1:3] if len(images) >= 3 else images[:2]
     path = remotion_reel.render_clips(
-        hook_cut, middles, price_cut, photos, images[0], content.get("video_hook") or headline,
+        hook_cut, middles, price_cut, photos, images[0], clipreel.wrap_hook(content.get("video_hook") or headline),
         content.get("video_beats") or [], price, config.get("reel_note", "Hàng có sẵn\nGiao trong ngày TP.HCM"),
         content["video_cta"], config.get("reel_contact", "Inbox Page · Zalo 0393682903"), brand, out_path,
         music=music, music_start=music_start, price_sfx=price_sfx,

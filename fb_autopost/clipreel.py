@@ -42,6 +42,7 @@ For each moment give:
 - start, end: seconds
 - kind: "full" (whole product clearly visible), "detail" (close-up of stitches or trim), "worn" (worn on a head
   or body), "hand" (held in hands to show it), or "other"
+- whole_in_frame: true if the entire product, all of its edges, stays inside the frame for the whole moment
 - quality: 1-10, how good this moment looks in an ad (10 = beautiful, sharp, steady)
 - note: a few words on what is shown
 Order the list from best to worst."""
@@ -53,9 +54,9 @@ MOMENTS_SCHEMA = {
         "properties": {
             "start": {"type": "NUMBER"}, "end": {"type": "NUMBER"},
             "kind": {"type": "STRING", "enum": ["full", "detail", "worn", "hand", "other"]},
-            "quality": {"type": "INTEGER"}, "note": {"type": "STRING"},
+            "whole_in_frame": {"type": "BOOLEAN"}, "quality": {"type": "INTEGER"}, "note": {"type": "STRING"},
         },
-        "required": ["start", "end", "kind", "quality", "note"],
+        "required": ["start", "end", "kind", "whole_in_frame", "quality", "note"],
     },
 }
 
@@ -78,6 +79,8 @@ class Cut:
     kind: str
     score: float
     note: str = ""
+    whole: bool = False  # cả chiếc sản phẩm nằm trọn trong khung
+    quality: int = 0  # điểm Gemini 1-10 (0 = đoạn chấm tự động)
 
 
 def _run(cmd: list[str], timeout: int = 900) -> subprocess.CompletedProcess:
@@ -216,7 +219,8 @@ def plan_cuts(sources: list[Source]) -> tuple[Cut, list[Cut], Cut]:
             start, heur = best_window(src, m["start"], m["end"], MID_S)
             if heur < 0.35:  # Gemini khen nhưng đo thấy nhoè/rung: bỏ
                 continue
-            cands.append(Cut(src.path, start, MID_S, m["kind"], 0.6 * m["quality"] / 10 + 0.4 * heur, m.get("note", "")))
+            cands.append(Cut(src.path, start, MID_S, m["kind"], 0.6 * m["quality"] / 10 + 0.4 * heur, m.get("note", ""),
+                             bool(m.get("whole_in_frame")), int(m["quality"])))
     # Bổ sung (hoặc thay hẳn khi Gemini lỗi) bằng các khúc chấm điểm cao nhất
     for src in sources:
         t = 0.2
@@ -236,11 +240,18 @@ def plan_cuts(sources: list[Source]) -> tuple[Cut, list[Cut], Cut]:
         return None
 
     chosen: list[Cut] = []
-    hook = take(lambda c: c.kind in ("full", "worn", "hand")) or take(lambda c: True)
+    # Mở đầu: đoạn thấy trọn cả chiếc sản phẩm mà Gemini chấm cao nhất (khách nhìn là biết bán gì)
+    showcase = sorted((c for c in cands if c.whole and c.kind in ("full", "worn", "hand")),
+                      key=lambda c: (c.quality, c.score), reverse=True)
+    hook = next((c for c in showcase if not _overlaps(c, chosen)), None)
+    if hook:
+        chosen.append(hook)
+    hook = hook or take(lambda c: c.kind in ("full", "worn", "hand")) or take(lambda c: True)
     hook.duration = HOOK_S
     src = next(s for s in sources if s.path == hook.src)
     hook.start = min(hook.start, max(0.1, src.duration - HOOK_S - 0.1))
-    price = take(lambda c: c.kind in ("full", "hand", "worn")) or take(lambda c: True)
+    price = (take(lambda c: c.whole and c.kind in ("full", "hand", "worn"))
+             or take(lambda c: c.kind in ("full", "hand", "worn")) or take(lambda c: True))
     middles = []
     for kinds in (("detail",), ("worn", "full", "hand"), ("full", "hand", "detail", "worn", "other", "auto")):
         if len(middles) >= 3:
@@ -306,6 +317,19 @@ def contact_sheet(cuts: list[tuple[str, Cut]], out: Path) -> None:
     for i, t in enumerate(tiles):
         sheet.paste(t, (i * 270, 0))
     sheet.save(out, quality=85)
+
+
+def wrap_hook(text: str, width: int = 16) -> str:
+    """Câu mở đầu 1 dòng dài thì ngắt làm 2 dòng gần giữa câu để chữ được to."""
+    if "\n" in text or len(text) <= width:
+        return text
+    words = text.split()
+    best, cut = len(text), 1
+    for i in range(1, len(words)):
+        diff = abs(len(" ".join(words[:i])) - len(" ".join(words[i:])))
+        if diff < best:
+            best, cut = diff, i
+    return " ".join(words[:cut]) + "\n" + " ".join(words[cut:])
 
 
 def available() -> bool:
