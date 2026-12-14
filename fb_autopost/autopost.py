@@ -2865,6 +2865,8 @@ def plan_due(state: dict, times: dict, now: datetime) -> tuple[dict | None, str]
         opens = slot_time(day - timedelta(days=1), PLAN_PREP_AT)
         if start_after and start_after > opens:
             opens = start_after
+        if item.get("prep_after"):  # giờ làm riêng cho mẫu này, vd. chờ Gemini hồi lượt miễn phí lúc 15:00
+            opens = max(opens, datetime.fromisoformat(item["prep_after"]))
         if now < opens:
             return None, f"mẫu tiếp theo là {item['name']} (đăng {day:%d/%m}), làm từ {opens:%H:%M %d/%m}"
         return item, ""

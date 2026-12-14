@@ -1,5 +1,5 @@
 {
- "note": "Lịch mẫu theo ngày. Mỗi mẫu được làm (ảnh nền AI, Reels từ video quay, caption) từ 07:05 sáng hôm trước ngày đăng; riêng mẫu đầu làm từ start_after. Mẫu chưa tới lượt thì để yên. Đổi thứ tự: đổi 'date' của các mẫu. Khi còn mẫu trong lịch chưa đăng, hàng đợi thường tạm dừng.",
+ "note": "Lịch mẫu theo ngày. Mỗi mẫu được làm (ảnh nền AI, Reels từ video quay, caption) từ 07:05 sáng hôm trước ngày đăng; riêng mẫu đầu làm từ start_after. Mẫu chưa tới lượt thì để yên. Đổi thứ tự: đổi 'date' của các mẫu. Khi còn mẫu trong lịch chưa đăng, hàng đợi thường tạm dừng. Mẫu có 'prep_after' thì chỉ làm từ giờ đó (vd. đợi Gemini hồi lượt miễn phí lúc 15:00).",
  "start_after": "2026-12-15T07:05:00+07:00",
  "days": [
   {
@@ -14,7 +14,8 @@
    "folder": "1qnE2B44x7etLW2tpAB1OEiTL3_OUQUlX",
    "name": "Nón trắng phối viền xanh dương - 300K",
    "category": "Nón",
-   "scene": true
+   "scene": true,
+   "prep_after": "2026-12-15T15:10:00+07:00"
   },
   {
    "date": "2026-12-17",
