@@ -2391,7 +2391,7 @@ def run_content_schedule(config: dict) -> int:
         done[item["id"]] = {"post_id": post_id, "publish_at": at.isoformat(), "pillar": item.get("pillar")}
         save_state(state)
         count += 1
-        print(f"Đã hẹn bài '{item['card']['title'] if card else item['id']}' lúc {at:%H:%M %d/%m}: {post_id}")
+        print(f"Đã hẹn bài '{card['title'] if card else item['id']}' lúc {at:%H:%M %d/%m}: {post_id}")
     print(f"Lịch nội dung: hẹn thêm {count} bài, lỗi {failed}.")
     return 1 if failed else 0
 
