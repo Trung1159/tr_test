@@ -110,8 +110,12 @@ là danh mục sản phẩm), tên file dạng
 để copy khi đăng. Việc lưu đi qua Apps Script `apps_script/DanhDauDone.gs`. Khi code này có bản mới,
 dán đè toàn bộ code → Lưu → **Triển khai → Quản lý triển khai** → bấm bút chì → *Phiên bản mới* →
 **Triển khai** (URL giữ nguyên). Chạy *check_only* để kiểm tra: dòng "Thư mục Drive 'Video'" phải là [OK].
-Muốn làm và hẹn giờ trước **tất cả** mẫu đang chờ (mỗi ngày 1 mẫu, nối tiếp các ngày đã có bài): chạy workflow
-với ô *tool* = `schedule_all`. `caption_nhom.md` khi đó ghi caption nhóm của từng ngày.
+Muốn làm và hẹn giờ trước các mẫu đang chờ (mỗi ngày 1 mẫu, nối tiếp các ngày đã có bài): chạy workflow
+với ô *tool* = `schedule_all`. Chỉ hẹn trước tối đa 2 ngày, vì Facebook xoá ảnh đính kèm của bài hẹn giờ sau
+khoảng 5 ngày (bài lên toàn ảnh xám); các mẫu sau đó do lượt chạy hằng ngày làm tiếp.
+
+Gặp bài ảnh lên mà ảnh bị xám: *tool* = `repost_today` (đăng lại bài mẫu hôm nay bằng ảnh mới, xoá bài hỏng).
+Kiểm tra lịch đăng và ảnh có xem được không: *tool* = `check_schedule` (chỉ đọc). `caption_nhom.md` khi đó ghi caption nhóm của từng ngày.
 Lưu bù video của các ngày trước (trong vòng 7 ngày): chạy workflow với ô *tool* = `save_videos`.
 
 ## Tuỳ chỉnh
@@ -190,8 +194,9 @@ Lập theo skill `content-strategy` và `social` (marketingskills / social-media
 
 - Mỗi bài có 1 **ảnh thẻ** 1080x1350 dựng bằng Remotion (`reel_remotion/src/card/TipCard.tsx`): ảnh sản phẩm
   thật làm nền, chữ mẹo phía trên, kèm thêm ảnh sản phẩm nếu bài cần.
-- Tool tự hẹn giờ trên Facebook các bài trong **28 ngày tới**. Mỗi lượt chạy tự động sẽ hẹn thêm bài vừa lọt
-  vào khung 28 ngày. Bài đã hẹn được ghi trong `posted.json` (mục `content_posts`), không hẹn lại.
+- Tool tự hẹn giờ trên Facebook các bài trong **2 ngày tới**. Mỗi lượt chạy tự động sẽ hẹn thêm bài vừa lọt
+  vào khung 2 ngày. Không hẹn xa hơn: Facebook xoá ảnh đính kèm của bài hẹn giờ sau khoảng 5 ngày, bài lên sẽ
+  toàn ảnh xám (đã gặp ở bài 14/12). Bài đã hẹn được ghi trong `posted.json` (mục `content_posts`), không hẹn lại.
 - Hẹn ngay: Actions → chạy workflow với tool = `content_schedule`.
 - Muốn thêm hoặc sửa bài chưa hẹn: sửa `content_plan.json`. Bài đã hẹn thì sửa trong Meta Business Suite
   → Nội dung → Đã lên lịch.
