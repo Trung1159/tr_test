@@ -10,7 +10,8 @@
   "reel_subline": "Hàng có sẵn · Nhận làm theo yêu cầu",
   "publish_times": {
     "photo": "11:30",
-    "reel": "20:00"
+    "reel": "20:00",
+    "reel_alt": "18:00"
   },
   "studio_photo": true,
   "scene_photo": false
