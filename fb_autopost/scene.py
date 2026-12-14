@@ -47,9 +47,9 @@ SURFACES = {
     ],
     "tet": [
         ("a light wooden table with a soft red silk cloth partly visible at one edge",
-         "a few red lucky money envelopes, a small branch of yellow apricot blossoms (hoa mai), mandarin oranges"),
+         "a small branch of yellow apricot blossoms, a few mandarin oranges with leaves, a red silk ribbon"),
         ("a cream linen cloth",
-         "pink peach blossom branches (hoa đào) at the corner, a small plate of candied fruits, red envelopes"),
+         "pink peach blossom branches at the corners, a small plate of candied fruits, a red silk tassel"),
         ("a pale bamboo mat texture",
          "a pot of tea with a small cup, kumquat leaves, gold and red Tet decorations at the corners"),
     ],
@@ -297,12 +297,30 @@ def compose(cut: Image.Image, background: bytes, size: tuple[int, int] = SIZE, s
     return buf.getvalue()
 
 
-def scene_image(product: bytes, theme: str, seed: int = 0) -> tuple[bytes, str]:
-    """Ảnh ghép hoàn chỉnh từ ảnh sản phẩm thật. Trả (JPEG, mô tả nền)."""
+def pick_cutout(products: list[bytes]):
+    """Tách nền lần lượt các ảnh, lấy ảnh đầu tiên mà túi không chạm mép ảnh gốc (không bị cắt mép)."""
     import studio
-    src_size = ImageOps.exif_transpose(Image.open(io.BytesIO(product))).size
-    cut = studio.cutout(product)
-    scale = min(1600 / max(src_size), 1)
-    studio.check_mask(cut, (int(src_size[0] * scale), int(src_size[1] * scale)))
+    first, last_err = None, None
+    for data in products[:4]:
+        try:
+            src_size = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).size
+            cut = studio.cutout(data)
+            scale = min(1600 / max(src_size), 1)
+            studio.check_mask(cut, (int(src_size[0] * scale), int(src_size[1] * scale)))
+        except Exception as exc:
+            last_err = exc
+            continue
+        if not cut.info.get("touches"):
+            return cut
+        first = first or cut
+        print(f"Ảnh sản phẩm chạm mép ({', '.join(cut.info['touches'])}), thử ảnh khác.", flush=True)
+    if first is not None:
+        return first
+    raise ValueError(f"không tách được nền ảnh sản phẩm: {last_err}")
+
+
+def scene_image(product: bytes | list[bytes], theme: str, seed: int = 0) -> tuple[bytes, str]:
+    """Ảnh ghép hoàn chỉnh từ ảnh sản phẩm thật (1 ảnh hoặc danh sách ảnh ưu tiên). Trả (JPEG, mô tả nền)."""
+    cut = pick_cutout(product if isinstance(product, list) else [product])
     background, label = make_background(theme, random.Random(seed))
     return compose(cut, background, seed=seed), label

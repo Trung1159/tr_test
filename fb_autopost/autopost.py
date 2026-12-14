@@ -2178,12 +2178,13 @@ def run_studio_test(config: dict) -> int:
     return 1 if failed and not thumbs else 0
 
 
-def make_scene_photo(image: tuple[str, bytes, str], day, seed: int = 0) -> tuple[str, bytes, str] | None:
+def make_scene_photo(image: tuple[str, bytes, str], day, seed: int = 0,
+                     extra: list[bytes] | None = None) -> tuple[str, bytes, str] | None:
     """Ảnh ghép túi thật vào nền flat-lay AI tạo (scene.py); lỗi thì bỏ qua, bài vẫn đăng bình thường."""
     name, data, _ = image
     theme = scene.theme_for(day)
     try:
-        out, label = scene.scene_image(data, theme, seed=seed)
+        out, label = scene.scene_image([data] + (extra or []), theme, seed=seed)
     except Exception as exc:
         print(f"Không tạo được ảnh ghép nền từ {name}: {exc}")
         return None
@@ -2209,10 +2210,11 @@ def run_scene_test(config: dict) -> int:
                    if Path(f["name"]).stem.lower() in wanted else 99)
         if not files:
             continue
-        photo = to_postable(files[0]["name"], drive.download(files[0]), files[0]["mimeType"])
+        photos = [to_postable(f["name"], drive.download(f), f["mimeType"]) for f in files[:4]]
+        photo = photos[0]
         day = days[i % len(days)]
         try:
-            out, label = scene.scene_image(photo[1], scene.theme_for(day), seed=i)
+            out, label = scene.scene_image([p[1] for p in photos], scene.theme_for(day), seed=i)
             got = (photo[0], out, "image/jpeg")
             print(f"Đã tạo ảnh ghép nền {name} (nền {label})", flush=True)
         except scene.QuotaError as exc:
@@ -2222,7 +2224,9 @@ def run_scene_test(config: dict) -> int:
             print(f"Không tạo được ảnh ghép nền {name}: {exc}", flush=True)
             failed += 1
             continue
-        link = save_to_video_folder(f"{name} - ảnh ghép nền {scene.theme_for(day)}.jpg", got[1], "image/jpeg")
+        stamp = datetime.now(VN_TZ).strftime("%d-%m %Hh%M")
+        link = save_to_video_folder(f"{name} - ảnh ghép nền {scene.theme_for(day)} ({stamp}).jpg", got[1],
+                                    "image/jpeg")
         print(f"Ảnh ghép nền {name}: {link or '(chưa lưu được lên Drive)'}")
         pair = Image.new("RGB", (640, 400), "white")
         before = ImageOps.exif_transpose(Image.open(io.BytesIO(photo[1]))).convert("RGB")
@@ -2320,7 +2324,8 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
         if studio_img:  # ảnh nền trơn đặt thứ 2: ảnh thật vẫn đứng đầu bài
             images.insert(1, studio_img)
     if config.get("scene_photo", False) and images and not dry_run:
-        scene_img = make_scene_photo(images[0], publish_day or datetime.now(VN_TZ).date())
+        scene_img = make_scene_photo(images[0], publish_day or datetime.now(VN_TZ).date(),
+                                     extra=[d for n, d, _m in images[1:] if not n.startswith("nen-tron_")])
         if scene_img:  # ảnh ghép nền đặt thứ 2, ngay sau ảnh thật
             images.insert(1, scene_img)
     print(f"AI chọn {len(images)} ảnh để đăng: {', '.join(name for name, _, _ in images)}")

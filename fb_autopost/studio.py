@@ -34,7 +34,13 @@ def cutout(data: bytes, max_side: int = 1600) -> Image.Image:
     box = alpha.point(lambda a: 255 if a > 24 else 0).getbbox()
     if not box:
         raise ValueError("không tìm thấy vật thể trong ảnh")
-    return out.crop(box)
+    cut = out.crop(box)
+    # Các cạnh ảnh gốc mà vật thể chạm vào (túi bị cắt mép khi chụp sát): ghép vào nền sẽ lộ đường cắt thẳng
+    a = np.asarray(alpha) > 128
+    edge = {"left": a[:, :3], "right": a[:, -3:], "top": a[:3, :], "bottom": a[-3:, :]}
+    span = {"left": a.shape[0], "right": a.shape[0], "top": a.shape[1], "bottom": a.shape[1]}
+    cut.info["touches"] = [k for k, v in edge.items() if v.any(axis=0 if k in ("top", "bottom") else 1).sum() > 0.12 * span[k]]
+    return cut
 
 
 def check_mask(cut: Image.Image, source_size: tuple[int, int]) -> None:
