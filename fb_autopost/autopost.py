@@ -1386,8 +1386,7 @@ def fb_get(path: str, **params) -> dict:
 
 def _fb_status(obj_id: str, kind: str) -> str:
     """Trạng thái thật trên Facebook của 1 bài ảnh hoặc Reels (chỉ đọc)."""
-    fields = ("is_published,scheduled_publish_time,created_time,permalink_url" if kind != "reel" else
-              "published,scheduled_publish_time,created_time,permalink_url,status")
+    fields = "is_published,scheduled_publish_time" if kind != "reel" else "status,published,scheduled_publish_time"
     try:
         info = fb_get(obj_id, fields=fields)
     except Exception as exc:
@@ -1403,7 +1402,9 @@ def _fb_status(obj_id: str, kind: str) -> str:
     if published:
         return f"ĐÃ ĐĂNG{extra}"
     if when:
-        return f"đã hẹn giờ {when}{extra}"
+        late = info.get("scheduled_publish_time")
+        late = int(late) < time.time() - 600 if str(late).isdigit() else False
+        return f"{'!!! QUÁ GIỜ MÀ CHƯA LÊN, ' if late else ''}đã hẹn giờ {when}{extra}"
     return f"chưa đăng, không có giờ hẹn{extra}"
 
 
@@ -1427,11 +1428,11 @@ def run_check_schedule(days: int = 7) -> int:
         if item.get("post_id"):
             rows.append((item.get("publish_at"), f"Bài nội dung ({item.get('pillar', '')})", key, item["post_id"]))
     shown = 0
-    for day_offset in range(days):
+    for day_offset in range(-3, days):
         day = today + timedelta(days=day_offset)
         todays = sorted((r for r in rows if r[0] and datetime.fromisoformat(r[0]).astimezone(VN_TZ).date() == day),
                         key=lambda r: r[0])
-        label = "HÔM NAY" if day_offset == 0 else ("Ngày mai" if day_offset == 1 else "")
+        label = {0: "HÔM NAY", 1: "Ngày mai"}.get(day_offset, "(đã qua)" if day_offset < 0 else "")
         print(f"\n== {day.strftime('%d/%m/%Y')} {label}".rstrip(), flush=True)
         if not todays:
             print("   (không có bài nào)")
@@ -1441,11 +1442,16 @@ def run_check_schedule(days: int = 7) -> int:
             print(f"   {hhmm}  {kind}: {name} -> {status}", flush=True)
             shown += 1
     try:
-        sched = fb_get(f"{os.environ['FB_PAGE_ID']}/scheduled_posts", fields="id,scheduled_publish_time", limit=100)
+        sched = fb_get(f"{os.environ['FB_PAGE_ID']}/scheduled_posts", fields="id,scheduled_publish_time,message",
+                       limit=100)
         known = {r[3] for r in rows}
         extra = [p for p in sched.get("data", []) if p.get("id") not in known]
         print(f"\nFacebook đang giữ {len(sched.get('data', []))} bài hẹn giờ"
-              + (f", trong đó {len(extra)} bài không do công cụ tạo." if extra else "."))
+              + (f", {len(extra)} bài có mã khác trong sổ của công cụ:" if extra else "."))
+        for p in extra:
+            when = p.get("scheduled_publish_time")
+            when = datetime.fromtimestamp(int(when), VN_TZ).strftime("%H:%M %d/%m") if str(when).isdigit() else when
+            print(f"   {when}  {p.get('id')}  {(p.get('message') or '').splitlines()[0][:70] if p.get('message') else ''}")
     except Exception as exc:
         print(f"\n(Không đọc được danh sách bài hẹn giờ của Page: {str(exc)[:120]})")
     print(f"\nĐã kiểm tra {shown} bài trong {days} ngày tới.")
