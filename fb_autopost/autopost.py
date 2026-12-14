@@ -32,7 +32,7 @@ import requests
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaIoBaseDownload
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, ImageStat
 from pillow_heif import register_heif_opener
 
 import enhance
@@ -1384,17 +1384,31 @@ def fb_get(path: str, **params) -> dict:
     return check_fb(requests.get(graph_url(path), params=params, timeout=60))
 
 
+def _image_visible(src: str) -> bool:
+    """Ảnh trên Facebook có xem được không (ảnh bị xoá thì tải lỗi hoặc ra 1 màu xám)."""
+    try:
+        resp = requests.get(src, timeout=60)
+        resp.raise_for_status()
+        img = Image.open(io.BytesIO(resp.content)).convert("L")
+        return img.width > 20 and ImageStat.Stat(img).stddev[0] > 4
+    except Exception:
+        return False
+
+
 def _fb_status(obj_id: str, kind: str) -> str:
     """Trạng thái thật trên Facebook của 1 bài ảnh hoặc Reels (chỉ đọc)."""
     fields = "is_published,scheduled_publish_time" if kind != "reel" else "status,published,scheduled_publish_time"
     photos = ""
     if kind != "reel":
         try:
-            att = fb_get(obj_id, fields="attachments{type,subattachments.limit(20){type,media}}").get("attachments")
+            att = fb_get(obj_id, fields="attachments{type,media,subattachments.limit(20){type,media}}").get(
+                "attachments")
             items = [a for x in (att or {}).get("data", []) for a in ((x.get("subattachments") or {}).get("data")
                                                                        or [x])]
-            photos = f", {sum(1 for a in items if a.get('media'))} ảnh còn trên Facebook"
-            if not any(a.get("media") for a in items):
+            srcs = [a["media"]["image"]["src"] for a in items if (a.get("media") or {}).get("image", {}).get("src")]
+            good = sum(1 for src in srcs if _image_visible(src))
+            photos = f", ảnh xem được {good}/{len(srcs)}" + (" !!! CÓ ẢNH HỎNG" if good < len(srcs) else "")
+            if not srcs:
                 photos += f" (attachments: {json.dumps(att, ensure_ascii=False)[:300]})"
         except Exception as exc:
             photos = f", không đọc được ảnh đính kèm ({str(exc)[:80]})"
@@ -1493,6 +1507,43 @@ def recreate_post_now(config: dict, folder_id: str, entry: dict) -> str:
     entry.update(post_id=new_id, failed_post_id=old_id, failed_post_deleted=deleted,
                  posted_at=datetime.now(VN_TZ).isoformat(timespec="minutes"))
     return new_id
+
+
+def run_repost_today(config: dict) -> int:
+    """Đăng lại bài ảnh mẫu của hôm nay bằng ảnh mới tải lên (khi bài đã lên mà ảnh bị xám), xoá bài hỏng."""
+    state = load_state()
+    today = datetime.now(VN_TZ).date()
+    found = [(fid, e) for fid, e in state["posted"].items() if e.get("post_id") and entry_day(e) == today]
+    if not found:
+        print("Hôm nay không có bài ảnh mẫu nào.")
+        return 1
+    for folder_id, entry in found:
+        name = re.sub(r"\s*\(DONE\)", "", entry["name"])
+        new_id = recreate_post_now(config, folder_id, entry)
+        save_state(state)
+        print(f"{name}: đã đăng lại https://www.facebook.com/{new_id} ; bài cũ {entry['failed_post_id']} "
+              f"đã xoá: {entry['failed_post_deleted']}", flush=True)
+        print(f"   Kiểm tra bài mới: {_fb_status(new_id, 'post')}", flush=True)
+    return 0
+
+
+def run_refresh_content(config: dict) -> int:
+    """Xoá các bài nội dung đang hẹn giờ (ảnh đính kèm sẽ bị Facebook xoá trước giờ đăng) rồi hẹn lại:
+    bài trong 2 ngày tới hẹn lại ngay bằng ảnh mới, bài xa hơn để lượt chạy hằng ngày hẹn khi tới gần."""
+    state = load_state()
+    now = datetime.now(VN_TZ)
+    removed = 0
+    for key, item in list((state.get("content_posts") or {}).items()):
+        if not item.get("post_id") or datetime.fromisoformat(item["publish_at"]) <= now:
+            continue
+        ok = delete_fb_object(item["post_id"])
+        print(f"{key}: xoá bản hẹn giờ cũ {item['post_id']} -> {'xong' if ok else 'LỖI, cần xoá tay'}", flush=True)
+        if ok:
+            del state["content_posts"][key]
+            removed += 1
+    save_state(state)
+    print(f"Đã xoá {removed} bài hẹn giờ cũ. Hẹn lại các bài trong 2 ngày tới:", flush=True)
+    return run_content_schedule(config)
 
 
 def run_publish_overdue(config: dict, grace_min: int = 30, lookback_days: int = 3) -> int:
@@ -2048,6 +2099,10 @@ def main() -> int:
                         help="Xem trước lịch đăng (ảnh ghép từng mẫu), không đăng gì.")
     parser.add_argument("--schedule-test", action="store_true",
                         help="Thử hẹn giờ 1 bài ảnh + 1 Reels rồi xoá ngay.")
+    parser.add_argument("--repost-today", action="store_true",
+                        help="Đăng lại bài ảnh mẫu hôm nay bằng ảnh mới (khi ảnh bị xám), xoá bài hỏng.")
+    parser.add_argument("--refresh-content", action="store_true",
+                        help="Xoá bài nội dung đang hẹn giờ xa và hẹn lại (chỉ hẹn trước 2 ngày).")
     parser.add_argument("--publish-overdue", action="store_true",
                         help="Cho lên ngay các bài đã quá giờ hẹn 30 phút mà Facebook chưa đăng.")
     parser.add_argument("--check-schedule", action="store_true",
@@ -2067,7 +2122,7 @@ def main() -> int:
     parser.add_argument("--remake-reels", action="store_true",
                         help="Dựng lại Reels các mẫu đã có bằng mẫu story (reel_scripts.json) và hẹn giờ.")
     parser.add_argument("--content-schedule", action="store_true",
-                        help="Hẹn giờ các bài không bán hàng trong content_plan.json (28 ngày tới).")
+                        help="Hẹn giờ các bài không bán hàng trong content_plan.json (2 ngày tới).")
     parser.add_argument("--remotion-test", action="store_true",
                         help="Dựng thử Reels kiểu Remotion cho mẫu gần nhất, lưu vào thư mục Video trên Drive.")
     parser.add_argument("--check", action="store_true",
@@ -2094,6 +2149,10 @@ def main() -> int:
         return run_studio_test(config)
     if args.scene_test:
         return run_scene_test(config)
+    if args.repost_today:
+        return run_repost_today(config)
+    if args.refresh_content:
+        return run_refresh_content(config)
     if args.publish_overdue:
         return run_publish_overdue(config)
     if args.check_schedule:
@@ -2117,7 +2176,7 @@ def main() -> int:
         return run_schedule_all(config)
     code = post_next(config, args.dry_run)
     if not args.dry_run and not config.get("paused") and os.environ.get("SCHEDULED_RUN") == "1":
-        try:  # mỗi lượt chạy tự động: hẹn thêm bài nội dung vừa lọt vào khung 28 ngày
+        try:  # mỗi lượt chạy tự động: hẹn thêm bài nội dung vừa lọt vào khung 2 ngày
             run_content_schedule(config)
         except Exception as exc:
             print(f"Lịch nội dung lỗi (bỏ qua): {exc}")
@@ -2129,11 +2188,11 @@ def main() -> int:
 # ---------------------------------------------------------------------------
 
 CONTENT_PLAN_FILE = Path(__file__).parent / "content_plan.json"
-CONTENT_HORIZON = timedelta(days=28)  # chỉ hẹn giờ trước tối đa 28 ngày; bài xa hơn để lượt chạy sau
+CONTENT_HORIZON = timedelta(days=2)  # ảnh đính kèm bài hẹn giờ bị Facebook xoá sau ~5 ngày (bài 14/12 lên toàn ảnh xám)
 
 
 def run_content_schedule(config: dict) -> int:
-    """Hẹn giờ trên Facebook các bài trong content_plan.json chưa hẹn (trong 28 ngày tới)."""
+    """Hẹn giờ trên Facebook các bài trong content_plan.json chưa hẹn (trong 2 ngày tới)."""
     if not CONTENT_PLAN_FILE.exists():
         return 0
     plan = json.loads(CONTENT_PLAN_FILE.read_text(encoding="utf-8"))
@@ -2422,7 +2481,7 @@ def run_scene_test(config: dict) -> int:
     return 1 if failed and not thumbs else 0
 
 
-SCHEDULE_ALL_DAYS = 60  # Facebook cho hẹn giờ trước tối đa vài tháng; giữ trong 60 ngày cho chắc
+SCHEDULE_ALL_DAYS = 2  # ảnh của bài hẹn giờ bị Facebook xoá sau ~5 ngày, nên chỉ hẹn trước tối đa 2 ngày
 
 
 def run_schedule_all(config: dict) -> int:
