@@ -1384,6 +1384,74 @@ def fb_get(path: str, **params) -> dict:
     return check_fb(requests.get(graph_url(path), params=params, timeout=60))
 
 
+def _fb_status(obj_id: str, kind: str) -> str:
+    """Trạng thái thật trên Facebook của 1 bài ảnh hoặc Reels (chỉ đọc)."""
+    fields = ("is_published,scheduled_publish_time,created_time,permalink_url" if kind != "reel" else
+              "published,scheduled_publish_time,created_time,permalink_url,status")
+    try:
+        info = fb_get(obj_id, fields=fields)
+    except Exception as exc:
+        return f"KHÔNG THẤY trên Facebook ({str(exc)[:120]})"
+    published = info.get("is_published", info.get("published"))
+    when = info.get("scheduled_publish_time")
+    if isinstance(when, (int, float)) or (isinstance(when, str) and when.isdigit()):
+        when = datetime.fromtimestamp(int(when), VN_TZ).strftime("%H:%M %d/%m")
+    elif when:
+        when = datetime.fromisoformat(str(when).replace("+0000", "+00:00")).astimezone(VN_TZ).strftime("%H:%M %d/%m")
+    phase = (info.get("status") or {}).get("video_status")
+    extra = f", video {phase}" if phase and phase != "ready" else ""
+    if published:
+        return f"ĐÃ ĐĂNG{extra}"
+    if when:
+        return f"đã hẹn giờ {when}{extra}"
+    return f"chưa đăng, không có giờ hẹn{extra}"
+
+
+def run_check_schedule(days: int = 7) -> int:
+    """Đối chiếu lịch đăng hôm nay và vài ngày tới với trạng thái thật trên Facebook. Không thay đổi gì."""
+    state = load_state()
+    today = datetime.now(VN_TZ).date()
+    rows = []  # (giờ đăng, loại, tên, id)
+    for entry in state["posted"].values():
+        name = re.sub(r"\s*\(DONE\)", "", entry["name"])
+        if entry.get("post_id"):
+            rows.append((entry.get("publish_at") or entry.get("posted_at"), "Bài ảnh", name, entry["post_id"]))
+        if entry.get("reel_id"):
+            rows.append((entry.get("reel_publish_at") or entry.get("publish_at") or entry.get("posted_at"),
+                         "Reels", name, entry["reel_id"]))
+    for folder_id, item in (state.get("reel_remakes") or {}).items():
+        if item.get("mode") == "repost" and item.get("reel_id"):
+            name = re.sub(r"\s*\(DONE\)", "", state["posted"].get(folder_id, {}).get("name", folder_id))
+            rows.append((item.get("publish_at"), "Reels đăng lại", name, item["reel_id"]))
+    for key, item in (state.get("content_posts") or {}).items():
+        if item.get("post_id"):
+            rows.append((item.get("publish_at"), f"Bài nội dung ({item.get('pillar', '')})", key, item["post_id"]))
+    shown = 0
+    for day_offset in range(days):
+        day = today + timedelta(days=day_offset)
+        todays = sorted((r for r in rows if r[0] and datetime.fromisoformat(r[0]).astimezone(VN_TZ).date() == day),
+                        key=lambda r: r[0])
+        label = "HÔM NAY" if day_offset == 0 else ("Ngày mai" if day_offset == 1 else "")
+        print(f"\n== {day.strftime('%d/%m/%Y')} {label}".rstrip(), flush=True)
+        if not todays:
+            print("   (không có bài nào)")
+        for when, kind, name, obj_id in todays:
+            hhmm = datetime.fromisoformat(when).astimezone(VN_TZ).strftime("%H:%M")
+            status = _fb_status(obj_id, "reel" if kind.startswith("Reels") else "post")
+            print(f"   {hhmm}  {kind}: {name} -> {status}", flush=True)
+            shown += 1
+    try:
+        sched = fb_get(f"{os.environ['FB_PAGE_ID']}/scheduled_posts", fields="id,scheduled_publish_time", limit=100)
+        known = {r[3] for r in rows}
+        extra = [p for p in sched.get("data", []) if p.get("id") not in known]
+        print(f"\nFacebook đang giữ {len(sched.get('data', []))} bài hẹn giờ"
+              + (f", trong đó {len(extra)} bài không do công cụ tạo." if extra else "."))
+    except Exception as exc:
+        print(f"\n(Không đọc được danh sách bài hẹn giờ của Page: {str(exc)[:120]})")
+    print(f"\nĐã kiểm tra {shown} bài trong {days} ngày tới.")
+    return 0
+
+
 CAPTION_UPDATES_FILE = Path(__file__).parent / "caption_updates.json"
 
 
@@ -1888,6 +1956,8 @@ def main() -> int:
                         help="Xem trước lịch đăng (ảnh ghép từng mẫu), không đăng gì.")
     parser.add_argument("--schedule-test", action="store_true",
                         help="Thử hẹn giờ 1 bài ảnh + 1 Reels rồi xoá ngay.")
+    parser.add_argument("--check-schedule", action="store_true",
+                        help="Đối chiếu lịch đăng 7 ngày tới với trạng thái thật trên Facebook (chỉ đọc).")
     parser.add_argument("--stats", action="store_true",
                         help="Cập nhật số liệu hiệu quả và bao_cao.md ngay.")
     parser.add_argument("--save-videos", action="store_true",
@@ -1930,6 +2000,8 @@ def main() -> int:
         return run_studio_test(config)
     if args.scene_test:
         return run_scene_test(config)
+    if args.check_schedule:
+        return run_check_schedule()
     if args.stats:
         state = load_state()
         refresh_stats(state)
