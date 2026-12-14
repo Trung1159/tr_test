@@ -21,6 +21,8 @@ import numpy as np
 import requests
 from PIL import Image, ImageFilter, ImageOps
 
+import gemini_quota
+
 API = "https://generativelanguage.googleapis.com/v1beta/models"
 SIZE = (1080, 1350)
 
@@ -250,10 +252,14 @@ def _ask_gemini(data: bytes, prompt: str, schema: dict, side: int = 768) -> dict
         {"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json", "responseSchema": schema}}
     for attempt in range(4):
-        model = "gemini-flash-latest" if attempt % 2 == 0 else "gemini-flash-lite-latest"
+        model = gemini_quota.text_model(attempt)
+        if model is None:
+            raise RuntimeError("Gemini hết lượt miễn phí hôm nay")
         resp = requests.post(f"{API}/{model}:generateContent",
                              headers={"x-goog-api-key": os.environ.get("GEMINI_API_KEY") or _key()},
                              json=body, timeout=90)
+        if gemini_quota.mark(model, resp.status_code, resp.text):
+            continue
         if resp.status_code in (429, 500, 503) and attempt < 3:
             time.sleep(8)
             continue

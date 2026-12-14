@@ -24,6 +24,8 @@ from pathlib import Path
 import numpy as np
 import requests
 
+import gemini_quota
+
 API = "https://generativelanguage.googleapis.com/v1beta/models"
 W, H, FPS = 1080, 1920, 30
 STAT_FPS = 5  # số khung/giây dùng để chấm điểm
@@ -187,10 +189,15 @@ def ask_moments(src: Source, name: str, tmp: Path) -> list[dict]:
         {"text": MOMENTS_PROMPT.format(name=name, duration=src.duration)}]}],
         "generationConfig": {"responseMimeType": "application/json", "responseSchema": MOMENTS_SCHEMA}}
     for attempt in range(4):
-        model = "gemini-flash-latest" if attempt % 2 == 0 else "gemini-flash-lite-latest"
+        model = gemini_quota.text_model(attempt)
+        if model is None:
+            print("Gemini hết lượt miễn phí hôm nay, chỉ dùng điểm chấm tự động.", flush=True)
+            return []
         try:
             resp = requests.post(f"{API}/{model}:generateContent", headers={"x-goog-api-key": key}, json=body,
                                  timeout=180)
+            if gemini_quota.mark(model, resp.status_code, resp.text):
+                continue
             if resp.status_code in (429, 500, 503) and attempt < 3:
                 time.sleep(10)
                 continue
