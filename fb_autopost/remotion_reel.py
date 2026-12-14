@@ -120,7 +120,8 @@ def render_collection(images: list[bytes], labels: list[str], swatches: list[str
 
 def render_story(images: list[bytes], hook: str, beats: list[str], price: str | None, note: str, cta: str,
                  contact: str, brand: str, out_path: Path, accent: tuple[int, int, int] | None = None,
-                 music: bytes | None = None, music_start: float = 0.0, price_sfx: bytes | None = None) -> Path:
+                 music: bytes | None = None, music_start: float = 0.0, price_sfx: bytes | None = None,
+                 text_style: str = "sticker") -> Path:
     """Reels kiểu "story": câu mở đầu ngay khung hình đầu, cảnh 0,9 giây, giá bật ra, lời kêu gọi (~10-12 giây)."""
     if not available():
         raise RuntimeError("Chưa cài Remotion (chạy npm ci trong fb_autopost/reel_remotion)")
@@ -137,7 +138,7 @@ def render_story(images: list[bytes], hook: str, beats: list[str], price: str | 
     props = {
         "images": names, "hook": hook, "beats": [b for b in beats if b][:4], "price": price, "note": note,
         "cta": cta, "contact": contact, "brand": brand, "accent": "#%02x%02x%02x" % (accent or (176, 112, 74)),
-        "music": None, "musicStart": float(music_start), "priceSfx": None,
+        "music": None, "musicStart": float(music_start), "priceSfx": None, "textStyle": text_style,
     }
     if music:
         (JOB / "music.mp3").write_bytes(music)
@@ -161,7 +162,7 @@ def render_story(images: list[bytes], hook: str, beats: list[str], price: str | 
 def render_clips(hook_cut, middle_cuts, price_cut, photos: list[bytes], end_photo: bytes, hook: str,
                  beats: list[str], price: str | None, note: str, cta: str, contact: str, brand: str, out_path: Path,
                  accent: tuple[int, int, int] | None = None, music: bytes | None = None, music_start: float = 0.0,
-                 price_sfx: bytes | None = None) -> Path:
+                 price_sfx: bytes | None = None, text_style: str = "sticker") -> Path:
     """Reels từ video quay thật (clipreel.Cut) xen ảnh chi tiết, dựng bằng composition ClipReel."""
     if not available():
         raise RuntimeError("Chưa cài Remotion (chạy npm ci trong fb_autopost/reel_remotion)")
@@ -193,6 +194,7 @@ def render_clips(hook_cut, middle_cuts, price_cut, photos: list[bytes], end_phot
         "shots": shots, "hook": hook, "beats": [b for b in beats if b][:4], "priceShot": video(price_cut),
         "price": price, "note": note, "endPhoto": "job/end.jpg", "cta": cta, "contact": contact, "brand": brand,
         "accent": "#%02x%02x%02x" % accent, "music": None, "musicStart": float(music_start), "priceSfx": None,
+        "textStyle": text_style,
     }
     if music:
         (JOB / "music.mp3").write_bytes(music)

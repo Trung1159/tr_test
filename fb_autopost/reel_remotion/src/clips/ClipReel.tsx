@@ -1,10 +1,9 @@
 import {Audio, Video} from '@remotion/media';
 import {AbsoluteFill, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import '../reel/fonts';
-import {PriceStamp} from '../reel/PriceStamp';
-import {Caption} from '../story/Caption';
 import {Photo} from '../story/Photo';
 import {EndCard, Flash} from '../story/StoryReel';
+import {BeatText, HookText, PriceTag} from '../text/Texts';
 import {ClipReelProps, ClipShot, END_F, PRICE_F, shotFrames} from './types';
 
 const SHADE = 'linear-gradient(180deg, #00000070 0%, #00000000 26%, #00000000 60%, #00000090 100%)';
@@ -55,6 +54,7 @@ export const ClipReel: React.FC<ClipReelProps> = ({
   music,
   musicStart,
   priceSfx,
+  textStyle = 'sticker',
 }) => {
   const {fps, durationInFrames} = useVideoConfig();
   const starts = shots.reduce<number[]>((acc, s, i) => [...acc, i === 0 ? 0 : acc[i - 1] + shotFrames(shots[i - 1])], []);
@@ -69,18 +69,18 @@ export const ClipReel: React.FC<ClipReelProps> = ({
         <Sequence key={i} name={i === 0 ? 'Mở đầu' : `Cảnh ${i + 1}`} from={starts[i]} durationInFrames={shotFrames(shot)}>
           <Shot shot={shot} index={i} />
           {i > 0 ? <Flash /> : null}
-          {i === 0 ? <Caption text={hook} top={250} size={92} inset={80} /> : null}
-          {i > 0 && beatOf(i - 1) ? <Caption text={beatOf(i - 1)} top={1180} size={70} /> : null}
+          {i === 0 ? <HookText text={hook} textStyle={textStyle} accent={accent} /> : null}
+          {i > 0 && beatOf(i - 1) ? <BeatText text={beatOf(i - 1)} textStyle={textStyle} accent={accent} index={i} /> : null}
         </Sequence>
       ))}
       <Sequence name="Giá" from={priceAt} durationInFrames={PRICE_F}>
         <Shot shot={priceShot} index={1} />
         <Flash />
-        {price ? <PriceStamp price={price} accent={accent} size={330} style={{top: 760, left: 375}} /> : null}
-        <Caption text={note} top={1200} size={50} />
+        {price ? <PriceTag price={price} textStyle={textStyle} accent={accent} size={330} style={{top: 760, left: 375}} /> : null}
+        <BeatText text={note} textStyle={textStyle} accent={accent} top={1210} small />
       </Sequence>
       <Sequence name="Kêu gọi" from={endAt} durationInFrames={END_F}>
-        <EndCard src={endPhoto} cta={cta} contact={contact} brand={brand} accent={accent} />
+        <EndCard src={endPhoto} cta={cta} contact={contact} brand={brand} accent={accent} textStyle={textStyle} />
       </Sequence>
       {music ? (
         <Audio
