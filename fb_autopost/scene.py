@@ -55,15 +55,15 @@ SURFACES = {
     ],
 }
 
-PROMPT = """Photorealistic flat-lay background photo, shot straight from directly above (top-down, 90 degrees), vertical 4:5 frame.
+PROMPT = """Photorealistic top-down flat lay photo, shot straight from directly above.
 Surface: {surface}.
-Props: {props}. Place ALL props only along the outer edges and in the corners, partly cropped by the frame edge.
-The central area (about 60% of the width and 55% of the height) must be completely EMPTY plain surface, with nothing on it, reserved for placing a product later.
-Soft natural window daylight coming from the upper left, soft realistic shadows falling toward the lower right, cozy and warm, high detail, looks like a real photo taken with a camera.
-No bag, no handbag, no purse, no clothing, no people, no hands, no text, no letters, no logo, no watermark."""
+Decorations: {props}, arranged as a loose border frame around the edges and corners of the photo, partly cropped by the frame.
+Large empty copy space in the middle: the center of the photo is plain empty surface with nothing on it.
+Soft natural window daylight from the upper left, soft realistic shadows, warm cozy mood, high detail, real camera photo.
+No bag, no handbag, no purse, no people, no hands, no text, no letters, no logo, no watermark."""
 
-CHECK_PROMPT = """Look at this background photo. Answer in JSON:
-- center_empty: true if the central area (middle 60% of width, middle 55% of height) is plain empty surface with no object on it.
+CHECK_PROMPT = """Look at this background photo. A product will be placed in its middle. Answer in JSON:
+- center_empty: true if the middle area (central 40% of the width and central 40% of the height) is mostly plain surface. Small items or edges of decorations reaching slightly into it are fine; answer false only if a large object sits in the middle.
 - has_bag: true if any bag, handbag or purse appears anywhere.
 - has_text: true if any readable text, letters, logo or watermark appears.
 - top_down: true if the photo is shot from directly above (flat-lay)."""
@@ -202,12 +202,13 @@ def check_background(data: bytes, text_model: str = "gemini-flash-latest") -> di
         {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(buf.getvalue()).decode()}},
         {"text": CHECK_PROMPT}]}],
         "generationConfig": {"responseMimeType": "application/json", "responseSchema": schema}}
-    for attempt in range(3):
-        resp = requests.post(f"{API}/{text_model}:generateContent",
+    for attempt in range(4):
+        model = text_model if attempt % 2 == 0 else "gemini-flash-lite-latest"
+        resp = requests.post(f"{API}/{model}:generateContent",
                              headers={"x-goog-api-key": os.environ.get("GEMINI_API_KEY") or _key()},
                              json=body, timeout=90)
-        if resp.status_code in (429, 500, 503) and attempt < 2:
-            time.sleep(15)
+        if resp.status_code in (429, 500, 503) and attempt < 3:
+            time.sleep(8)
             continue
         resp.raise_for_status()
         parts = resp.json()["candidates"][0]["content"]["parts"]
@@ -220,6 +221,7 @@ def make_background(theme: str, rng: random.Random, tries: int = 3) -> tuple[byt
     gens = generators()
     print(f"Nguồn tạo nền: {', '.join(name for name, _ in gens)}", flush=True)
     last = "không rõ"
+    fallback = None  # nền không có túi/chữ nhưng giữa chưa thật trống: dùng nếu không có nền tốt hơn
     options = SURFACES[theme][:]
     rng.shuffle(options)
     for i in range(tries):
@@ -248,9 +250,14 @@ def make_background(theme: str, rng: random.Random, tries: int = 3) -> tuple[byt
             if verdict.get("center_empty") and not verdict.get("has_bag") and not verdict.get("has_text") \
                     and verdict.get("top_down", True):
                 return data, f"{theme}: {surface} ({name})"
+            if not verdict.get("has_bag") and not verdict.get("has_text") and fallback is None:
+                fallback = (data, f"{theme}: {surface} ({name}, giữa chưa thật trống)")
             last = f"nền chưa đạt {verdict}"
             print(f"Nền {name} chưa đạt ({verdict}), tạo lại.", flush=True)
             break
+    if fallback:
+        print("Dùng nền gần đạt nhất (không có túi/chữ).", flush=True)
+        return fallback
     raise RuntimeError(f"Không tạo được nền đạt yêu cầu: {last}")
 
 def _clean_edge(cut: Image.Image) -> Image.Image:
