@@ -1458,6 +1458,42 @@ def run_check_schedule(days: int = 7) -> int:
     return 0
 
 
+def run_publish_overdue(grace_min: int = 30, lookback_days: int = 3) -> int:
+    """Bài ảnh / bài nội dung đã quá giờ hẹn mà Facebook chưa cho lên: chuyển sang đã đăng ngay.
+
+    Chỉ đổi trạng thái của chính bài đã hẹn (không tạo bài mới nên không bị trùng)."""
+    state = load_state()
+    now = datetime.now(VN_TZ)
+    posts = [(e.get("publish_at"), re.sub(r"\s*\(DONE\)", "", e["name"]), e["post_id"])
+             for e in state["posted"].values() if e.get("post_id") and e.get("publish_at")]
+    posts += [(c.get("publish_at"), k, c["post_id"]) for k, c in (state.get("content_posts") or {}).items()
+              if c.get("post_id") and c.get("publish_at")]
+    token = os.environ["FB_PAGE_ACCESS_TOKEN"]
+    fixed = failed = 0
+    for when, name, post_id in sorted(posts):
+        at = datetime.fromisoformat(when).astimezone(VN_TZ)
+        if not (now - timedelta(days=lookback_days) <= at <= now - timedelta(minutes=grace_min)):
+            continue
+        try:
+            if fb_get(post_id, fields="is_published").get("is_published"):
+                continue
+            print(f"{name} (hẹn {at:%H:%M %d/%m}) quá giờ chưa lên, cho lên ngay...", flush=True)
+            check_fb(requests.post(graph_url(post_id), data={"is_published": "true", "access_token": token},
+                                   timeout=60))
+            time.sleep(5)
+            if fb_get(post_id, fields="is_published").get("is_published"):
+                print(f"   -> ĐÃ LÊN PAGE: https://www.facebook.com/{post_id}", flush=True)
+                fixed += 1
+            else:
+                print("   -> Facebook nhận lệnh nhưng bài vẫn chưa lên.", flush=True)
+                failed += 1
+        except Exception as exc:
+            print(f"   -> Lỗi khi cho {name} lên: {exc}", flush=True)
+            failed += 1
+    print(f"Bài quá giờ: đã cho lên {fixed}, lỗi {failed}.")
+    return 1 if failed else 0
+
+
 CAPTION_UPDATES_FILE = Path(__file__).parent / "caption_updates.json"
 
 
@@ -1962,6 +1998,8 @@ def main() -> int:
                         help="Xem trước lịch đăng (ảnh ghép từng mẫu), không đăng gì.")
     parser.add_argument("--schedule-test", action="store_true",
                         help="Thử hẹn giờ 1 bài ảnh + 1 Reels rồi xoá ngay.")
+    parser.add_argument("--publish-overdue", action="store_true",
+                        help="Cho lên ngay các bài đã quá giờ hẹn 30 phút mà Facebook chưa đăng.")
     parser.add_argument("--check-schedule", action="store_true",
                         help="Đối chiếu lịch đăng 7 ngày tới với trạng thái thật trên Facebook (chỉ đọc).")
     parser.add_argument("--stats", action="store_true",
@@ -2006,6 +2044,8 @@ def main() -> int:
         return run_studio_test(config)
     if args.scene_test:
         return run_scene_test(config)
+    if args.publish_overdue:
+        return run_publish_overdue()
     if args.check_schedule:
         return run_check_schedule()
     if args.stats:
