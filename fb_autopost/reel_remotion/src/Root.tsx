@@ -1,5 +1,6 @@
 import {CalculateMetadataFunction, Composition, Still} from 'remotion';
 import {CardProps, TipCard} from './card/TipCard';
+import {CollectionCard, CollectionProps} from './card/CollectionCard';
 import {StoryReel} from './story/StoryReel';
 import {storyFrames, StoryProps} from './story/types';
 import {ProductReel} from './reel/ProductReel';
@@ -50,9 +51,24 @@ const sampleCard: CardProps = {
   brand: 'Phụ kiện len · Handmade',
 };
 
+const sampleCollection: CollectionProps = {
+  items: [
+    {image: 'sample/1.jpg', label: 'Vàng', swatch: '#e2b93b'},
+    {image: 'sample/2.jpg', label: 'Cam', swatch: '#d9732b'},
+    {image: 'sample/3.jpg', label: 'Hồng', swatch: '#c2306a'},
+    {image: 'sample/4.jpg', label: 'Xanh', swatch: '#26467a'},
+  ],
+  tag: 'BỘ SƯU TẬP NẮP LON',
+  title: 'Bạn chọn màu nào?',
+  footer: 'Comment số bạn chọn: 1, 2, 3 hay 4',
+  accent: '#c98a1b',
+  brand: 'Phụ kiện len · Handmade',
+};
+
 export const RemotionRoot: React.FC = () => (
   <>
   <Still id="TipCard" component={TipCard} width={1080} height={1350} defaultProps={sampleCard} />
+  <Still id="CollectionCard" component={CollectionCard} width={1080} height={1350} defaultProps={sampleCollection} />
   <Composition
     id="StoryReel"
     component={StoryReel}

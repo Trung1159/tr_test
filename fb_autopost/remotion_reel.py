@@ -92,6 +92,32 @@ def render_card(background: bytes, tag: str, title: str, lines: list[str], accen
     return Path(out_path)
 
 
+def render_collection(images: list[bytes], labels: list[str], swatches: list[str], tag: str, title: str,
+                      footer: str, accent: str, brand: str, out_path: Path) -> Path:
+    """Ảnh bộ sưu tập 1080x1350: lưới 2x2 ảnh sản phẩm thật có đánh số (`npx remotion still`)."""
+    if not available():
+        raise RuntimeError("Chưa cài Remotion (chạy npm ci trong fb_autopost/reel_remotion)")
+    job = PROJECT / "public" / "job"
+    shutil.rmtree(job, ignore_errors=True)
+    job.mkdir(parents=True)
+    items = []
+    for i, (data, label, swatch) in enumerate(zip(images, labels, swatches), 1):
+        _save_jpeg(data, job / f"c{i}.jpg", max_side=1200)
+        items.append({"image": f"job/c{i}.jpg", "label": label, "swatch": swatch})
+    props = {"items": items, "tag": tag, "title": title, "footer": footer, "accent": accent, "brand": brand}
+    props_file = job / "props.json"
+    props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
+    cmd = ["npx", "remotion", "still", "src/index.ts", "CollectionCard", str(Path(out_path).resolve()),
+           f"--props={props_file}", "--image-format=jpeg", "--jpeg-quality=92", "--log=error"]
+    if os.environ.get("REMOTION_BROWSER_EXECUTABLE"):
+        cmd.append(f"--browser-executable={os.environ['REMOTION_BROWSER_EXECUTABLE']}")
+    res = subprocess.run(cmd, cwd=PROJECT, capture_output=True, text=True, timeout=300)
+    if res.returncode != 0 or not Path(out_path).exists():
+        raise RuntimeError(f"Remotion still lỗi: {(res.stderr or res.stdout)[-800:]}")
+    shutil.rmtree(job, ignore_errors=True)
+    return Path(out_path)
+
+
 def render_story(images: list[bytes], hook: str, beats: list[str], price: str | None, note: str, cta: str,
                  contact: str, brand: str, out_path: Path, accent: tuple[int, int, int] | None = None,
                  music: bytes | None = None, music_start: float = 0.0, price_sfx: bytes | None = None) -> Path:

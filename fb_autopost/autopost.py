@@ -2176,6 +2176,8 @@ def main() -> int:
                         help="Xem trước lịch đăng (ảnh ghép từng mẫu), không đăng gì.")
     parser.add_argument("--schedule-test", action="store_true",
                         help="Thử hẹn giờ 1 bài ảnh + 1 Reels rồi xoá ngay.")
+    parser.add_argument("--content-preview", action="store_true",
+                        help="Dựng trước ảnh các bài nội dung 7 ngày tới (không đăng), lưu vào output/preview.")
     parser.add_argument("--repost-today", action="store_true",
                         help="Đăng lại bài ảnh mẫu hôm nay bằng ảnh mới (khi ảnh bị xám), xoá bài hỏng.")
     parser.add_argument("--refresh-content", action="store_true",
@@ -2226,6 +2228,8 @@ def main() -> int:
         return run_studio_test(config)
     if args.scene_test:
         return run_scene_test(config)
+    if args.content_preview:
+        return run_content_preview(config)
     if args.repost_today:
         return run_repost_today(config)
     if args.refresh_content:
@@ -2269,6 +2273,80 @@ CONTENT_PLAN_FILE = Path(__file__).parent / "content_plan.json"
 CONTENT_HORIZON = timedelta(days=2)  # ảnh đính kèm bài hẹn giờ bị Facebook xoá sau ~5 ngày (bài 14/12 lên toàn ảnh xám)
 
 
+def content_images(item: dict, photo, brand: str) -> list[tuple[str, bytes, str]]:
+    """Ảnh của 1 bài nội dung: ảnh thẻ (card) hoặc ảnh bộ sưu tập 2x2 (collage) đứng đầu, rồi các ảnh thật."""
+    images = []
+    OUTPUT_DIR.mkdir(exist_ok=True)
+    if card := item.get("card"):
+        bg = photo(item["bg"])[1]
+        out = remotion_reel.render_card(bg, card["tag"], card["title"], card.get("lines", []),
+                                        card.get("accent", "#c0622a"), brand, OUTPUT_DIR / f"card_{item['id']}.jpg")
+        images.append((out.name, out.read_bytes(), "image/jpeg"))
+    elif collage := item.get("collage"):
+        cells = collage["items"][:4]
+        out = remotion_reel.render_collection(
+            [photo(c)[1] for c in cells], [c["label"] for c in cells], [c.get("swatch", "#c0622a") for c in cells],
+            collage["tag"], collage["title"], collage.get("footer", ""), collage.get("accent", "#c0622a"), brand,
+            OUTPUT_DIR / f"collage_{item['id']}.jpg")
+        images.append((out.name, out.read_bytes(), "image/jpeg"))
+    return images + [photo(ref) for ref in item.get("photos", [])]
+
+
+def run_content_preview(config: dict, days: int = 7) -> int:
+    """Dựng trước ảnh các bài nội dung sắp tới chưa hẹn (không đăng gì), kèm bảng ảnh gốc để chọn ảnh,
+    lưu vào output/preview để xem trên nhánh preview-output."""
+    plan = json.loads(CONTENT_PLAN_FILE.read_text(encoding="utf-8"))
+    state = load_state()
+    done = state.get("content_posts", {})
+    today = datetime.now(VN_TZ).date()
+    brand = config.get("reel_brand", "Phụ kiện len · Handmade")
+    retouch = bool(config.get("retouch_photos"))
+    drive, folders = make_drive(), {}
+    preview = OUTPUT_DIR / "preview"
+    preview.mkdir(parents=True, exist_ok=True)
+
+    def photo(ref: dict) -> tuple[str, bytes, str]:
+        if ref["folder"] not in folders:
+            folders[ref["folder"]] = drive.list_children(ref["folder"])
+        want = Path(ref["image"]).stem.lower()
+        for f in folders[ref["folder"]]:
+            if Path(f["name"]).stem.lower() == want and f["mimeType"].startswith(IMAGE_MIME_PREFIX):
+                return to_postable(f["name"], drive.download(f), f["mimeType"], retouch)
+        raise RuntimeError(f"Không thấy ảnh {ref['image']} trong thư mục {ref['folder']}")
+
+    for item in plan.get("posts", []):
+        day = datetime.strptime(item["date"], "%Y-%m-%d").date()
+        if item["id"] in done or not (today <= day <= today + timedelta(days=days)):
+            continue
+        try:
+            images = content_images(item, photo, brand)
+        except Exception as exc:
+            print(f"Lỗi dựng bài {item['id']}: {exc}")
+            continue
+        for i, (_n, data, _m) in enumerate(images, 1):
+            (preview / f"{item['id']}_{i}.jpg").write_bytes(data)
+        print(f"Đã dựng {len(images)} ảnh cho bài {item['id']} ({day:%d/%m}).", flush=True)
+        if item.get("collage"):  # bảng toàn bộ ảnh gốc của các mẫu trong bộ sưu tập, để chọn ảnh đẹp nhất
+            thumbs = []
+            for ref in item["collage"]["items"]:
+                folders.setdefault(ref["folder"], drive.list_children(ref["folder"]))
+                for f in folders[ref["folder"]]:
+                    if f["mimeType"].startswith(IMAGE_MIME_PREFIX):
+                        img = Image.open(io.BytesIO(to_postable(f["name"], drive.download(f), f["mimeType"])[1]))
+                        img.thumbnail((300, 300))
+                        tile = Image.new("RGB", (300, 330), "white")
+                        tile.paste(img, ((300 - img.width) // 2, (300 - img.height) // 2))
+                        from PIL import ImageDraw
+                        ImageDraw.Draw(tile).text((8, 308), f"{ref['label']}: {Path(f['name']).stem}", fill="black")
+                        thumbs.append(tile)
+            cols = 5
+            sheet = Image.new("RGB", (300 * cols, 330 * ((len(thumbs) + cols - 1) // cols)), "white")
+            for i, t in enumerate(thumbs):
+                sheet.paste(t, ((i % cols) * 300, (i // cols) * 330))
+            sheet.save(preview / f"{item['id']}_anh_goc.jpg", quality=85)
+    return 0
+
+
 def run_content_schedule(config: dict) -> int:
     """Hẹn giờ trên Facebook các bài trong content_plan.json chưa hẹn (trong 2 ngày tới)."""
     if not CONTENT_PLAN_FILE.exists():
@@ -2303,16 +2381,8 @@ def run_content_schedule(config: dict) -> int:
             continue
         try:
             drive = drive or make_drive()
-            images = []
-            card = item.get("card")
-            if card:
-                bg = photo(item["bg"])[1]
-                OUTPUT_DIR.mkdir(exist_ok=True)
-                out = remotion_reel.render_card(bg, card["tag"], card["title"], card.get("lines", []),
-                                                card.get("accent", "#c0622a"), brand,
-                                                OUTPUT_DIR / f"card_{item['id']}.jpg")
-                images.append((out.name, out.read_bytes(), "image/jpeg"))
-            images += [photo(ref) for ref in item.get("photos", [])]
+            card = item.get("card") or item.get("collage")
+            images = content_images(item, photo, brand)
             post_id = post_to_facebook(item["caption"], images, at)
         except Exception as exc:  # 1 bài lỗi không chặn các bài khác
             failed += 1
