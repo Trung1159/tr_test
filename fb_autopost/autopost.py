@@ -1394,6 +1394,8 @@ def _fb_status(obj_id: str, kind: str) -> str:
             items = [a for x in (att or {}).get("data", []) for a in ((x.get("subattachments") or {}).get("data")
                                                                        or [x])]
             photos = f", {sum(1 for a in items if a.get('media'))} ảnh còn trên Facebook"
+            if not any(a.get("media") for a in items):
+                photos += f" (attachments: {json.dumps(att, ensure_ascii=False)[:300]})"
         except Exception as exc:
             photos = f", không đọc được ảnh đính kèm ({str(exc)[:80]})"
     try:
