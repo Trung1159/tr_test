@@ -238,7 +238,9 @@ def entry_day(entry: dict):
 
 
 def day_taken(state: dict, day) -> bool:
-    return any(entry_day(e) == day for e in state["posted"].values()) or day in remake_repost_days(state)
+    """Ngày đã có bài ảnh mẫu. Ngày chỉ có Reels đăng lại của mẫu cũ vẫn tính là trống: mẫu mới đăng được,
+    Reels của mẫu mới dời sang giờ phụ (reel_alt) để không trùng giờ với Reels đăng lại."""
+    return any(entry_day(e) == day for e in state["posted"].values())
 
 
 def posted_today(state: dict) -> bool:
@@ -2681,6 +2683,9 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
 
     photo_at = slot_time(publish_day, times["photo"]) if publish_day else None
     reel_at = slot_time(publish_day, times["reel"]) if publish_day else None
+    if publish_day and publish_day in remake_repost_days(state):
+        reel_at = slot_time(publish_day, times.get("reel_alt", "18:00"))
+        print(f"Ngày {publish_day:%d/%m} đã có Reels đăng lại lúc {times['reel']}, Reels mẫu mới hẹn {reel_at:%H:%M}.")
     post_id = post_to_facebook(content["post_caption"], images, photo_at)
     if photo_at:
         print(f"Đã hẹn giờ bài ảnh lúc {photo_at:%H:%M %d/%m}: https://www.facebook.com/{post_id}")
