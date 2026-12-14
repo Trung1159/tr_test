@@ -291,20 +291,7 @@
   },
   "queue": [],
   "stats_updated": "2026-12-13T16:43+07:00",
-  "content_posts": {
-    "2026-12-15-phoi-do": {
-      "post_id": "868906756308717_122149309245139912",
-      "publish_at": "2026-12-15T17:00:00+07:00",
-      "pillar": "Mẹo phối đồ",
-      "refresh": true
-    },
-    "2027-01-02-dat-lam-rieng": {
-      "post_id": "868906756308717_122149310871139912",
-      "publish_at": "2027-01-02T17:00:00+07:00",
-      "pillar": "Hậu trường",
-      "refresh": true
-    }
-  },
+  "content_posts": {},
   "reel_remakes": {
     "1OaRkbS4RzDEE3EtnBRti6dIlShQh2mst": {
       "mode": "replace",
