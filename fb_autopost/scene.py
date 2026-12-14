@@ -69,6 +69,16 @@ CHECK_PROMPT = """Look at this background photo. A product will be placed in its
 - top_down: true if the photo is shot from directly above (flat-lay)."""
 
 
+COMPOSITE_PROMPT = """This photo shows a real handmade crochet bag that was cut out from another photo and placed on a
+flat lay background. Judge ONLY how the bag cutout looks. Answer in JSON:
+- cut_edge: true if part of the bag is missing or ends in an unnatural straight line (the original photo cropped it).
+- leftover_background: true if patches of the original photo's background (white/grey cloth, floor, table) or ragged
+  white/grey fringes remain attached to the bag's outline.
+- angle_mismatch: true if the bag is clearly shot from the side or at a steep 3/4 angle (you look into its open top
+  or see its underside), so it does not look like it lies flat on the surface seen from above.
+- problem: one short sentence describing the main problem, or "" if none."""
+
+
 def theme_for(day: date) -> str:
     """Noel từ 1/12 đến 26/12; Tết từ 27/12 đến 15/2; còn lại là nền thường ngày."""
     if day.month == 12 and day.day <= 26:
@@ -189,21 +199,18 @@ def generators() -> list[tuple[str, object]]:
     return gens
 
 
-def check_background(data: bytes, text_model: str = "gemini-flash-latest") -> dict:
-    """Nhờ Gemini xem nền: giữa ảnh trống chưa, có túi/chữ không, có đúng góc từ trên xuống không."""
+def _ask_gemini(data: bytes, prompt: str, schema: dict, side: int = 768) -> dict:
+    """Hỏi Gemini (khoá miễn phí, model chữ) về 1 ảnh, trả JSON theo schema. Thử lại khi máy chủ bận."""
     small = Image.open(io.BytesIO(data)).convert("RGB")
-    small.thumbnail((768, 768))
+    small.thumbnail((side, side))
     buf = io.BytesIO()
-    small.save(buf, "JPEG", quality=85)
-    schema = {"type": "OBJECT", "properties": {k: {"type": "BOOLEAN"} for k in
-                                               ("center_empty", "has_bag", "has_text", "top_down")},
-              "required": ["center_empty", "has_bag", "has_text", "top_down"]}
+    small.save(buf, "JPEG", quality=88)
     body = {"contents": [{"role": "user", "parts": [
         {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(buf.getvalue()).decode()}},
-        {"text": CHECK_PROMPT}]}],
+        {"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json", "responseSchema": schema}}
     for attempt in range(4):
-        model = text_model if attempt % 2 == 0 else "gemini-flash-lite-latest"
+        model = "gemini-flash-latest" if attempt % 2 == 0 else "gemini-flash-lite-latest"
         resp = requests.post(f"{API}/{model}:generateContent",
                              headers={"x-goog-api-key": os.environ.get("GEMINI_API_KEY") or _key()},
                              json=body, timeout=90)
@@ -213,7 +220,25 @@ def check_background(data: bytes, text_model: str = "gemini-flash-latest") -> di
         resp.raise_for_status()
         parts = resp.json()["candidates"][0]["content"]["parts"]
         return json.loads("".join(p.get("text", "") for p in parts))
-    raise RuntimeError("không kiểm tra được nền")
+    raise RuntimeError("Gemini không trả lời")
+
+
+def check_background(data: bytes) -> dict:
+    """Nhờ Gemini xem nền: giữa ảnh trống chưa, có túi/chữ không, có đúng góc từ trên xuống không."""
+    keys = ("center_empty", "has_bag", "has_text", "top_down")
+    schema = {"type": "OBJECT", "properties": {k: {"type": "BOOLEAN"} for k in keys}, "required": list(keys)}
+    return _ask_gemini(data, CHECK_PROMPT, schema)
+
+
+def check_composite(data: bytes) -> dict:
+    """Nhờ Gemini xem ảnh đã ghép: túi có bị cắt mép, dính nền cũ, hay chụp nghiêng lệch với nền không."""
+    keys = ("cut_edge", "leftover_background", "angle_mismatch")
+    schema = {"type": "OBJECT",
+              "properties": {**{k: {"type": "BOOLEAN"} for k in keys}, "problem": {"type": "STRING"}},
+              "required": [*keys, "problem"]}
+    verdict = _ask_gemini(data, COMPOSITE_PROMPT, schema, side=1024)
+    verdict["ok"] = not any(verdict.get(k) for k in keys)
+    return verdict
 
 
 def make_background(theme: str, rng: random.Random, tries: int = 3) -> tuple[bytes, str]:
@@ -297,10 +322,10 @@ def compose(cut: Image.Image, background: bytes, size: tuple[int, int] = SIZE, s
     return buf.getvalue()
 
 
-def pick_cutout(products: list[bytes]):
-    """Tách nền lần lượt các ảnh, lấy ảnh đầu tiên mà túi không chạm mép ảnh gốc (không bị cắt mép)."""
+def cutouts(products: list[bytes]) -> list:
+    """Tách nền tối đa 4 ảnh. Ảnh túi không chạm mép ảnh gốc (không bị cắt) xếp trước."""
     import studio
-    first, last_err = None, None
+    good, touching, last_err = [], [], None
     for data in products[:4]:
         try:
             src_size = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).size
@@ -310,17 +335,35 @@ def pick_cutout(products: list[bytes]):
         except Exception as exc:
             last_err = exc
             continue
-        if not cut.info.get("touches"):
-            return cut
-        first = first or cut
-        print(f"Ảnh sản phẩm chạm mép ({', '.join(cut.info['touches'])}), thử ảnh khác.", flush=True)
-    if first is not None:
-        return first
-    raise ValueError(f"không tách được nền ảnh sản phẩm: {last_err}")
+        (touching if cut.info.get("touches") else good).append(cut)
+    if not good and not touching:
+        raise ValueError(f"không tách được nền ảnh sản phẩm: {last_err}")
+    return good + touching
+
+
+def pick_cutout(products: list[bytes]):
+    """Ảnh tách nền tốt nhất theo thứ tự ưu tiên (giữ cho code cũ)."""
+    return cutouts(products)[0]
 
 
 def scene_image(product: bytes | list[bytes], theme: str, seed: int = 0) -> tuple[bytes, str]:
-    """Ảnh ghép hoàn chỉnh từ ảnh sản phẩm thật (1 ảnh hoặc danh sách ảnh ưu tiên). Trả (JPEG, mô tả nền)."""
-    cut = pick_cutout(product if isinstance(product, list) else [product])
+    """Ảnh ghép hoàn chỉnh từ ảnh sản phẩm thật (1 ảnh hoặc danh sách ảnh ưu tiên). Trả (JPEG, mô tả nền).
+
+    Mỗi ảnh ghép được Gemini soát lại (cắt mép, dính nền cũ, chụp nghiêng). Ảnh gốc nào không đạt thì thử
+    ảnh gốc khác trên cùng nền (không tốn thêm lượt tạo nền). Không ảnh nào đạt thì báo lỗi để bỏ qua.
+    """
+    cuts = cutouts(product if isinstance(product, list) else [product])
     background, label = make_background(theme, random.Random(seed))
-    return compose(cut, background, seed=seed), label
+    problems = []
+    for n, cut in enumerate(cuts):
+        out = compose(cut, background, seed=seed)
+        try:
+            verdict = check_composite(out)
+        except Exception as exc:  # không soát được thì dùng ảnh gốc ưu tiên nhất như trước
+            print(f"Không soát được ảnh ghép ({exc}), dùng ảnh gốc ưu tiên nhất.", flush=True)
+            return compose(cuts[0], background, seed=seed), label
+        if verdict["ok"]:
+            return out, label + (f", ảnh gốc thứ {n + 1}" if n else "")
+        problems.append(verdict.get("problem") or str(verdict))
+        print(f"Ảnh ghép từ ảnh gốc thứ {n + 1} chưa đạt: {problems[-1]}", flush=True)
+    raise RuntimeError("ảnh gốc chưa ghép đẹp được: " + " | ".join(problems))

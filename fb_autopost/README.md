@@ -246,4 +246,9 @@ Nguồn tạo nền (theo thứ tự ưu tiên):
 2. Gemini tạo ảnh: cần khoá ở project Google có bật thanh toán, lưu vào secret `GEMINI_IMAGE_API_KEY`
    (gói Gemini miễn phí không có hạn mức tạo ảnh). Đổi model bằng biến `GEMINI_IMAGE_MODEL` nếu cần.
 
-Việc kiểm tra nền dùng `GEMINI_API_KEY` miễn phí như phần viết caption.
+Việc kiểm tra nền dùng `GEMINI_API_KEY` miễn phí như phần viết caption. Ảnh sau khi ghép cũng được soát lại
+(túi bị cắt mép, dính nền cũ, chụp nghiêng lệch với nền): ảnh gốc nào không đạt thì thử ảnh gốc khác trên cùng nền;
+không ảnh nào đạt thì bỏ qua ảnh ghép, bài vẫn đăng bình thường.
+
+Ảnh ghép đã duyệt ghi trong `scene_approved.json` (theo ID thư mục mẫu): `scene_test` bỏ qua các mẫu này.
+Muốn làm lại mẫu nào thì xoá mục của mẫu đó.

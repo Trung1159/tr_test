@@ -2192,6 +2192,9 @@ def make_scene_photo(image: tuple[str, bytes, str], day, seed: int = 0,
     return f"ghep-nen_{Path(name).stem}.jpg", out, "image/jpeg"
 
 
+SCENE_APPROVED_FILE = Path(__file__).with_name("scene_approved.json")
+
+
 def run_scene_test(config: dict) -> int:
     """Tạo ảnh ghép nền (Noel, Tết, thường ngày) cho các mẫu đã có, lưu vào Drive và ảnh ghép xem trước."""
     from datetime import date
@@ -2202,8 +2205,12 @@ def run_scene_test(config: dict) -> int:
     days = [date(2026, 12, 20), date(2027, 1, 10), date(2027, 3, 10)]  # Noel, Tết, thường ngày
     thumbs, failed = [], 0
     items = sorted(state["posted"].items(), key=lambda kv: entry_day(kv[1]) or datetime.now(VN_TZ).date())
+    approved = json.loads(SCENE_APPROVED_FILE.read_text(encoding="utf-8")) if SCENE_APPROVED_FILE.exists() else {}
     for i, (folder_id, entry) in enumerate(items):
         name = re.sub(r"\s*\(DONE\)", "", entry["name"])
+        if folder_id in approved:
+            print(f"{name}: ảnh ghép đã chốt, bỏ qua ({approved[folder_id].get('drive', '')})", flush=True)
+            continue
         files = [f for f in drive.list_children(folder_id) if f["mimeType"].startswith(IMAGE_MIME_PREFIX)]
         wanted = [Path(n).stem.lower() for n in entry.get("images") or []]
         files.sort(key=lambda f: wanted.index(Path(f["name"]).stem.lower())
