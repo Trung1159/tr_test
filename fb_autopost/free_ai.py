@@ -102,7 +102,7 @@ def gemma_models() -> list[str]:
         return float(m.group(1)) if m else 0
 
     names = sorted(names, key=size, reverse=True) or GEMMA_FALLBACK
-    return [n for n in names if n not in gemini_quota.DAY_OUT][:2]
+    return gemini_quota.usable([n for n in names if n not in gemini_quota.DAY_OUT][:2])
 
 
 def write_gemma(images_b64: list[str], prompt: str, system: str, schema: dict, label: str = "caption") -> str | None:
@@ -123,8 +123,9 @@ def write_gemma(images_b64: list[str], prompt: str, system: str, schema: dict, l
                 resp = requests.post(f"{GEMINI_API}/{model}:generateContent",
                                      headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]}, json=body, timeout=180)
             except requests.exceptions.RequestException as exc:
-                print(f"Gemma '{model}' không phản hồi ({type(exc).__name__}).", flush=True)
-                continue
+                print(f"Gemma '{model}' không phản hồi ({type(exc).__name__}), thử model khác.", flush=True)
+                gemini_quota.note_busy(model)
+                break
             if gemini_quota.mark(model, resp.status_code, resp.text):
                 break
             if resp.status_code == 400 and with_images and images_b64:
@@ -132,8 +133,12 @@ def write_gemma(images_b64: list[str], prompt: str, system: str, schema: dict, l
                 with_images = False
                 continue
             if resp.status_code == 429 or resp.status_code >= 500:
-                print(f"Gemma '{model}' tạm thời lỗi (HTTP {resp.status_code}), thử lại sau 20 giây.", flush=True)
-                time.sleep(20)
+                gemini_quota.note_busy(model)
+                if gemini_quota.busy(model) or attempt:
+                    print(f"Gemma '{model}' quá tải (HTTP {resp.status_code}), thử model khác.", flush=True)
+                    break
+                print(f"Gemma '{model}' tạm thời lỗi (HTTP {resp.status_code}), thử lại sau 10 giây.", flush=True)
+                time.sleep(10)
                 continue
             if resp.status_code >= 400:
                 print(f"Gemma '{model}' lỗi HTTP {resp.status_code}: {resp.text[:200]}", flush=True)

@@ -68,12 +68,12 @@ REEL_IMAGES = 6  # Reels dùng 5–6 ảnh (khoảng 16–20 giây), lấy thêm
 # Độ sâu tối đa khi tìm thư mục mẫu bên trong thư mục danh mục.
 MAX_FOLDER_DEPTH = 2
 # Gemini miễn phí: thời gian chờ mỗi lần gọi, số vòng thử lại và thời gian nghỉ giữa các vòng.
-GEMINI_TIMEOUT = 120
+GEMINI_TIMEOUT = 75        # caption thường xong trong 10-40 giây; lâu hơn là máy chủ đang nghẽn
 GEMINI_ROUNDS = 2
-GEMINI_RETRY_WAIT = 60
+GEMINI_RETRY_WAIT = 30
 GEMINI_MAX_MODELS = 4
-GEMINI_BEST_TRIES = 3
-GEMINI_BEST_WAIT = 45
+GEMINI_BEST_TRIES = 2
+GEMINI_BEST_WAIT = 20
 # Ảnh gửi cho AI được thu nhỏ để giảm chi phí và tránh vượt giới hạn kích thước.
 AI_IMAGE_MAX_SIDE = 1568
 
@@ -1425,6 +1425,7 @@ def write_with_gemini(product_name: str, images_b64: list[str], prompt: str,
         except requests.exceptions.RequestException as exc:
             last_error = f"{model}: {type(exc).__name__}"
             print(f"Gemini '{model}' không phản hồi ({type(exc).__name__}).")
+            gemini_quota.note_busy(model)
             return None
         if resp.status_code == 404:
             print(f"Gemini không có model '{model}', bỏ qua.")
@@ -1437,6 +1438,7 @@ def write_with_gemini(product_name: str, images_b64: list[str], prompt: str,
                 models.remove(model)  # hết lượt ngày: thử lại vô ích, bỏ model này cho cả lượt chạy
             else:
                 print(f"Gemini '{model}' tạm thời lỗi ({last_error}).")
+                gemini_quota.note_busy(model)
             return None
         if resp.status_code >= 400:
             raise RuntimeError(f"Gemini API lỗi: {data.get('error', data)}")
@@ -1451,8 +1453,8 @@ def write_with_gemini(product_name: str, images_b64: list[str], prompt: str,
     # Model tốt nhất viết hay hơn hẳn: thử nó thêm vài lần trước khi chuyển sang model nhẹ hơn.
     best = models[0] if models else None
     for attempt in range(GEMINI_BEST_TRIES):
-        if not models or models[0] != best:
-            break  # model tốt nhất không có / đã hết lượt ngày: sang các model khác luôn
+        if not models or models[0] != best or gemini_quota.busy(best):
+            break  # model tốt nhất không có / hết lượt ngày / đang quá tải: sang các model khác luôn
         if attempt:
             print(f"Chờ {GEMINI_BEST_WAIT} giây rồi thử lại '{best}'...")
             time.sleep(GEMINI_BEST_WAIT)
@@ -1464,7 +1466,7 @@ def write_with_gemini(product_name: str, images_b64: list[str], prompt: str,
         if attempt:
             print(f"Thử lại Gemini sau {GEMINI_RETRY_WAIT} giây...")
             time.sleep(GEMINI_RETRY_WAIT)
-        for model in list(models):
+        for model in gemini_quota.usable(list(models)):
             if (text := call(model)) is not None:
                 return text
         if not models:
@@ -1568,6 +1570,39 @@ REEL_METRICS = {"blue_reels_play_count": "plays", "post_impressions_unique": "re
 def fb_get(path: str, **params) -> dict:
     params["access_token"] = os.environ["FB_PAGE_ACCESS_TOKEN"]
     return check_fb(requests.get(graph_url(path), params=params, timeout=60))
+
+
+TOKEN_WARN_DAYS = 21
+
+
+def token_expiry() -> tuple[datetime | None, str]:
+    """Ngày token Facebook hết dùng được (sớm nhất của hạn token và hạn quyền đọc dữ liệu), kèm tên loại hạn.
+    (None, "") nếu token không có hạn hoặc không đọc được."""
+    token = os.environ.get("FB_PAGE_ACCESS_TOKEN", "")
+    if not token:
+        return None, ""
+    try:
+        d = requests.get(graph_url("debug_token"), params={"input_token": token, "access_token": token},
+                         timeout=30).json().get("data", {})
+    except Exception:
+        return None, ""
+    found = [(datetime.fromtimestamp(int(d[k]), VN_TZ), name)
+             for k, name in (("expires_at", "token"), ("data_access_expires_at", "quyền đọc dữ liệu"))
+             if str(d.get(k) or "0").isdigit() and int(d.get(k) or 0) > 0]
+    return min(found) if found else (None, "")
+
+
+def token_warning() -> str:
+    """Câu cảnh báo khi token Facebook còn dưới TOKEN_WARN_DAYS ngày (rỗng nếu còn lâu / không có hạn)."""
+    when, kind = token_expiry()
+    if not when:
+        return ""
+    days = (when - datetime.now(VN_TZ)).days
+    if days >= TOKEN_WARN_DAYS:
+        return ""
+    return (f"!!! Token Facebook ({kind}) {'ĐÃ HẾT HẠN' if days < 0 else f'còn {days} ngày'} "
+            f"(hết lúc {when:%d/%m/%Y}): cần gia hạn token và cập nhật secret FB_PAGE_ACCESS_TOKEN, "
+            "nếu không tool sẽ không đăng được bài.")
 
 
 def _image_visible(src: str, save_to: Path | None = None) -> bool:
@@ -1680,15 +1715,28 @@ def run_check_schedule(days: int = 7) -> int:
         sched = fb_get(f"{os.environ['FB_PAGE_ID']}/scheduled_posts", fields="id,scheduled_publish_time,message",
                        limit=100)
         known = {r[3] for r in rows}
-        extra = [p for p in sched.get("data", []) if p.get("id") not in known]
-        print(f"\nFacebook đang giữ {len(sched.get('data', []))} bài hẹn giờ"
-              + (f", {len(extra)} bài có mã khác trong sổ của công cụ:" if extra else "."))
+        # Reels hẹn giờ hiện trong danh sách này bằng mã bài trên bảng tin (khác mã video công cụ lưu):
+        # nhận ra chúng qua caption Reels để chỉ báo những bài lạ thật sự.
+        norm = lambda t: re.sub(r"\s+", " ", t or "").strip()[:60]
+        reel_texts = {norm(e.get("reel_caption")) for e in state["posted"].values() if e.get("reel_caption")}
+        reel_texts |= {norm(r.get("caption")) for r in (state.get("reel_remakes") or {}).values() if r.get("caption")}
+        reel_texts.discard("")
+        data = sched.get("data", [])
+        reels = [p for p in data if p.get("id") not in known and norm(p.get("message")) in reel_texts]
+        extra = [p for p in data if p.get("id") not in known and p not in reels]
+        print(f"\nFacebook đang giữ {len(data)} bài hẹn giờ ({len(reels)} trong số đó là Reels)"
+              + (f", !!! {len(extra)} bài KHÔNG có trong sổ của công cụ:" if extra else ", không có bài lạ."))
         for p in extra:
             when = p.get("scheduled_publish_time")
             when = datetime.fromtimestamp(int(when), VN_TZ).strftime("%H:%M %d/%m") if str(when).isdigit() else when
             print(f"   {when}  {p.get('id')}  {(p.get('message') or '').splitlines()[0][:70] if p.get('message') else ''}")
     except Exception as exc:
         print(f"\n(Không đọc được danh sách bài hẹn giờ của Page: {str(exc)[:120]})")
+    when, kind = token_expiry()
+    if warn := token_warning():
+        print("\n" + warn)
+    elif when:
+        print(f"\nToken Facebook ({kind}) dùng được đến {when:%d/%m/%Y}.")
     print(f"\nĐã kiểm tra {shown} bài trong {days} ngày tới.")
     return 0
 
@@ -2175,6 +2223,8 @@ def write_report(state: dict) -> None:
              "| Reels: xem TB | Reels: cảm xúc / bình luận |",
              "|---|---|---|---|---|---|---|---|", *rows, ""]
     lines[4:4] = followers_lines(state, now.date())
+    if warn := token_warning():
+        lines[4:4] = [f"> {warn}", ""]
     if by_style:
         lines += ["## Theo kiểu Reels", "", "| Kiểu | Số Reels | Lượt xem TB | Cảm xúc + bình luận TB |", "|---|---|---|---|"]
         avg = lambda xs: sum(xs) / len(xs) if xs else None
@@ -2554,6 +2604,8 @@ def main() -> int:
 
     config = load_config()
     scene.HAT_VIEW = config.get("hat_view", "flat")
+    if os.environ.get("FB_PAGE_ACCESS_TOKEN") and (warn := token_warning()):
+        print(warn, flush=True)  # cảnh báo sớm trong mọi lượt chạy, kể cả lượt tự động
     if args.check:
         return run_checks(config)
     if args.queue_preview:

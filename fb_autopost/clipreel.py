@@ -199,6 +199,7 @@ def ask_moments(src: Source, name: str, tmp: Path) -> list[dict]:
             if gemini_quota.mark(model, resp.status_code, resp.text):
                 continue
             if resp.status_code in (429, 500, 503) and attempt < 3:
+                gemini_quota.note_busy(model)
                 time.sleep(10)
                 continue
             resp.raise_for_status()
@@ -207,6 +208,8 @@ def ask_moments(src: Source, name: str, tmp: Path) -> list[dict]:
             return [m for m in moments if 0 <= m["start"] < m["end"] <= src.duration + 0.5]
         except Exception as exc:  # Gemini lỗi: thử model kia, hết lượt thì bỏ qua
             print(f"Gemini xem video lỗi ({model}): {exc}", flush=True)
+            if isinstance(exc, requests.exceptions.RequestException):
+                gemini_quota.note_busy(model)
             time.sleep(5)
     return []
 

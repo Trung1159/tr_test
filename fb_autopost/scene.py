@@ -297,13 +297,22 @@ def _ask_gemini_only(data: bytes, prompt: str, schema: dict, side: int = 768) ->
         model = gemini_quota.text_model(attempt)
         if model is None:
             raise RuntimeError("Gemini hết lượt miễn phí hôm nay")
-        resp = requests.post(f"{API}/{model}:generateContent",
-                             headers={"x-goog-api-key": os.environ.get("GEMINI_API_KEY") or _key()},
-                             json=body, timeout=90)
+        try:  # soát ảnh chỉ trả vài chữ JSON: quá 45 giây là máy chủ đang nghẽn, đổi model
+            resp = requests.post(f"{API}/{model}:generateContent",
+                                 headers={"x-goog-api-key": os.environ.get("GEMINI_API_KEY") or _key()},
+                                 json=body, timeout=45)
+        except requests.exceptions.RequestException as exc:
+            gemini_quota.note_busy(model)
+            if attempt < 3:
+                print(f"Gemini '{model}' không phản hồi khi soát ảnh ({type(exc).__name__}), thử model khác.",
+                      flush=True)
+                continue
+            raise
         if gemini_quota.mark(model, resp.status_code, resp.text):
             continue
         if resp.status_code in (429, 500, 503) and attempt < 3:
-            time.sleep(8)
+            gemini_quota.note_busy(model)
+            time.sleep(4)
             continue
         resp.raise_for_status()
         parts = resp.json()["candidates"][0]["content"]["parts"]
