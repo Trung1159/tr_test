@@ -55,7 +55,11 @@ def extract_json(text: str, schema: dict) -> str:
     start, end = text.find("{"), text.rfind("}")
     if start < 0 or end <= start:
         raise ValueError("không có JSON trong câu trả lời")
-    data = json.loads(text[start:end + 1], strict=False)
+    try:
+        data = json.loads(text[start:end + 1], strict=False)
+    except json.JSONDecodeError:
+        # model nhỏ hay viết thêm chữ hoặc JSON thứ hai sau object đầu ("Extra data"): lấy object đầu tiên
+        data, _ = json.JSONDecoder(strict=False).raw_decode(text[start:])
     if not isinstance(data, dict):
         raise ValueError("JSON không phải object")
     missing = [k for k in schema.get("required", []) if k not in data]

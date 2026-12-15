@@ -1170,7 +1170,8 @@ def review_content(product_name: str, prompt: str, data: dict) -> dict | None:
 
 
 CUSTOM_ORDER_RE = re.compile(r"(làm|đan|móc|nhận)[^.!?\n]{0,40}theo\s+(yêu\s+cầu|nhu\s+cầu|mẫu|ý|sở\s+thích)"
-                             r"|theo\s+yêu\s+cầu|đặt\s+riêng|làm\s+riêng|custom", re.IGNORECASE)
+                             r"|theo\s+yêu\s+cầu|đặt\s+riêng|làm\s+riêng|custom"
+                             r"|đổi\s+(sang\s+)?màu[^.!?\n]{0,30}(nhắn|gọi|inbox|zalo)", re.IGNORECASE)
 
 
 def _insert_before_hashtags(text: str, paragraph: str) -> str:
@@ -1869,10 +1870,14 @@ PHOTO_FIXES_FILE = Path(__file__).parent / "photo_fixes.json"
 
 def run_fix_photo_posts(config: dict) -> int:
     """Làm lại bài ảnh CÒN ĐANG HẸN GIỜ theo photo_fixes.json:
-    {id thư mục mẫu: {"drop_images": [tên ảnh bỏ ra], "caption": "...", "group_caption": "..."}}.
+    {id thư mục mẫu: {"drop_images": [tên ảnh bỏ ra], "caption": "...", "group_caption": "...",
+                      "regenerate": true, "post": true}}.
 
     Tạo bài mới cùng giờ hẹn (ảnh gốc từ Drive, bỏ các ảnh trong drop_images), kiểm tra bài mới đã hẹn,
     rồi mới xoá bài cũ, để lúc nào trên Page cũng có đúng 1 bài.
+    Ảnh nền trơn (nen-tron_*) và ảnh ghép nền (ghep-nen_*) được làm lại từ ảnh gốc bằng code hiện tại;
+    "regenerate": true để làm lại dù ảnh và caption không đổi. "post": false chỉ lưu ảnh xem trước
+    (preview-output/anh_*.jpg), chưa thay bài.
     """
     if not PHOTO_FIXES_FILE.exists():
         print("Không có photo_fixes.json.")
@@ -1880,7 +1885,6 @@ def run_fix_photo_posts(config: dict) -> int:
     fixes = json.loads(PHOTO_FIXES_FILE.read_text(encoding="utf-8"))
     state, failed = load_state(), 0
     token = os.environ["FB_PAGE_ACCESS_TOKEN"]
-    retouch = config.get("retouch_photos", True)
     drive = None
     now = datetime.now(VN_TZ)
     for folder_id, fix in fixes.items():
@@ -1894,7 +1898,7 @@ def run_fix_photo_posts(config: dict) -> int:
         caption = (fix.get("caption") or entry["caption"]).strip()
         if fix.get("group_caption"):
             entry["group_caption"] = fix["group_caption"].strip()
-        if names == entry.get("images") and caption == entry.get("caption"):
+        if names == entry.get("images") and caption == entry.get("caption") and not fix.get("regenerate"):
             print(f"[OK]  {name}: bài ảnh đã đúng, không cần làm lại")
             continue
         when = datetime.fromisoformat(entry["publish_at"])
@@ -1904,14 +1908,17 @@ def run_fix_photo_posts(config: dict) -> int:
             if fb_get(entry["post_id"], fields="is_published").get("is_published"):
                 raise RuntimeError("bài đã lên Page, không làm lại (chỉ sửa caption bằng update_captions)")
             drive = drive or make_drive()
-            # Tên trong posted.json là tên sau khi đổi sang JPEG (IMG_1.HEIC → IMG_1.jpg): so theo phần tên
-            files = {Path(f["name"]).stem: f for f in drive.list_children(folder_id)
-                     if f["mimeType"].startswith(IMAGE_MIME_PREFIX)}
-            missing = [n for n in names if Path(n).stem not in files]
-            if missing or not names:
-                raise RuntimeError(f"không tìm thấy ảnh trên Drive: {missing or 'không còn ảnh nào'}")
-            picked = [files[Path(n).stem] for n in names]
-            images = [to_postable(f["name"], drive.download(f), f["mimeType"], retouch) for f in picked]
+            images = rebuild_post_images(drive, folder_id, entry, names, when, config)
+            if not images:
+                raise RuntimeError("không còn ảnh nào để đăng")
+            names = [n for n, _, _ in images]
+            if fix.get("post") is False:
+                preview = OUTPUT_DIR / "preview"
+                preview.mkdir(parents=True, exist_ok=True)
+                for i, (n, data, _m) in enumerate(images, start=1):
+                    (preview / f"anh_{i:02d}_{Path(n).stem}.jpg").write_bytes(data)
+                print(f"[OK]  {name}: đã lưu {len(images)} ảnh xem trước ({', '.join(names)}), chưa thay bài")
+                continue
             new_id = post_to_facebook(caption, images, when)
             got = fb_get(new_id, fields="is_published,scheduled_publish_time")
             if got.get("is_published"):
@@ -1932,6 +1939,48 @@ def run_fix_photo_posts(config: dict) -> int:
     save_state(state)
     write_group_caption_file(state)
     return 1 if failed else 0
+
+
+def rebuild_post_images(drive, folder_id: str, entry: dict, names: list[str], when: datetime,
+                        config: dict) -> list[tuple[str, bytes, str]]:
+    """Ảnh cho bài làm lại: ảnh gốc tải từ Drive; nen-tron_* / ghep-nen_* làm lại từ ảnh gốc tương ứng.
+    Ảnh làm lại không đạt thì bỏ (in lý do), các ảnh khác vẫn đăng."""
+    retouch = config.get("retouch_photos", True)
+    # Tên trong posted.json là tên sau khi đổi sang JPEG (IMG_1.HEIC → IMG_1.jpg): so theo phần tên
+    files = {Path(f["name"]).stem: f for f in drive.list_children(folder_id)
+             if f["mimeType"].startswith(IMAGE_MIME_PREFIX)}
+    made = ("nen-tron_", "ghep-nen_")
+    base_of = lambda n: Path(n).stem.split("_", 1)[1] if Path(n).stem.startswith(made) else Path(n).stem
+    missing = sorted({base_of(n) for n in names} - set(files))
+    if missing:
+        raise RuntimeError(f"không tìm thấy ảnh trên Drive: {missing}")
+    cache: dict[str, tuple[str, bytes, str]] = {}
+
+    def original(stem: str):
+        if stem not in cache:
+            f = files[stem]
+            cache[stem] = to_postable(f["name"], drive.download(f), f["mimeType"], retouch)
+        return cache[stem]
+
+    subject = scene.subject_for(entry.get("category", ""))
+    out = []
+    for n in names:
+        stem = Path(n).stem
+        if stem.startswith("nen-tron_"):
+            img = make_studio_photo(original(base_of(n)), subject)
+        elif stem.startswith("ghep-nen_"):
+            extra = [original(Path(m).stem)[1] for m in names if not Path(m).stem.startswith(made)
+                     and Path(m).stem != base_of(n)]
+            img = make_scene_photo(original(base_of(n)), when.astimezone(VN_TZ).date(), extra=extra,
+                                   subject=subject, drive=drive, root_id=folder_id_from(config["drive_folder"]),
+                                   product=re.sub(r"\s*\(DONE\)", "", entry.get("name", "")))
+        else:
+            img = original(stem)
+        if img is None:
+            print(f"Bỏ ảnh {n}: làm lại không đạt")
+            continue
+        out.append(img)
+    return out
 
 
 def _total(data: dict, edge: str):
@@ -2482,6 +2531,7 @@ def main() -> int:
     clean_fb_token()
 
     config = load_config()
+    scene.HAT_VIEW = config.get("hat_view", "flat")
     if args.check:
         return run_checks(config)
     if args.queue_preview:

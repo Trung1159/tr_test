@@ -276,6 +276,12 @@ Nguồn tạo nền (theo thứ tự ưu tiên):
 2. Gemini tạo ảnh: cần khoá ở project Google có bật thanh toán, lưu vào secret `GEMINI_IMAGE_API_KEY`
    (gói Gemini miễn phí không có hạn mức tạo ảnh). Đổi model bằng biến `GEMINI_IMAGE_MODEL` nếu cần.
 
+### Nón chụp từ trên xuống (`"hat_view": "flat"`)
+
+Ảnh nón của shop chụp nón nằm trên mặt vải, nhìn từ trên xuống. Nón vì vậy được ghép lên nền flat-lay (nhìn từ trên
+xuống, giống túi), không dùng nền chụp ngang tầm mắt (trông như ảnh dán). Nếu sau này chụp nón đặt đứng, nhìn ngang,
+đổi `"hat_view": "front"` trong config.json. Ảnh ghép mà AI không soát được (Google quá tải) thì không đăng.
+
 ### Kho nền (dùng lại nền, không phụ thuộc hạn mức lúc đăng)
 
 Mỗi bài ghép nền lấy nền theo thứ tự:

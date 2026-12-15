@@ -15,5 +15,7 @@
   },
   "studio_photo": true,
   "scene_photo": false,
+  "hat_view": "flat",
+  "shop_facts": {},
   "reel_text_style": "keo"
 }
