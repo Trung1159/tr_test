@@ -114,6 +114,13 @@ trước khi sửa các file đó.
 
 ## Bài học đã gặp
 
+- GitHub đôi khi trả 500 khi dispatch (`unexpected end of JSON input`): đợi 20–90 giây rồi thử lại, xem bằng `gh api -i`.
+- Mỗi lượt chạy giới hạn 90 phút (bước tạo bài 60 phút; schedule_all/remake_reels/save_videos dài hơn).
+- Model Google quá tải 2 lần trong 1 lượt thì bị bỏ qua cho các bước sau (`gemini_quota.BUSY`).
+- check_schedule: in giờ lên thật + link bài đã đăng, lưu ảnh bài hẹn hôm nay/mai (`da_hen_*`), nhận ra Reels trong
+  danh sách hẹn giờ (chỉ báo "!!! bài KHÔNG có trong sổ" khi lạ thật), in hạn token Facebook; còn dưới 21 ngày thì
+  mọi lượt chạy và bao_cao.md đều cảnh báo.
+
 - Tên ảnh trong posted.json là `.jpg` còn Drive giữ HEIC gốc: so khớp theo tên không đuôi.
 - Thay Reels phải ghi lại `caption_nhom.md` (link Reels cũ sẽ chết).
 - Ảnh tách nền (rembg) có thể mất vành nón: luôn xem ảnh ghép cỡ lớn trước khi duyệt.

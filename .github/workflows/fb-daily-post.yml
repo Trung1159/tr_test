@@ -41,6 +41,8 @@ concurrency:
 jobs:
   post:
     runs-on: ubuntu-latest
+    # Một lượt treo sẽ chặn mọi lượt sau (cùng nhóm concurrency), kể cả lượt làm bài buổi sáng.
+    timeout-minutes: ${{ contains(fromJSON('["schedule_all","remake_reels","save_videos"]'), inputs.tool) && 200 || 90 }}
     steps:
       - uses: actions/checkout@v4
 
@@ -64,6 +66,8 @@ jobs:
           pip install -r fb_autopost/requirements.txt
 
       - name: Create post
+        # Giới hạn riêng bước này để các bước sau (lưu trạng thái đã đăng) vẫn chạy khi bước này bị dừng.
+        timeout-minutes: ${{ contains(fromJSON('["schedule_all","remake_reels","save_videos"]'), inputs.tool) && 170 || 60 }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_IMAGE_API_KEY: ${{ secrets.GEMINI_IMAGE_API_KEY }}
