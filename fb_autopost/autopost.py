@@ -1620,6 +1620,19 @@ def _fb_status(obj_id: str, kind: str, save_prefix: str = "") -> str:
     extra = f", video {phase}" if phase and phase != "ready" else ""
     extra += photos
     if published:
+        try:  # giờ lên thật, link và trạng thái hiển thị (bài ẩn khỏi trang thì người xem không thấy)
+            more = fb_get(obj_id, fields="created_time,permalink_url,is_hidden" if kind != "reel"
+                          else "created_time,permalink_url")
+            made = more.get("created_time")
+            if made:
+                made = datetime.fromisoformat(made.replace("+0000", "+00:00")).astimezone(VN_TZ).strftime("%H:%M %d/%m")
+                extra += f", lên lúc {made}"
+            if more.get("is_hidden"):
+                extra += " !!! BÀI ĐANG BỊ ẨN khỏi trang"
+            if more.get("permalink_url"):
+                extra += f"\n           {more['permalink_url']}"
+        except Exception as exc:
+            extra += f" (không đọc được giờ lên: {str(exc)[:80]})"
         return f"ĐÃ ĐĂNG{extra}"
     if when:
         late = info.get("scheduled_publish_time")
