@@ -1789,6 +1789,73 @@ def run_update_captions() -> int:
     return 1 if failed else 0
 
 
+PHOTO_FIXES_FILE = Path(__file__).parent / "photo_fixes.json"
+
+
+def run_fix_photo_posts(config: dict) -> int:
+    """Làm lại bài ảnh CÒN ĐANG HẸN GIỜ theo photo_fixes.json:
+    {id thư mục mẫu: {"drop_images": [tên ảnh bỏ ra], "caption": "...", "group_caption": "..."}}.
+
+    Tạo bài mới cùng giờ hẹn (ảnh gốc từ Drive, bỏ các ảnh trong drop_images), kiểm tra bài mới đã hẹn,
+    rồi mới xoá bài cũ, để lúc nào trên Page cũng có đúng 1 bài.
+    """
+    if not PHOTO_FIXES_FILE.exists():
+        print("Không có photo_fixes.json.")
+        return 0
+    fixes = json.loads(PHOTO_FIXES_FILE.read_text(encoding="utf-8"))
+    state, failed = load_state(), 0
+    token = os.environ["FB_PAGE_ACCESS_TOKEN"]
+    retouch = config.get("retouch_photos", True)
+    drive = None
+    now = datetime.now(VN_TZ)
+    for folder_id, fix in fixes.items():
+        entry = state["posted"].get(folder_id)
+        name = (entry or {}).get("name", folder_id)
+        if not entry or not entry.get("post_id") or not entry.get("publish_at"):
+            print(f"Bỏ qua {name}: không có bài ảnh hẹn giờ trong posted.json")
+            continue
+        drop = set(fix.get("drop_images") or [])
+        names = [n for n in entry.get("images", []) if n not in drop]
+        caption = (fix.get("caption") or entry["caption"]).strip()
+        if fix.get("group_caption"):
+            entry["group_caption"] = fix["group_caption"].strip()
+        if names == entry.get("images") and caption == entry.get("caption"):
+            print(f"[OK]  {name}: bài ảnh đã đúng, không cần làm lại")
+            continue
+        when = datetime.fromisoformat(entry["publish_at"])
+        try:
+            if when < now + MIN_SCHEDULE_LEAD:
+                raise RuntimeError(f"đã quá sát giờ đăng {when:%H:%M %d/%m}, không làm lại được")
+            if fb_get(entry["post_id"], fields="is_published").get("is_published"):
+                raise RuntimeError("bài đã lên Page, không làm lại (chỉ sửa caption bằng update_captions)")
+            drive = drive or make_drive()
+            files = {f["name"]: f for f in drive.list_children(folder_id)}
+            missing = [n for n in names if n not in files]
+            if missing or not names:
+                raise RuntimeError(f"không tìm thấy ảnh trên Drive: {missing or 'không còn ảnh nào'}")
+            images = [to_postable(n, drive.download(files[n]), files[n]["mimeType"], retouch) for n in names]
+            new_id = post_to_facebook(caption, images, when)
+            got = fb_get(new_id, fields="is_published,scheduled_publish_time")
+            if got.get("is_published"):
+                raise RuntimeError(f"bài mới {new_id} lên ngay thay vì hẹn giờ, kiểm tra lại")
+            old_id = entry["post_id"]
+            entry.update(post_id=new_id, images=names, caption=caption)
+            try:
+                check_fb(requests.delete(graph_url(old_id), params={"access_token": token}, timeout=60))
+                print(f"[OK]  {name}: đã xoá bài hẹn cũ {old_id}")
+            except Exception as exc:
+                failed += 1
+                print(f"[LỖI] {name}: bài mới đã hẹn nhưng chưa xoá được bài cũ {old_id} ({exc}), cần xoá tay")
+            print(f"[OK]  {name}: bài ảnh mới hẹn lúc {when:%H:%M %d/%m} với {len(names)} ảnh: "
+                  f"https://www.facebook.com/{new_id}")
+        except Exception as exc:
+            failed += 1
+            print(f"[LỖI] {name}: {exc}")
+    save_state(state)
+    write_group_caption_file(state)
+    return 1 if failed else 0
+
+
 def _total(data: dict, edge: str):
     return (data.get(edge) or {}).get("summary", {}).get("total_count")
 
@@ -2253,6 +2320,8 @@ def main() -> int:
                         help="Xoá bài nội dung đang hẹn giờ xa và hẹn lại (chỉ hẹn trước 2 ngày).")
     parser.add_argument("--publish-overdue", action="store_true",
                         help="Cho lên ngay các bài đã quá giờ hẹn 30 phút mà Facebook chưa đăng.")
+    parser.add_argument("--fix-photo-posts", action="store_true",
+                        help="Làm lại bài ảnh còn đang hẹn giờ theo photo_fixes.json (bỏ ảnh lỗi, sửa caption).")
     parser.add_argument("--ai-test", action="store_true",
                         help="Thử viết caption bằng các model dự phòng miễn phí (Gemma, Cloudflare), không đăng gì.")
     parser.add_argument("--clip-test", action="store_true",
@@ -2305,6 +2374,8 @@ def main() -> int:
         return run_scene_test(config)
     if args.content_preview:
         return run_content_preview(config)
+    if args.fix_photo_posts:
+        return run_fix_photo_posts(config)
     if args.ai_test:
         return run_ai_test(config)
     if args.clip_test:
@@ -2745,14 +2816,26 @@ def run_remake_reels(config: dict) -> int:
     return 1 if failed else 0
 
 
-def make_studio_photo(image: tuple[str, bytes, str]) -> tuple[str, bytes, str] | None:
-    """Ảnh nền trơn (studio.py, rembg) từ 1 ảnh sản phẩm; lỗi thì bỏ qua, bài vẫn đăng bình thường."""
+def make_studio_photo(image: tuple[str, bytes, str], subject: str | None = None) -> tuple[str, bytes, str] | None:
+    """Ảnh nền trơn (studio.py, rembg) từ 1 ảnh sản phẩm; lỗi thì bỏ qua, bài vẫn đăng bình thường.
+
+    Có `subject` thì nhờ AI soát ảnh tách nền (mất mép sản phẩm, dính nền cũ): lỗi thì không đăng ảnh này.
+    """
     name, data, _ = image
     try:
         out = studio.studio_image(data)
     except Exception as exc:
         print(f"Không tạo được ảnh nền trơn từ {name}: {exc}")
         return None
+    if subject:
+        try:
+            verdict = scene.check_composite(out, subject)
+        except Exception as exc:  # không soát được thì vẫn dùng như trước, người duyệt xem bằng mắt
+            print(f"Không soát được ảnh nền trơn ({exc}), vẫn dùng.")
+        else:
+            if verdict.get("cut_edge") or verdict.get("leftover_background"):
+                print(f"Bỏ ảnh nền trơn từ {name}: tách nền chưa đạt ({verdict}).")
+                return None
     print(f"Đã tạo ảnh nền trơn từ {name}")
     return f"nen-tron_{Path(name).stem}.jpg", out, "image/jpeg"
 
@@ -3011,7 +3094,7 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
     images = [images[i] for i in content["selected"]]
     reel_imgs = reel_images(all_images, content["selected"])
     if config.get("studio_photo", True) and images:
-        studio_img = make_studio_photo(images[0])
+        studio_img = make_studio_photo(images[0], scene.subject_for(product["category"]))
         if studio_img:  # ảnh nền trơn đặt thứ 2: ảnh thật vẫn đứng đầu bài
             images.insert(1, studio_img)
     want_scene = plan_item.get("scene", False) if plan_item else config.get("scene_photo", False)
