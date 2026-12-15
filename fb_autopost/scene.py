@@ -46,7 +46,7 @@ SURFACES = {
         ("a rustic light wooden table",
          "a small wrapped gift box with red ribbon, cinnamon sticks, dried orange slices, a sprig of pine"),
         ("a soft cream linen cloth",
-         "a mug of hot cocoa with marshmallows, a red and white candy cane, golden star ornaments"),
+         "a small red and white candy cane, a few golden star ornaments, a sprig of pine"),
     ],
     "tet": [
         ("a light wooden table with a soft red silk cloth partly visible at one edge",
@@ -95,7 +95,7 @@ No hat, no cap, no sun hat, no headwear, no bag, no people, no hands, no mannequ
 no watermark."""
 
 HAT_CHECK_PROMPT = """Look at this background photo. A crochet hat will be placed in its middle. Answer in JSON:
-- center_empty: true if the middle area (central 40% of the width and central 45% of the height) is mostly plain surface or blurred background. Small edges of decorations reaching slightly into it are fine.
+- center_empty: true if the middle area (central 60% of the width and central 50% of the height) is mostly plain surface or blurred background. Small edges of decorations reaching slightly into it are fine; answer false if a cup, mug, gift box or any object bigger than a small ornament sits in that area.
 - has_bag: true if any hat, cap, headwear, bag or purse appears anywhere.
 - has_text: true if any readable text, letters, logo or watermark appears.
 - top_down: true if the photo looks like a front or slightly high tabletop view with a visible surface (not straight from above)."""
