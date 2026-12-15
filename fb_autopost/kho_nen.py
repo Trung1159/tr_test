@@ -127,6 +127,15 @@ def library_candidates(subject: str, theme: str, idx: dict) -> list[tuple[bytes,
     return [((DIR / e["file"]).read_bytes(), f"kho nền: {e['label']}", f"ai:{e['file']}") for e in items[:MAX_TRY]]
 
 
+def get(key: str) -> tuple[bytes, str, str]:
+    """1 nền AI theo khoá "ai:<file>" (dùng lại đúng nền đã duyệt khi làm lại bài)."""
+    rel = key.removeprefix("ai:")
+    item = next((e for e in load()["items"] if e["file"] == rel), None)
+    if not key.startswith("ai:") or item is None:
+        raise ValueError(f"không có nền {key} trong kho")
+    return (DIR / rel).read_bytes(), f"kho nền: {item['label']}", key
+
+
 def candidates(drive, root_id: str | None, subject: str, theme: str) -> list[tuple[bytes, str, str]]:
     idx = load()
     real = drive_candidates(drive, root_id, theme, idx) if drive and root_id else []

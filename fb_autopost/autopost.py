@@ -1891,14 +1891,15 @@ PHOTO_FIXES_FILE = Path(__file__).parent / "photo_fixes.json"
 
 def run_fix_photo_posts(config: dict) -> int:
     """Làm lại bài ảnh CÒN ĐANG HẸN GIỜ theo photo_fixes.json:
-    {id thư mục mẫu: {"drop_images": [tên ảnh bỏ ra], "caption": "...", "group_caption": "...",
-                      "regenerate": true, "post": true}}.
+    {id thư mục mẫu: {"drop_images": [tên ảnh bỏ ra], "images": [thứ tự ảnh mới], "caption": "...",
+                      "group_caption": "...", "regenerate": true, "scene_bg": "ai:<nền trong kho>", "post": true}}.
 
     Tạo bài mới cùng giờ hẹn (ảnh gốc từ Drive, bỏ các ảnh trong drop_images), kiểm tra bài mới đã hẹn,
     rồi mới xoá bài cũ, để lúc nào trên Page cũng có đúng 1 bài.
     Ảnh nền trơn (nen-tron_*) và ảnh ghép nền (ghep-nen_*) được làm lại từ ảnh gốc bằng code hiện tại;
     "regenerate": true để làm lại dù ảnh và caption không đổi. "post": false chỉ lưu ảnh xem trước
-    (preview-output/anh_*.jpg), chưa thay bài.
+    (preview-output/anh_*.jpg), chưa thay bài. "scene_bg": dựng lại đúng ảnh ghép đã duyệt trên nền đó
+    (không hỏi AI lại, ảnh nền trơn cũng không soát lại).
     """
     if not PHOTO_FIXES_FILE.exists():
         print("Không có photo_fixes.json.")
@@ -1915,7 +1916,7 @@ def run_fix_photo_posts(config: dict) -> int:
             print(f"Bỏ qua {name}: không có bài ảnh hẹn giờ trong posted.json")
             continue
         drop = set(fix.get("drop_images") or [])
-        names = [n for n in entry.get("images", []) if n not in drop]
+        names = [n for n in (fix.get("images") or entry.get("images", [])) if n not in drop]
         caption = (fix.get("caption") or entry["caption"]).strip()
         if fix.get("group_caption"):
             entry["group_caption"] = fix["group_caption"].strip()
@@ -1929,7 +1930,7 @@ def run_fix_photo_posts(config: dict) -> int:
             if fb_get(entry["post_id"], fields="is_published").get("is_published"):
                 raise RuntimeError("bài đã lên Page, không làm lại (chỉ sửa caption bằng update_captions)")
             drive = drive or make_drive()
-            images = rebuild_post_images(drive, folder_id, entry, names, when, config)
+            images = rebuild_post_images(drive, folder_id, entry, names, when, config, fix.get("scene_bg"))
             if not images:
                 raise RuntimeError("không còn ảnh nào để đăng")
             names = [n for n, _, _ in images]
@@ -1963,7 +1964,7 @@ def run_fix_photo_posts(config: dict) -> int:
 
 
 def rebuild_post_images(drive, folder_id: str, entry: dict, names: list[str], when: datetime,
-                        config: dict) -> list[tuple[str, bytes, str]]:
+                        config: dict, scene_bg: str | None = None) -> list[tuple[str, bytes, str]]:
     """Ảnh cho bài làm lại: ảnh gốc tải từ Drive; nen-tron_* / ghep-nen_* làm lại từ ảnh gốc tương ứng.
     Ảnh làm lại không đạt thì bỏ (in lý do), các ảnh khác vẫn đăng."""
     retouch = config.get("retouch_photos", True)
@@ -1987,14 +1988,14 @@ def rebuild_post_images(drive, folder_id: str, entry: dict, names: list[str], wh
     out = []
     for n in names:
         stem = Path(n).stem
-        if stem.startswith("nen-tron_"):
-            img = make_studio_photo(original(base_of(n)), subject)
+        if stem.startswith("nen-tron_"):  # đã có người duyệt (scene_bg) thì không hỏi AI soát lại
+            img = make_studio_photo(original(base_of(n)), None if scene_bg else subject)
         elif stem.startswith("ghep-nen_"):
             extra = [original(Path(m).stem)[1] for m in names if not Path(m).stem.startswith(made)
                      and Path(m).stem != base_of(n)]
             img = make_scene_photo(original(base_of(n)), when.astimezone(VN_TZ).date(), extra=extra,
                                    subject=subject, drive=drive, root_id=folder_id_from(config["drive_folder"]),
-                                   product=re.sub(r"\s*\(DONE\)", "", entry.get("name", "")))
+                                   product=re.sub(r"\s*\(DONE\)", "", entry.get("name", "")), bg_key=scene_bg)
         else:
             img = original(stem)
         if img is None:
@@ -3178,8 +3179,10 @@ def run_studio_test(config: dict) -> int:
 
 def make_scene_photo(image: tuple[str, bytes, str], day, seed: int = 0,
                      extra: list[bytes] | None = None, subject: str = "bag", drive=None,
-                     root_id: str | None = None, product: str = "") -> tuple[str, bytes, str] | None:
-    """Ảnh ghép sản phẩm thật vào nền (kho nền trước, thiếu thì AI vẽ mới); lỗi thì bỏ qua, bài vẫn đăng."""
+                     root_id: str | None = None, product: str = "",
+                     bg_key: str | None = None) -> tuple[str, bytes, str] | None:
+    """Ảnh ghép sản phẩm thật vào nền (kho nền trước, thiếu thì AI vẽ mới); lỗi thì bỏ qua, bài vẫn đăng.
+    bg_key: dựng lại đúng ảnh ghép người dùng đã duyệt trên nền này (không vẽ nền mới, không hỏi AI)."""
     name, data, _ = image
     theme = scene.theme_for(day)
 
@@ -3189,9 +3192,13 @@ def make_scene_photo(image: tuple[str, bytes, str], day, seed: int = 0,
 
     info: dict = {}
     try:
-        backgrounds = kho_nen.candidates(drive, root_id, subject, theme)
-        out, label = scene.scene_image([data] + (extra or []), theme, seed=seed, subject=subject,
-                                       backgrounds=backgrounds, keep=keep, info=info)
+        if bg_key:
+            out, label = scene.scene_image([data] + (extra or []), theme, seed=seed, subject=subject,
+                                           backgrounds=[kho_nen.get(bg_key)], info=info, trusted=True)
+        else:
+            backgrounds = kho_nen.candidates(drive, root_id, subject, theme)
+            out, label = scene.scene_image([data] + (extra or []), theme, seed=seed, subject=subject,
+                                           backgrounds=backgrounds, keep=keep, info=info)
     except Exception as exc:
         print(f"Không tạo được ảnh ghép nền từ {name}: {exc}")
         return None
@@ -3410,8 +3417,8 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
                                      extra=[d for n, d, _m in images[1:] if not n.startswith("nen-tron_")],
                                      subject=scene.subject_for(product["category"]), drive=drive,
                                      root_id=root_folder_id, product=folder["name"])
-        if scene_img:  # ảnh ghép nền đặt thứ 2, ngay sau ảnh thật
-            images.insert(1, scene_img)
+        if scene_img:  # ảnh ghép nền làm ảnh bìa (to nhất khi lướt), tắt bằng "scene_first": false
+            images.insert(0 if config.get("scene_first", True) else 1, scene_img)
     print(f"AI chọn {len(images)} ảnh để đăng: {', '.join(name for name, _, _ in images)}")
     if len(images) < MIN_SELECTED_IMAGES:
         print(f"Lưu ý: mẫu này chỉ có {len(images)} ảnh, ít hơn {MIN_SELECTED_IMAGES} ảnh nên bài có thể kém cân đối.")
