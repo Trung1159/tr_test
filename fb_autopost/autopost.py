@@ -1829,11 +1829,14 @@ def run_fix_photo_posts(config: dict) -> int:
             if fb_get(entry["post_id"], fields="is_published").get("is_published"):
                 raise RuntimeError("bài đã lên Page, không làm lại (chỉ sửa caption bằng update_captions)")
             drive = drive or make_drive()
-            files = {f["name"]: f for f in drive.list_children(folder_id)}
-            missing = [n for n in names if n not in files]
+            # Tên trong posted.json là tên sau khi đổi sang JPEG (IMG_1.HEIC → IMG_1.jpg): so theo phần tên
+            files = {Path(f["name"]).stem: f for f in drive.list_children(folder_id)
+                     if f["mimeType"].startswith(IMAGE_MIME_PREFIX)}
+            missing = [n for n in names if Path(n).stem not in files]
             if missing or not names:
                 raise RuntimeError(f"không tìm thấy ảnh trên Drive: {missing or 'không còn ảnh nào'}")
-            images = [to_postable(n, drive.download(files[n]), files[n]["mimeType"], retouch) for n in names]
+            picked = [files[Path(n).stem] for n in names]
+            images = [to_postable(f["name"], drive.download(f), f["mimeType"], retouch) for f in picked]
             new_id = post_to_facebook(caption, images, when)
             got = fb_get(new_id, fields="is_published,scheduled_publish_time")
             if got.get("is_published"):
