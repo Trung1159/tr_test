@@ -282,6 +282,9 @@ Nguồn tạo nền (theo thứ tự ưu tiên):
 xuống, giống túi), không dùng nền chụp ngang tầm mắt (trông như ảnh dán). Nếu sau này chụp nón đặt đứng, nhìn ngang,
 đổi `"hat_view": "front"` trong config.json. Ảnh ghép mà AI không soát được (Google quá tải) thì không đăng.
 
+Ảnh ghép nền là **ảnh bìa** của bài (ảnh đầu tiên, to nhất khi lướt), ảnh thật đứng thứ 2. Muốn ảnh thật làm bìa
+như trước thì đặt `"scene_first": false` trong config.json.
+
 ### Kho nền (dùng lại nền, không phụ thuộc hạn mức lúc đăng)
 
 Mỗi bài ghép nền lấy nền theo thứ tự:

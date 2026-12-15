@@ -447,10 +447,13 @@ def pick_cutout(products: list[bytes]):
 
 
 def _compose_checked(cuts: list, background: bytes, label: str, seed: int, subject: str,
-                     problems: list[str]) -> tuple[bytes, str] | None:
-    """Ghép từng ảnh gốc lên 1 nền và nhờ AI soát; trả ảnh đạt đầu tiên, hoặc None nếu không ảnh nào đạt."""
+                     problems: list[str], trusted: bool = False) -> tuple[bytes, str] | None:
+    """Ghép từng ảnh gốc lên 1 nền và nhờ AI soát; trả ảnh đạt đầu tiên, hoặc None nếu không ảnh nào đạt.
+    trusted=True: người đã duyệt đúng ảnh ghép này (dựng lại y như cũ), không hỏi AI nữa."""
     for n, cut in enumerate(cuts):
         out = compose(cut, background, seed=seed, subject=subject)
+        if trusted:
+            return out, label
         try:
             verdict = check_composite(out, subject)
         except Exception as exc:  # không soát được thì KHÔNG đăng ảnh ghép chưa ai xem (dễ trông như ảnh dán)
@@ -466,7 +469,7 @@ def _compose_checked(cuts: list, background: bytes, label: str, seed: int, subje
 
 def scene_image(product: bytes | list[bytes], theme: str, seed: int = 0, subject: str = "bag",
                 backgrounds: list[tuple[bytes, str, str]] | None = None, keep=None,
-                info: dict | None = None) -> tuple[bytes, str]:
+                info: dict | None = None, trusted: bool = False) -> tuple[bytes, str]:
     """Ảnh ghép hoàn chỉnh từ ảnh sản phẩm thật (1 ảnh hoặc danh sách ảnh ưu tiên). Trả (JPEG, mô tả nền).
 
     - backgrounds: nền có sẵn trong kho [(ảnh, mô tả, khoá)], thử trước, không tốn lượt vẽ nền.
@@ -478,7 +481,7 @@ def scene_image(product: bytes | list[bytes], theme: str, seed: int = 0, subject
     cuts = cutouts(product if isinstance(product, list) else [product])[:3]
     problems: list[str] = []
     for background, label, key in backgrounds or []:
-        if (got := _compose_checked(cuts, background, label, seed, subject, problems)) is not None:
+        if (got := _compose_checked(cuts, background, label, seed, subject, problems, trusted)) is not None:
             if info is not None:
                 info["key"] = key
             return got
