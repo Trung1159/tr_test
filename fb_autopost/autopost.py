@@ -2911,6 +2911,7 @@ def run_fix_reels(config: dict) -> int:
             failed += 1
             print(f"[LỖI] {name}: {exc}")
     save_state(state)
+    write_group_caption_file(state)  # link Reels trong caption nhóm phải trỏ tới Reels mới
     return 1 if failed else 0
 
 
