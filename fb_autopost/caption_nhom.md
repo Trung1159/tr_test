@@ -4,7 +4,7 @@ Cách dùng: đúng ngày của mẫu, sau giờ lên Page, mở link bài ảnh
 
 ## 15/12/2026: Nón / Nón đỏ phối viền đen - 300K
 
-- Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122149909311139912
+- Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122149910397139912
 - Reels (lên Page lúc 20:00): https://www.facebook.com/reel/2421182055384904
 
 ```text
