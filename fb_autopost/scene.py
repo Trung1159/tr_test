@@ -197,7 +197,8 @@ def _cloudflare(prompt: str) -> bytes:
            f"/ai/run/{os.environ.get('CLOUDFLARE_IMAGE_MODEL', CF_MODEL)}")
     headers = {"Authorization": f"Bearer {os.environ['CLOUDFLARE_API_TOKEN'].strip()}"}
     # Tên tham số số bước khác nhau giữa các bản tài liệu: thử lần lượt, cuối cùng chỉ gửi prompt
-    bodies = [{"prompt": prompt, "steps": 8}, {"prompt": prompt, "num_steps": 8}, {"prompt": prompt}]
+    # FLUX schnell vẽ đẹp ở 4 bước (mức chuẩn của bản schnell); 8 bước tốn gần gấp đôi neurons
+    bodies = [{"prompt": prompt, "steps": 4}, {"prompt": prompt, "num_steps": 4}, {"prompt": prompt}]
     last = ""
     for body in bodies:
         for attempt in range(3):
@@ -297,8 +298,12 @@ def check_composite(data: bytes, subject: str = "bag") -> dict:
     return verdict
 
 
-def make_background(theme: str, rng: random.Random, tries: int = 3, subject: str = "bag") -> tuple[bytes, str]:
-    """Tạo 1 nền đạt yêu cầu (giữa trống, không túi, không chữ, từ trên xuống). Trả (ảnh, mô tả)."""
+def make_background(theme: str, rng: random.Random, tries: int = 3, subject: str = "bag",
+                    strict: bool = False) -> tuple[bytes, str]:
+    """Tạo 1 nền đạt yêu cầu (giữa trống, không túi, không chữ, từ trên xuống). Trả (ảnh, mô tả).
+
+    strict=True (vẽ nền cất vào kho): chỉ nhận nền đã kiểm tra và đạt hẳn, không dùng nền gần đạt.
+    """
     gens = generators()
     print(f"Nguồn tạo nền: {', '.join(name for name, _ in gens)}", flush=True)
     last = "không rõ"
@@ -327,8 +332,10 @@ def make_background(theme: str, rng: random.Random, tries: int = 3, subject: str
             try:
                 verdict = check_background(data, subject)
             except Exception as exc:  # không kiểm tra được thì vẫn dùng, ghép xong còn duyệt bằng mắt
+                if strict:
+                    raise RuntimeError(f"không kiểm tra được nền ({exc}), không cất vào kho")
                 print(f"Không kiểm tra được nền ({exc}), vẫn dùng.", flush=True)
-                return data, f"{theme}: {surface} ({name})"
+                return data, f"{theme}: {surface} ({name}, chưa kiểm tra)"
             if verdict.get("center_empty") and not verdict.get("has_bag") and not verdict.get("has_text") \
                     and verdict.get("top_down", True):
                 return data, f"{theme}: {surface} ({name})"
@@ -337,7 +344,7 @@ def make_background(theme: str, rng: random.Random, tries: int = 3, subject: str
             last = f"nền chưa đạt {verdict}"
             print(f"Nền {name} chưa đạt ({verdict}), tạo lại.", flush=True)
             break
-    if fallback:
+    if fallback and not strict:
         print("Dùng nền gần đạt nhất (không có túi/chữ).", flush=True)
         return fallback
     raise RuntimeError(f"Không tạo được nền đạt yêu cầu: {last}")
@@ -408,15 +415,9 @@ def pick_cutout(products: list[bytes]):
     return cutouts(products)[0]
 
 
-def scene_image(product: bytes | list[bytes], theme: str, seed: int = 0, subject: str = "bag") -> tuple[bytes, str]:
-    """Ảnh ghép hoàn chỉnh từ ảnh sản phẩm thật (1 ảnh hoặc danh sách ảnh ưu tiên). Trả (JPEG, mô tả nền).
-
-    Mỗi ảnh ghép được Gemini soát lại (cắt mép, dính nền cũ, chụp nghiêng). Ảnh gốc nào không đạt thì thử
-    ảnh gốc khác trên cùng nền (không tốn thêm lượt tạo nền). Không ảnh nào đạt thì báo lỗi để bỏ qua.
-    """
-    cuts = cutouts(product if isinstance(product, list) else [product])
-    background, label = make_background(theme, random.Random(seed), subject=subject)
-    problems = []
+def _compose_checked(cuts: list, background: bytes, label: str, seed: int, subject: str,
+                     problems: list[str]) -> tuple[bytes, str] | None:
+    """Ghép từng ảnh gốc lên 1 nền và nhờ AI soát; trả ảnh đạt đầu tiên, hoặc None nếu không ảnh nào đạt."""
     for n, cut in enumerate(cuts):
         out = compose(cut, background, seed=seed, subject=subject)
         try:
@@ -427,5 +428,37 @@ def scene_image(product: bytes | list[bytes], theme: str, seed: int = 0, subject
         if verdict["ok"]:
             return out, label + (f", ảnh gốc thứ {n + 1}" if n else "")
         problems.append(verdict.get("problem") or str(verdict))
-        print(f"Ảnh ghép từ ảnh gốc thứ {n + 1} chưa đạt: {problems[-1]}", flush=True)
+        print(f"Ảnh ghép từ ảnh gốc thứ {n + 1} ({label}) chưa đạt: {problems[-1]}", flush=True)
+    return None
+
+
+def scene_image(product: bytes | list[bytes], theme: str, seed: int = 0, subject: str = "bag",
+                backgrounds: list[tuple[bytes, str, str]] | None = None, keep=None,
+                info: dict | None = None) -> tuple[bytes, str]:
+    """Ảnh ghép hoàn chỉnh từ ảnh sản phẩm thật (1 ảnh hoặc danh sách ảnh ưu tiên). Trả (JPEG, mô tả nền).
+
+    - backgrounds: nền có sẵn trong kho [(ảnh, mô tả, khoá)], thử trước, không tốn lượt vẽ nền.
+    - Kho không có / không nền nào ghép đạt: vẽ nền mới; keep(nền, mô tả) → khoá để cất nền mới vào kho.
+    - info: nhận khoá của nền đã dùng (info["key"]) để đánh dấu đã dùng.
+    Mỗi ảnh ghép được AI soát lại (cắt mép, dính nền cũ, chụp nghiêng). Ảnh gốc nào không đạt thì thử
+    ảnh gốc khác trên cùng nền. Không ảnh nào đạt thì báo lỗi để bỏ qua.
+    """
+    cuts = cutouts(product if isinstance(product, list) else [product])[:3]
+    problems: list[str] = []
+    for background, label, key in backgrounds or []:
+        if (got := _compose_checked(cuts, background, label, seed, subject, problems)) is not None:
+            if info is not None:
+                info["key"] = key
+            return got
+    background, label = make_background(theme, random.Random(seed), subject=subject)
+    key = None
+    if keep:
+        try:
+            key = keep(background, label)
+        except Exception as exc:
+            print(f"Không cất được nền mới vào kho: {exc}", flush=True)
+    if (got := _compose_checked(cuts, background, label, seed, subject, problems)) is not None:
+        if info is not None:
+            info["key"] = key
+        return got
     raise RuntimeError("ảnh gốc chưa ghép đẹp được: " + " | ".join(problems))
