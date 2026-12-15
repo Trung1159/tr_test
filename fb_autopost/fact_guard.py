@@ -16,7 +16,9 @@ RULES: list[tuple[str, str]] = [
                   r"|hàng hiếm|độc nhất|duy nhất|limited|nhanh tay|kẻo hết"),
     ("gập gọn", r"g[ậấ]p (?:gọn|lại|nhỏ)|bỏ túi|cuộn (?:gọn|lại)|nhét (?:vừa |gọn )?(?:túi|vali|balo|ba lô)"),
     ("giữ ấm", r"giữ ấm|chống lạnh|ấm đầu|ấm tai|che gió"),
-    ("chống nắng / nước", r"chống (?:nắng|tia|uv|nước|thấm|bám bẩn)|cản (?:nắng|tia)"),
+    ("chống nắng / nước", r"chống (?:nắng|tia|uv|nước|thấm|bám bẩn)|cản (?:nắng|tia)"
+                          r"|che nắng (?:tốt|hiệu quả|cực|rất|hoàn hảo)"),
+    ("vừa vặn", r"vừa vặn|ôm (?:vừa |sát |gọn |trọn )?(?:đầu|đầu nàng|vòng đầu)|đội (?:rất |cực )?(?:vừa|êm|thoải mái)"),
     ("chất liệu cụ thể", r"\b(?:cotton|acrylic|cashmere|merino|polyester|nylon)\b|lông cừu|len sữa|len tăm"
                          r"|len lông|sợi tre|\d+ ?%"),
     ("kích thước", r"\d+(?:[.,]\d+)? ?(?:cm|mm|inch|m\b)|vòng đầu|free ?size|vừa (?:mọi|tất cả|mọi người)"

@@ -59,7 +59,11 @@ Giờ đăng (config `publish_times`): ảnh 11:30, Reels 20:00 (dự phòng 18:
 
 ## Kho nền
 
-- Nền AI: `fb_autopost/kho_nen/<nón|túi>/<mùa>/` + `index.json`; dùng nền ít dùng nhất, tránh 6 nền gần nhất.
+- Nền AI: `fb_autopost/kho_nen/<bag|hat_flat|hat>/<mùa>/` + `index.json`; dùng nền ít dùng nhất, tránh 6 nền gần nhất.
+- Nón của shop chụp từ trên xuống → loại `hat_flat` (nền flat-lay). Nền `hat/` (chụp ngang) chỉ dùng khi
+  config `"hat_view": "front"`. Ảnh ghép AI không soát được thì không đăng.
+- Làm lại ảnh ghép/ảnh nền trơn của bài đang hẹn: photo_fixes.json `"regenerate": true, "post": false` → xem
+  preview-output/anh_*.jpg → đặt `"post": true` chạy lại.
 - Nền chụp thật (ưu tiên hơn): thư mục Drive "Kho nền" (1dt__HXQe3CSOUaWWGw_R4P63qPSAi5Q_); tên có "noel"/"tết"
   là nền theo mùa.
 - Mỗi lượt thường vẽ thêm tối đa 3 nền đến khi đủ 8/loại; tool `fill_backgrounds` vẽ nhiều hơn (FILL_BUDGET)

@@ -109,17 +109,48 @@ a tabletop background. Judge ONLY how the hat cutout looks. Answer in JSON:
   above or from below while the table is seen from the front), so it looks pasted on or floating.
 - problem: one short sentence describing the main problem, or "" if none."""
 
+# Nón chụp từ trên xuống (đặt nằm trên mặt vải, như ảnh nón của shop): dùng nền flat-lay giống túi,
+# vì đặt nón nhìn từ trên lên nền chụp ngang sẽ trông như ảnh dán.
+HAT_FLAT_PROMPT = PROMPT.replace("No bag, no handbag, no purse,",
+                                 "No hat, no cap, no sun hat, no headwear, no bag, no handbag, no purse,")
+assert HAT_FLAT_PROMPT != PROMPT
+HAT_FLAT_CHECK_PROMPT = (CHECK_PROMPT.replace("A product will be placed", "A crochet hat will be placed")
+                         .replace("(central 40% of the width and central 40% of the height) is mostly plain surface. "
+                                  "Small items or edges of decorations reaching slightly into it are fine; answer false "
+                                  "only if a large object sits in the middle.",
+                                  "(central 65% of the width and central 60% of the height) is mostly plain surface. "
+                                  "Small edges of decorations reaching slightly into it are fine; answer false if a cup, "
+                                  "mug, gift box or any object bigger than a small ornament sits in that area.")
+                         .replace("- has_bag: true if any bag, handbag or purse appears anywhere.",
+                                  "- has_bag: true if any hat, cap, headwear, bag or purse appears anywhere."))
+HAT_FLAT_COMPOSITE_PROMPT = """This photo shows a real handmade crochet hat that was cut out from another photo and placed on
+a flat lay background seen from directly above. Judge ONLY how the hat cutout looks. Answer in JSON:
+- cut_edge: true if part of the hat is missing or ends in an unnatural straight line (the original photo cropped it).
+- leftover_background: true if patches of the original photo's background (pink/white/grey cloth, floor, table) or
+  ragged fringes remain attached to the hat's outline.
+- angle_mismatch: true if the hat is clearly photographed from the front or side (standing up, seen at eye level), so
+  it does not look like it lies flat on the surface seen from above.
+- problem: one short sentence describing the main problem, or "" if none."""
+
 SUBJECTS = {
     "bag": {"prompt": None, "check": None, "composite": None, "y": 0.50, "fit": (0.62, 0.56), "drop": "\x00"},
     "hat": {"prompt": HAT_PROMPT, "check": HAT_CHECK_PROMPT, "composite": HAT_COMPOSITE_PROMPT, "y": 0.56,
             "fit": (0.60, 0.46), "drop": "hat"},
+    "hat_flat": {"prompt": HAT_FLAT_PROMPT, "check": HAT_FLAT_CHECK_PROMPT, "composite": HAT_FLAT_COMPOSITE_PROMPT,
+                 "y": 0.50, "fit": (0.64, 0.58), "drop": "hat"},
 }
+
+# Ảnh nón của shop chụp từ trên xuống ("flat"); đổi thành "front" nếu sau này chụp nón đặt đứng, nhìn ngang.
+# autopost đặt lại theo "hat_view" trong config.json.
+HAT_VIEW = "flat"
 
 
 def subject_for(category: str) -> str:
     """Danh mục Drive → loại sản phẩm cho ảnh ghép nền ("Nón" → nón, còn lại → túi)."""
     c = (category or "").lower()
-    return "hat" if ("nón" in c or "mũ" in c or "hat" in c) else "bag"
+    if "nón" in c or "mũ" in c or "hat" in c:
+        return "hat" if HAT_VIEW == "front" else "hat_flat"
+    return "bag"
 
 
 def theme_for(day: date) -> str:
@@ -422,9 +453,10 @@ def _compose_checked(cuts: list, background: bytes, label: str, seed: int, subje
         out = compose(cut, background, seed=seed, subject=subject)
         try:
             verdict = check_composite(out, subject)
-        except Exception as exc:  # không soát được thì dùng ảnh gốc ưu tiên nhất như trước
-            print(f"Không soát được ảnh ghép ({exc}), dùng ảnh gốc ưu tiên nhất.", flush=True)
-            return compose(cuts[0], background, seed=seed, subject=subject), label
+        except Exception as exc:  # không soát được thì KHÔNG đăng ảnh ghép chưa ai xem (dễ trông như ảnh dán)
+            problems.append(f"không soát được ảnh ghép ({exc})")
+            print(f"Không soát được ảnh ghép ({exc}), bỏ ảnh ghép này.", flush=True)
+            return None
         if verdict["ok"]:
             return out, label + (f", ảnh gốc thứ {n + 1}" if n else "")
         problems.append(verdict.get("problem") or str(verdict))
@@ -450,6 +482,8 @@ def scene_image(product: bytes | list[bytes], theme: str, seed: int = 0, subject
             if info is not None:
                 info["key"] = key
             return got
+        if problems and problems[-1].startswith("không soát được"):
+            raise RuntimeError(problems[-1])  # AI đang lỗi: thử nền khác cũng không soát được
     background, label = make_background(theme, random.Random(seed), subject=subject)
     key = None
     if keep:
