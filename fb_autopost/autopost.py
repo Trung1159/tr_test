@@ -1570,20 +1570,24 @@ def fb_get(path: str, **params) -> dict:
     return check_fb(requests.get(graph_url(path), params=params, timeout=60))
 
 
-def _image_visible(src: str) -> bool:
-    """Ảnh trên Facebook có xem được không (ảnh bị xoá thì tải lỗi hoặc ra 1 màu xám)."""
+def _image_visible(src: str, save_to: Path | None = None) -> bool:
+    """Ảnh trên Facebook có xem được không (ảnh bị xoá thì tải lỗi hoặc ra 1 màu xám).
+    save_to: lưu lại ảnh tải được (để xem đúng ảnh trong bài đã hẹn)."""
     for attempt in range(2):  # tải lỗi lẻ tẻ thì thử lại 1 lần
         try:
             resp = requests.get(src, timeout=60)
             resp.raise_for_status()
             img = Image.open(io.BytesIO(resp.content)).convert("L")
+            if save_to:
+                save_to.parent.mkdir(parents=True, exist_ok=True)
+                save_to.write_bytes(resp.content)
             return img.width > 20 and ImageStat.Stat(img).stddev[0] > 4
         except Exception:
             time.sleep(3)
     return False
 
 
-def _fb_status(obj_id: str, kind: str) -> str:
+def _fb_status(obj_id: str, kind: str, save_prefix: str = "") -> str:
     """Trạng thái thật trên Facebook của 1 bài ảnh hoặc Reels (chỉ đọc)."""
     fields = "is_published,scheduled_publish_time" if kind != "reel" else "status,published,scheduled_publish_time"
     photos = ""
@@ -1594,7 +1598,9 @@ def _fb_status(obj_id: str, kind: str) -> str:
             items = [a for x in (att or {}).get("data", []) for a in ((x.get("subattachments") or {}).get("data")
                                                                        or [x])]
             srcs = [a["media"]["image"]["src"] for a in items if (a.get("media") or {}).get("image", {}).get("src")]
-            good = sum(1 for src in srcs if _image_visible(src))
+            good = sum(1 for i, src in enumerate(srcs, start=1)
+                       if _image_visible(src, OUTPUT_DIR / "preview" / f"{save_prefix}_{i:02d}.jpg" if save_prefix
+                                         else None))
             photos = f", ảnh xem được {good}/{len(srcs)}" + (" !!! CÓ ẢNH HỎNG" if good < len(srcs) else "")
             if not srcs:
                 photos += f" (attachments: {json.dumps(att, ensure_ascii=False)[:300]})"
@@ -1652,7 +1658,9 @@ def run_check_schedule(days: int = 7) -> int:
             print("   (không có bài nào)")
         for when, kind, name, obj_id in todays:
             hhmm = datetime.fromisoformat(when).astimezone(VN_TZ).strftime("%H:%M")
-            status = _fb_status(obj_id, "reel" if kind.startswith("Reels") else "post")
+            # Bài ảnh hôm nay/ngày mai: lưu ảnh đúng như trên Facebook vào preview-output (da_hen_<ngày>_<giờ>_*.jpg)
+            save = f"da_hen_{day:%d%m}_{hhmm.replace(':', '')}" if kind == "Bài ảnh" and day_offset in (0, 1) else ""
+            status = _fb_status(obj_id, "reel" if kind.startswith("Reels") else "post", save)
             print(f"   {hhmm}  {kind}: {name} -> {status}", flush=True)
             shown += 1
     try:
