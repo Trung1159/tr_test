@@ -588,7 +588,8 @@ def make_clip_reel(drive, videos: list[dict], images: list[bytes], content: dict
     """Reels từ video quay thật (chọn đoạn đẹp nhất) xen ảnh chi tiết. Lưu ảnh các đoạn đã chọn để duyệt."""
     data = [(f["name"], drive.download(f)) for f in videos[:2]]
     print(f"Dựng Reels từ video quay: {', '.join(n for n, _ in data)}", flush=True)
-    hook_cut, middles, price_cut, log = clipreel.prepare(data, label.split("/")[-1].strip(), CLIP_WORK)
+    hook_cut, middles, price_cut, log = clipreel.prepare(data, label.split("/")[-1].strip(), CLIP_WORK,
+                                                         known=content.get("_clip_moments"))
     preview = OUTPUT_DIR / "preview"
     preview.mkdir(parents=True, exist_ok=True)
     try:
@@ -2323,6 +2324,8 @@ def main() -> int:
                         help="Xoá bài nội dung đang hẹn giờ xa và hẹn lại (chỉ hẹn trước 2 ngày).")
     parser.add_argument("--publish-overdue", action="store_true",
                         help="Cho lên ngay các bài đã quá giờ hẹn 30 phút mà Facebook chưa đăng.")
+    parser.add_argument("--fix-reels", action="store_true",
+                        help="Dựng lại Reels còn đang hẹn giờ với chữ mới theo reel_fixes.json.")
     parser.add_argument("--fix-photo-posts", action="store_true",
                         help="Làm lại bài ảnh còn đang hẹn giờ theo photo_fixes.json (bỏ ảnh lỗi, sửa caption).")
     parser.add_argument("--ai-test", action="store_true",
@@ -2377,6 +2380,8 @@ def main() -> int:
         return run_scene_test(config)
     if args.content_preview:
         return run_content_preview(config)
+    if args.fix_reels:
+        return run_fix_reels(config)
     if args.fix_photo_posts:
         return run_fix_photo_posts(config)
     if args.ai_test:
@@ -2816,6 +2821,86 @@ def run_remake_reels(config: dict) -> int:
             failed += 1
             print(f"Lỗi khi làm lại Reels {name}: {exc}")
     print(f"Làm lại Reels: xong {done}, lỗi {failed}.")
+    return 1 if failed else 0
+
+
+REEL_FIXES_FILE = Path(__file__).parent / "reel_fixes.json"
+
+
+def run_fix_reels(config: dict) -> int:
+    """Dựng lại Reels CÒN ĐANG HẸN GIỜ (từ video quay) với chữ mới theo reel_fixes.json:
+    {id thư mục mẫu: {"hook": "dòng 1\\ndòng 2", "beats": [...], "cta": "...", "moments": {tên video: [...]},
+                      "post": false}}.
+
+    "moments" (lấy từ reels_doan_cat.json lần trước) giữ đúng các đoạn cắt cũ. "post": false thì chỉ dựng
+    bản xem trước (nhánh preview-output); "post": true thì hẹn bản mới đúng giờ cũ rồi xoá bản cũ.
+    """
+    if not REEL_FIXES_FILE.exists():
+        print("Không có reel_fixes.json.")
+        return 0
+    fixes = json.loads(REEL_FIXES_FILE.read_text(encoding="utf-8"))
+    state, failed = load_state(), 0
+    now = datetime.now(VN_TZ)
+    drive = make_drive()
+    root = folder_id_from(config["drive_folder"])
+    retouch = config.get("retouch_photos", True)
+    preview = OUTPUT_DIR / "preview"
+    preview.mkdir(parents=True, exist_ok=True)
+    for folder_id, fix in fixes.items():
+        entry = state["posted"].get(folder_id)
+        name = re.sub(r"\s*\(DONE\)", "", (entry or {}).get("name", folder_id))
+        try:
+            if not entry or not entry.get("reel_id") or not entry.get("reel_publish_at"):
+                raise RuntimeError("không có Reels hẹn giờ trong posted.json")
+            when = datetime.fromisoformat(entry["reel_publish_at"])
+            hook, beats = fix["hook"].strip(), [b.strip() for b in fix.get("beats", []) if b.strip()]
+            if fix.get("post") and entry.get("video_hook") == hook and entry.get("video_beats") == beats:
+                print(f"[OK]  {name}: Reels đã là bản mới, không cần làm lại")
+                continue
+            if when < now + REMAKE_LEAD:
+                raise RuntimeError(f"đã quá sát giờ đăng Reels {when:%H:%M %d/%m}, không thay được")
+            if fb_get(entry["reel_id"], fields="published").get("published"):
+                raise RuntimeError("Reels đã lên Page, không thay")
+            product = product_from_folder(drive, {"folder": folder_id, "name": name,
+                                                  "category": entry.get("category", "")})
+            if not product["videos"]:
+                raise RuntimeError("thư mục không có video quay")
+            files = sorted((f for f in drive.list_children(folder_id) if f["mimeType"].startswith(IMAGE_MIME_PREFIX)),
+                           key=lambda f: f["name"])
+            wanted = [Path(n).stem.lower() for n in entry.get("images") or []]
+            all_images = [to_postable(f["name"], drive.download(f), f["mimeType"], retouch) for f in files]
+            selected = [i for w in wanted for i, f in enumerate(files) if Path(f["name"]).stem.lower() == w]
+            imgs = reel_images(all_images, selected or [0])
+            content = {"video_headline": hook, "video_hook": hook, "video_beats": beats,
+                       "video_cta": fix.get("cta") or entry.get("video_cta") or "Inbox Page để đặt",
+                       "_clip_moments": fix.get("moments")}
+            random.seed(folder_id)  # bản xem trước và bản đăng chọn cùng bản nhạc
+            label = f"{entry.get('category', '')} / {name}"
+            path = make_reel(drive, root, [d for _, d, _ in imgs], content, label, "story", config,
+                             OUTPUT_DIR / f"fix_{folder_id}.mp4", videos=product["videos"])
+            if content.get("_actual_style") != "clips":
+                raise RuntimeError("không dựng được từ video quay, giữ Reels cũ")
+            shutil.copyfile(path, preview / "reels.mp4")
+            if not fix.get("post"):
+                print(f"[OK]  {name}: đã dựng bản xem trước (preview-output/reels.mp4), chưa thay Reels")
+                continue
+            new_id = reel.post_reel(path, entry.get("reel_caption", ""), graph_url, check_fb, when)
+            old_id = entry["reel_id"]
+            entry.update(reel_id=new_id, video_headline=hook, video_hook=hook, video_beats=beats,
+                         video_cta=content["video_cta"])
+            save_state(state)
+            deleted = delete_fb_object(old_id)
+            print(f"[OK]  {name}: Reels mới hẹn lúc {when:%H:%M %d/%m}: https://www.facebook.com/reel/{new_id}"
+                  + ("" if deleted else f" ([LỖI] chưa xoá được bản cũ {old_id}, cần xoá tay)"))
+            failed += 0 if deleted else 1
+            link = save_to_video_folder(tiktok_base_name(entry) + " - bản mới.mp4", path.read_bytes(), "video/mp4")
+            if link:
+                entry["tiktok_video"] = link
+                print(f"[OK]  {name}: đã lưu video TikTok bản mới trên Drive: {link}")
+        except Exception as exc:
+            failed += 1
+            print(f"[LỖI] {name}: {exc}")
+    save_state(state)
     return 1 if failed else 0
 
 

@@ -1,0 +1,47 @@
+{
+ "1AguF5pQ19QjkXffplhlEu6y3DT7xRb2d": {
+  "hook": "Nón len đỏ\nviền đen đan tay",
+  "beats": [
+   "Len đỏ móc tay tỉ mỉ",
+   "Viền ziczac đen cá tính",
+   "Mềm nhẹ, gập lại được"
+  ],
+  "moments": {
+   "IMG_0953.MOV": [
+    {
+     "start": 7,
+     "end": 11,
+     "kind": "full",
+     "whole_in_frame": true,
+     "quality": 8,
+     "note": "full view of the red and black hat on a clean background"
+    },
+    {
+     "start": 22,
+     "end": 26,
+     "kind": "full",
+     "whole_in_frame": true,
+     "quality": 8,
+     "note": "nice side view of the handmade hat rotating"
+    },
+    {
+     "start": 0,
+     "end": 3,
+     "kind": "detail",
+     "whole_in_frame": false,
+     "quality": 7,
+     "note": "close-up of the red crochet stitch pattern"
+    },
+    {
+     "start": 12,
+     "end": 16,
+     "kind": "full",
+     "whole_in_frame": true,
+     "quality": 7,
+     "note": "top-down view showing the brim and crown"
+    }
+   ]
+  },
+  "post": false
+ }
+}
