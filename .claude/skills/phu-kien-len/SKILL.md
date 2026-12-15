@@ -1,0 +1,115 @@
+---
+name: phu-kien-len
+description: Quy trình và luật riêng của shop PHỤ KIỆN LEN Handmade (tool fb_autopost tự đăng Facebook). Dùng cho mọi việc với fb_autopost — lượt làm bài hằng ngày, duyệt ảnh/Reels/caption trước giờ đăng, sửa bài đã hẹn, caption chia sẻ nhóm, kho nền, lịch mẫu (product_plan.json), báo cáo hiệu quả — và khi một scheduled task nhắc làm mẫu theo lịch.
+---
+
+# PHỤ KIỆN LEN Handmade: cách làm việc
+
+Shop nhỏ móc/đan tay túi, nón, túi bình nước. Page "PHỤ KIỆN LEN Handmade" (ID 868906756308717).
+Người dùng nói tiếng Việt: luôn trả lời tiếng Việt, ngắn, rõ, không thuật ngữ kỹ thuật thừa.
+
+## Luật cứng (không bao giờ vi phạm)
+
+1. **Không bịa** trong caption, caption nhóm, chữ trên Reels: kích thước/vòng đầu, loại len (cotton, len sữa...),
+   "gập gọn/bỏ túi", "giữ ấm", "chống nắng/nước", "số lượng ít/có hạn/chỉ còn", độ bền, bảo hành, freeship,
+   khuyến mãi, "bán chạy", thời gian đan. Chỉ nói điều thấy trong ảnh hoặc có trong thông tin shop.
+   - Code tự chặn: `fb_autopost/fact_guard.py` (log "Chặn câu bịa: ..."). Vẫn phải đọc lại bằng mắt.
+   - Ý đúng sự thật mà bị chặn → thêm vào `"shop_facts"` trong `config.json` (chung hoặc theo danh mục,
+     vd `{"nón": ["Nón len mềm, gập lại được"]}`) hoặc `info.txt` trong thư mục mẫu trên Drive. Chỉ thêm khi
+     người dùng xác nhận.
+2. **Thông tin shop hợp lệ** (config.json): "Hàng có sẵn, giao trong ngày nội thành TP.HCM. Đặt hàng: inbox Page
+   hoặc nhắn Zalo 0393682903." và nhận làm theo yêu cầu ("nhắn tin hoặc gọi 0393682903"). Không số điện thoại khác.
+3. **Không đụng điểm ảnh sản phẩm** (không đổi màu/làm méo nón, túi). Ảnh ghép nền: nón không mất mép, không dính
+   nền cũ, không giống ảnh dán, không chìm vào nền cùng màu.
+4. **Nhạc trong video tự dựng chỉ dùng Mixkit** (file `mk_*`).
+5. **Bí mật** chỉ nằm trong GitHub Actions secrets. Không commit khoá/token, không bảo người dùng dán bí mật vào
+   chat. Email người dùng là riêng tư. Không ghi tên/mã model AI trong commit, PR, code.
+6. Đổi lịch, xoá bài, đăng lại → hỏi người dùng trước, trừ khi họ đã đồng ý rõ cho đúng việc đó.
+
+## Hạn mức miễn phí (giờ VN)
+
+- Gemini `gemini-flash-latest`: 20 lượt/ngày, hồi lúc **15:00**. Hết thì tự dùng `flash-lite`, rồi Gemma
+  (`free_ai.py`, cùng khoá, ~2 phút/lần), rồi Cloudflare. Log "đã hết lượt miễn phí hôm nay" là bình thường.
+- Cloudflare Workers AI (vẽ nền FLUX, 4 bước): 10.000 neuron/ngày, hồi lúc **07:00**.
+- Không chạy lượt thử (clip_test, scene_test, ai_test...) vào ngày có bài thật trừ khi cần.
+
+## Lượt làm bài hằng ngày (checklist)
+
+1. `git pull origin main`; xem `fb_autopost/product_plan.json` (mẫu nào ngày nào, `prep_after`) và `posted.json`.
+2. Dispatch lượt thường, đợi xong (thường 20–40 phút), đọc log (lệnh ở cuối file).
+   Dòng cần xem: "Lịch mẫu theo ngày", "Kho nền (...)", "Đã tạo ảnh ghép nền", "Dựng Reels từ video quay",
+   "Đoạn ...", "Chặn câu bịa", "Tự chấm caption", giờ hẹn ảnh và Reels, model đã dùng.
+3. Bản xem trước ở nhánh `preview-output`: `anh_*.jpg`, `reels.mp4`, `reels_doan_cat.jpg`, `caption.md`.
+   Xem ảnh ghép ở cỡ lớn; rút 4–6 khung Reels bằng ffmpeg để xem đoạn cắt và chữ (kiểu chữ mặc định "keo").
+4. Đọc caption bài ảnh, `caption_nhom.md`, chữ Reels theo luật 1–2.
+5. Dispatch `check_schedule`: bài ảnh và Reels đúng giờ, ảnh xem được hết.
+6. Gửi người dùng duyệt: mẫu, giờ đăng, ảnh ghép + vài khung Reels (SendUserFile), và **luôn dán caption chia sẻ
+   nhóm** (khối text + link bài ảnh + link Reels) để họ copy.
+
+Giờ đăng (config `publish_times`): ảnh 11:30, Reels 20:00 (dự phòng 18:00), bài nội dung 17:00.
+
+## Sửa bài đã hẹn (chưa lên Page)
+
+- Ảnh / caption bài ảnh / caption nhóm: ghi `fb_autopost/photo_fixes.json`
+  `{"<folder_id>": {"drop_images": [...], "caption": "...", "group_caption": "..."}}` → tool `fix_photo_posts`
+  (đăng bản mới, kiểm tra, xoá bản cũ).
+- Reels: `fb_autopost/reel_fixes.json` `{"<folder_id>": {"hook", "beats", "cta", "moments", "post": false}}` →
+  tool `fix_reels`; xem `preview-output/reels.mp4` rồi đặt `"post": true` và chạy lại để thay Reels.
+- Sửa caption bài đã đăng: `caption_updates.json` → tool `update_captions`.
+
+## Kho nền
+
+- Nền AI: `fb_autopost/kho_nen/<nón|túi>/<mùa>/` + `index.json`; dùng nền ít dùng nhất, tránh 6 nền gần nhất.
+- Nền chụp thật (ưu tiên hơn): thư mục Drive "Kho nền" (1dt__HXQe3CSOUaWWGw_R4P63qPSAi5Q_); tên có "noel"/"tết"
+  là nền theo mùa.
+- Mỗi lượt thường vẽ thêm tối đa 3 nền đến khi đủ 8/loại; tool `fill_backgrounds` vẽ nhiều hơn (FILL_BUDGET)
+  và lưu ảnh tổng hợp `preview-output/kho_nen.jpg` để duyệt. Nền có cốc/hộp quà ở giữa khung → xoá file.
+
+## Drive
+
+Thư mục gốc 1elgckYJg6xup25YIJuWxya3yE6Qwjdnq; mẫu đặt tên "Tên - Giá" (vd "Nón đỏ phối viền đen - 300K").
+Nón 1dBGK_yrXfaoSIhscAbH9bP9g_BAMjKwt, Túi xách 1A0ZDKBf7OvP9U6JoeHCJPmlh3Y-NkxW1,
+Video 1bzQtOAjwRf0mPJucRNyvtvkS5VLuYMK_ (bot ghi video TikTok vào đây). Container không tải được file Drive:
+mọi việc cần ảnh/video gốc phải chạy trong GitHub Actions.
+
+## Lệnh
+
+```bash
+R=repos/trung1159/tr_test
+# chạy lượt thường / một tool
+gh api $R/actions/workflows/fb-daily-post.yml/dispatches -X POST -f ref=main -f "inputs[tool]=none"
+gh api "$R/actions/workflows/fb-daily-post.yml/runs?per_page=1" --jq '.workflow_runs[0] | "\(.id) \(.status)"'
+# log (chỉ có sau khi chạy xong)
+j=$(gh api $R/actions/runs/$RUN/jobs --jq '.jobs[0].id'); gh api $R/actions/jobs/$j/logs | sed 's/^[^ ]* //'
+# bản xem trước
+git fetch origin preview-output && git show FETCH_HEAD:caption.md
+```
+
+Tool: none, check_schedule, stats, fix_photo_posts, fix_reels, update_captions, fill_backgrounds, ai_test,
+clip_test, scene_test, studio_test, remotion_test, schedule_all, remake_reels, repost_today, shift_reposts,
+content_schedule, content_preview, refresh_content, publish_overdue, save_videos, schedule_test.
+Chỉ `gh api` (REST) dùng được; `gh pr`/GraphQL bị chặn.
+
+## Git
+
+Làm trên nhánh `claude/facebook-auto-post-tool-rx0tab`, đưa vào main qua PR:
+
+```bash
+git fetch -q origin main && git stash -q -u && git checkout -q -B claude/facebook-auto-post-tool-rx0tab origin/main && git stash pop -q
+git add <file> && git commit -m "..."   # kèm dòng Co-Authored-By / Claude-Session theo hướng dẫn phiên
+git push -q -f origin claude/facebook-auto-post-tool-rx0tab
+n=$(gh api repos/trung1159/tr_test/pulls -X POST -f title="..." -f head=claude/facebook-auto-post-tool-rx0tab -f base=main -f body="..." --jq .number)
+gh api repos/trung1159/tr_test/pulls/$n/merge -X PUT --jq .merged   # 405 thì đợi vài giây thử lại
+git pull -q origin main && git push -q origin claude/facebook-auto-post-tool-rx0tab
+```
+
+Bot tự commit `posted.json`, `caption_nhom.md`, `bao_cao.md`, `kho_nen/` vào main sau mỗi lượt: luôn `git pull`
+trước khi sửa các file đó.
+
+## Bài học đã gặp
+
+- Tên ảnh trong posted.json là `.jpg` còn Drive giữ HEIC gốc: so khớp theo tên không đuôi.
+- Thay Reels phải ghi lại `caption_nhom.md` (link Reels cũ sẽ chết).
+- Ảnh tách nền (rembg) có thể mất vành nón: luôn xem ảnh ghép cỡ lớn trước khi duyệt.
+- Báo cáo `bao_cao.md`: bài ảnh gần như chỉ tới người đã theo dõi Page; xem mục "Người theo dõi Page" để biết
+  Page có lớn lên không. Reels xem TB 1–7 giây → 1–2 giây đầu quyết định.

@@ -170,9 +170,25 @@ Bộ [marketingskills](https://github.com/coreyhaines31/marketingskills) (MIT) c
   liệt kê phủ định, cụm sáo ("nâng tầm phong cách", "điểm nhấn hoàn hảo"...), câu mồi tương tác rỗng, gạch ngang dài.
   Bước tự chấm trừ điểm nặng khi gặp các lỗi này.
 - **Tâm lý mua hàng trung thực** (`marketing-psychology`): 1 hành động chính trong lời kêu gọi (comment từ khoá);
-  nhấn việc khách tự chọn màu/kiểu khi nhắc làm theo yêu cầu; khan hiếm chỉ nói khi đúng sự thật, không bịa đánh giá.
+  nhấn việc khách tự chọn màu/kiểu khi nhắc làm theo yêu cầu; không nói khan hiếm, không bịa đánh giá.
 - **Reels** (`social`, phần short-form video): mời lưu/gửi video cho bạn bè khi hợp (quà tặng, phối đồ),
   vì Facebook ưu tiên Reels được lưu và chia sẻ.
+
+### Tự chặn câu bịa (fact_guard.py)
+
+Sau khi AI viết xong, [`fact_guard.py`](fact_guard.py) quét caption bài ảnh, caption Reels, caption nhóm và chữ trên
+Reels tìm các khẳng định shop chưa từng cung cấp: khan hiếm ("số lượng có hạn", "chỉ còn"), "gập gọn/bỏ túi",
+"giữ ấm", "chống nắng/nước", loại len cụ thể, kích thước/vòng đầu, độ bền, bảo hành/freeship/khuyến mãi,
+"bán chạy", thời gian đan, số điện thoại lạ. Gặp thì AI sửa đúng các câu đó 1 lần; còn sót thì tool tự xoá vế/câu
+đó (chữ trên Reels thay bằng tên mẫu). Log ghi "Chặn câu bịa: ...", kết quả lưu ở `fact_guard` trong `posted.json`.
+
+Một ý là **đúng sự thật** nhưng bị chặn (vd nón gập lại được thật) → ghi vào `config.json`:
+
+```json
+"shop_facts": {"nón": ["Nón len mềm, gập lại được"], "*": ["Câu đúng cho mọi sản phẩm"]}
+```
+
+hoặc ghi vào `info.txt` trong thư mục mẫu trên Drive. AI được phép nói các ý này và bộ chặn bỏ qua chúng.
 
 ## Reels dựng bằng Remotion (kiểu "kinetic")
 

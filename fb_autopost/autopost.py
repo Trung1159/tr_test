@@ -38,6 +38,7 @@ from pillow_heif import register_heif_opener
 
 import clipreel
 import enhance
+import fact_guard
 import free_ai
 import gemini_quota
 import kho_nen
@@ -105,13 +106,14 @@ Quy tắc chung cho mọi trường văn bản:
 - Tâm lý mua hàng, dùng trung thực (theo skill marketing-psychology):
   + Chỉ 1 hành động chính trong lời kêu gọi (comment từ khoá); inbox/Zalo chỉ là lựa chọn phụ. Càng ít lựa chọn khách càng dễ hành động.
   + Khi nhắc nhận làm theo yêu cầu, nhấn vào việc khách được tự chọn màu, kiểu: món đồ mình góp ý tạo ra thì mình quý hơn.
-  + Khan hiếm chỉ nói khi đúng sự thật (đồ đan tay làm số lượng ít); không bịa "chỉ còn 1 chiếc", không bịa đánh giá hay số khách đã mua.
+  + KHÔNG nói khan hiếm ("số lượng có hạn", "chỉ còn", "sắp hết", "duy nhất") trừ khi thông tin shop ghi rõ; không bịa đánh giá hay số khách đã mua.
+- Chỉ khẳng định điều thấy trong ảnh hoặc có trong thông tin shop. KHÔNG tự thêm: gập gọn/bỏ túi, giữ ấm, chống nắng/nước, loại len cụ thể (cotton, len sữa...), kích thước/vòng đầu, độ bền/không phai/không xù, bảo hành, freeship, khuyến mãi, "bán chạy", thời gian đan. Bài có câu như vậy sẽ bị tự động xoá câu đó.
 
 post_caption - caption bài đăng ảnh (mục tiêu: dừng lướt, tạo tương tác, ra đơn). Viết đúng bố cục sau, mỗi phần là 1 đoạn, các đoạn cách nhau bằng một dòng trống (\n\n):
 1. Hook (1 dòng, tối đa 14 từ, 1 emoji): người đọc chỉ thấy dòng này trước khi bấm "Xem thêm". Viết theo đúng KIỂU HOOK được giao trong phần thông tin mẫu, câu chữ phải gắn với chính mẫu này (màu, chi tiết riêng), tự nghĩ câu mới; KHÔNG dùng lại hay chỉ đổi vài chữ các câu mở đầu đã dùng gần đây (được liệt kê bên dưới). Tránh sáo rỗng kiểu "siêu hot", "cực phẩm", "hot trend", "không đụng hàng", "vừa xinh vừa".
 2. Mô tả 1-2 câu có hình ảnh, cảm xúc, dựa trên những gì THỰC SỰ thấy trong ảnh (màu sắc, chất liệu, kiểu dáng, chi tiết nổi bật). Nếu thông tin shop có số liệu thật (số nắp lon, số giờ đan, loại len, kích thước) thì dùng 1 con số trong phần này: con số thật làm người đọc tin và nhớ hơn lời khen.
 3. 3-4 dòng điểm nổi bật, mỗi dòng bắt đầu bằng 1 emoji phù hợp (🧶 ✨ 👜 🎁 ...) và ngắn gọn: chất liệu/kỹ thuật đan, kiểu dáng/quai/khoá, dùng vào dịp nào hoặc phối đồ ra sao, làm quà tặng... Chỉ nêu điều thấy trong ảnh hoặc có trong thông tin shop; KHÔNG bịa kích thước, chất liệu len cụ thể, thời gian bảo hành nếu shop không cung cấp. Các dòng này đặt liền nhau (xuống dòng \n, không cách dòng trống).
-4. Dòng giá riêng: "💰 Giá: <giá>" và 1 ý về tình trạng (hàng có sẵn, giao trong ngày... theo thông tin shop). Có thể thêm cảm giác khan hiếm tự nhiên vì là hàng đan tay số lượng ít, không phóng đại.
+4. Dòng giá riêng: "💰 Giá: <giá>" và 1 ý về tình trạng (hàng có sẵn, giao trong ngày... đúng theo thông tin shop, không thêm khan hiếm).
 5. Nếu shop có nhận làm theo yêu cầu: 1 đoạn ngắn (1-2 câu) cho biết ngoài hàng có sẵn shop còn nhận làm theo yêu cầu (mẫu, màu sắc, kiểu dáng tuỳ nhu cầu và sở thích), mời nhắn tin hoặc gọi. Chỉ nhắc ý này 1 lần.
 6. Kêu gọi hành động: mời comment 1 từ khoá ngắn VIẾT HOA gắn với mẫu (vd màu túi: "XANH", "HỒNG") để shop inbox tư vấn, hoặc inbox Page / nhắn Zalo theo thông tin shop. Comment giúp bài được Facebook phân phối rộng hơn.
 7. Dòng cuối: 3-5 hashtag cụ thể: luôn có #phukienlenhandmade, 1-2 thẻ đúng loại sản phẩm (vd #tuilenhandmade, #tuinaplon), 1 thẻ khu vực (vd #tuilenhcm) hoặc dịp dùng (vd #quatanghandmade). Không dùng thẻ chung chung đứng một mình như #handmade, #crochet, #fyp.
@@ -1032,6 +1034,9 @@ def write_content(product_name: str, images: list[bytes], notes: str, shop_info:
     """
     hooks, reels = recent_openers(state) if state else ([], [])
     style = HOOK_STYLES[len(state["posted"]) % len(HOOK_STYLES)] if state else ""
+    facts = shop_facts(product_name)
+    if facts:
+        notes = "\n".join(filter(None, [notes, "Điều shop xác nhận về sản phẩm (được phép nói):\n" + facts]))
     prompt = build_prompt(product_name, notes, shop_info, len(images), custom_order, style, hooks, reels)
     encoded = [shrink_image(b) for b in images]
     if os.environ.get("ANTHROPIC_API_KEY"):
@@ -1059,9 +1064,81 @@ def write_content(product_name: str, images: list[bytes], notes: str, shop_info:
         result["video_cta"] = "Inbox đặt hàng ngay"
     if custom_order:
         ensure_custom_order(result, custom_order)
+    guard = guard_claims(product_name, prompt, result, "\n".join([product_name, notes, shop_info, custom_order]))
+    if guard:
+        result["fact_guard"] = guard
     if review:
         result["review"] = review
     return result
+
+
+def shop_facts(product_name: str) -> str:
+    """Các câu shop xác nhận là đúng ("shop_facts" trong config.json): danh sách chung, hoặc
+    {"nón": [...], "túi": [...]} theo danh mục (so khớp không phân biệt hoa thường trong tên mẫu)."""
+    facts = load_config().get("shop_facts") or []
+    if isinstance(facts, dict):
+        name = product_name.lower()
+        facts = [f for key, items in facts.items() if key == "*" or key.lower() in name for f in items]
+    return "\n".join(f"- {f}" for f in facts if str(f).strip())
+
+
+FIX_FIELDS = ["post_caption", "reel_caption", "group_caption", "video_headline", "video_cta"]
+FIX_SCHEMA = {
+    "type": "object",
+    "properties": {**{k: {"type": "string"} for k in FIX_FIELDS},
+                   "video_beats": {"type": "array", "items": {"type": "string"}}},
+    "required": [*FIX_FIELDS, "video_beats"],
+    "additionalProperties": False,
+}
+FIX_SYSTEM_PROMPT = ("Bạn là biên tập viên của một shop đồ len handmade. Nhiệm vụ: sửa đúng những câu bị chỉ ra vì "
+                     "nói điều shop không cung cấp, giữ nguyên mọi phần còn lại (bố cục, giọng, giá, emoji, hashtag). "
+                     "Trả về JSON đúng khuôn.")
+
+
+def ask_ai_json(product_name: str, prompt: str, system: str, schema: dict) -> dict:
+    """Hỏi AI (không ảnh) và nhận JSON: Claude nếu có khoá, không thì Gemini rồi dự phòng miễn phí."""
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        return json.loads(write_with_claude(product_name, [], prompt, system, schema))
+    if os.environ.get("GEMINI_API_KEY"):
+        try:
+            return json.loads(write_with_gemini(product_name, [], prompt, system, schema))
+        except RuntimeError as exc:
+            print(f"Gemini không trả lời ({exc}); chuyển sang dự phòng miễn phí.")
+    return json.loads(free_ai.write_free([], prompt, system, schema, label="bản sửa"))
+
+
+def guard_claims(product_name: str, prompt: str, result: dict, allowed: str) -> list[dict]:
+    """Tìm câu bịa (khan hiếm, gập gọn, giữ ấm, chất liệu, kích thước...) không có trong thông tin shop.
+
+    Có thì nhờ AI sửa đúng các câu đó 1 lần; câu nào vẫn còn thì xoá câu / thay chữ Reels mặc định.
+    Trả về danh sách vấn đề đã gặp (rỗng nếu bài sạch)."""
+    allowed = "\n".join([allowed, shop_facts(product_name)])
+    issues = fact_guard.scan(result, allowed)
+    if not issues:
+        return []
+    print("Chặn câu bịa: " + fact_guard.describe(issues))
+    draft = {k: result.get(k, "") for k in FIX_FIELDS} | {"video_beats": result.get("video_beats", [])}
+    ask = (prompt + "\n\nBẢN ĐÃ VIẾT:\n" + json.dumps(draft, ensure_ascii=False, indent=2)
+           + "\n\nCÁC CỤM PHẢI BỎ (shop không cung cấp thông tin này, không được nói):\n"
+           + "\n".join(f"- {i['field']}: \"{i['phrase']}\" ({i['label']})" for i in issues)
+           + "\n\nViết lại đúng những câu chứa các cụm trên cho tự nhiên mà không còn ý đó (không thay bằng ý bịa "
+             "khác); các câu khác giữ nguyên từng chữ.")
+    try:
+        fixed = ask_ai_json(product_name, ask, FIX_SYSTEM_PROMPT, FIX_SCHEMA)
+        price = PRICE_RE.search(product_name.split("/")[-1])
+        for k in FIX_FIELDS:
+            new = str(fixed.get(k) or "").strip()
+            if not new or lacks_diacritics(new) or (k == "post_caption" and price and price.group(0).strip() not in new):
+                continue
+            result[k] = split_paragraphs(new) if k in ("post_caption", "group_caption") else new
+        beats = [str(b).strip() for b in fixed.get("video_beats") or [] if str(b).strip()]
+        if beats and not any(lacks_diacritics(b) for b in beats):
+            result["video_beats"] = beats[:3]
+    except Exception as exc:
+        print(f"AI không sửa được câu bịa ({exc}); tự xoá các câu đó.")
+    left = fact_guard.clean(result, allowed, default_headline(product_name))
+    print("Đã xoá câu bịa còn sót: " + fact_guard.describe(left) if left else "Đã sửa hết câu bịa.")
+    return issues
 
 
 def review_content(product_name: str, prompt: str, data: dict) -> dict | None:
@@ -1069,11 +1146,7 @@ def review_content(product_name: str, prompt: str, data: dict) -> dict | None:
     draft = {k: data.get(k, "") for k in REVIEW_FIELDS}
     ask = (prompt + "\n\nBẢN NHÁP CẦN CHẤM VÀ SỬA:\n" + json.dumps(draft, ensure_ascii=False, indent=2))
     try:
-        if os.environ.get("ANTHROPIC_API_KEY"):
-            text = write_with_claude(product_name, [], ask, REVIEW_SYSTEM_PROMPT, REVIEW_SCHEMA)
-        else:
-            text = write_with_gemini(product_name, [], ask, REVIEW_SYSTEM_PROMPT, REVIEW_SCHEMA)
-        res = json.loads(text)
+        res = ask_ai_json(product_name, ask, REVIEW_SYSTEM_PROMPT, REVIEW_SCHEMA)
     except Exception as exc:
         print(f"Bỏ qua bước tự chấm caption: {exc}")
         return None
@@ -1935,8 +2008,48 @@ def refresh_stats(state: dict) -> None:
         if entry.get("reel_id"):
             stats["reel"] = fetch_reel_stats(entry["reel_id"])
         entry["stats"] = stats
+    record_followers(state, now)
     state["stats_updated"] = now.isoformat(timespec="minutes")
     write_report(state)
+
+
+def record_followers(state: dict, now: datetime) -> None:
+    """Lưu số người theo dõi Page mỗi ngày (giữ 90 ngày) để biết Page có lớn lên thật không."""
+    try:
+        d = fb_get(os.environ["FB_PAGE_ID"], fields="followers_count,fan_count")
+    except Exception as exc:
+        print(f"Không đọc được số người theo dõi Page: {exc}")
+        return
+    count = d.get("followers_count", d.get("fan_count"))
+    if not isinstance(count, int):
+        return
+    hist = state.setdefault("followers", {})
+    hist[now.date().isoformat()] = count
+    for day in sorted(hist)[:-90]:
+        del hist[day]
+
+
+def followers_lines(state: dict, today) -> list[str]:
+    hist = state.get("followers") or {}
+    if not hist:
+        return []
+    days = sorted(hist)
+    now_n = hist[days[-1]]
+
+    def change(n_days: int) -> str:
+        past = [d for d in days if d <= (today - timedelta(days=n_days)).isoformat()]
+        if not past:
+            return "chưa đủ số liệu"
+        diff = now_n - hist[past[-1]]
+        return f"{diff:+d}".replace("+0", "0")
+
+    first = days[0]
+    return ["## Người theo dõi Page", "",
+            f"- Hiện có: **{_fmt(now_n)}** người theo dõi (ngày {datetime.fromisoformat(days[-1]):%d/%m}).",
+            f"- So với 7 ngày trước: {change(7)}; so với 30 ngày trước: {change(30)}.",
+            f"- Từ lúc bắt đầu ghi ({datetime.fromisoformat(first):%d/%m}): {now_n - hist[first]:+d}.".replace("+0", "0"),
+            "- Bài ảnh chủ yếu tới người đã theo dõi Page; người mới biết Page chủ yếu qua Reels và chia sẻ nhóm.",
+            ""]
 
 
 def refresh_stats_if_due(state: dict) -> None:
@@ -1990,6 +2103,7 @@ def write_report(state: dict) -> None:
              "| Ngày | Mẫu | Kiểu Reels | Ảnh: tiếp cận | Ảnh: cảm xúc / bình luận / chia sẻ | Reels: lượt xem "
              "| Reels: xem TB | Reels: cảm xúc / bình luận |",
              "|---|---|---|---|---|---|---|---|", *rows, ""]
+    lines[4:4] = followers_lines(state, now.date())
     if by_style:
         lines += ["## Theo kiểu Reels", "", "| Kiểu | Số Reels | Lượt xem TB | Cảm xúc + bình luận TB |", "|---|---|---|---|"]
         avg = lambda xs: sum(xs) / len(xs) if xs else None
@@ -2247,7 +2361,10 @@ def write_caption_md(path: Path, content: dict, header: str = "") -> None:
         header + "# Caption bài đăng ảnh\n\n" + content["post_caption"]
         + "\n\n# Caption Reels\n\n" + content["reel_caption"]
         + f"\n\n# Chữ trên video\n\n- Trên: {content['video_headline']}\n- Dưới: {content['video_cta']}\n"
-        + "\n# Caption chia sẻ vào nhóm\n\n" + content["group_caption"] + "\n",
+        + "\n# Caption chia sẻ vào nhóm\n\n" + content["group_caption"] + "\n"
+        + ("\n# Câu bịa đã chặn (đã sửa/xoá)\n\n" + "\n".join(f"- {i['field']}: \"{i['phrase']}\" ({i['label']})"
+                                                         for i in content["fact_guard"]) + "\n"
+           if content.get("fact_guard") else ""),
         encoding="utf-8",
     )
 
@@ -3299,6 +3416,8 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
         entry["reel_style"] = reel_style
     if content.get("review"):
         entry["caption_review"] = content["review"]
+    if content.get("fact_guard"):
+        entry["fact_guard"] = content["fact_guard"]
     entry["video_headline"], entry["video_cta"] = content["video_headline"], content["video_cta"]
     if content.get("video_beats"):
         entry["video_beats"] = content["video_beats"]
