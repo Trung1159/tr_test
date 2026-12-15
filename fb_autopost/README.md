@@ -254,11 +254,26 @@ mặt bàn gỗ, vải linen, khăn len... kèm đồ trang trí theo mùa (Noel
 Thử: Actions → tool = `scene_test` (lưu vào thư mục Video trên Drive với đuôi "ảnh ghép nền", kèm ảnh trước/sau ở nhánh
 `preview-output`). Duyệt xong thì bật `"scene_photo": true` trong `config.json`: bài ảnh mới có ảnh ghép ở vị trí thứ 2.
 Nguồn tạo nền (theo thứ tự ưu tiên):
-1. **Cloudflare Workers AI** (FLUX.1 schnell, miễn phí 10.000 neuron/ngày, khoảng 100 nền, đặt lại lúc 7:00 sáng giờ VN;
+1. **Cloudflare Workers AI** (FLUX.1 schnell 4 bước, miễn phí 10.000 neuron/ngày, khoảng 170 nền, đặt lại lúc 7:00 sáng giờ VN;
    mỗi bài đăng chỉ tốn 1–3 nền, còn một lần `scene_test` tốn tới ~24 nền): secret
    `CLOUDFLARE_ACCOUNT_ID` và `CLOUDFLARE_API_TOKEN` (token tạo từ trang Workers AI → Use REST API).
 2. Gemini tạo ảnh: cần khoá ở project Google có bật thanh toán, lưu vào secret `GEMINI_IMAGE_API_KEY`
    (gói Gemini miễn phí không có hạn mức tạo ảnh). Đổi model bằng biến `GEMINI_IMAGE_MODEL` nếu cần.
+
+### Kho nền (dùng lại nền, không phụ thuộc hạn mức lúc đăng)
+
+Mỗi bài ghép nền lấy nền theo thứ tự:
+1. **Ảnh nền chụp thật** trong thư mục **"Kho nền"** trên Drive (thư mục gốc sản phẩm): mặt bàn, tấm vải, góc kệ...
+   chụp trống, không có sản phẩm. Tên file có "noel" / "giáng sinh" thì chỉ dùng dịp Noel, có "tết" thì chỉ dùng dịp
+   Tết, còn lại dùng mọi dịp.
+2. **Nền AI có sẵn** trong `kho_nen/<nón|túi>/<dịp>/` (đã kiểm tra giữa trống, không có sản phẩm/chữ).
+   Mỗi lượt đăng thường vẽ thêm tối đa 3 nền cho các mẫu sắp tới, mục tiêu 8 nền mỗi loại (FLUX 4 bước ≈ 58 neurons/lần).
+   Nền vẽ mới lúc đăng bài cũng được cất vào kho.
+3. Kho không có nền ghép đạt thì mới vẽ nền mới như trước.
+
+Nền ít dùng nhất được chọn trước, không lặp lại nền của 6 bài gần nhất. Nền AI xấu: xoá file trong `kho_nen/`
+là xong. Vẽ nhiều nền một lần và xem ảnh tổng hợp: tool `fill_backgrounds` (ảnh `kho_nen.jpg` ở nhánh `preview-output`).
+Tắt vẽ thêm nền sau mỗi lượt đăng: `"background_library": false` trong config.json.
 
 Việc kiểm tra nền dùng `GEMINI_API_KEY` miễn phí như phần viết caption. Ảnh sau khi ghép cũng được soát lại
 (túi bị cắt mép, dính nền cũ, chụp nghiêng lệch với nền): ảnh gốc nào không đạt thì thử ảnh gốc khác trên cùng nền;

@@ -40,6 +40,7 @@ import clipreel
 import enhance
 import free_ai
 import gemini_quota
+import kho_nen
 import reel
 import remotion_reel
 import stylelab
@@ -661,7 +662,7 @@ def download_file(service, file: dict) -> bytes:
 
 # Thư mục không phải sản phẩm (thư viện style, mã nguồn dựng video...) để chung trong Drive.
 SKIP_FOLDERS = {"style", "remotion", "node_modules", "public", "src", "stylelab", "promo", "clips",
-                "video", "videos", "video fb", "video tiktok"}
+                "video", "videos", "video fb", "video tiktok", "kho nền", "kho nen"}
 
 
 def is_skipped(name: str, extra=()) -> bool:
@@ -2324,6 +2325,8 @@ def main() -> int:
                         help="Xoá bài nội dung đang hẹn giờ xa và hẹn lại (chỉ hẹn trước 2 ngày).")
     parser.add_argument("--publish-overdue", action="store_true",
                         help="Cho lên ngay các bài đã quá giờ hẹn 30 phút mà Facebook chưa đăng.")
+    parser.add_argument("--fill-backgrounds", action="store_true",
+                        help="Vẽ thêm nền cất vào kho nền (kho_nen/) và lưu ảnh tổng hợp để duyệt.")
     parser.add_argument("--fix-reels", action="store_true",
                         help="Dựng lại Reels còn đang hẹn giờ với chữ mới theo reel_fixes.json.")
     parser.add_argument("--fix-photo-posts", action="store_true",
@@ -2380,6 +2383,8 @@ def main() -> int:
         return run_scene_test(config)
     if args.content_preview:
         return run_content_preview(config)
+    if args.fill_backgrounds:
+        return run_fill_backgrounds(config)
     if args.fix_reels:
         return run_fix_reels(config)
     if args.fix_photo_posts:
@@ -2422,6 +2427,11 @@ def main() -> int:
             run_content_schedule(config)
         except Exception as exc:
             print(f"Lịch nội dung lỗi (bỏ qua): {exc}")
+    if not args.dry_run and config.get("background_library", True) and scene.cloudflare_ready():
+        try:  # sau khi đăng: vẽ thêm vài nền cất vào kho cho các mẫu sắp tới
+            kho_nen.fill(kho_nen.wanted(load_plan().get("days", []), datetime.now(VN_TZ).date()))
+        except Exception as exc:
+            print(f"Kho nền lỗi (bỏ qua): {exc}")
     return code
 
 
@@ -2904,6 +2914,16 @@ def run_fix_reels(config: dict) -> int:
     return 1 if failed else 0
 
 
+def run_fill_backgrounds(config: dict) -> int:
+    """Vẽ thêm nền cất vào kho (nhiều hơn lượt thường) và lưu ảnh tổng hợp kho nền để duyệt."""
+    budget = int(os.environ.get("FILL_BUDGET") or 8)
+    made = kho_nen.fill(kho_nen.wanted(load_plan().get("days", []), datetime.now(VN_TZ).date()), budget=budget)
+    preview = OUTPUT_DIR / "preview"
+    preview.mkdir(parents=True, exist_ok=True)
+    kho_nen.contact_sheet(preview / "kho_nen.jpg")
+    return 0 if made or kho_nen.load()["items"] else 1
+
+
 def make_studio_photo(image: tuple[str, bytes, str], subject: str | None = None) -> tuple[str, bytes, str] | None:
     """Ảnh nền trơn (studio.py, rembg) từ 1 ảnh sản phẩm; lỗi thì bỏ qua, bài vẫn đăng bình thường.
 
@@ -2968,15 +2988,25 @@ def run_studio_test(config: dict) -> int:
 
 
 def make_scene_photo(image: tuple[str, bytes, str], day, seed: int = 0,
-                     extra: list[bytes] | None = None, subject: str = "bag") -> tuple[str, bytes, str] | None:
-    """Ảnh ghép túi thật vào nền flat-lay AI tạo (scene.py); lỗi thì bỏ qua, bài vẫn đăng bình thường."""
+                     extra: list[bytes] | None = None, subject: str = "bag", drive=None,
+                     root_id: str | None = None, product: str = "") -> tuple[str, bytes, str] | None:
+    """Ảnh ghép sản phẩm thật vào nền (kho nền trước, thiếu thì AI vẽ mới); lỗi thì bỏ qua, bài vẫn đăng."""
     name, data, _ = image
     theme = scene.theme_for(day)
+
+    def keep(background: bytes, label: str) -> str | None:
+        # Nền vẽ mới lúc đăng: cất vào kho nếu đã kiểm tra đạt hẳn, để các bài sau dùng lại
+        return None if "chưa" in label else kho_nen.add(background, subject, theme, label)
+
+    info: dict = {}
     try:
-        out, label = scene.scene_image([data] + (extra or []), theme, seed=seed, subject=subject)
+        backgrounds = kho_nen.candidates(drive, root_id, subject, theme)
+        out, label = scene.scene_image([data] + (extra or []), theme, seed=seed, subject=subject,
+                                       backgrounds=backgrounds, keep=keep, info=info)
     except Exception as exc:
         print(f"Không tạo được ảnh ghép nền từ {name}: {exc}")
         return None
+    kho_nen.mark_used(info.get("key"), product or name)
     print(f"Đã tạo ảnh ghép nền từ {name} (nền {label})")
     return f"ghep-nen_{Path(name).stem}.jpg", out, "image/jpeg"
 
@@ -3189,7 +3219,8 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
     if want_scene and images and not dry_run:
         scene_img = make_scene_photo(images[0], publish_day or datetime.now(VN_TZ).date(),
                                      extra=[d for n, d, _m in images[1:] if not n.startswith("nen-tron_")],
-                                     subject=scene.subject_for(product["category"]))
+                                     subject=scene.subject_for(product["category"]), drive=drive,
+                                     root_id=root_folder_id, product=folder["name"])
         if scene_img:  # ảnh ghép nền đặt thứ 2, ngay sau ảnh thật
             images.insert(1, scene_img)
     print(f"AI chọn {len(images)} ảnh để đăng: {', '.join(name for name, _, _ in images)}")
