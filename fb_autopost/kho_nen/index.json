@@ -81,11 +81,25 @@
      "product": "Nón trắng phối viền xanh dương - 300K"
     }
    ]
+  },
+  {
+   "file": "hat_flat/noel/20261215-160110-482.jpg",
+   "subject": "hat_flat",
+   "theme": "noel",
+   "label": "noel: a soft cream linen cloth (cloudflare flux-1-schnell)",
+   "created": "2026-12-15T16:01:10+07:00",
+   "used": [
+    {
+     "day": "2026-12-15",
+     "product": "Nón trắng phối viền xanh dương - 300K"
+    }
+   ]
   }
  ],
  "recent": [
   "ai:hat/noel/20261215-125707-368.jpg",
-  "ai:hat_flat/noel/20261215-155401-853.jpg"
+  "ai:hat_flat/noel/20261215-155401-853.jpg",
+  "ai:hat_flat/noel/20261215-160110-482.jpg"
  ],
  "drive_used": {}
 }
