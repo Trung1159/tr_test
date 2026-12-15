@@ -275,7 +275,8 @@ def plan_cuts(sources: list[Source]) -> tuple[Cut, list[Cut], Cut]:
     return hook, middles, price
 
 
-def prepare(videos: list[tuple[str, bytes]], name: str, workdir: Path) -> tuple[Cut, list[Cut], Cut, list[dict]]:
+def prepare(videos: list[tuple[str, bytes]], name: str, workdir: Path,
+            known: dict | None = None) -> tuple[Cut, list[Cut], Cut, list[dict]]:
     """Chuẩn hoá video, chấm điểm, hỏi Gemini, chọn đoạn. Trả (mở đầu, đoạn giữa, đoạn giá, nhật ký)."""
     workdir.mkdir(parents=True, exist_ok=True)
     sources, log = [], []
@@ -291,7 +292,8 @@ def prepare(videos: list[tuple[str, bytes]], name: str, workdir: Path) -> tuple[
         raw.unlink(missing_ok=True)
         src = Source(norm, info["normalized"]["duration"])
         measure(src)
-        src.moments = ask_moments(src, name, workdir)
+        # Dựng lại Reels đã duyệt: dùng lại các đoạn Gemini đã chọn lần trước để ra đúng các cảnh cũ
+        src.moments = known[fname] if known and fname in known else ask_moments(src, name, workdir)
         log.append({"file": fname, "info": {k: info[k] for k in ("duration", "width", "height", "transfer", "rotation", "fps")},
                     "moments": src.moments})
         print(f"Video {fname}: {src.duration:.1f}s, {info['width']}x{info['height']}, "
