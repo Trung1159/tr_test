@@ -4,7 +4,7 @@ Tool đọc file này mỗi lần viết caption (bài ảnh, Reels, chia sẻ n
 khi muốn đổi giọng văn; lần chạy sau sẽ dùng ngay. Dựa theo skill `voice-builder` (social-media-skills) và `copywriting`/`social` (marketingskills).
 
 ## Shop là ai
-- Shop nhỏ đan và móc tay phụ kiện len: túi xách, nón, túi đựng bình nước. Mỗi mẫu làm số lượng ít.
+- Shop nhỏ đan và móc tay phụ kiện len: túi xách, nón, túi đựng bình nước. Mỗi món đều làm thủ công.
 - Có hàng sẵn, giao trong ngày nội thành TP.HCM; nhận làm theo yêu cầu (mẫu, màu, kiểu dáng).
 
 ## Khách hàng
@@ -36,7 +36,8 @@ khi muốn đổi giọng văn; lần chạy sau sẽ dùng ngay. Dựa theo ski
 - Hashtag ít và cụ thể (3-5 thẻ: loại sản phẩm, khu vực, dịp dùng), tránh thẻ chung chung.
 
 ## Không bao giờ
-- Không bịa thông tin: kích thước, loại len, thời gian đan, số lượng còn lại, đánh giá của khách.
+- Không bịa thông tin: kích thước, loại len, thời gian đan, "số lượng ít/có hạn", "gập gọn/bỏ túi", "giữ ấm",
+  "chống nắng", độ bền, đánh giá của khách. Ý nào đúng thì ghi vào `info.txt` của mẫu hoặc "shop_facts" trong config.json.
 - Không dùng từ sáo rỗng: "siêu hot", "cực phẩm", "hot trend", "không đụng hàng", "vừa xinh vừa".
 - Không hối thúc quá đà ("mua ngay kẻo hết", "sale sốc") khi không có thật.
 - Không viết không dấu, không dùng tiếng lóng khó hiểu.

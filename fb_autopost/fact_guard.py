@@ -1,0 +1,119 @@
+"""Chặn câu bịa trong caption và chữ trên Reels.
+
+AI hay tự thêm những điều nghe hợp lý nhưng shop chưa từng nói: "số lượng có hạn", "gập gọn bỏ túi",
+"giữ ấm", "len cotton", "vòng đầu 56cm"... Mỗi quy tắc dưới đây là một kiểu khẳng định chỉ được viết khi
+chính cụm đó có trong thông tin shop (shop_info, ghi chú mẫu, tên thư mục, hoặc "shop_facts" trong
+config.json). Muốn cho phép một ý đúng sự thật, thêm câu đó vào "shop_facts" (vd "Nón len mềm, gập lại được").
+"""
+from __future__ import annotations
+
+import re
+import unicodedata
+
+# (tên kiểu khẳng định, biểu thức tìm). Viết thường, so trên chữ đã chuẩn hoá Unicode (NFC).
+RULES: list[tuple[str, str]] = [
+    ("khan hiếm", r"số lượng[^.,!?\n]{0,15}?(?:có hạn|ít|giới hạn|hạn chế|không nhiều)|chỉ còn|sắp hết|còn (?:rất )?ít"
+                  r"|hàng hiếm|độc nhất|duy nhất|limited|nhanh tay|kẻo hết"),
+    ("gập gọn", r"g[ậấ]p (?:gọn|lại|nhỏ)|bỏ túi|cuộn (?:gọn|lại)|nhét (?:vừa |gọn )?(?:túi|vali|balo|ba lô)"),
+    ("giữ ấm", r"giữ ấm|chống lạnh|ấm đầu|ấm tai|che gió"),
+    ("chống nắng / nước", r"chống (?:nắng|tia|uv|nước|thấm|bám bẩn)|cản (?:nắng|tia)"),
+    ("chất liệu cụ thể", r"\b(?:cotton|acrylic|cashmere|merino|polyester|nylon)\b|lông cừu|len sữa|len tăm"
+                         r"|len lông|sợi tre|\d+ ?%"),
+    ("kích thước", r"\d+(?:[.,]\d+)? ?(?:cm|mm|inch|m\b)|vòng đầu|free ?size|vừa (?:mọi|tất cả|mọi người)"
+                   r"|mọi (?:vòng đầu|cỡ đầu|size|dáng mặt)"),
+    ("độ bền / giặt", r"giặt máy|không (?:bị )?(?:phai|xù|giãn|bai|biến dạng)|bền màu|dùng (?:cả )?\d+ năm"),
+    ("bảo hành / khuyến mãi", r"bảo hành|đổi trả|freeship|free ship|miễn phí (?:ship|vận chuyển|giao)"
+                              r"|giảm (?:giá )?\d|\bsale\b|khuyến mãi|tặng kèm|quà tặng kèm"),
+    ("đánh giá / bán chạy", r"bán chạy|best ?seller|khách (?:khen|đã mua|feedback|review)|đã bán|hàng trăm"
+                            r"|hàng nghìn|cháy hàng|hot trend|được săn"),
+    ("thời gian làm", r"\d+ ?(?:giờ|tiếng|ngày|tuần) (?:đan|móc|làm|hoàn thiện)|mất \d+ ?(?:giờ|tiếng|ngày)"),
+]
+PHONE_RE = re.compile(r"(?<!\d)0\d{9}(?!\d)")
+FIELDS = ("post_caption", "reel_caption", "group_caption", "video_headline", "video_hook", "video_cta")
+
+
+def _norm(text: str) -> str:
+    return unicodedata.normalize("NFC", str(text or "")).lower()
+
+
+def scan_text(text: str, allowed: str) -> list[tuple[str, str]]:
+    """[(kiểu khẳng định, cụm tìm thấy)] cho những cụm không có trong `allowed`."""
+    low, ok = _norm(text), _norm(allowed)
+    found = []
+    for label, pattern in RULES:
+        for m in re.finditer(pattern, low):
+            phrase = m.group(0).strip()
+            if phrase and phrase not in ok:
+                found.append((label, phrase))
+    for m in PHONE_RE.finditer(low):
+        if m.group(0) not in ok:
+            found.append(("số điện thoại lạ", m.group(0)))
+    return found
+
+
+def scan(content: dict, allowed: str) -> list[dict]:
+    """Quét mọi trường chữ của bài; trả danh sách {field, label, phrase}."""
+    issues = []
+    for field in FIELDS:
+        for label, phrase in scan_text(content.get(field, ""), allowed):
+            issues.append({"field": field, "label": label, "phrase": phrase})
+    for i, beat in enumerate(content.get("video_beats") or []):
+        for label, phrase in scan_text(beat, allowed):
+            issues.append({"field": f"video_beats[{i}]", "label": label, "phrase": phrase})
+    return issues
+
+
+_SENTENCE_RE = re.compile(r"[^.!?\n]*[.!?]+[^\S\n]*|[^.!?\n]+[^\S\n]*")
+
+
+def _drop_sentences(text: str, allowed: str) -> str:
+    """Bỏ câu (hoặc dòng điểm nổi bật) có khẳng định không có trong thông tin shop; giữ nguyên phần còn lại."""
+    out_lines = []
+    for line in str(text).split("\n"):
+        if not scan_text(line, allowed):
+            out_lines.append(line)
+            continue
+        kept = "".join(s if not scan_text(s, allowed) else _drop_clauses(s, allowed)
+                       for s in _SENTENCE_RE.findall(line)).strip()
+        # dòng điểm nổi bật (bắt đầu bằng emoji) mà chỉ còn emoji thì bỏ cả dòng
+        if kept and any(ch.isalpha() for ch in kept):
+            out_lines.append(kept)
+    text = "\n".join(out_lines)
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
+def _drop_clauses(sentence: str, allowed: str) -> str:
+    """Trong câu có ý bịa, bỏ vế (ngăn bởi dấu phẩy) chứa ý đó nếu các vế khác vẫn đứng được; không thì bỏ cả câu.
+    Vd "Hàng có sẵn, số lượng có hạn." → "Hàng có sẵn.\""""
+    end = re.search(r"[.!?]+\s*$", sentence)
+    tail = end.group(0) if end else ""
+    body = sentence[:len(sentence) - len(tail)]
+    clauses = re.split(r",\s*", body)
+    kept = [c for c in clauses if not scan_text(c, allowed)]
+    if not kept or len(kept) == len(clauses) or not any(ch.isalpha() for ch in "".join(kept)):
+        return ""
+    return ", ".join(kept).rstrip() + (tail or " ")
+
+
+def clean(content: dict, allowed: str, default_headline: str, default_cta: str = "Inbox đặt hàng ngay") -> list[dict]:
+    """Sửa tại chỗ những gì AI viết lại vẫn còn sót: bỏ câu bịa, bỏ ý Reels bịa, thay tiêu đề/CTA mặc định.
+
+    Trả lại danh sách vấn đề đã xử lý (để in log và báo người duyệt)."""
+    issues = scan(content, allowed)
+    if not issues:
+        return []
+    for field in ("post_caption", "reel_caption", "group_caption"):
+        if content.get(field) and scan_text(content[field], allowed):
+            content[field] = _drop_sentences(content[field], allowed)
+    for field in ("video_headline", "video_hook"):
+        if content.get(field) and scan_text(content[field], allowed):
+            content[field] = default_headline
+    if content.get("video_cta") and scan_text(content["video_cta"], allowed):
+        content["video_cta"] = default_cta
+    if content.get("video_beats"):
+        content["video_beats"] = [b for b in content["video_beats"] if not scan_text(b, allowed)]
+    return issues
+
+
+def describe(issues: list[dict]) -> str:
+    return "; ".join(f"{i['field']}: \"{i['phrase']}\" ({i['label']})" for i in issues)
