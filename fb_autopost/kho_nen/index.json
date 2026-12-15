@@ -68,10 +68,24 @@
    "label": "noel: a warm white knitted wool blanket (cloudflare flux-1-schnell)",
    "created": "2026-12-15T15:41:56+07:00",
    "used": []
+  },
+  {
+   "file": "hat_flat/noel/20261215-155401-853.jpg",
+   "subject": "hat_flat",
+   "theme": "noel",
+   "label": "noel: a warm white knitted wool blanket (cloudflare flux-1-schnell)",
+   "created": "2026-12-15T15:54:01+07:00",
+   "used": [
+    {
+     "day": "2026-12-15",
+     "product": "Nón trắng phối viền xanh dương - 300K"
+    }
+   ]
   }
  ],
  "recent": [
-  "ai:hat/noel/20261215-125707-368.jpg"
+  "ai:hat/noel/20261215-125707-368.jpg",
+  "ai:hat_flat/noel/20261215-155401-853.jpg"
  ],
  "drive_used": {}
 }
