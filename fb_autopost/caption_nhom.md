@@ -17,7 +17,7 @@ Mình có sẵn nón này và cũng nhận làm theo yêu cầu màu sắc, kíc
 
 ## 16/12/2026: Nón / Nón trắng phối viền xanh dương - 300K
 
-- Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122149942899139912
+- Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122149952325139912
 - Reels (lên Page lúc 20:00): https://www.facebook.com/reel/1726440958999541
 
 ```text
