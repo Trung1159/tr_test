@@ -14,3 +14,16 @@ Mình có sẵn nón này và cũng nhận làm theo yêu cầu màu sắc, kíc
 
 #phukienlenhandmade #nonlenhandmade
 ```
+
+## 16/12/2026: Nón / Nón trắng phối viền xanh dương - 300K
+
+- Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122149940907139912
+- Reels (lên Page lúc 20:00): https://www.facebook.com/reel/1726440958999541
+
+```text
+Chào các bạn, mình vừa hoàn thành chiếc nón len trắng viền xanh dương này xong. Mình chọn tông trắng tinh khôi làm chủ đạo rồi viền thêm màu xanh đậm ở vành để nón có điểm nhấn rõ nét hơn. Mọi người xem hình thấy đường đan tay có gọn gàng không nhé. Ai thích mẫu này hay muốn đổi màu theo sở thích thì cứ nhắn hoặc gọi cho mình qua số 0393682903 nha.
+
+Ngoài các mẫu có sẵn, mình còn nhận làm theo yêu cầu, ai cần mẫu tuỳ theo nhu cầu, sở thích thì cứ nhắn hoặc gọi 0393682903 cho mình nhé.
+
+#phukienlenhandmade #nonlenhandmade
+```

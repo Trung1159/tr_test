@@ -30,7 +30,12 @@
    "theme": "noel",
    "label": "noel: a warm white knitted wool blanket (cloudflare flux-1-schnell)",
    "created": "2026-12-15T12:57:07+07:00",
-   "used": []
+   "used": [
+    {
+     "day": "2026-12-15",
+     "product": "Nón trắng phối viền xanh dương - 300K"
+    }
+   ]
   },
   {
    "file": "hat/noel/20261215-125722-987.jpg",
@@ -47,8 +52,26 @@
    "label": "noel: a warm white knitted wool blanket (cloudflare flux-1-schnell)",
    "created": "2026-12-15T12:57:31+07:00",
    "used": []
+  },
+  {
+   "file": "hat/noel/20261215-154141-947.jpg",
+   "subject": "hat",
+   "theme": "noel",
+   "label": "noel: a soft cream linen cloth (cloudflare flux-1-schnell)",
+   "created": "2026-12-15T15:41:41+07:00",
+   "used": []
+  },
+  {
+   "file": "hat/noel/20261215-154156-676.jpg",
+   "subject": "hat",
+   "theme": "noel",
+   "label": "noel: a warm white knitted wool blanket (cloudflare flux-1-schnell)",
+   "created": "2026-12-15T15:41:56+07:00",
+   "used": []
   }
  ],
- "recent": [],
+ "recent": [
+  "ai:hat/noel/20261215-125707-368.jpg"
+ ],
  "drive_used": {}
 }
