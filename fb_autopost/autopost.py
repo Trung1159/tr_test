@@ -518,6 +518,25 @@ def auto_reel_style(order: list[str], state: dict) -> str:
     return min(best, key=lambda s: last_use[s])
 
 
+def reel_background(label: str) -> bytes | None:
+    """Ảnh nền mùa lễ cho Reels kiểu khung: lấy 1 nền trong kho nền đúng loại sản phẩm và dịp hiện tại
+    (cố định theo tên mẫu để bản xem trước và bản đăng giống nhau). Không có thì None (nền màu)."""
+    try:
+        items = kho_nen.load()["items"]
+        subject = scene.subject_for(label.split("/")[0].strip())
+        theme = scene.theme_for(datetime.now(VN_TZ).date())
+        pool = [e for e in items if e["subject"] == subject and e["theme"] == theme] or \
+            [e for e in items if e["theme"] == theme] or items
+        if not pool:
+            return None
+        pick = sorted(pool, key=lambda e: e["file"])[int.from_bytes(label.encode("utf-8"), "big") % len(pool)]
+        print(f"Nền Reels kiểu khung: {pick['file']}")
+        return (kho_nen.DIR / pick["file"]).read_bytes()
+    except Exception as exc:
+        print(f"Không lấy được nền Reels ({exc}), dùng nền màu.")
+        return None
+
+
 def make_reel(drive, root_folder_id, images: list[bytes], content: dict, label: str, style: str,
               config: dict, out_path: Path, videos: list[dict] | None = None) -> Path:
     price_match = PRICE_RE.search(label.split("/")[-1])
@@ -544,10 +563,12 @@ def make_reel(drive, root_folder_id, images: list[bytes], content: dict, label: 
     print(f"Kiểu Reels: {style} – {cfg['label']}" + (f", SFX: {', '.join(sorted(sfx))}" if sfx else ""))
     brand = config.get("reel_brand", "Phụ kiện len · Handmade")
     subline = config.get("reel_subline", "Hàng có sẵn · Giao trong ngày TP.HCM")
+    layout = config.get("reel_layout", "classic")
+    background = reel_background(label) if layout == "frame" else None
     if videos and drive and config.get("video_reels", True) and clipreel.available():
         try:
             return make_clip_reel(drive, videos, images, content, label, price, headline, brand, config, out_path,
-                                  music, start, sfx.get(cfg.get("sfx", {}).get("price")))
+                                  music, start, sfx.get(cfg.get("sfx", {}).get("price")), background)
         except Exception as exc:  # video lỗi: vẫn có Reels dựng từ ảnh
             print(f"Dựng Reels từ video quay lỗi ({exc}), dựng từ ảnh như cũ.")
     if style == "story":
@@ -557,7 +578,7 @@ def make_reel(drive, root_folder_id, images: list[bytes], content: dict, label: 
                 config.get("reel_note", "Hàng có sẵn\nGiao trong ngày TP.HCM"), content["video_cta"],
                 config.get("reel_contact", "Inbox Page · Zalo 0393682903"), brand, out_path,
                 music=music, music_start=start, price_sfx=sfx.get(cfg.get("sfx", {}).get("price")),
-                text_style=config.get("reel_text_style", "sticker"),
+                text_style=config.get("reel_text_style", "sticker"), layout=layout, background=background,
             )
         except Exception as exc:  # Remotion lỗi: dựng bằng kiểu cũ để vẫn có Reels
             print(f"Dựng Reels kiểu story lỗi ({exc}), dùng kiểu lux_gold.")
@@ -588,7 +609,7 @@ CLIP_WORK = OUTPUT_DIR / "clips"
 
 def make_clip_reel(drive, videos: list[dict], images: list[bytes], content: dict, label: str, price: str | None,
                    headline: str, brand: str, config: dict, out_path: Path, music, music_start: float,
-                   price_sfx) -> Path:
+                   price_sfx, background: bytes | None = None) -> Path:
     """Reels từ video quay thật (chọn đoạn đẹp nhất) xen ảnh chi tiết. Lưu ảnh các đoạn đã chọn để duyệt."""
     data = [(f["name"], drive.download(f)) for f in videos[:2]]
     print(f"Dựng Reels từ video quay: {', '.join(n for n, _ in data)}", flush=True)
@@ -608,7 +629,8 @@ def make_clip_reel(drive, videos: list[dict], images: list[bytes], content: dict
         content.get("video_beats") or [], price, config.get("reel_note", "Hàng có sẵn\nGiao trong ngày TP.HCM"),
         content["video_cta"], config.get("reel_contact", "Inbox Page · Zalo 0393682903"), brand, out_path,
         music=music, music_start=music_start, price_sfx=price_sfx,
-        text_style=config.get("reel_text_style", "sticker"),
+        text_style=config.get("reel_text_style", "sticker"), layout=config.get("reel_layout", "classic"),
+        background=background,
     )
     content["_actual_style"] = "clips"
     shutil.rmtree(CLIP_WORK, ignore_errors=True)
