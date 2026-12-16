@@ -147,6 +147,10 @@ Mỗi bài lên Page (bài ảnh 11:30, bài nội dung 17:00, Reels 20:00) có 
 (chính video Reels), bài ảnh / bài nội dung → tin ảnh (ảnh đầu tiên của bài, cỡ gốc). API của Facebook không hẹn
 giờ được tin, nên workflow riêng `.github/workflows/fb-story.yml` (`story.py`, chỉ cần `requests`) chạy 15 phút
 1 lần từ 11:03 tới 22:48 giờ VN, tìm bài đã lên trong `"story": {"lookback_hours": 6}` giờ gần nhất mà chưa có tin.
+Lịch của GitHub hay bị bỏ lượt, nên Apps Script (`apps_script/DanhDauDone.gs` bản 3, bước 5–7 ở đầu file:
+token GitHub chỉ có quyền Actions của repo này, lưu ở Thuộc tính tập lệnh `GITHUB_TOKEN`, rồi chạy hàm `caiLichTin`)
+cứ 10 phút xem giờ và gọi workflow trong 35 phút sau mỗi giờ đăng. Dự phòng thêm: scheduled task của Claude
+chạy 12:50, 17:50, 20:50 gọi workflow một lần nữa. Workflow tự bỏ qua bài đã có tin nên gọi nhiều lần không trùng.
 Tin đã đăng ghi ở `stories.json` (theo id bài, không đăng trùng; bài lỗi 3 lần thì bỏ). Tin tự hết sau 24 giờ;
 tin video tối đa 60 giây, không gắn được link/nhãn dán qua API. Đăng ngay: chạy workflow *Facebook story* bằng
 tay (ô *hours* = số giờ nhìn lại). Tắt: `"story": {"enabled": false}`.

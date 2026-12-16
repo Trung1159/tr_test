@@ -13,6 +13,15 @@
  * Cập nhật code (khi có bản mới): dán đè toàn bộ file → Lưu → Triển khai → Quản lý triển khai →
  *   bấm biểu tượng bút chì → Phiên bản: "Phiên bản mới" → Triển khai (URL giữ nguyên).
  *
+ * Tin (Story) lên đúng lúc bài lên (bản 3; GitHub hay bỏ lượt hẹn giờ nên Apps Script gọi thay):
+ *  5. GitHub → ảnh đại diện → Settings → Developer settings → Personal access tokens → Fine-grained tokens →
+ *     Generate new token: Repository access = Only select repositories → tr_test;
+ *     Permissions → Repository permissions → Actions = Read and write → Generate → chép token.
+ *  6. Apps Script → Cài đặt dự án (bánh răng bên trái) → Thuộc tính tập lệnh → Thêm thuộc tính:
+ *     GITHUB_TOKEN = token ở bước 5 → Lưu.
+ *  7. Chọn hàm "caiLichTin" → Chạy → cấp quyền. Nhật ký thực thi phải có "Đã gọi đăng tin".
+ *  Token chỉ chạy được workflow của repo tr_test (không đọc/sửa được code). Hết hạn thì tạo token mới, thay ở bước 6.
+ *
  * An toàn: chỉ nhận yêu cầu có đúng mã bí mật, chỉ đổi tên mục nằm trong thư mục sản phẩm
  * ROOT_ID và chỉ thêm đuôi " (DONE)". Trong thư mục VIDEO_FOLDER_ID: lưu video/caption TikTok vào thư mục
  * con theo ngày, sắp xếp (di chuyển, đổi tên) file NẰM TRONG thư mục Video và bỏ vào thùng rác những thư
@@ -20,12 +29,13 @@
  * không đụng tới gì ngoài thư mục Video.
  *
  * Phiên bản 2 (16/12/2026): thêm thư mục con theo ngày cho video TikTok.
+ * Phiên bản 3 (16/12/2026): lịch gọi đăng Tin (Story) ngay sau giờ đăng bài.
  */
 const ROOT_ID = '1elgckYJg6xup25YIJuWxya3yE6Qwjdnq';
 const DONE = ' (DONE)';
 // Thư mục "Video" lưu video Reels để tự đăng TikTok (mã lấy từ link thư mục)
 const VIDEO_FOLDER_ID = '1bzQtOAjwRf0mPJucRNyvtvkS5VLuYMK_';
-const VERSION = 2;
+const VERSION = 3;
 const MAX_DEPTH = 3; // Video/Đã qua/<ngày>/file
 
 function taoMaBiMat() {
@@ -34,12 +44,63 @@ function taoMaBiMat() {
   Logger.log('Mã bí mật (dán vào secret DRIVE_RENAME_TOKEN): ' + ma);
 }
 
+// ---------------------------------------------------------------------------
+// Tin (Story): Facebook không cho hẹn giờ tin, workflow fb-story.yml đăng tin cho bài vừa lên.
+// Lịch của GitHub hay bị bỏ, nên cứ 10 phút Apps Script xem giờ; trong 35 phút sau mỗi giờ đăng bài thì gọi
+// workflow (bài đã có tin thì workflow tự bỏ qua, gọi nhiều lần không đăng trùng).
+// ---------------------------------------------------------------------------
+const REPO = 'trung1159/tr_test';
+const STORY_WORKFLOW = 'fb-story.yml';
+// Giờ bài lên Page (giờ VN, theo publish_times trong config.json): ảnh, bài nội dung, Reels dự phòng, Reels
+const GIO_DANG = ['11:30', '17:00', '18:00', '20:00'];
+const CUA_SO_PHUT = 35;
+
+function caiLichTin() {
+  if (!PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN')) {
+    throw new Error('Chưa có GITHUB_TOKEN: Cài đặt dự án → Thuộc tính tập lệnh → Thêm thuộc tính');
+  }
+  ScriptApp.getProjectTriggers()
+    .filter(function (t) { return t.getHandlerFunction() === 'chayTin'; })
+    .forEach(function (t) { ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('chayTin').timeBased().everyMinutes(10).create();
+  Logger.log('Đã cài lịch: cứ 10 phút xem giờ, gọi đăng tin trong ' + CUA_SO_PHUT + ' phút sau ' + GIO_DANG.join(', '));
+  Logger.log(goiTin()); // gọi thử 1 lần ngay
+}
+
+function coLichTin() {
+  return ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'chayTin'; });
+}
+
+function chayTin() {
+  const hm = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'HH:mm').split(':');
+  const phut = Number(hm[0]) * 60 + Number(hm[1]);
+  const trong = GIO_DANG.some(function (g) {
+    const p = g.split(':');
+    const sau = phut - (Number(p[0]) * 60 + Number(p[1]));
+    return sau >= 2 && sau <= CUA_SO_PHUT;
+  });
+  if (trong) Logger.log(goiTin());
+}
+
+function goiTin() {
+  const token = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
+  const res = UrlFetchApp.fetch('https://api.github.com/repos/' + REPO + '/actions/workflows/' + STORY_WORKFLOW + '/dispatches', {
+    method: 'post',
+    contentType: 'application/json',
+    muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+    payload: JSON.stringify({ ref: 'main', inputs: { auto: 'true' } }),
+  });
+  const code = res.getResponseCode();
+  return code === 204 ? 'Đã gọi đăng tin' : 'Gọi đăng tin lỗi ' + code + ': ' + res.getContentText().slice(0, 300);
+}
+
 function doPost(e) {
   try {
     const req = JSON.parse(e.postData.contents);
     const token = PropertiesService.getScriptProperties().getProperty('TOKEN');
     if (!token || req.token !== token) return tra({ ok: false, error: 'Sai mã bí mật' });
-    if (req.ping) return tra({ ok: true, ping: true, version: VERSION, video_folder: !!thuMucVideo() });
+    if (req.ping) return tra({ ok: true, ping: true, version: VERSION, video_folder: !!thuMucVideo(), story_trigger: coLichTin() });
     if (req.upload) return luuVideo(req.upload);
     if (req.video_list) return dsVideo();
     if (req.video_moves) return sapXepVideo(req.video_moves);

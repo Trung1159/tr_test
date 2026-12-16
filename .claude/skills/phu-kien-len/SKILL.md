@@ -58,7 +58,8 @@ Reels kiểu khung (config `reel_layout: frame`, `FrameReel.tsx`): video trong k
 Giờ đăng (config `publish_times`): ảnh 11:30, Reels 20:00 (dự phòng 18:00), bài nội dung 17:00.
 Tin (Story): workflow riêng `fb-story.yml` (`story.py`) chạy 15 phút/lần 11:03–22:48 VN, mỗi bài vừa lên (ảnh,
 nội dung, Reels) có 1 tin (Reels → tin video, bài → ảnh đầu); ghi ở `stories.json`; đăng tay: dispatch workflow
-`fb-story.yml` (input `hours`). API không hẹn giờ tin, không gắn link.
+`fb-story.yml` (input `hours`). API không hẹn giờ tin, không gắn link. Người gọi chính: Apps Script bản 3 (`caiLichTin`,
+mỗi 10 phút trong 35 phút sau giờ đăng); dự phòng: scheduled task Claude 12:50/17:50/20:50; cron GitHub hay bị bỏ.
 
 ## Sửa bài đã hẹn (chưa lên Page)
 

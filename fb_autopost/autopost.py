@@ -2630,6 +2630,9 @@ def run_checks(config: dict) -> int:
             data = requests.post(os.environ["DRIVE_RENAME_URL"],
                                  json={"token": os.environ["DRIVE_RENAME_TOKEN"], "ping": True}, timeout=90).json()
             report(bool(data.get("ok")), "Apps Script đánh dấu (DONE)" + ("" if data.get("ok") else f": {data.get('error')}"))
+            if data.get("ok") and "story_trigger" in data:
+                report(bool(data["story_trigger"]), "Apps Script gọi đăng Tin đúng giờ" + ("" if data["story_trigger"]
+                       else ": chưa cài (làm bước 5–7 trong DanhDauDone.gs)"))
             if data.get("ok") and "video_folder" not in data:
                 print("[--]  Apps Script là bản cũ: dán code DanhDauDone.gs mới và triển khai phiên bản mới "
                       "để lưu video vào thư mục 'Video'")
