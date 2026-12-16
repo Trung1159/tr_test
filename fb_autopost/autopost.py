@@ -1893,7 +1893,8 @@ def _fb_status(obj_id: str, kind: str, save_prefix: str = "") -> str:
             made = more.get("created_time")
             if made:
                 made = datetime.fromisoformat(made.replace("+0000", "+00:00")).astimezone(VN_TZ).strftime("%H:%M %d/%m")
-                extra += f", lên lúc {made}"
+                # Reels: created_time là giờ tải video lên (Reels hẹn giờ vẫn lên đúng giờ hẹn), không phải giờ lên Page
+                extra += f", tải lên lúc {made}" if kind == "reel" else f", lên lúc {made}"
             if more.get("is_hidden"):
                 extra += " !!! BÀI ĐANG BỊ ẨN khỏi trang"
             if more.get("permalink_url"):
