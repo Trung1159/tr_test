@@ -18,7 +18,7 @@ Ngoài các mẫu có sẵn, mình còn nhận làm theo yêu cầu, ai thích m
 ## 17/12/2026: Nón / Nón hồng phối viền nâu - 300K
 
 - Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122150005629139912
-- Reels (lên Page lúc 20:00): https://www.facebook.com/reel/3315213022004223
+- Reels (lên Page lúc 20:00): https://www.facebook.com/reel/2534895437034536
 
 ```text
 Chiếc nón bucket hồng đào mình vừa móc xong 🧶 Nhìn từ trên xuống thấy rõ từng vòng móc xoáy ra từ đỉnh nón, xuống tới vành thì mình nhấn hai đường len nâu sẫm: một vòng quanh chân nón, một vòng viền mép vành. Hồng đi với nâu nhìn dịu hơn hẳn so với để trơn. Nón gập gọn lại được nên cất cũng tiện.
