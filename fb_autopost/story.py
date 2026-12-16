@@ -231,7 +231,18 @@ def diagnose() -> int:
     return 0
 
 
+def set_page_id() -> None:
+    """Page ID không phải bí mật: secret FB_PAGE_ID trống thì lấy fb_page_id trong config.json (giống autopost)."""
+    if not os.environ.get("FB_PAGE_ID", "").strip():
+        page_id = json.loads(CONFIG_FILE.read_text(encoding="utf-8")).get("fb_page_id")
+        if page_id:
+            os.environ["FB_PAGE_ID"] = str(page_id).strip()
+    if not os.environ.get("FB_PAGE_ID", "").strip():
+        raise SystemExit("Thiếu Page ID (secret FB_PAGE_ID hoặc fb_page_id trong config.json).")
+
+
 def main() -> int:
+    set_page_id()
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--diagnose", action="store_true", help="Chỉ kiểm tra quyền đăng tin, không đăng gì.")
     parser.add_argument("--manual", action="store_true", help="Chạy tay: đăng cả khi tự đăng tin đang tắt.")

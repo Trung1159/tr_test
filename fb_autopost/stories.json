@@ -1,8 +1,1 @@
-{
- "868906756308717_122149952325139912": {
-  "label": "bài ảnh Nón trắng phối viền xanh dương - 300K",
-  "post_at": "2026-12-16T11:30:00+07:00",
-  "tries": 1,
-  "error": "Facebook API lỗi: {'message': '(#3) Application does not have the capability to make this API call.', 'type': 'OAuthException', 'code': 3, 'fbtrace_id': 'AG0V-24gTLD0HHSm8FH3q13'}"
- }
-}
+{}
