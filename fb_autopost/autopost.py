@@ -732,11 +732,22 @@ def tiktok_base_name(entry: dict) -> str:
     return f"{day:%Y-%m-%d} " + re.sub(r'[\\/:*?"<>|]', "-", name)
 
 
+def tiktok_caption_text(entry: dict, caption: str) -> str:
+    """Caption TikTok = caption Reels (bỏ #reels) + thẻ TikTok; thẻ sản phẩm theo danh mục (nón → #nonlen)."""
+    kind = f"{entry.get('category', '')} {entry.get('name', '')}".lower()
+    product_tag = "#nonlen" if ("nón" in kind or "mũ" in kind) else "#tuilen"
+    have = set(caption.lower().split())
+    tags = " ".join(t for t in ("#tiktok", "#xuhuong", "#handmade", product_tag) if t not in have)
+    return f"{caption.replace('#reels', '').strip()} {tags}\n"
+
+
 def save_tiktok_caption(entry: dict, caption: str, overwrite: bool = False) -> bool:
-    tags = " ".join(t for t in ("#tiktok", "#xuhuong", "#handmade", "#tuilen") if t not in caption)
-    text = f"{caption.replace('#reels', '').strip()} {tags}\n"
-    return bool(save_to_video_folder(tiktok_base_name(entry) + " - caption.txt", text.encode("utf-8"),
-                                     "text/plain", overwrite))
+    text = tiktok_caption_text(entry, caption)
+    ok = bool(save_to_video_folder(tiktok_base_name(entry) + " - caption.txt", text.encode("utf-8"),
+                                   "text/plain", overwrite))
+    if ok:
+        entry["tiktok_caption"] = text
+    return ok
 
 
 def save_reel_for_tiktok(entry: dict, video_path: Path, caption: str) -> None:
@@ -1922,9 +1933,8 @@ def run_update_captions() -> int:
                 print(f"[LỖI] {name}: {key}: {exc}")
         # File caption TikTok trên Drive theo caption Reels mới
         if entry.get("tiktok_video") and entry.get("reel_caption") and \
-                entry.get("tiktok_caption") != entry["reel_caption"]:
+                entry.get("tiktok_caption") != tiktok_caption_text(entry, entry["reel_caption"]):
             if save_tiktok_caption(entry, entry["reel_caption"], overwrite=True):
-                entry["tiktok_caption"] = entry["reel_caption"]
                 print(f"[OK]  {name}: đã cập nhật file caption TikTok trên Drive")
             else:
                 failed += 1
