@@ -121,7 +121,12 @@
    "theme": "noel",
    "label": "noel: a soft cream linen cloth (cloudflare flux-1-schnell)",
    "created": "2026-12-16T07:18:53+07:00",
-   "used": []
+   "used": [
+    {
+     "day": "2026-12-16",
+     "product": "Nón hồng phối viền nâu - 300K"
+    }
+   ]
   },
   {
    "file": "hat_flat/noel/20261216-071905-782.jpg",
@@ -144,7 +149,8 @@
   "ai:hat/noel/20261215-125707-368.jpg",
   "ai:hat_flat/noel/20261215-155401-853.jpg",
   "ai:hat_flat/noel/20261215-160110-482.jpg",
-  "ai:hat_flat/noel/20261215-160110-482.jpg"
+  "ai:hat_flat/noel/20261215-160110-482.jpg",
+  "ai:hat_flat/noel/20261216-071853-209.jpg"
  ],
  "drive_used": {}
 }
