@@ -83,7 +83,8 @@ Thư mục gốc 1elgckYJg6xup25YIJuWxya3yE6Qwjdnq; mẫu đặt tên "Tên - Gi
 Nón 1dBGK_yrXfaoSIhscAbH9bP9g_BAMjKwt, Túi xách 1A0ZDKBf7OvP9U6JoeHCJPmlh3Y-NkxW1,
 Video 1bzQtOAjwRf0mPJucRNyvtvkS5VLuYMK_ (bot ghi video TikTok vào đây; Apps Script bản 2 chia thư mục con
 "<ngày Reels> <tên mẫu>", "... - đăng lại", "Đã qua", "Ảnh và video thử"; mỗi lượt chạy tự sắp xếp, tool
-`tidy_videos` chạy tay). Container không tải được file Drive:
+`tidy_videos` chạy tay; video bị thay → "Ảnh và video thử/Bản cũ"). Dựng lại Reels đăng lại đang hẹn:
+`repost_fixes.json` + tool `fix_reposts`. Container không tải được file Drive:
 mọi việc cần ảnh/video gốc phải chạy trong GitHub Actions.
 
 ## Lệnh

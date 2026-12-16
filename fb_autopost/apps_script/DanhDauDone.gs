@@ -16,7 +16,8 @@
  * An toàn: chỉ nhận yêu cầu có đúng mã bí mật, chỉ đổi tên mục nằm trong thư mục sản phẩm
  * ROOT_ID và chỉ thêm đuôi " (DONE)". Trong thư mục VIDEO_FOLDER_ID: lưu video/caption TikTok vào thư mục
  * con theo ngày, sắp xếp (di chuyển, đổi tên) file NẰM TRONG thư mục Video và bỏ vào thùng rác những thư
- * mục con đã trống. Không xoá file nào, không đụng tới gì ngoài thư mục Video.
+ * mục con đã trống; video được làm lại thì bản cũ chuyển vào "Ảnh và video thử/Bản cũ". Không xoá file nào,
+ * không đụng tới gì ngoài thư mục Video.
  *
  * Phiên bản 2 (16/12/2026): thêm thư mục con theo ngày cho video TikTok.
  */
@@ -85,7 +86,14 @@ function luuVideo(up) {
   if (!folder) return tra({ ok: false, error: 'Không mở được thư mục video ' + VIDEO_FOLDER_ID });
   const name = String(up.name || 'reel.mp4').replace(/[\/]/g, '-');
   const old = folder.getFilesByName(name);
-  if (old.hasNext()) {
+  if (old.hasNext() && up.replace) {
+    // Thay bằng bản mới: bản cũ đổi tên "(cũ) ..." và chuyển vào "Ảnh và video thử/Bản cũ" (không xoá)
+    while (old.hasNext()) {
+      const f = old.next();
+      f.setName('(cũ) ' + name);
+      f.moveTo(thuMucCon('Ảnh và video thử/Bản cũ'));
+    }
+  } else if (old.hasNext()) {
     const f = old.next();
     // Ghi đè nội dung file chữ (caption.txt) khi được yêu cầu; video thì giữ nguyên
     if (up.overwrite && /^text\//.test(up.mime || '')) {
