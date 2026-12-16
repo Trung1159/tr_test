@@ -2,7 +2,8 @@ name: Facebook story
 
 on:
   schedule:
-    # API không hẹn giờ được tin (Story), nên cứ 15 phút (11:03 → 22:48 giờ VN) đăng tin cho bài vừa lên Page:
+    # Apps Script (DanhDauDone.gs bản 3) gọi workflow này ngay sau giờ đăng; lịch của GitHub dưới đây chỉ dự phòng
+    # (GitHub hay bỏ lượt). API không hẹn giờ được tin (Story), nên cứ 15 phút (11:03 → 22:48 giờ VN) đăng tin cho bài vừa lên Page:
     # bài ảnh 11:30, bài nội dung 17:00, Reels 20:00 (dự phòng 18:00). Bài đã có tin thì bỏ qua (stories.json).
     - cron: "3,18,33,48 4-15 * * *"
   workflow_dispatch:
@@ -13,6 +14,10 @@ on:
         default: ""
       diagnose:
         description: "Chỉ kiểm tra quyền đăng tin, không đăng gì"
+        type: boolean
+        default: false
+      auto:
+        description: "Lượt tự động (Apps Script gọi): theo config, tắt tự đăng tin thì không đăng"
         type: boolean
         default: false
 
@@ -43,7 +48,7 @@ jobs:
           FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
           STORY_HOURS: ${{ inputs.hours }}
           STORY_DIAGNOSE: ${{ inputs.diagnose }}
-          MANUAL: ${{ github.event_name == 'workflow_dispatch' && '--manual' || '' }}
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' && !inputs.auto && '--manual' || '' }}
           PYTHONUNBUFFERED: "1"
         run: python fb_autopost/story.py $MANUAL
 
