@@ -11,11 +11,11 @@ Người dùng nói tiếng Việt: luôn trả lời tiếng Việt, ngắn, r�
 ## Luật cứng (không bao giờ vi phạm)
 
 1. **Không bịa** trong caption, caption nhóm, chữ trên Reels: kích thước/vòng đầu, loại len (cotton, len sữa...),
-   "gập gọn/bỏ túi", "giữ ấm", "chống nắng/nước", "số lượng ít/có hạn/chỉ còn", độ bền, bảo hành, freeship,
+   "gập gọn" (trừ nón len), "bỏ túi", "giữ ấm", "chống nắng/nước", "số lượng ít/có hạn/chỉ còn", độ bền, bảo hành, freeship,
    khuyến mãi, "bán chạy", thời gian đan. Chỉ nói điều thấy trong ảnh hoặc có trong thông tin shop.
    - Code tự chặn: `fb_autopost/fact_guard.py` (log "Chặn câu bịa: ..."). Vẫn phải đọc lại bằng mắt.
    - Ý đúng sự thật mà bị chặn → thêm vào `"shop_facts"` trong `config.json` (chung hoặc theo danh mục,
-     vd `{"nón": ["Nón len mềm, gập lại được"]}`) hoặc `info.txt` trong thư mục mẫu trên Drive. Chỉ thêm khi
+     vd `{"nón": ["Nón len gập gọn lại được"]}` — đã có, shop xác nhận 16/12) hoặc `info.txt` trong thư mục mẫu trên Drive. Chỉ thêm khi
      người dùng xác nhận.
 2. **Thông tin shop hợp lệ** (config.json): "Hàng có sẵn, giao trong ngày nội thành TP.HCM. Đặt hàng: inbox Page
    hoặc nhắn Zalo 0393682903." và nhận làm theo yêu cầu ("nhắn tin hoặc gọi 0393682903"). Không số điện thoại khác.

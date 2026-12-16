@@ -17,6 +17,8 @@
   "scene_photo": false,
   "hat_view": "flat",
   "scene_first": true,
-  "shop_facts": {},
+  "shop_facts": {
+    "nón": ["Nón len gập gọn lại được (gập lại, gấp gọn, gấp lại đều đúng) — shop xác nhận 16/12."]
+  },
   "reel_text_style": "keo"
 }
