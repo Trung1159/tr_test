@@ -1,47 +1,110 @@
 {
- "1AguF5pQ19QjkXffplhlEu6y3DT7xRb2d": {
-  "hook": "Nón len đỏ\nviền đen đan tay",
+ "1qnE2B44x7etLW2tpAB1OEiTL3_OUQUlX": {
+  "hook": "Nón len trắng viền xanh dương đan tay",
   "beats": [
-   "Len đỏ móc tay tỉ mỉ",
-   "Viền ziczac đen cá tính",
-   "Mềm nhẹ, gập lại được"
+   "Len trắng đan tay",
+   "Viền xanh dương đậm",
+   "Vành nón che nắng"
   ],
+  "cta": "Nhắn shop để đặt nón này",
   "moments": {
-   "IMG_0953.MOV": [
+   "IMG_0979.MOV": [
     {
-     "start": 7,
-     "end": 11,
+     "start": 27,
+     "end": 30.5,
      "kind": "full",
      "whole_in_frame": true,
-     "quality": 8,
-     "note": "full view of the red and black hat on a clean background"
+     "quality": 9,
+     "note": "top view of the whole white sunhat with blue trim"
     },
     {
-     "start": 22,
-     "end": 26,
+     "start": 13.5,
+     "end": 17,
      "kind": "full",
-     "whole_in_frame": true,
+     "whole_in_frame": false,
      "quality": 8,
-     "note": "nice side view of the handmade hat rotating"
+     "note": "side angle showing brim and crown structure"
+    },
+    {
+     "start": 3,
+     "end": 6,
+     "kind": "detail",
+     "whole_in_frame": false,
+     "quality": 8,
+     "note": "close-up pan on the blue trim line"
+    },
+    {
+     "start": 7,
+     "end": 10,
+     "kind": "detail",
+     "whole_in_frame": false,
+     "quality": 8,
+     "note": "detailed view of the crochet stitches on the brim"
     },
     {
      "start": 0,
-     "end": 3,
+     "end": 2.5,
      "kind": "detail",
      "whole_in_frame": false,
      "quality": 7,
-     "note": "close-up of the red crochet stitch pattern"
-    },
-    {
-     "start": 12,
-     "end": 16,
-     "kind": "full",
-     "whole_in_frame": true,
-     "quality": 7,
-     "note": "top-down view showing the brim and crown"
+     "note": "close-up of the center top spiral stitches"
     }
    ]
   },
-  "post": true
+  "post": false
+ },
+ "18A7PduDumjRv4x5u82bqkhoSpB0aIBM2": {
+  "hook": "Đường viền nâu lạ mắt trên nón len",
+  "beats": [
+   "Móc tay len hồng ngọt ngào",
+   "Viền nâu răng cưa nổi bật",
+   "Dáng bucket vành xòe nữ tính"
+  ],
+  "cta": "Nhắn shop để đặt nón này",
+  "moments": {
+   "IMG_0927.MOV": [
+    {
+     "start": 4.1,
+     "end": 8.0,
+     "kind": "full",
+     "whole_in_frame": true,
+     "quality": 8,
+     "note": "full view of pink hat with brown trim"
+    },
+    {
+     "start": 41.5,
+     "end": 44.0,
+     "kind": "full",
+     "whole_in_frame": true,
+     "quality": 8,
+     "note": "full hat display from top to brim"
+    },
+    {
+     "start": 0.0,
+     "end": 3.0,
+     "kind": "detail",
+     "whole_in_frame": false,
+     "quality": 7,
+     "note": "close-up of the crochet stitches and dark band"
+    },
+    {
+     "start": 29.5,
+     "end": 33.5,
+     "kind": "detail",
+     "whole_in_frame": false,
+     "quality": 7,
+     "note": "close-up of the brim edge detail"
+    },
+    {
+     "start": 39.5,
+     "end": 41.5,
+     "kind": "detail",
+     "whole_in_frame": false,
+     "quality": 7,
+     "note": "top crown detail of the hat"
+    }
+   ]
+  },
+  "post": false
  }
 }

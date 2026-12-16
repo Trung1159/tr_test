@@ -196,6 +196,11 @@ Reels tìm các khẳng định shop chưa từng cung cấp: khan hiếm ("số
 "bán chạy", thời gian đan, số điện thoại lạ. Gặp thì AI sửa đúng các câu đó 1 lần; còn sót thì tool tự xoá vế/câu
 đó (chữ trên Reels thay bằng tên mẫu). Log ghi "Chặn câu bịa: ...", kết quả lưu ở `fact_guard` trong `posted.json`.
 
+Cũng chặn câu **xin tương tác** (comment từ khoá, tag, share, thả tim, "gửi ngay cho cô bạn"): Facebook giảm hiển
+thị bài kiểu này (engagement bait) và Page dùng lặp lại bị giảm cả trang. Câu đó được thay bằng lời mời nhắn tin
+Page / Zalo; chữ cuối video thay bằng "Nhắn shop để đặt ngay". Sửa caption Reels đăng lại đã hẹn: `caption_updates.json`
+`{"<id thư mục>": {"repost_caption": "..."}}` + tool `update_captions`.
+
 Một ý là **đúng sự thật** nhưng bị chặn (vd nón gập lại được thật) → ghi vào `config.json`:
 
 ```json
