@@ -2,6 +2,8 @@ import {CalculateMetadataFunction, Composition, Still} from 'remotion';
 import {CardProps, TipCard} from './card/TipCard';
 import {CollectionCard, CollectionProps} from './card/CollectionCard';
 import {ClipReel} from './clips/ClipReel';
+import {FrameReel} from './frame/FrameReel';
+import {FrameReelProps} from './frame/types';
 import {clipFrames, ClipReelProps, FPS as CLIP_FPS} from './clips/types';
 import {StoryReel} from './story/StoryReel';
 import {storyFrames, StoryProps} from './story/types';
@@ -93,6 +95,12 @@ const sampleClip: ClipReelProps = {
   priceSfx: null,
 };
 
+const frameMetadata: CalculateMetadataFunction<FrameReelProps> = ({props}) => ({
+  durationInFrames: clipFrames(props),
+});
+
+const sampleFrame: FrameReelProps = {...sampleClip, cta: 'Nhắn shop để đặt nón này', background: null};
+
 export const RemotionRoot: React.FC = () => (
   <>
   <Still id="TipCard" component={TipCard} width={1080} height={1350} defaultProps={sampleCard} />
@@ -116,6 +124,16 @@ export const RemotionRoot: React.FC = () => (
     durationInFrames={clipFrames(sampleClip)}
     defaultProps={sampleClip}
     calculateMetadata={clipMetadata}
+  />
+  <Composition
+    id="FrameReel"
+    component={FrameReel}
+    fps={CLIP_FPS}
+    width={1080}
+    height={1920}
+    durationInFrames={clipFrames(sampleFrame)}
+    defaultProps={sampleFrame}
+    calculateMetadata={frameMetadata}
   />
   <Composition
     id="ProductReel"

@@ -54,6 +54,7 @@ Người dùng nói tiếng Việt: luôn trả lời tiếng Việt, ngắn, r�
 6. Gửi người dùng duyệt: mẫu, giờ đăng, ảnh ghép + vài khung Reels (SendUserFile), và **luôn dán caption chia sẻ
    nhóm** (khối text + link bài ảnh + link Reels) để họ copy.
 
+Reels kiểu khung (config `reel_layout: frame`, `FrameReel.tsx`): video trong khung trên nền kho nền, chữ Be Vietnam Pro.
 Giờ đăng (config `publish_times`): ảnh 11:30, Reels 20:00 (dự phòng 18:00), bài nội dung 17:00.
 Tin (Story): workflow riêng `fb-story.yml` (`story.py`) chạy 15 phút/lần 11:03–22:48 VN, mỗi bài vừa lên (ảnh,
 nội dung, Reels) có 1 tin (Reels → tin video, bài → ảnh đầu); ghi ở `stories.json`; đăng tay: dispatch workflow

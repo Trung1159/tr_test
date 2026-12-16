@@ -54,11 +54,11 @@
   "post": true
  },
  "18A7PduDumjRv4x5u82bqkhoSpB0aIBM2": {
-  "hook": "Đường viền nâu lạ mắt trên nón len",
+  "hook": "Đường viền nâu lạ mắt\ntrên nón len hồng",
   "beats": [
-   "Móc tay len hồng ngọt ngào",
-   "Viền nâu răng cưa nổi bật",
-   "Dáng bucket vành xòe nữ tính"
+   "Móc tay từng vòng len",
+   "Hai đường viền nâu sẫm",
+   "Gập gọn lại được"
   ],
   "cta": "Nhắn shop để đặt nón này",
   "moments": {
@@ -105,6 +105,6 @@
     }
    ]
   },
-  "post": true
+  "post": false
  }
 }

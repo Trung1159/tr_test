@@ -352,6 +352,16 @@ Dùng khi bạn muốn chọn mẫu nào lên ngày nào (vd 6 mẫu nón từ 1
 `shift_reposts`: dời các Reels đăng lại (mẫu cũ) đang hẹn vào các ngày trong lịch ra sau ngày cuối của lịch, để
 mỗi tối chỉ có Reels của mẫu đăng hôm đó.
 
+## Reels kiểu khung (mặc định từ 17/12/2026, `"reel_layout": "frame"`)
+
+Video quay (hoặc ảnh) nằm trong khung bo góc viền kem, đặt trên nền mùa lễ lấy từ kho nền (cùng loại sản phẩm,
+dịp Noel/Tết/thường ngày, làm mờ). Chữ dùng Be Vietnam Pro (font thiết kế cho tiếng Việt): câu mở đầu trên nhãn kem
+ở đầu khung (giữ suốt video, dòng cuối có vệt bút dạ vàng), từng ý trong viên thuốc ở đáy khung, giá trong huy hiệu
+răng cưa ở góc khung, cảnh cuối có tên shop và nút "Nhắn shop..." đập nhịp. Hiệu ứng: khung bay vào rồi bồng bềnh,
+vệt sáng lướt qua mỗi lần cắt cảnh, chữ bật từng từ, sao lấp lánh quanh khung, đốm sáng trôi trên nền.
+Code: `reel_remotion/src/frame/FrameReel.tsx` (composition `FrameReel`). Quay về kiểu cũ (video tràn màn hình):
+`"reel_layout": "classic"`.
+
 ## Reels từ video quay (clipreel.py)
 
 Thư mục mẫu có video (.MOV, .MP4) thì Reels được dựng từ video thật, xen ảnh chi tiết:

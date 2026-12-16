@@ -118,11 +118,20 @@ def render_collection(images: list[bytes], labels: list[str], swatches: list[str
     return Path(out_path)
 
 
+def _background(data: bytes | None) -> str | None:
+    """Lưu ảnh nền mùa lễ cho Reels kiểu khung (thu nhỏ, đằng nào cũng làm mờ); không có thì dùng nền màu."""
+    if not data:
+        return None
+    _save_jpeg(data, JOB / "bg.jpg", max_side=1280)
+    return "job/bg.jpg"
+
+
 def render_story(images: list[bytes], hook: str, beats: list[str], price: str | None, note: str, cta: str,
                  contact: str, brand: str, out_path: Path, accent: tuple[int, int, int] | None = None,
                  music: bytes | None = None, music_start: float = 0.0, price_sfx: bytes | None = None,
-                 text_style: str = "sticker") -> Path:
-    """Reels kiểu "story": câu mở đầu ngay khung hình đầu, cảnh 0,9 giây, giá bật ra, lời kêu gọi (~10-12 giây)."""
+                 text_style: str = "sticker", layout: str = "classic", background: bytes | None = None) -> Path:
+    """Reels kiểu "story": câu mở đầu ngay khung hình đầu, cảnh 0,9 giây, giá bật ra, lời kêu gọi (~10-12 giây).
+    layout="frame": ảnh nằm trong khung trên nền mùa lễ (composition FrameReel), cảnh dài hơn chút cho kịp đọc."""
     if not available():
         raise RuntimeError("Chưa cài Remotion (chạy npm ci trong fb_autopost/reel_remotion)")
     shutil.rmtree(JOB, ignore_errors=True)
@@ -140,6 +149,19 @@ def render_story(images: list[bytes], hook: str, beats: list[str], price: str | 
         "cta": cta, "contact": contact, "brand": brand, "accent": "#%02x%02x%02x" % (accent or (176, 112, 74)),
         "music": None, "musicStart": float(music_start), "priceSfx": None, "textStyle": text_style,
     }
+    composition = "StoryReel"
+    if layout == "frame" and names:
+        from clipreel import wrap_hook
+        middle = names[1:6] or names[:1]
+        props.update(
+            hook=wrap_hook(hook),
+            shots=[{"kind": "photo", "src": names[0], "duration": 2.0}]
+            + [{"kind": "photo", "src": n, "duration": 1.2} for n in middle],
+            priceShot={"kind": "photo", "src": names[0], "duration": 1.8},
+            endPhoto=names[1] if len(names) > 1 else names[0],
+            background=_background(background),
+        )
+        composition = "FrameReel"
     if music:
         (JOB / "music.mp3").write_bytes(music)
         props["music"] = "job/music.mp3"
@@ -148,7 +170,7 @@ def render_story(images: list[bytes], hook: str, beats: list[str], price: str | 
         props["priceSfx"] = "job/price.mp3"
     props_file = JOB / "props.json"
     props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
-    cmd = ["npx", "remotion", "render", "src/index.ts", "StoryReel", str(Path(out_path).resolve()),
+    cmd = ["npx", "remotion", "render", "src/index.ts", composition, str(Path(out_path).resolve()),
            f"--props={props_file}", "--log=error"]
     if os.environ.get("REMOTION_BROWSER_EXECUTABLE"):
         cmd.append(f"--browser-executable={os.environ['REMOTION_BROWSER_EXECUTABLE']}")
@@ -162,8 +184,10 @@ def render_story(images: list[bytes], hook: str, beats: list[str], price: str | 
 def render_clips(hook_cut, middle_cuts, price_cut, photos: list[bytes], end_photo: bytes, hook: str,
                  beats: list[str], price: str | None, note: str, cta: str, contact: str, brand: str, out_path: Path,
                  accent: tuple[int, int, int] | None = None, music: bytes | None = None, music_start: float = 0.0,
-                 price_sfx: bytes | None = None, text_style: str = "sticker") -> Path:
-    """Reels từ video quay thật (clipreel.Cut) xen ảnh chi tiết, dựng bằng composition ClipReel."""
+                 price_sfx: bytes | None = None, text_style: str = "sticker", layout: str = "classic",
+                 background: bytes | None = None) -> Path:
+    """Reels từ video quay thật (clipreel.Cut) xen ảnh chi tiết, dựng bằng composition ClipReel
+    (layout="frame": video nằm trong khung trên nền mùa lễ, composition FrameReel)."""
     if not available():
         raise RuntimeError("Chưa cài Remotion (chạy npm ci trong fb_autopost/reel_remotion)")
     shutil.rmtree(JOB, ignore_errors=True)
@@ -196,6 +220,10 @@ def render_clips(hook_cut, middle_cuts, price_cut, photos: list[bytes], end_phot
         "accent": "#%02x%02x%02x" % accent, "music": None, "musicStart": float(music_start), "priceSfx": None,
         "textStyle": text_style,
     }
+    composition = "ClipReel"
+    if layout == "frame":
+        props["background"] = _background(background)
+        composition = "FrameReel"
     if music:
         (JOB / "music.mp3").write_bytes(music)
         props["music"] = "job/music.mp3"
@@ -204,7 +232,7 @@ def render_clips(hook_cut, middle_cuts, price_cut, photos: list[bytes], end_phot
         props["priceSfx"] = "job/price.mp3"
     props_file = JOB / "props.json"
     props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
-    cmd = ["npx", "remotion", "render", "src/index.ts", "ClipReel", str(Path(out_path).resolve()),
+    cmd = ["npx", "remotion", "render", "src/index.ts", composition, str(Path(out_path).resolve()),
            f"--props={props_file}", "--log=error"]
     if os.environ.get("REMOTION_BROWSER_EXECUTABLE"):
         cmd.append(f"--browser-executable={os.environ['REMOTION_BROWSER_EXECUTABLE']}")
