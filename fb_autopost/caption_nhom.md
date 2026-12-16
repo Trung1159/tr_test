@@ -17,7 +17,7 @@ Ngoài các mẫu có sẵn, mình còn nhận làm theo yêu cầu, ai thích m
 
 ## 17/12/2026: Nón / Nón hồng phối viền nâu - 300K
 
-- Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122150003841139912
+- Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122150005629139912
 - Reels (lên Page lúc 20:00): https://www.facebook.com/reel/1705382131245074
 
 ```text
