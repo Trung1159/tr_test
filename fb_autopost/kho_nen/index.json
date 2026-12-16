@@ -121,6 +121,35 @@
    "theme": "noel",
    "label": "noel: a rustic light wooden table (cloudflare flux-1-schnell)",
    "created": "2026-12-15T23:10:17+07:00",
+   "used": [
+    {
+     "day": "2026-12-16",
+     "product": "Nón hồng phối viền nâu - 300K"
+    }
+   ]
+  },
+  {
+   "file": "hat_flat/noel/20261216-071853-209.jpg",
+   "subject": "hat_flat",
+   "theme": "noel",
+   "label": "noel: a soft cream linen cloth (cloudflare flux-1-schnell)",
+   "created": "2026-12-16T07:18:53+07:00",
+   "used": []
+  },
+  {
+   "file": "hat_flat/noel/20261216-071905-782.jpg",
+   "subject": "hat_flat",
+   "theme": "noel",
+   "label": "noel: a warm white knitted wool blanket (cloudflare flux-1-schnell)",
+   "created": "2026-12-16T07:19:05+07:00",
+   "used": []
+  },
+  {
+   "file": "hat_flat/noel/20261216-071924-123.jpg",
+   "subject": "hat_flat",
+   "theme": "noel",
+   "label": "noel: a rustic light wooden table (cloudflare flux-1-schnell)",
+   "created": "2026-12-16T07:19:24+07:00",
    "used": []
   }
  ],
@@ -128,7 +157,8 @@
   "ai:hat/noel/20261215-125707-368.jpg",
   "ai:hat_flat/noel/20261215-155401-853.jpg",
   "ai:hat_flat/noel/20261215-160110-482.jpg",
-  "ai:hat_flat/noel/20261215-160110-482.jpg"
+  "ai:hat_flat/noel/20261215-160110-482.jpg",
+  "ai:hat_flat/noel/20261215-231017-890.jpg"
  ],
  "drive_used": {}
 }
