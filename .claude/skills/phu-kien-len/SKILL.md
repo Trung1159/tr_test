@@ -70,6 +70,8 @@ Giờ đăng (config `publish_times`): ảnh 11:30, Reels 20:00 (dự phòng 18:
   là nền theo mùa.
 - Mỗi lượt thường vẽ thêm tối đa 3 nền đến khi đủ 8/loại; tool `fill_backgrounds` vẽ nhiều hơn (FILL_BUDGET)
   và lưu ảnh tổng hợp `preview-output/kho_nen.jpg` để duyệt. Nền có cốc/hộp quà ở giữa khung → xoá file.
+- Nền lẫn món hàng khác (nón cói, túi, giỏ) kể cả ở góc ảnh → xoá file (`git rm`). Từ 16/12 bước soát ảnh
+  ghép có `other_product`: gặp là bỏ cả nền, thử nền khác. Vẫn phải tự xem ảnh bìa trước giờ đăng.
 
 ## Drive
 
