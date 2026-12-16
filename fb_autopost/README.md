@@ -115,8 +115,22 @@ Caption nhóm của các ngày trước nằm ở `group_caption` trong `posted.
 
 Mỗi lần đăng Reels, tool lưu luôn video vào thư mục Drive **Phụ kiện Lens → Video** (tool không coi thư mục này
 là danh mục sản phẩm), tên file dạng
-`2026-12-09 Túi len xanh phối trắng - 550K.mp4`, kèm file `... - caption.txt` (caption ngắn + hashtag TikTok)
-để copy khi đăng. Việc lưu đi qua Apps Script `apps_script/DanhDauDone.gs`. Khi code này có bản mới,
+`2026-12-09 Túi len xanh phối trắng - 550K.mp4`, kèm file `... - caption.txt` (caption ngắn + hashtag TikTok,
+thẻ sản phẩm theo danh mục: nón `#nonlen`, túi `#tuilen`) để copy khi đăng.
+
+Thư mục Video được chia gọn (Apps Script bản 2, từ 16/12/2026):
+
+```
+Video/
+  2026-12-17 Nón hồng phối viền nâu - 300K/        ← video + caption của ngày đăng TikTok (ngày Reels lên Page)
+  2026-12-21 Túi len cam ... - 600K - đăng lại/    ← Reels đăng lại (file "bản mới", tên theo ngày đăng lại)
+  Đã qua/                                          ← các ngày trước hôm nay (tự chuyển vào mỗi lượt chạy)
+  Ảnh và video thử/                                ← ảnh ghép nền, ảnh nền trơn, video "THỬ ..."
+```
+
+Mỗi lượt chạy tự động sắp xếp lại (chuyển ngày đã qua vào "Đã qua", sửa tên file đăng lại khi lịch dời, bỏ thư
+mục trống); chạy tay: tool = `tidy_videos`. Apps Script bản cũ vẫn lưu được video (thẳng vào "Video"), chỉ chưa
+chia thư mục. Việc lưu đi qua Apps Script `apps_script/DanhDauDone.gs`. Khi code này có bản mới,
 dán đè toàn bộ code → Lưu → **Triển khai → Quản lý triển khai** → bấm bút chì → *Phiên bản mới* →
 **Triển khai** (URL giữ nguyên). Chạy *check_only* để kiểm tra: dòng "Thư mục Drive 'Video'" phải là [OK].
 Muốn làm và hẹn giờ trước các mẫu đang chờ (mỗi ngày 1 mẫu, nối tiếp các ngày đã có bài): chạy workflow
