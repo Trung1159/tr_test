@@ -2055,15 +2055,18 @@ def run_update_captions() -> int:
                         raise RuntimeError("Facebook chưa nhận nội dung mới")
                     remake["caption"] = text
                     print(f"[OK]  {name}: đã sửa caption Reels đăng lại ({remake.get('publish_at', '')[:10]})")
-                    if video_v2 and remake.get("mode") == "repost":  # file caption TikTok của Reels đăng lại
-                        day = datetime.fromisoformat(remake["publish_at"]).astimezone(VN_TZ).date()
-                        if save_to_video_folder(f"{day:%Y-%m-%d} {tiktok_name(name)} - bản mới - caption.txt",
-                                                tiktok_caption_text(entry, text).encode("utf-8"), "text/plain",
-                                                overwrite=True, folder=tiktok_folder(day, name, repost=True)):
-                            print(f"[OK]  {name}: đã cập nhật file caption TikTok của Reels đăng lại")
                 except Exception as exc:
                     failed += 1
                     print(f"[LỖI] {name}: repost_caption: {exc}")
+            # File caption TikTok của Reels đăng lại (cần Apps Script bản 2 để ghi đúng thư mục ngày đăng lại)
+            if video_v2 and remake.get("mode") == "repost" and remake.get("caption") == text \
+                    and remake.get("tiktok_caption") != text:
+                day = datetime.fromisoformat(remake["publish_at"]).astimezone(VN_TZ).date()
+                if save_to_video_folder(f"{day:%Y-%m-%d} {tiktok_name(name)} - bản mới - caption.txt",
+                                        tiktok_caption_text(entry, text).encode("utf-8"), "text/plain",
+                                        overwrite=True, folder=tiktok_folder(day, name, repost=True)):
+                    remake["tiktok_caption"] = text
+                    print(f"[OK]  {name}: đã cập nhật file caption TikTok của Reels đăng lại")
         for key, obj_id, field in jobs:
             text = (new.get(key) or "").strip()
             if not text or not obj_id or entry.get(key) == text:
