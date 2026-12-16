@@ -122,7 +122,8 @@ HAT_FLAT_CHECK_PROMPT = (CHECK_PROMPT.replace("A product will be placed", "A cro
                                   "Small edges of decorations reaching slightly into it are fine; answer false if a cup, "
                                   "mug, gift box or any object bigger than a small ornament sits in that area.")
                          .replace("- has_bag: true if any bag, handbag or purse appears anywhere.",
-                                  "- has_bag: true if any hat, cap, headwear, bag or purse appears anywhere."))
+                                  "- has_bag: true if any hat, cap, headwear, bag, purse, basket or woven straw item "
+                                  "appears anywhere, even partly cut off at an edge or corner."))
 HAT_FLAT_COMPOSITE_PROMPT = """This photo shows a real handmade crochet hat that was cut out from another photo and placed on
 a flat lay background seen from directly above. Judge ONLY how the hat cutout looks. Answer in JSON:
 - cut_edge: true if part of the hat is missing or ends in an unnatural straight line (the original photo cropped it).
@@ -327,13 +328,22 @@ def check_background(data: bytes, subject: str = "bag") -> dict:
     return _ask_gemini(data, SUBJECTS[subject]["check"] or CHECK_PROMPT, schema)
 
 
+OTHER_PRODUCT_LINE = """
+- other_product: true if, besides the one product described above, another hat, cap, bag, purse, basket or woven
+  straw item is visible anywhere in the photo, even partly cut off at an edge or corner (it looks like a second
+  product for sale)."""
+
+
 def check_composite(data: bytes, subject: str = "bag") -> dict:
-    """Nhờ Gemini xem ảnh đã ghép: túi có bị cắt mép, dính nền cũ, hay chụp nghiêng lệch với nền không."""
-    keys = ("cut_edge", "leftover_background", "angle_mismatch")
+    """Nhờ Gemini xem ảnh đã ghép: túi có bị cắt mép, dính nền cũ, chụp nghiêng lệch với nền, hay trên nền
+    lẫn một món hàng khác (nón/túi/giỏ ở góc ảnh) không."""
+    keys = ("cut_edge", "leftover_background", "angle_mismatch", "other_product")
     schema = {"type": "OBJECT",
               "properties": {**{k: {"type": "BOOLEAN"} for k in keys}, "problem": {"type": "STRING"}},
               "required": [*keys, "problem"]}
-    verdict = _ask_gemini(data, SUBJECTS[subject]["composite"] or COMPOSITE_PROMPT, schema, side=1024)
+    prompt = (SUBJECTS[subject]["composite"] or COMPOSITE_PROMPT).replace(
+        "\n- problem:", OTHER_PRODUCT_LINE + "\n- problem:", 1)
+    verdict = _ask_gemini(data, prompt, schema, side=1024)
     verdict["ok"] = not any(verdict.get(k) for k in keys)
     return verdict
 
@@ -473,6 +483,9 @@ def _compose_checked(cuts: list, background: bytes, label: str, seed: int, subje
             return out, label + (f", ảnh gốc thứ {n + 1}" if n else "")
         problems.append(verdict.get("problem") or str(verdict))
         print(f"Ảnh ghép từ ảnh gốc thứ {n + 1} ({label}) chưa đạt: {problems[-1]}", flush=True)
+        if verdict.get("other_product"):
+            print("Nền này lẫn món hàng khác, bỏ nền (thử ảnh gốc khác cũng vậy).", flush=True)
+            return None
     return None
 
 
