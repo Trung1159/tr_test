@@ -11,6 +11,10 @@ on:
         description: "Đăng tin cho bài đã lên trong bao nhiêu giờ gần nhất (để trống = theo config.json)"
         type: string
         default: ""
+      diagnose:
+        description: "Chỉ kiểm tra quyền đăng tin, không đăng gì"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -38,6 +42,7 @@ jobs:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
           STORY_HOURS: ${{ inputs.hours }}
+          STORY_DIAGNOSE: ${{ inputs.diagnose }}
           MANUAL: ${{ github.event_name == 'workflow_dispatch' && '--manual' || '' }}
           PYTHONUNBUFFERED: "1"
         run: python fb_autopost/story.py $MANUAL

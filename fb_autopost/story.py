@@ -100,7 +100,10 @@ def post_photo_story(data: bytes) -> str:
     page_id = os.environ["FB_PAGE_ID"]
     photo = fb_post(f"{page_id}/photos", data={"published": "false"},
                     files={"source": ("tin.jpg", data, "image/jpeg")})
-    done = fb_post(f"{page_id}/photo_stories", timeout=60, data={"photo_id": photo["id"]})
+    try:
+        done = fb_post(f"{page_id}/photo_stories", timeout=60, data={"photo_id": photo["id"]})
+    except RuntimeError as exc:
+        raise RuntimeError(f"bước photo_stories: {exc}") from None
     return str(done.get("post_id") or photo["id"])
 
 
@@ -201,12 +204,42 @@ def run(manual: bool = False, hours: float | None = None) -> int:
     return 1 if failed else 0
 
 
+def diagnose() -> int:
+    """Kiểm tra quyền đăng tin mà không đăng gì: quyền của token, từng bước API (ảnh chưa xuất bản, mở phiên video)."""
+    tok = token()
+    try:
+        d = requests.get(graph_url("debug_token"), params={"input_token": tok, "access_token": tok},
+                         timeout=30).json().get("data", {})
+        print("Token:", json.dumps({k: d.get(k) for k in ("application", "app_id", "type", "is_valid", "scopes")},
+                                   ensure_ascii=False))
+    except Exception as exc:
+        print("debug_token lỗi:", exc)
+    page_id = os.environ["FB_PAGE_ID"]
+    steps = [
+        ("mở phiên tin video (video_stories start)",
+         lambda: fb_post(f"{page_id}/video_stories", timeout=60, data={"upload_phase": "start"})),
+        ("mở phiên Reels (video_reels start, để so sánh)",
+         lambda: fb_post(f"{page_id}/video_reels", timeout=60, data={"upload_phase": "start"})),
+        ("đọc photo_stories", lambda: fb_get(f"{page_id}/photo_stories", limit=1)),
+        ("đọc video_stories", lambda: fb_get(f"{page_id}/video_stories", limit=1)),
+    ]
+    for label, call in steps:
+        try:
+            print(f"[OK] {label}: {json.dumps(call(), ensure_ascii=False)[:200]}")
+        except Exception as exc:
+            print(f"[LỖI] {label}: {str(exc)[:300]}")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--diagnose", action="store_true", help="Chỉ kiểm tra quyền đăng tin, không đăng gì.")
     parser.add_argument("--manual", action="store_true", help="Chạy tay: đăng cả khi tự đăng tin đang tắt.")
     parser.add_argument("--hours", type=float, default=float(os.environ.get("STORY_HOURS") or 0) or None,
                         help="Đăng tin cho bài đã lên trong bao nhiêu giờ gần nhất (mặc định theo config).")
     args = parser.parse_args()
+    if args.diagnose or os.environ.get("STORY_DIAGNOSE") == "true":
+        return diagnose()
     return run(args.manual, args.hours)
 
 
