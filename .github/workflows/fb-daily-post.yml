@@ -23,7 +23,7 @@ on:
       tool:
         description: "Công cụ phụ: schedule_test (thử hẹn giờ rồi xoá), stats (cập nhật báo cáo), save_videos (lưu bù video Reels vào Drive), tidy_videos (sắp xếp thư mục Video theo ngày), schedule_all (làm và hẹn giờ trước mọi mẫu đang chờ), update_captions (sửa caption theo caption_updates.json), remotion_test (dựng thử Reels Remotion)"
         type: choice
-        options: ["none", "schedule_all", "remake_reels", "content_schedule", "update_captions", "remotion_test", "studio_test", "scene_test", "schedule_test", "stats", "check_schedule", "publish_overdue", "repost_today", "refresh_content", "content_preview", "clip_test", "ai_test", "fix_photo_posts", "fix_reels", "fill_backgrounds", "shift_reposts", "save_videos", "tidy_videos", "fix_reposts"]
+        options: ["none", "schedule_all", "remake_reels", "content_schedule", "update_captions", "remotion_test", "studio_test", "scene_test", "schedule_test", "stats", "check_schedule", "publish_overdue", "repost_today", "refresh_content", "content_preview", "clip_test", "ai_test", "fix_photo_posts", "fix_reels", "fill_backgrounds", "shift_reposts", "save_videos", "tidy_videos", "fix_reposts", "resave_tiktok"]
         default: "none"
       reel_style:
         description: "Kiểu Reels (để trống = xoay vòng; 'all' = dựng thử mọi kiểu khi chạy thử)"
@@ -126,6 +126,8 @@ jobs:
             python fb_autopost/autopost.py --fix-reels
           elif [ "${{ inputs.tool }}" = "fix_reposts" ]; then
             python fb_autopost/autopost.py --fix-reposts
+          elif [ "${{ inputs.tool }}" = "resave_tiktok" ]; then
+            python fb_autopost/autopost.py --resave-tiktok
           elif [ "${{ inputs.tool }}" = "fill_backgrounds" ]; then
             python fb_autopost/autopost.py --fill-backgrounds
           elif [ "${{ inputs.tool }}" = "shift_reposts" ]; then
