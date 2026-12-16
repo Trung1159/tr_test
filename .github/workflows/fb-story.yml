@@ -63,4 +63,9 @@ jobs:
           [ -f fb_autopost/stories.json ] && git add fb_autopost/stories.json
           git diff --cached --quiet && exit 0
           git commit -qm "Cập nhật tin đã đăng"
-          for i in 1 2 3; do git pull --rebase -q origin main && git push -q && break; sleep 5; done
+          for i in 1 2 3; do
+            git pull --rebase --autostash -q origin main && git push -q && exit 0
+            git rebase --abort 2>/dev/null || true; sleep 5
+          done
+          # Đẩy không được thì báo đỏ (trước đây vẫn báo xanh nên mất sổ mà không ai biết)
+          echo "::error::Không lưu được lên main sau 3 lần thử, cần xem lại"; exit 1

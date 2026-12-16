@@ -44,7 +44,11 @@ jobs:
     # Một lượt treo sẽ chặn mọi lượt sau (cùng nhóm concurrency), kể cả lượt làm bài buổi sáng.
     timeout-minutes: ${{ contains(fromJSON('["schedule_all","remake_reels","save_videos"]'), inputs.tool) && 200 || 90 }}
     steps:
+      # Lấy nhánh mới nhất lúc chạy (không phải lúc được gọi): lượt xếp hàng sau thấy sổ lượt trước vừa lưu,
+      # không hẹn trùng bài.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-python@v5
         with:
@@ -184,4 +188,9 @@ jobs:
           if [ -d fb_autopost/kho_nen ]; then git add -A fb_autopost/kho_nen; fi
           git diff --cached --quiet || git commit -m "Cập nhật danh sách mẫu đã đăng"
           # main có thể vừa có commit mới trong lúc chạy: kéo về rồi đẩy lại, thử tối đa 3 lần
-          for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 5; done
+          for i in 1 2 3; do
+            git pull --rebase --autostash -q origin main && git push && exit 0
+            git rebase --abort 2>/dev/null || true; sleep 5
+          done
+          # Đẩy không được thì báo đỏ (trước đây vẫn báo xanh nên mất sổ mà không ai biết)
+          echo "::error::Không lưu được lên main sau 3 lần thử, cần xem lại"; exit 1
