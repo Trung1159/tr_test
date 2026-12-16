@@ -13,6 +13,10 @@
     "reel": "20:00",
     "reel_alt": "18:00"
   },
+  "story": {
+    "enabled": true,
+    "after": "20:00"
+  },
   "studio_photo": true,
   "scene_photo": false,
   "hat_view": "flat",

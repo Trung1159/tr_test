@@ -141,6 +141,14 @@ Gặp bài ảnh lên mà ảnh bị xám: *tool* = `repost_today` (đăng lại
 Kiểm tra lịch đăng và ảnh có xem được không: *tool* = `check_schedule` (chỉ đọc). `caption_nhom.md` khi đó ghi caption nhóm của từng ngày.
 Lưu bù video của các ngày trước (trong vòng 7 ngày): chạy workflow với ô *tool* = `save_videos`.
 
+## Tin (Story) trên Page (tự đăng, từ 16/12/2026)
+
+Mỗi ngày 1 tin. API của Facebook không hẹn giờ được tin, nên lượt chạy tự động đầu tiên sau giờ Reels
+(`"story": {"after": "20:00"}` trong `config.json`, lượt 20:17) lấy chính video Reels vừa lên làm tin video.
+Ngày không có Reels thì dùng ảnh bìa bài ảnh trong ngày. Tin đã đăng ghi vào `posted.json` → `stories`
+(mỗi ngày 1 dòng, không đăng trùng). Tin tự hết sau 24 giờ; tin video tối đa 60 giây, không gắn được link/nhãn dán
+qua API. Đăng ngay (bỏ qua giờ): *tool* = `post_story`. Tắt: `"story": {"enabled": false}`.
+
 ## Tuỳ chỉnh
 
 - Đổi giờ đăng: sửa dòng `cron` trong `.github/workflows/fb-daily-post.yml` (giờ UTC, VN = UTC+7). Ví dụ 20:00 tối VN là `"0 13 * * *"`.
