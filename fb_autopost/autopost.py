@@ -1176,7 +1176,7 @@ def write_content(product_name: str, images: list[bytes], notes: str, shop_info:
                   custom_order: str = "", state: dict | None = None) -> dict:
     """Trả về dict gồm các caption và "selected": chỉ số (từ 0) của ảnh được chọn để đăng.
 
-    Dùng Claude nếu có ANTHROPIC_API_KEY, ngược lại dùng gói miễn phí của Gemini.
+    Dùng Claude nếu có ANTHROPIC_API_KEY (lỗi / hết tiền thì chuyển sang Gemini), không thì Gemini.
     """
     hooks, reels = recent_openers(state) if state else ([], [])
     style = HOOK_STYLES[len(state["posted"]) % len(HOOK_STYLES)] if state else ""
@@ -1185,9 +1185,13 @@ def write_content(product_name: str, images: list[bytes], notes: str, shop_info:
         notes = "\n".join(filter(None, [notes, "Điều shop xác nhận về sản phẩm (được phép nói):\n" + facts]))
     prompt = build_prompt(product_name, notes, shop_info, len(images), custom_order, style, hooks, reels)
     encoded = [shrink_image(b) for b in images]
+    text = ""
     if os.environ.get("ANTHROPIC_API_KEY"):
-        text = write_with_claude(product_name, encoded, prompt)
-    else:
+        try:
+            text = write_with_claude(product_name, encoded, prompt)
+        except CLAUDE_ERRORS as exc:
+            print(f"Claude không viết được caption ({str(exc)[:200]}); chuyển sang Gemini.", flush=True)
+    if not text:
         text = write_with_ai(product_name, encoded, prompt)
 
     data = json.loads(text)
@@ -1244,7 +1248,10 @@ FIX_SYSTEM_PROMPT = ("Bạn là biên tập viên của một shop đồ len han
 def ask_ai_json(product_name: str, prompt: str, system: str, schema: dict) -> dict:
     """Hỏi AI (không ảnh) và nhận JSON: Claude nếu có khoá, không thì Gemini rồi dự phòng miễn phí."""
     if os.environ.get("ANTHROPIC_API_KEY"):
-        return json.loads(write_with_claude(product_name, [], prompt, system, schema))
+        try:
+            return json.loads(write_with_claude(product_name, [], prompt, system, schema))
+        except CLAUDE_ERRORS as exc:
+            print(f"Claude không trả lời ({str(exc)[:200]}); chuyển sang Gemini.", flush=True)
     if os.environ.get("GEMINI_API_KEY"):
         try:
             return json.loads(write_with_gemini(product_name, [], prompt, system, schema))
@@ -1486,8 +1493,13 @@ def select_images(chosen, count: int) -> list[int]:
     return picked
 
 
+CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL") or "claude-opus-5-5"
+CLAUDE_ERRORS = (anthropic.APIStatusError, anthropic.APIConnectionError, RuntimeError)
+
+
 def write_with_claude(product_name: str, images_b64: list[str], prompt: str,
                       system: str = "", schema: dict | None = None) -> str:
+    """Viết bằng Claude (cần secret ANTHROPIC_API_KEY, tính phí theo lượt dùng; model đổi được bằng CLAUDE_MODEL)."""
     client = anthropic.Anthropic()
     content = []
     for number, data in enumerate(images_b64, start=1):
@@ -1495,16 +1507,22 @@ def write_with_claude(product_name: str, images_b64: list[str], prompt: str,
         content.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": data}})
     content.append({"type": "text", "text": prompt})
 
-    # Haiku là model rẻ nhất (~50đ/bài); đặt CLAUDE_MODEL=claude-opus-5-5 nếu muốn caption tốt hơn.
-    response = client.messages.create(
-        model=os.environ.get("CLAUDE_MODEL", "claude-haiku-5-5"),
+    # fallbacks "default": lỡ model từ chối (bộ lọc an toàn báo nhầm) thì Anthropic tự chạy lại bằng model dự phòng.
+    response = client.beta.messages.create(
+        model=CLAUDE_MODEL,
         max_tokens=16000,
         system=system or CAPTION_SYSTEM_PROMPT,
-        output_config={"effort": "medium", "format": {"type": "json_schema", "schema": schema or CONTENT_SCHEMA}},
+        output_config={"effort": "high", "format": {"type": "json_schema", "schema": schema or CONTENT_SCHEMA}},
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",
         messages=[{"role": "user", "content": content}],
     )
     if response.stop_reason == "refusal":
         raise RuntimeError(f"Claude từ chối viết caption cho mẫu '{product_name}'.")
+    if response.stop_reason == "max_tokens":
+        raise RuntimeError("Claude viết quá dài, bị cắt giữa chừng.")
+    usage = response.usage
+    print(f"Claude ({response.model}) viết: {usage.input_tokens} token vào, {usage.output_tokens} token ra.", flush=True)
     return next((b.text for b in response.content if b.type == "text"), "")
 
 
@@ -2606,8 +2624,8 @@ def run_checks(config: dict) -> int:
     # AI viết caption
     if os.environ.get("ANTHROPIC_API_KEY"):
         try:
-            anthropic.Anthropic().models.retrieve(os.environ.get("CLAUDE_MODEL", "claude-haiku-5-5"))
-            report(True, "Khoá Claude hợp lệ")
+            anthropic.Anthropic().models.retrieve(CLAUDE_MODEL)
+            report(True, f"Khoá Claude hợp lệ (viết caption bằng {CLAUDE_MODEL}, Gemini dự phòng)")
         except Exception as exc:
             report(False, f"Khoá Claude: {exc}")
     elif os.environ.get("GEMINI_API_KEY"):
