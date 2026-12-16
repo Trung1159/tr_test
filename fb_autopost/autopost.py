@@ -703,10 +703,11 @@ def mark_done(item: dict) -> bool:
 
 VIDEO_PAST_FOLDER = "Đã qua"  # thư mục con trong "Video" chứa các ngày đã qua
 VIDEO_TEST_FOLDER = "Ảnh và video thử"  # ảnh ghép nền, ảnh nền trơn, video dựng thử
+VIDEO_OLD_FOLDER = VIDEO_TEST_FOLDER + "/Bản cũ"  # video đã được thay bằng bản dựng lại
 
 
 def save_to_video_folder(name: str, data: bytes, mime: str, overwrite: bool = False,
-                         folder: str | None = None) -> str | None:
+                         folder: str | None = None, replace: bool = False) -> str | None:
     """Lưu 1 file vào thư mục "Video" trên Drive (trong thư mục sản phẩm) qua Apps Script; trả link.
 
     overwrite=True: file chữ đã có cùng tên thì ghi đè nội dung (cần bản Apps Script mới).
@@ -719,6 +720,8 @@ def save_to_video_folder(name: str, data: bytes, mime: str, overwrite: bool = Fa
                                           "overwrite": overwrite}}
     if folder:
         payload["upload"]["folder"] = folder
+    if replace:  # Apps Script bản 2: file cùng tên (kể cả video) chuyển vào "Ảnh và video thử/Bản cũ" rồi lưu mới
+        payload["upload"]["replace"] = True
     try:
         res = requests.post(url, json=payload, timeout=300).json()
     except (requests.RequestException, ValueError) as exc:
@@ -732,6 +735,9 @@ def save_to_video_folder(name: str, data: bytes, mime: str, overwrite: bool = Fa
         print(f"Không ghi đè được '{name}': Apps Script là bản cũ, hãy dán code DanhDauDone.gs mới "
               "và triển khai phiên bản mới.")
         return None
+    if replace and res.get("existed"):  # Apps Script bản 1 giữ file cũ: lưu bản sửa với tên riêng
+        stem, dot, ext = name.rpartition(".")
+        return save_to_video_folder(f"{stem} (bản sửa).{ext}", data, mime, folder=folder)
     return res.get("url")
 
 
@@ -801,7 +807,7 @@ def apps_script(payload: dict, timeout: int = 120) -> dict:
         return {"ok": False, "error": str(exc)}
 
 
-TIKTOK_FILE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}) (.+?)( - bản mới)?( - caption\.txt|\.mp4)$")
+TIKTOK_FILE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}) (.+?)( - bản mới)?((?: \(bản sửa\))?(?: - caption\.txt|\.mp4))$")
 
 
 def plan_video_folder(files: list[dict], state: dict) -> list[dict]:
@@ -813,6 +819,12 @@ def plan_video_folder(files: list[dict], state: dict) -> list[dict]:
     - File khác (không phải tool tạo) để nguyên."""
     by_name = {tiktok_name(e.get("name", "")): (fid, e) for fid, e in state["posted"].items()}
     remakes = state.get("reel_remakes", {})
+    listed = {f["id"] for f in files}
+
+    def drive_id(link):
+        m = re.search(r"/d/([\w-]+)", link or "")
+        return m.group(1) if m else None
+
     moves = []
     for f in files:
         name, folder = f["name"], f.get("folder", "")
@@ -831,6 +843,16 @@ def plan_video_folder(files: list[dict], state: dict) -> list[dict]:
                 continue
             want_name = f"{day:%Y-%m-%d} {m.group(2)}" + (" - bản mới" if newer else "") + ext
             want_folder = tiktok_folder(day, entry.get("name", ""), repost)
+            if ext.endswith(".mp4"):  # video đã được thay bằng bản dựng lại → "Bản cũ" (không xoá)
+                any_rm = remakes.get(fid) or {}
+                if repost:
+                    current = drive_id(any_rm.get("drive"))
+                elif any_rm.get("mode") == "replace" and any_rm.get("drive"):
+                    current = drive_id(any_rm["drive"])
+                else:
+                    current = drive_id(entry.get("tiktok_video"))
+                if current and current in listed and f["id"] != current:
+                    want_folder, want_name = VIDEO_OLD_FOLDER, "(cũ) " + want_name
         elif name.startswith("THỬ ") or " - ảnh nền trơn" in name or " - ảnh ghép nền" in name:
             want_folder = VIDEO_TEST_FOLDER
         if want_folder is None or (want_folder == folder and want_name == name):
@@ -2741,6 +2763,8 @@ def main() -> int:
                         help="Đối chiếu lịch đăng 7 ngày tới với trạng thái thật trên Facebook (chỉ đọc).")
     parser.add_argument("--stats", action="store_true",
                         help="Cập nhật số liệu hiệu quả và bao_cao.md ngay.")
+    parser.add_argument("--fix-reposts", action="store_true",
+                        help="Dựng lại Reels đăng lại đang hẹn giờ theo repost_fixes.json.")
     parser.add_argument("--tidy-videos", action="store_true",
                         help="Sắp xếp thư mục Video trên Drive theo ngày đăng TikTok.")
     parser.add_argument("--save-videos", action="store_true",
@@ -2794,6 +2818,8 @@ def main() -> int:
         return run_fill_backgrounds(config)
     if args.fix_reels:
         return run_fix_reels(config)
+    if args.fix_reposts:
+        return run_fix_reposts(config)
     if args.fix_photo_posts:
         return run_fix_photo_posts(config)
     if args.ai_test:
@@ -3245,6 +3271,87 @@ def run_remake_reels(config: dict) -> int:
             failed += 1
             print(f"Lỗi khi làm lại Reels {name}: {exc}")
     print(f"Làm lại Reels: xong {done}, lỗi {failed}.")
+    return 1 if failed else 0
+
+
+REPOST_FIXES_FILE = Path(__file__).parent / "repost_fixes.json"
+
+
+def run_fix_reposts(config: dict) -> int:
+    """Dựng lại Reels ĐĂNG LẠI còn đang hẹn giờ (state["reel_remakes"], mode "repost") theo repost_fixes.json:
+    {id thư mục mẫu: {"cta": "...", "hook": "...", "beats": [...], "post": false}} (bỏ trống thì lấy reel_scripts.json).
+
+    Dựng lại kiểu "story" từ ảnh như lần làm Reels đăng lại; "post": false chỉ lưu bản xem trước
+    (preview-output/reels_dang_lai_<ngày>.mp4); "post": true hẹn bản mới đúng giờ cũ, rồi mới xoá bản cũ."""
+    if not REPOST_FIXES_FILE.exists():
+        print("Không có repost_fixes.json.")
+        return 0
+    fixes = json.loads(REPOST_FIXES_FILE.read_text(encoding="utf-8"))
+    scripts = json.loads(REEL_SCRIPTS_FILE.read_text(encoding="utf-8")).get("reels", {})
+    state, failed = load_state(), 0
+    remakes = state.get("reel_remakes", {})
+    now = datetime.now(VN_TZ)
+    drive = make_drive()
+    root = folder_id_from(config["drive_folder"])
+    retouch = config.get("retouch_photos", True)
+    preview = OUTPUT_DIR / "preview"
+    preview.mkdir(parents=True, exist_ok=True)
+    for folder_id, fix in fixes.items():
+        entry, remake = state["posted"].get(folder_id), remakes.get(folder_id) or {}
+        name = re.sub(r"\s*\(DONE\)", "", (entry or {}).get("name", folder_id))
+        try:
+            if not entry or remake.get("mode") != "repost" or not remake.get("reel_id"):
+                raise RuntimeError("không có Reels đăng lại trong posted.json")
+            script = scripts.get(folder_id) or {}
+            hook = (fix.get("hook") or script.get("hook") or entry.get("video_headline") or "").strip()
+            beats = fix.get("beats") or script.get("beats") or []
+            cta = (fix.get("cta") or script.get("cta") or "Nhắn shop để đặt ngay").strip()
+            when = datetime.fromisoformat(remake["publish_at"]).astimezone(VN_TZ)
+            if fix.get("post") and remake.get("cta") == cta and remake.get("hook", hook) == hook:
+                print(f"[OK]  {name}: Reels đăng lại {when:%d/%m} đã là bản mới, không cần làm lại")
+                continue
+            if when < now + REMAKE_LEAD:
+                raise RuntimeError(f"đã quá sát giờ đăng {when:%H:%M %d/%m}, không thay được")
+            if fb_get(remake["reel_id"], fields="published").get("published"):
+                raise RuntimeError("Reels đăng lại đã lên Page, không thay")
+            files = sorted((f for f in drive.list_children(folder_id) if f["mimeType"].startswith(IMAGE_MIME_PREFIX)),
+                           key=lambda f: f["name"])
+            wanted = [Path(n).stem.lower() for n in entry.get("images") or []]
+            all_images = [to_postable(f["name"], drive.download(f), f["mimeType"], retouch) for f in files]
+            selected = [i for w in wanted for i, f in enumerate(files) if Path(f["name"]).stem.lower() == w]
+            imgs = reel_images(all_images, selected or [0])
+            content = {"video_headline": hook, "video_hook": hook, "video_beats": beats, "video_cta": cta}
+            random.seed(folder_id)  # bản xem trước và bản đăng chọn cùng bản nhạc
+            path = make_reel(drive, root, [d for _, d, _ in imgs], content, f"{entry.get('category', '')} / {name}",
+                             "story", config, OUTPUT_DIR / f"repost_{folder_id}.mp4")
+            if content.get("_actual_style"):
+                raise RuntimeError("Remotion lỗi, không dùng bản dựng kiểu cũ")
+            shutil.copyfile(path, preview / f"reels_dang_lai_{when:%Y-%m-%d}.mp4")
+            if not fix.get("post"):
+                print(f"[OK]  {name}: đã dựng bản xem trước Reels đăng lại {when:%d/%m} "
+                      f"(preview-output/reels_dang_lai_{when:%Y-%m-%d}.mp4), chưa thay")
+                continue
+            new_id = reel.post_reel(path, remake.get("caption") or script.get("repost_caption", ""),
+                                    graph_url, check_fb, when)
+            old_id = remake["reel_id"]
+            remake.update(reel_id=new_id, cta=cta, hook=hook, old_reel_id=old_id)
+            save_state(state)
+            deleted = delete_fb_object(old_id)
+            remake["old_deleted"] = deleted
+            print(f"[OK]  {name}: Reels đăng lại mới hẹn lúc {when:%H:%M %d/%m}: https://www.facebook.com/reel/{new_id}"
+                  + ("" if deleted else f" ([LỖI] chưa xoá được bản cũ {old_id}, cần xoá tay)"))
+            failed += 0 if deleted else 1
+            label = f"{when:%Y-%m-%d} {tiktok_name(name)} - bản mới"
+            link = save_to_video_folder(label + ".mp4", path.read_bytes(), "video/mp4",
+                                        folder=tiktok_folder(when.date(), name, repost=True), replace=True)
+            if link:
+                remake["drive"] = link
+                print(f"[OK]  {name}: đã lưu video TikTok bản sửa trên Drive: {link}")
+            save_state(state)
+        except Exception as exc:
+            failed += 1
+            print(f"[LỖI] {name}: {exc}")
+    save_state(state)
     return 1 if failed else 0
 
 
