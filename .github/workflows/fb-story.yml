@@ -33,7 +33,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # Lấy nhánh mới nhất lúc chạy (không phải lúc được gọi): lượt xếp hàng sau vẫn thấy tin lượt trước vừa đăng.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-python@v5
         with:
