@@ -51,8 +51,9 @@ Người dùng nói tiếng Việt: luôn trả lời tiếng Việt, ngắn, r�
    nhóm** (khối text + link bài ảnh + link Reels) để họ copy.
 
 Giờ đăng (config `publish_times`): ảnh 11:30, Reels 20:00 (dự phòng 18:00), bài nội dung 17:00.
-Tin (Story): lượt tự động đầu tiên sau 20:00 đăng 1 tin/ngày từ video Reels vừa lên (không có Reels → ảnh bìa bài
-ảnh); ghi ở `posted.json` → `stories`; đăng tay: tool `post_story` (API không hẹn giờ tin, không gắn link).
+Tin (Story): workflow riêng `fb-story.yml` (`story.py`) chạy 15 phút/lần 11:03–22:48 VN, mỗi bài vừa lên (ảnh,
+nội dung, Reels) có 1 tin (Reels → tin video, bài → ảnh đầu); ghi ở `stories.json`; đăng tay: dispatch workflow
+`fb-story.yml` (input `hours`). API không hẹn giờ tin, không gắn link.
 
 ## Sửa bài đã hẹn (chưa lên Page)
 
@@ -105,7 +106,7 @@ git fetch origin preview-output && git show FETCH_HEAD:caption.md
 Tool: none, check_schedule, stats, fix_photo_posts, fix_reels, update_captions, fill_backgrounds, ai_test,
 clip_test, scene_test, studio_test, remotion_test, schedule_all, remake_reels, repost_today, shift_reposts,
 content_schedule, content_preview, refresh_content, publish_overdue, save_videos, schedule_test,
-tidy_videos, fix_reposts, post_story.
+tidy_videos, fix_reposts.
 Chỉ `gh api` (REST) dùng được; `gh pr`/GraphQL bị chặn.
 
 ## Git

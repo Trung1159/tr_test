@@ -15,7 +15,7 @@
   },
   "story": {
     "enabled": true,
-    "after": "20:00"
+    "lookback_hours": 6
   },
   "studio_photo": true,
   "scene_photo": false,

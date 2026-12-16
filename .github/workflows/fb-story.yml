@@ -1,0 +1,53 @@
+name: Facebook story
+
+on:
+  schedule:
+    # API không hẹn giờ được tin (Story), nên cứ 15 phút (11:03 → 22:48 giờ VN) đăng tin cho bài vừa lên Page:
+    # bài ảnh 11:30, bài nội dung 17:00, Reels 20:00 (dự phòng 18:00). Bài đã có tin thì bỏ qua (stories.json).
+    - cron: "3,18,33,48 4-15 * * *"
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: "Đăng tin cho bài đã lên trong bao nhiêu giờ gần nhất (để trống = theo config.json)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fb-story
+  cancel-in-progress: false
+
+jobs:
+  story:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -q requests
+
+      - name: Post stories
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          STORY_HOURS: ${{ inputs.hours }}
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' && '--manual' || '' }}
+          PYTHONUNBUFFERED: "1"
+        run: python fb_autopost/story.py $MANUAL
+
+      - name: Save posted stories
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f fb_autopost/stories.json ] && git add fb_autopost/stories.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "Cập nhật tin đã đăng"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q && break; sleep 5; done

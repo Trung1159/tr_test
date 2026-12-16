@@ -143,11 +143,13 @@ Lưu bù video của các ngày trước (trong vòng 7 ngày): chạy workflow 
 
 ## Tin (Story) trên Page (tự đăng, từ 16/12/2026)
 
-Mỗi ngày 1 tin. API của Facebook không hẹn giờ được tin, nên lượt chạy tự động đầu tiên sau giờ Reels
-(`"story": {"after": "20:00"}` trong `config.json`, lượt 20:17) lấy chính video Reels vừa lên làm tin video.
-Ngày không có Reels thì dùng ảnh bìa bài ảnh trong ngày. Tin đã đăng ghi vào `posted.json` → `stories`
-(mỗi ngày 1 dòng, không đăng trùng). Tin tự hết sau 24 giờ; tin video tối đa 60 giây, không gắn được link/nhãn dán
-qua API. Đăng ngay (bỏ qua giờ): *tool* = `post_story`. Tắt: `"story": {"enabled": false}`.
+Mỗi bài lên Page (bài ảnh 11:30, bài nội dung 17:00, Reels 20:00) có 1 tin ngay sau khi lên: Reels → tin video
+(chính video Reels), bài ảnh / bài nội dung → tin ảnh (ảnh đầu tiên của bài, cỡ gốc). API của Facebook không hẹn
+giờ được tin, nên workflow riêng `.github/workflows/fb-story.yml` (`story.py`, chỉ cần `requests`) chạy 15 phút
+1 lần từ 11:03 tới 22:48 giờ VN, tìm bài đã lên trong `"story": {"lookback_hours": 6}` giờ gần nhất mà chưa có tin.
+Tin đã đăng ghi ở `stories.json` (theo id bài, không đăng trùng; bài lỗi 3 lần thì bỏ). Tin tự hết sau 24 giờ;
+tin video tối đa 60 giây, không gắn được link/nhãn dán qua API. Đăng ngay: chạy workflow *Facebook story* bằng
+tay (ô *hours* = số giờ nhìn lại). Tắt: `"story": {"enabled": false}`.
 
 ## Tuỳ chỉnh
 
