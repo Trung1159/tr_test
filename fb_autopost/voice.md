@@ -22,12 +22,18 @@ khi muốn đổi giọng văn; lần chạy sau sẽ dùng ngay. Dựa theo ski
 - Không mở đầu bằng "Mình", "Shop" hay lời chào chung chung.
 
 ## Cách kết
-- Một lời mời hành động rõ ràng: comment 1 từ khoá, inbox Page hoặc nhắn Zalo.
+- Một lời mời hành động rõ ràng: nhắn tin Page hoặc Zalo 0393682903, kèm 1 lý do cụ thể có thật (đặt mẫu có sẵn,
+  hỏi đổi màu / đặt riêng, giao trong ngày nội thành TP.HCM).
+- KHÔNG xin comment từ khoá ("Comment HỒNG"), tag bạn bè, share, thả tim, "gửi ngay cho cô bạn": Facebook giảm
+  hiển thị bài xin tương tác (engagement bait), Page dùng lặp lại bị giảm cả trang; Page cũng chưa có trả lời tự động
+  nên khách comment xong phải chờ. Bài nội dung muốn khách trả lời thì đặt 1 câu hỏi thật (vd "Bạn hay mặc tông nào
+  nhất?"), không ra lệnh "comment...".
 
 ## Điều đang hiệu quả (tham khảo nội dung len handmade tương tác cao, 12/2026)
 - Chi tiết thật thắng lời khen: 1 con số có thật (số nắp lon, số giờ móc, kích thước) hoặc 1 chi tiết nhìn thấy
   được làm người đọc tin và nhớ hơn "xinh", "đẹp". Số liệu lấy từ file `info.txt` trong thư mục mẫu.
-- Cho người đọc lý do để GỬI bài cho một người cụ thể: quà cho ai, hợp với cô bạn nào. Lượt gửi/chia sẻ giúp bài
+- Cho người đọc lý do để GỬI bài cho một người cụ thể: quà cho ai, hợp với cô bạn nào (gợi bằng nội dung, không
+  ra lệnh "gửi ngay/tag/share"). Lượt gửi/chia sẻ giúp bài
   đến được người chưa theo dõi Page (Instagram và Facebook đều coi đây là tín hiệu mạnh cho người lạ).
 - Hậu trường và quá trình làm (tay đang móc, từng nắp lon được móc vào, đóng gói đơn) được xem và lưu nhiều hơn
   ảnh sản phẩm tĩnh. Video tự quay luôn được ưu tiên hơn video ghép từ ảnh.

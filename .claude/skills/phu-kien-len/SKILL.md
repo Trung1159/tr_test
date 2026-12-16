@@ -19,6 +19,10 @@ Người dùng nói tiếng Việt: luôn trả lời tiếng Việt, ngắn, r�
      người dùng xác nhận.
 2. **Thông tin shop hợp lệ** (config.json): "Hàng có sẵn, giao trong ngày nội thành TP.HCM. Đặt hàng: inbox Page
    hoặc nhắn Zalo 0393682903." và nhận làm theo yêu cầu ("nhắn tin hoặc gọi 0393682903"). Không số điện thoại khác.
+   **Lời kêu gọi = nhắn tin Page hoặc Zalo** (kèm lý do có thật). KHÔNG xin comment từ khoá ("Comment HỒNG"), tag,
+   share, thả tim, "gửi ngay cho cô bạn": Facebook giảm hiển thị bài xin tương tác (engagement bait), Page lặp lại bị
+   giảm cả trang; người dùng thấy câu comment không hiệu quả (16/12). fact_guard tự thay câu đó bằng lời mời nhắn tin;
+   chữ cuối video (video_cta) kiểu "Nhắn shop để đặt nón này". Bài nội dung: hỏi câu hỏi thật, không ra lệnh "comment".
 3. **Không đụng điểm ảnh sản phẩm** (không đổi màu/làm méo nón, túi). Ảnh ghép nền: nón không mất mép, không dính
    nền cũ, không giống ảnh dán, không chìm vào nền cùng màu.
 4. **Nhạc trong video tự dựng chỉ dùng Mixkit** (file `mk_*`).

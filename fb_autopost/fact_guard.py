@@ -30,6 +30,13 @@ RULES: list[tuple[str, str]] = [
                             r"|hàng nghìn|cháy hàng|hot trend|được săn"),
     ("thời gian làm", r"\d+ ?(?:giờ|tiếng|ngày|tuần) (?:đan|móc|làm|hoàn thiện)|mất \d+ ?(?:giờ|tiếng|ngày)"),
 ]
+# Xin tương tác (engagement bait): Facebook giảm hiển thị bài xin comment/tag/share/thả tim, Page dùng lặp lại còn
+# bị giảm cả trang (Meta Content Distribution Guidelines). Lời mời hành động chỉ là nhắn tin Page / Zalo.
+BAIT_LABEL = "xin comment/tag/share (Facebook giảm hiển thị)"
+BAIT_RE = (r"\bcomment\b|\bcmt\b|\bcòm(?:men)?\b|bình luận|\btag\b|gắn thẻ|\bshare\b"
+           r"|chia sẻ (?:ngay|bài|video|cho (?:bạn|hội|người))|gửi (?:ngay )?(?:video |bài |clip )?(?:này )?cho (?:cô bạn|bạn thân"
+           r"|bạn bè|hội bạn|đứa bạn|người ấy|nửa kia|cô nàng)|thả (?:tim|like|cảm xúc|tym)|bấm like|\blike\b (?:nếu|ngay)")
+RULES.append(("_bait", BAIT_RE))
 PHONE_RE = re.compile(r"(?<!\d)0\d{9}(?!\d)")
 FIELDS = ("post_caption", "reel_caption", "group_caption", "video_headline", "video_hook", "video_cta")
 
@@ -45,7 +52,9 @@ def scan_text(text: str, allowed: str) -> list[tuple[str, str]]:
     for label, pattern in RULES:
         for m in re.finditer(pattern, low):
             phrase = m.group(0).strip()
-            if phrase and phrase not in ok:
+            if label == "_bait":  # không có ngoại lệ: thông tin shop không bao giờ "cho phép" xin comment
+                found.append((BAIT_LABEL, phrase))
+            elif phrase and phrase not in ok:
                 found.append((label, phrase))
     for m in PHONE_RE.finditer(low):
         if m.group(0) not in ok:
@@ -97,13 +106,53 @@ def _drop_clauses(sentence: str, allowed: str) -> str:
     return ", ".join(kept).rstrip() + (tail or " ")
 
 
-def clean(content: dict, allowed: str, default_headline: str, default_cta: str = "Inbox đặt hàng ngay") -> list[dict]:
-    """Sửa tại chỗ những gì AI viết lại vẫn còn sót: bỏ câu bịa, bỏ ý Reels bịa, thay tiêu đề/CTA mặc định.
+def _is_bait(text: str) -> bool:
+    return bool(re.search(BAIT_RE, _norm(text)))
+
+
+CTA_RE = re.compile(r"inbox|nhắn|zalo|messenger|gọi", re.I)
+
+
+def replace_bait(text: str, cta: str) -> str:
+    """Thay câu xin comment/tag/share bằng lời mời nhắn tin `cta` (1 lần; câu xin tương tác khác thì bỏ).
+    Câu không xin tương tác giữ nguyên từng chữ. Hashtag không bị đụng tới."""
+    if not text or not _is_bait(text):
+        return text
+    used = False
+    out_lines = []
+    for line in str(text).split("\n"):
+        if line.lstrip().startswith("#") or not _is_bait(line):
+            out_lines.append(line)
+            continue
+        parts = []
+        for sent in _SENTENCE_RE.findall(line):
+            if not _is_bait(sent):
+                parts.append(sent)
+            elif not used:
+                parts.append(cta + (" " if sent.endswith(" ") else ""))
+                used = True
+        kept = "".join(parts).strip()
+        if kept and any(ch.isalpha() for ch in kept):
+            out_lines.append(kept)
+    text = re.sub(r"\n{3,}", "\n\n", "\n".join(out_lines)).strip()
+    if not used and not CTA_RE.search(text):  # câu xin tương tác nằm trong dòng bị bỏ: vẫn phải còn lời mời
+        tags = re.search(r"\n\s*(#\S+(?:\s+#\S+)*)\s*$", text)
+        text = (text[:tags.start()].rstrip() + "\n" + cta + "\n\n" + tags.group(1)) if tags else text + "\n" + cta
+    return text
+
+
+def clean(content: dict, allowed: str, default_headline: str, default_cta: str = "Nhắn shop để đặt ngay",
+          text_cta: str = "Nhắn tin Page hoặc Zalo để đặt mẫu này nhé.") -> list[dict]:
+    """Sửa tại chỗ những gì AI viết lại vẫn còn sót: bỏ câu bịa, bỏ ý Reels bịa, thay tiêu đề/CTA mặc định;
+    câu xin comment/tag/share được thay bằng lời mời nhắn tin `text_cta`.
 
     Trả lại danh sách vấn đề đã xử lý (để in log và báo người duyệt)."""
     issues = scan(content, allowed)
     if not issues:
         return []
+    for field in ("post_caption", "reel_caption", "group_caption"):
+        if content.get(field):
+            content[field] = replace_bait(content[field], text_cta)
     for field in ("post_caption", "reel_caption", "group_caption"):
         if content.get(field) and scan_text(content[field], allowed):
             content[field] = _drop_sentences(content[field], allowed)

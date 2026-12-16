@@ -104,7 +104,8 @@ Quy tắc chung cho mọi trường văn bản:
   + Không câu mồi tương tác rỗng ("Bạn thấy sao?", "Đồng ý không?"); chỉ hỏi khi thật sự muốn khách trả lời.
   + Không dùng dấu gạch ngang dài (—). Mỗi chi tiết phải cụ thể (màu, chất liệu, chi tiết thấy trong ảnh), không khen chung chung.
 - Tâm lý mua hàng, dùng trung thực (theo skill marketing-psychology):
-  + Chỉ 1 hành động chính trong lời kêu gọi (comment từ khoá); inbox/Zalo chỉ là lựa chọn phụ. Càng ít lựa chọn khách càng dễ hành động.
+  + Chỉ 1 hành động chính trong lời kêu gọi: nhắn tin Page hoặc Zalo theo thông tin shop, kèm 1 lý do cụ thể có thật để nhắn (đặt mẫu có sẵn, hỏi đổi màu / đặt riêng nếu shop nhận làm theo yêu cầu, giao trong ngày nội thành nếu thông tin shop ghi).
+  + TUYỆT ĐỐI KHÔNG xin tương tác: không "comment/bình luận + từ khoá", không "tag bạn bè", không "share/chia sẻ bài", không "gửi ngay cho cô bạn...", không "thả tim". Facebook giảm hiển thị bài xin tương tác (engagement bait), Page dùng lặp lại bị giảm cả trang; Page cũng không có trả lời tự động nên khách comment xong phải chờ. Câu như vậy sẽ bị tự động thay bằng lời mời nhắn tin.
   + Khi nhắc nhận làm theo yêu cầu, nhấn vào việc khách được tự chọn màu, kiểu: món đồ mình góp ý tạo ra thì mình quý hơn.
   + KHÔNG nói khan hiếm ("số lượng có hạn", "chỉ còn", "sắp hết", "duy nhất") trừ khi thông tin shop ghi rõ; không bịa đánh giá hay số khách đã mua.
 - Chỉ khẳng định điều thấy trong ảnh hoặc có trong thông tin shop. KHÔNG tự thêm: gập gọn/bỏ túi, giữ ấm, chống nắng/nước, loại len cụ thể (cotton, len sữa...), kích thước/vòng đầu, độ bền/không phai/không xù, bảo hành, freeship, khuyến mãi, "bán chạy", thời gian đan. Bài có câu như vậy sẽ bị tự động xoá câu đó.
@@ -115,17 +116,17 @@ post_caption - caption bài đăng ảnh (mục tiêu: dừng lướt, tạo tư
 3. 3-4 dòng điểm nổi bật, mỗi dòng bắt đầu bằng 1 emoji phù hợp (🧶 ✨ 👜 🎁 ...) và ngắn gọn: chất liệu/kỹ thuật đan, kiểu dáng/quai/khoá, dùng vào dịp nào hoặc phối đồ ra sao, làm quà tặng... Chỉ nêu điều thấy trong ảnh hoặc có trong thông tin shop; KHÔNG bịa kích thước, chất liệu len cụ thể, thời gian bảo hành nếu shop không cung cấp. Các dòng này đặt liền nhau (xuống dòng \n, không cách dòng trống).
 4. Dòng giá riêng: "💰 Giá: <giá>" và 1 ý về tình trạng (hàng có sẵn, giao trong ngày... đúng theo thông tin shop, không thêm khan hiếm).
 5. Nếu shop có nhận làm theo yêu cầu: 1 đoạn ngắn (1-2 câu) cho biết ngoài hàng có sẵn shop còn nhận làm theo yêu cầu (mẫu, màu sắc, kiểu dáng tuỳ nhu cầu và sở thích), mời nhắn tin hoặc gọi. Chỉ nhắc ý này 1 lần.
-6. Kêu gọi hành động: mời comment 1 từ khoá ngắn VIẾT HOA gắn với mẫu (vd màu túi: "XANH", "HỒNG") để shop inbox tư vấn, hoặc inbox Page / nhắn Zalo theo thông tin shop. Comment giúp bài được Facebook phân phối rộng hơn.
+6. Kêu gọi hành động (1 câu): mời nhắn tin Page hoặc Zalo (đúng số trong thông tin shop) để đặt chính mẫu này, kèm 1 lý do cụ thể có thật (vd "Nhắn Page hoặc Zalo 0393682903, shop giao trong ngày nội thành TP.HCM."). Không xin comment/tag/share.
 7. Dòng cuối: 3-5 hashtag cụ thể: luôn có #phukienlenhandmade, 1-2 thẻ đúng loại sản phẩm (vd #tuilenhandmade, #tuinaplon), 1 thẻ khu vực (vd #tuilenhcm) hoặc dịp dùng (vd #quatanghandmade). Không dùng thẻ chung chung đứng một mình như #handmade, #crochet, #fyp.
-- Các dòng điểm nổi bật, câu mời comment cũng phải khác cách diễn đạt của các bài gần đây (không lặp kiểu "Phụ kiện hoàn hảo để dạo phố...").
+- Các dòng điểm nổi bật, câu mời nhắn tin cũng phải khác cách diễn đạt của các bài gần đây (không lặp kiểu "Phụ kiện hoàn hảo để dạo phố...").
 - Tổng độ dài 90-170 từ, tổng 5-9 emoji. Giọng thân thiện, tự tin, chuyên nghiệp; xưng "shop", gọi khách là "bạn" hoặc "nàng".
 - Giá, khuyến mãi, size... phải đúng như thông tin shop cung cấp (kể cả giá ghi trong tên thư mục).
 
 reel_caption - mô tả cho video Reels:
 - 1-2 câu (dưới 35 từ), giọng trẻ trung, mở đầu bằng hook hoặc câu hỏi, có 1-3 emoji, khác với post_caption và khác các Reels gần đây.
 - Khớp ý với chữ trên video (video_headline), nói tiếp điều video gợi ra.
-- Reels được Facebook ưu tiên khi được lưu và chia sẻ: nếu hợp (quà tặng, phối đồ), mời gửi video cho người bạn hợp với món này.
-- Có giá và lời mời comment từ khoá/inbox để đặt; nếu shop có nhận làm theo yêu cầu thì nhắc rất ngắn ("nhận làm theo yêu cầu").
+- Reels được Facebook ưu tiên khi được lưu và gửi đi: nói rõ món này hợp làm quà cho ai / phối với gì để người xem TỰ muốn gửi, nhưng không ra lệnh "gửi cho bạn", "share", "tag".
+- Có giá và lời mời nhắn tin Page hoặc Zalo để đặt (không xin comment); nếu shop có nhận làm theo yêu cầu thì nhắc rất ngắn ("nhận làm theo yêu cầu").
 - 3-5 hashtag cuối (có #reels và #phukienlenhandmade).
 
 video_headline - chữ hiển thị phía trên video, là "hook" giữ người xem trong 2 giây đầu:
@@ -138,12 +139,12 @@ video_beats - 3 dòng chữ rất ngắn hiện lần lượt trên các cảnh 
 - Không giá, không emoji, không lặp lại video_headline. Ví dụ: "Len cam đan tay", "Quai đeo chéo rảnh tay".
 
 video_cta - chữ hiển thị phía dưới video:
-- Tối đa 8 từ, kêu gọi đặt hàng. KHÔNG dùng emoji.
+- Tối đa 8 từ, mời nhắn tin để đặt (vd "Nhắn shop để đặt nón này", "Inbox Page để đặt mẫu này"). KHÔNG "comment/bình luận", KHÔNG emoji.
 
 group_caption - lời dẫn khi chia sẻ bài vào các nhóm handmade trên Facebook:
 - Giọng người làm đồ handmade kể chuyện, xưng "mình", gần gũi như đang chia sẻ với hội cùng sở thích; ít chất quảng cáo.
 - Kể ngắn về sản phẩm: cảm hứng, quá trình làm, chất liệu, chi tiết mình thích (dựa trên ảnh và thông tin shop, không bịa).
-- Không hô hào "mua ngay", không tạo áp lực khan hiếm; kết bằng lời mời nhẹ nhàng (ai thích thì ghé Page hoặc inbox/Zalo mình).
+- Không hô hào "mua ngay", không tạo áp lực khan hiếm, không xin comment/tag; kết bằng lời mời nhẹ nhàng (ai thích thì ghé Page hoặc inbox/Zalo mình).
 - Nếu shop có nhận làm theo yêu cầu: nhắc nhẹ 1 câu kiểu "mình cũng nhận làm theo yêu cầu, ai thích mẫu/màu riêng thì cứ nhắn hoặc gọi mình nhé".
 - Khác hẳn post_caption về câu chữ, và KHÔNG mở đầu giống các caption nhóm gần đây (vd tránh lặp "Chào cả nhà, mình vừa hoàn thành..."). 50-100 từ, emoji ít (1-3), tối đa 2 hashtag."""
 
@@ -199,14 +200,14 @@ Chấm post_caption theo 5 tiêu chí, mỗi tiêu chí 1-10, có lý do ngắn:
 2. value: người đọc có thấy rõ món này đẹp ở đâu, dùng vào dịp nào, hợp với ai không? Có cho người đọc 1 lý do cụ thể để lưu bài hoặc gửi cho một người bạn không (gửi/chia sẻ là tín hiệu giúp bài đến được người chưa theo dõi Page)?
 3. structure: dễ đọc trên điện thoại (đoạn ngắn, dòng ý nổi bật), đi đúng khung bài được giao, lời kêu gọi rõ ràng.
 4. voice: đúng giọng thương hiệu, đọc như người thật viết; trừ điểm nặng nếu có "văn AI": đối lập dàn dựng ("không chỉ... mà còn..."), tự hỏi tự đáp, cụm sáo ("nâng tầm phong cách", "điểm nhấn hoàn hảo"...), khen chung chung, lặp cách nói của các bài gần đây.
-5. readiness: đủ giá, ý nhận làm theo yêu cầu, từ khoá comment, hashtag; không có thông tin bịa.
+5. readiness: đủ giá, ý nhận làm theo yêu cầu, lời mời nhắn tin Page/Zalo, hashtag; không có thông tin bịa; trừ điểm nặng nếu xin comment/tag/share (Facebook giảm hiển thị).
 
 Sau đó viết lại các trường để đạt điểm cao nhất có thể:
 - Giữ đúng mọi thông tin thật (giá, chi tiết sản phẩm, số điện thoại, giao hàng, nhận làm theo yêu cầu). Tuyệt đối không thêm thông tin không có trong bản nháp hoặc thông tin mẫu.
 - Giữ bố cục 7 phần của post_caption và các giới hạn độ dài của từng trường như bản nháp.
 - video_headline: 4-7 từ, có loại sản phẩm, tạo tò mò hoặc bất ngờ trong 2 giây đầu, không giá, không emoji, không mở đầu bằng "Mình"/"Shop".
 - reel_caption khớp ý với chữ trên video.
-- Lời kêu gọi chỉ 1 hành động chính (comment từ khoá).
+- Lời kêu gọi chỉ 1 hành động chính: nhắn tin Page hoặc Zalo. Không xin comment/tag/share.
 - Nếu một trường đã tốt, giữ nguyên.
 - Tiếng Việt có dấu đầy đủ."""
 REVIEW_SCHEMA = {
@@ -923,7 +924,7 @@ def run_remotion_test(config: dict) -> int:
     images = [to_postable(f["name"], drive.download(f), f["mimeType"])[1] for f in files[:6]]
     name = re.sub(r"\s*\(DONE\)", "", entry["name"])
     content = {"video_headline": entry.get("video_headline") or default_headline(name),
-               "video_cta": entry.get("video_cta") or "Comment để đặt hàng"}
+               "video_cta": entry.get("video_cta") or "Nhắn shop để đặt hàng"}
     OUTPUT_DIR.mkdir(exist_ok=True)
     out = OUTPUT_DIR / "remotion_test.mp4"
     root = folder_id_from(config["drive_folder"])
@@ -1184,7 +1185,7 @@ def write_content(product_name: str, images: list[bytes], notes: str, shop_info:
     if lacks_diacritics(result.get("video_headline", "")):
         result["video_headline"] = default_headline(product_name)
     if lacks_diacritics(result.get("video_cta", "")):
-        result["video_cta"] = "Inbox đặt hàng ngay"
+        result["video_cta"] = "Nhắn shop để đặt ngay"
     if custom_order:
         ensure_custom_order(result, custom_order)
     guard = guard_claims(product_name, prompt, result, "\n".join([product_name, notes, shop_info, custom_order]))
@@ -1230,6 +1231,13 @@ def ask_ai_json(product_name: str, prompt: str, system: str, schema: dict) -> di
     return json.loads(free_ai.write_free([], prompt, system, schema, label="bản sửa"))
 
 
+def text_cta(shop_info: str) -> str:
+    """Lời mời nhắn tin chuẩn (thay cho câu xin comment): số Zalo lấy từ thông tin shop."""
+    phone = fact_guard.PHONE_RE.search(shop_info or "")
+    return f"Nhắn tin Page hoặc Zalo {phone.group(0)} để đặt mẫu này nhé." if phone else \
+        "Nhắn tin Page để đặt mẫu này nhé."
+
+
 def guard_claims(product_name: str, prompt: str, result: dict, allowed: str) -> list[dict]:
     """Tìm câu bịa (khan hiếm, gập gọn, giữ ấm, chất liệu, kích thước...) không có trong thông tin shop.
 
@@ -1245,7 +1253,9 @@ def guard_claims(product_name: str, prompt: str, result: dict, allowed: str) -> 
            + "\n\nCÁC CỤM PHẢI BỎ (shop không cung cấp thông tin này, không được nói):\n"
            + "\n".join(f"- {i['field']}: \"{i['phrase']}\" ({i['label']})" for i in issues)
            + "\n\nViết lại đúng những câu chứa các cụm trên cho tự nhiên mà không còn ý đó (không thay bằng ý bịa "
-             "khác); các câu khác giữ nguyên từng chữ.")
+             "khác); các câu khác giữ nguyên từng chữ. Câu xin comment/tag/share thì thay bằng 1 lời mời nhắn tin "
+             f"Page hoặc Zalo để đặt (\"{text_cta(allowed)}\" hoặc cách nói tương tự); video_cta thì như "
+             "\"Nhắn shop để đặt ngay\".")
     try:
         fixed = ask_ai_json(product_name, ask, FIX_SYSTEM_PROMPT, FIX_SCHEMA)
         price = PRICE_RE.search(product_name.split("/")[-1])
@@ -1259,7 +1269,7 @@ def guard_claims(product_name: str, prompt: str, result: dict, allowed: str) -> 
             result["video_beats"] = beats[:3]
     except Exception as exc:
         print(f"AI không sửa được câu bịa ({exc}); tự xoá các câu đó.")
-    left = fact_guard.clean(result, allowed, default_headline(product_name))
+    left = fact_guard.clean(result, allowed, default_headline(product_name), text_cta=text_cta(allowed))
     print("Đã xoá câu bịa còn sót: " + fact_guard.describe(left) if left else "Đã sửa hết câu bịa.")
     return issues
 
@@ -2020,6 +2030,11 @@ def run_update_captions() -> int:
     updates = json.loads(CAPTION_UPDATES_FILE.read_text(encoding="utf-8"))
     state, failed = load_state(), 0
     token = os.environ["FB_PAGE_ACCESS_TOKEN"]
+    # Apps Script bản 2: sắp xếp thư mục Video trước (đúng tên file theo ngày) rồi mới ghi đè caption đăng lại
+    video_v2 = any(u.get("repost_caption") for u in updates.values()) and \
+        (apps_script({"ping": True}, timeout=90).get("version") or 1) >= 2
+    if video_v2:
+        run_tidy_videos(quiet=True)
     for folder_id, new in updates.items():
         entry = state["posted"].get(folder_id)
         if not entry:
@@ -2029,6 +2044,26 @@ def run_update_captions() -> int:
         if (new.get("group_caption") or "").strip():  # chỉ dùng để chia sẻ nhóm thủ công, không có trên Facebook
             entry["group_caption"] = new["group_caption"].strip()
         jobs = [("caption", entry.get("post_id"), "message"), ("reel_caption", entry.get("reel_id"), "description")]
+        remake = (state.get("reel_remakes") or {}).get(folder_id) or {}
+        if (new.get("repost_caption") or "").strip() and remake.get("reel_id"):  # Reels đăng lại / bản thay
+            text = new["repost_caption"].strip()
+            if remake.get("caption") != text:
+                try:
+                    check_fb(requests.post(graph_url(remake["reel_id"]), data={"description": text,
+                                                                               "access_token": token}, timeout=60))
+                    if fb_get(remake["reel_id"], fields="description").get("description", "").strip() != text:
+                        raise RuntimeError("Facebook chưa nhận nội dung mới")
+                    remake["caption"] = text
+                    print(f"[OK]  {name}: đã sửa caption Reels đăng lại ({remake.get('publish_at', '')[:10]})")
+                    if video_v2 and remake.get("mode") == "repost":  # file caption TikTok của Reels đăng lại
+                        day = datetime.fromisoformat(remake["publish_at"]).astimezone(VN_TZ).date()
+                        if save_to_video_folder(f"{day:%Y-%m-%d} {tiktok_name(name)} - bản mới - caption.txt",
+                                                tiktok_caption_text(entry, text).encode("utf-8"), "text/plain",
+                                                overwrite=True, folder=tiktok_folder(day, name, repost=True)):
+                            print(f"[OK]  {name}: đã cập nhật file caption TikTok của Reels đăng lại")
+                except Exception as exc:
+                    failed += 1
+                    print(f"[LỖI] {name}: repost_caption: {exc}")
         for key, obj_id, field in jobs:
             text = (new.get(key) or "").strip()
             if not text or not obj_id or entry.get(key) == text:
@@ -3240,7 +3275,8 @@ def run_fix_reels(config: dict) -> int:
                 raise RuntimeError("không có Reels hẹn giờ trong posted.json")
             when = datetime.fromisoformat(entry["reel_publish_at"])
             hook, beats = fix["hook"].strip(), [b.strip() for b in fix.get("beats", []) if b.strip()]
-            if fix.get("post") and entry.get("video_hook") == hook and entry.get("video_beats") == beats:
+            same_cta = not fix.get("cta") or entry.get("video_cta") == fix["cta"]
+            if fix.get("post") and entry.get("video_hook") == hook and entry.get("video_beats") == beats and same_cta:
                 print(f"[OK]  {name}: Reels đã là bản mới, không cần làm lại")
                 continue
             if when < now + REMAKE_LEAD:
@@ -3266,7 +3302,7 @@ def run_fix_reels(config: dict) -> int:
                              OUTPUT_DIR / f"fix_{folder_id}.mp4", videos=product["videos"])
             if content.get("_actual_style") != "clips":
                 raise RuntimeError("không dựng được từ video quay, giữ Reels cũ")
-            shutil.copyfile(path, preview / "reels.mp4")
+            shutil.copyfile(path, preview / ("reels.mp4" if len(fixes) == 1 else f"reels_{tiktok_base_name(entry)[:10]}.mp4"))
             if not fix.get("post"):
                 print(f"[OK]  {name}: đã dựng bản xem trước (preview-output/reels.mp4), chưa thay Reels")
                 continue
