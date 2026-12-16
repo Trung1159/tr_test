@@ -2041,128 +2041,6 @@ def run_publish_overdue(config: dict, grace_min: int = 30, lookback_days: int = 
     return 1 if failed else 0
 
 
-# ---------------------------------------------------------------------------
-# Tin (Story) của Page: mỗi ngày 1 tin, đăng ở lượt chạy đầu tiên sau khi Reels của ngày đã lên.
-# API không hẹn giờ được tin, nên tin lấy lại video Reels (hoặc ảnh bài ảnh) vừa lên Page.
-# ---------------------------------------------------------------------------
-
-STORY_MAX_SEC = 60  # tin video trên Page tối đa 60 giây
-
-
-def _vn_time(value):
-    return datetime.fromisoformat(value).astimezone(VN_TZ) if value else None
-
-
-def story_candidates(state: dict, day, now: datetime) -> list[dict]:
-    """Bài đã lên Page trong ngày `day` (giờ VN) dùng làm tin được: Reels trước (mới nhất trước), rồi bài ảnh."""
-    reels, photos = [], []
-
-    def add(bucket, kind, obj_id, fid, when):
-        if obj_id and when and when.date() == day and when <= now:
-            name = state["posted"].get(fid, {}).get("name", "")
-            bucket.append({"kind": kind, "id": str(obj_id), "fid": fid, "name": name, "at": when})
-
-    for fid, e in state["posted"].items():
-        add(reels, "video", e.get("reel_id"), fid, _vn_time(e.get("reel_publish_at") or e.get("posted_at")))
-        add(photos, "photo", e.get("post_id"), fid, _vn_time(e.get("publish_at") or e.get("posted_at")))
-    for fid, r in state.get("reel_remakes", {}).items():
-        add(reels, "video", r.get("reel_id"), fid, _vn_time(r.get("publish_at")))
-    newest = lambda c: c["at"]  # noqa: E731
-    return sorted(reels, key=newest, reverse=True) + sorted(photos, key=newest, reverse=True)
-
-
-def _fb_post(path: str, timeout: int = 120, **kwargs) -> dict:
-    kwargs.setdefault("data", {})["access_token"] = os.environ["FB_PAGE_ACCESS_TOKEN"]
-    return check_fb(requests.post(graph_url(path), timeout=timeout, **kwargs))
-
-
-def post_video_story(data: bytes) -> str:
-    """Đăng tin video: khởi tạo, tải video lên, kết thúc (giống Reels nhưng endpoint video_stories)."""
-    page_id, token = os.environ["FB_PAGE_ID"], os.environ["FB_PAGE_ACCESS_TOKEN"]
-    start = _fb_post(f"{page_id}/video_stories", timeout=60, data={"upload_phase": "start"})
-    upload = requests.post(start["upload_url"], data=data, timeout=600,
-                           headers={"Authorization": f"OAuth {token}", "offset": "0", "file_size": str(len(data))})
-    check_fb(upload)
-    done = _fb_post(f"{page_id}/video_stories", timeout=60,
-                    data={"upload_phase": "finish", "video_id": start["video_id"]})
-    return str(done.get("post_id") or start["video_id"])
-
-
-def post_photo_story(data: bytes, name: str = "tin.jpg") -> str:
-    """Đăng tin ảnh: tải ảnh lên ở trạng thái chưa xuất bản rồi đăng thành tin."""
-    page_id = os.environ["FB_PAGE_ID"]
-    photo = _fb_post(f"{page_id}/photos", data={"published": "false"}, files={"source": (name, data, "image/jpeg")})
-    done = _fb_post(f"{page_id}/photo_stories", timeout=60, data={"photo_id": photo["id"]})
-    return str(done.get("post_id") or photo["id"])
-
-
-def _story_from(cand: dict) -> tuple[str | None, str]:
-    """Đăng tin từ 1 bài đã lên. Trả (id tin, ghi chú); id None = chưa đăng được, ghi chú nói lý do."""
-    if cand["kind"] == "video":
-        info = fb_get(cand["id"], fields="source,length,published,status")
-        status = (info.get("status") or {}).get("video_status")
-        if info.get("published") is False or not info.get("source") or status not in (None, "ready"):
-            return None, "wait"  # Reels chưa lên hẳn: để lượt chạy sau
-        if float(info.get("length") or 0) > STORY_MAX_SEC:
-            return None, f"Reels dài {info['length']}s, tin tối đa {STORY_MAX_SEC}s"
-        video = requests.get(info["source"], timeout=300)
-        video.raise_for_status()
-        return post_video_story(video.content), "video Reels"
-    info = fb_get(cand["id"], fields="full_picture")
-    if not info.get("full_picture"):
-        return None, "bài ảnh không có ảnh"
-    image = requests.get(info["full_picture"], timeout=120)
-    image.raise_for_status()
-    return post_photo_story(image.content), "ảnh bìa bài ảnh"
-
-
-def run_post_story(config: dict, manual: bool = False) -> int:
-    """Mỗi ngày 1 tin trên Page. Lượt tự động chỉ đăng từ giờ Reels (publish_times.reel) trở đi;
-    chạy tay (tool post_story) thì đăng ngay từ bài mới nhất đã lên trong ngày."""
-    cfg = config.get("story", {})
-    if not manual and (not cfg.get("enabled", True) or config.get("paused")):
-        return 0
-    now = datetime.now(VN_TZ)
-    today = str(now.date())
-    state = load_state()
-    done = state.get("stories", {}).get(today)
-    if done:
-        print(f"Tin hôm nay đã đăng lúc {done.get('at', '')[11:16]} ({done.get('source', '')}).")
-        return 0
-    start = slot_time(now.date(), cfg.get("after") or config.get("publish_times", {}).get("reel", "20:00"))
-    if not manual and now < start:
-        return 0
-    notes = []
-    for cand in story_candidates(state, now.date(), now):
-        try:
-            story_id, note = _story_from(cand)
-        except Exception as exc:
-            story_id, note = None, f"lỗi: {exc}"
-        if story_id is None and note == "wait":
-            print(f"Reels {cand['id']} ({cand['name']}) chưa lên hẳn, lượt chạy sau sẽ đăng tin.")
-            return 0
-        if story_id is None:
-            notes.append(f"{cand['kind']} {cand['id']}: {note}")
-            continue
-        state = load_state()  # đọc lại để không ghi đè thay đổi của bước khác
-        state.setdefault("stories", {})[today] = {
-            "story_id": story_id, "kind": cand["kind"], "from_id": cand["id"], "fid": cand["fid"],
-            "source": note, "at": datetime.now(VN_TZ).isoformat(timespec="seconds")}
-        save_state(state)
-        print(f"Đã đăng tin hôm nay từ {note} của {cand['name']}: {story_id}")
-        try:  # kiểm tra tin đã hiện trên Page (không bắt buộc)
-            for s in fb_get(f"{os.environ['FB_PAGE_ID']}/stories", limit=5).get("data", []):
-                print("  tin trên Page:", json.dumps(s, ensure_ascii=False)[:300])
-        except Exception as exc:
-            print(f"  (không đọc được danh sách tin: {str(exc)[:200]})")
-        return 0
-    for n in notes:
-        print("Không đăng được tin:", n)
-    if not notes:
-        print("Hôm nay chưa có Reels hay bài ảnh nào đã lên để làm tin.")
-    return 1 if notes or manual else 0
-
-
 CAPTION_UPDATES_FILE = Path(__file__).parent / "caption_updates.json"
 
 
@@ -2887,8 +2765,6 @@ def main() -> int:
                         help="Cập nhật số liệu hiệu quả và bao_cao.md ngay.")
     parser.add_argument("--fix-reposts", action="store_true",
                         help="Dựng lại Reels đăng lại đang hẹn giờ theo repost_fixes.json.")
-    parser.add_argument("--post-story", action="store_true",
-                        help="Đăng ngay tin (Story) hôm nay từ Reels/bài ảnh mới nhất đã lên (mỗi ngày 1 tin).")
     parser.add_argument("--tidy-videos", action="store_true",
                         help="Sắp xếp thư mục Video trên Drive theo ngày đăng TikTok.")
     parser.add_argument("--save-videos", action="store_true",
@@ -2928,8 +2804,6 @@ def main() -> int:
         return run_save_videos()
     if args.tidy_videos:
         return run_tidy_videos()
-    if args.post_story:
-        return run_post_story(config, manual=True)
     if args.update_captions:
         return run_update_captions()
     if args.remotion_test:
@@ -2986,11 +2860,6 @@ def main() -> int:
             run_content_schedule(config)
         except Exception as exc:
             print(f"Lịch nội dung lỗi (bỏ qua): {exc}")
-    if not args.dry_run and os.environ.get("SCHEDULED_RUN") == "1":
-        try:  # tin (Story) mỗi ngày: lượt chạy đầu tiên sau giờ Reels
-            run_post_story(config)
-        except Exception as exc:
-            print(f"Đăng tin lỗi (bỏ qua): {exc}")
     if not args.dry_run:
         try:  # video + caption TikTok mỗi ngày 1 thư mục, ngày đã qua vào "Đã qua"
             run_tidy_videos(quiet=True)
