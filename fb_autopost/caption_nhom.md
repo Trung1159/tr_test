@@ -21,7 +21,9 @@ Ngoài các mẫu có sẵn, mình còn nhận làm theo yêu cầu, ai thích m
 - Reels (lên Page lúc 20:00): https://www.facebook.com/reel/3315213022004223
 
 ```text
-Khoe với cả nhà chiếc nón bucket len hồng mình vừa móc xong 🧶 Đoạn ưng nhất là lúc đi hàng chỉ viền nâu răng cưa quanh mép vành, chiếc nón nhìn rõ nét và có chiều sâu hẳn. Từng đường móc đều tay giúp vành giữ độ rủ mềm mại, đội đi cafe hay dạo phố đều xinh. Ngoài mẫu có sẵn này, mình có nhận làm theo mẫu tuỳ theo nhu cầu, sở thích của từng người, bạn nào muốn đổi màu thì nhắn tin hoặc gọi mình 0393682903 nhé.
+Chiếc nón bucket hồng đào mình vừa móc xong 🧶 Nhìn từ trên xuống thấy rõ từng vòng móc xoáy ra từ đỉnh nón, xuống tới vành thì mình nhấn hai đường len nâu sẫm: một vòng quanh chân nón, một vòng viền mép vành. Hồng đi với nâu nhìn dịu hơn hẳn so với để trơn. Nón gập gọn lại được nên cất cũng tiện.
+
+Mẫu này mình có sẵn, ai thích kiểu này mà muốn màu khác thì mình nhận móc theo yêu cầu, nhắn mình qua Page hoặc Zalo 0393682903 nhé.
 
 #phukienlenhandmade #nonlenhandmade
 ```
