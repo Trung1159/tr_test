@@ -47,6 +47,10 @@ Người dùng nói tiếng Việt: luôn trả lời tiếng Việt, ngắn, r�
    Xem ảnh ghép ở cỡ lớn; rút 4–6 khung Reels bằng ffmpeg để xem đoạn cắt và chữ (kiểu chữ mặc định "keo").
 4. Đọc caption bài ảnh, `caption_nhom.md`, chữ Reels theo luật 1–2.
 5. Dispatch `check_schedule`: bài ảnh và Reels đúng giờ, ảnh xem được hết.
+5b. **Viết lại caption bằng Claude** (người dùng giao từ 16/12): chính bạn viết caption bài ảnh, caption Reels, caption
+   nhóm mới cho mẫu ngày tới (theo voice.md + luật trong `CAPTION_SYSTEM_PROMPT`/`build_prompt`, chỉ chi tiết thấy trong
+   ảnh và thông tin trong config.json), kiểm `fact_guard.scan_text(text, allowed)` = [] (allowed = shop_info +
+   custom_order + shop_facts + tên mẫu), ghi `caption_updates.json` → tool `update_captions`, log phải có [OK].
 6. Gửi người dùng duyệt: mẫu, giờ đăng, ảnh ghép + vài khung Reels (SendUserFile), và **luôn dán caption chia sẻ
    nhóm** (khối text + link bài ảnh + link Reels) để họ copy.
 
