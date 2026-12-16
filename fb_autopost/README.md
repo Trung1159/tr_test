@@ -171,7 +171,9 @@ tay (ô *hours* = số giờ nhìn lại). Tắt: `"story": {"enabled": false}`.
   Chạy thử (dry run) với ô *reel_style* = `all` để dựng thử mọi kiểu với cùng một mẫu.
 - Nếu đăng Reels lỗi, bài ảnh vẫn được tính là đã đăng; lỗi được ghi ở `reel_error` trong `posted.json` và lần chạy được đánh dấu đỏ.
 - Chỉnh giọng văn caption: `CAPTION_SYSTEM_PROMPT` trong `autopost.py`.
-- Muốn caption hay hơn (đắt hơn, khoảng 1.500–2.000đ/bài): đặt biến môi trường `CLAUDE_MODEL=claude-opus-5-5` trong bước *Create post* của workflow.
+- Viết caption bằng Claude: thêm secret `ANTHROPIC_API_KEY` (khoá API tạo ở console.anthropic.com, trả tiền theo lượt dùng,
+  không dùng chung gói claude.ai). Có khoá thì Claude viết caption, chấm và sửa caption; Claude lỗi hoặc hết tiền thì tự
+  chuyển về Gemini. Model mặc định là bản Opus mới nhất (`CLAUDE_MODEL` để đổi). Xoá secret là quay về Gemini.
 - Không muốn chia sẻ Drive công khai: tạo service account Google Cloud, chia sẻ thư mục cho email service account,
   rồi thêm secret `GOOGLE_SERVICE_ACCOUNT_JSON` (nội dung file JSON). Tool sẽ tự dùng cách này khi có secret.
 
