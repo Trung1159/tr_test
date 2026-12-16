@@ -14,13 +14,18 @@
  *   bấm biểu tượng bút chì → Phiên bản: "Phiên bản mới" → Triển khai (URL giữ nguyên).
  *
  * An toàn: chỉ nhận yêu cầu có đúng mã bí mật, chỉ đổi tên mục nằm trong thư mục sản phẩm
- * ROOT_ID và chỉ thêm đuôi " (DONE)"; video Reels chỉ được lưu mới vào thư mục VIDEO_FOLDER_ID
- * – không xoá, không di chuyển gì.
+ * ROOT_ID và chỉ thêm đuôi " (DONE)". Trong thư mục VIDEO_FOLDER_ID: lưu video/caption TikTok vào thư mục
+ * con theo ngày, sắp xếp (di chuyển, đổi tên) file NẰM TRONG thư mục Video và bỏ vào thùng rác những thư
+ * mục con đã trống. Không xoá file nào, không đụng tới gì ngoài thư mục Video.
+ *
+ * Phiên bản 2 (16/12/2026): thêm thư mục con theo ngày cho video TikTok.
  */
 const ROOT_ID = '1elgckYJg6xup25YIJuWxya3yE6Qwjdnq';
 const DONE = ' (DONE)';
 // Thư mục "Video" lưu video Reels để tự đăng TikTok (mã lấy từ link thư mục)
 const VIDEO_FOLDER_ID = '1bzQtOAjwRf0mPJucRNyvtvkS5VLuYMK_';
+const VERSION = 2;
+const MAX_DEPTH = 3; // Video/Đã qua/<ngày>/file
 
 function taoMaBiMat() {
   const ma = Utilities.getUuid().replace(/-/g, '');
@@ -33,8 +38,10 @@ function doPost(e) {
     const req = JSON.parse(e.postData.contents);
     const token = PropertiesService.getScriptProperties().getProperty('TOKEN');
     if (!token || req.token !== token) return tra({ ok: false, error: 'Sai mã bí mật' });
-    if (req.ping) return tra({ ok: true, ping: true, video_folder: !!thuMucVideo() });
+    if (req.ping) return tra({ ok: true, ping: true, version: VERSION, video_folder: !!thuMucVideo() });
     if (req.upload) return luuVideo(req.upload);
+    if (req.video_list) return dsVideo();
+    if (req.video_moves) return sapXepVideo(req.video_moves);
 
     let item, isFolder = true;
     try { item = DriveApp.getFolderById(req.id); } catch (err) { item = DriveApp.getFileById(req.id); isFolder = false; }
@@ -56,8 +63,25 @@ function thuMucVideo() {
   try { return DriveApp.getFolderById(VIDEO_FOLDER_ID); } catch (err) { return null; }
 }
 
+// Thư mục con trong Video theo đường dẫn "A/B" (chưa có thì tạo)
+const DA_MO = {};
+function thuMucCon(duongDan) {
+  const key = String(duongDan || '');
+  if (DA_MO[key]) return DA_MO[key];
+  let f = thuMucVideo();
+  if (!f) return null;
+  for (const phan of key.split('/')) {
+    const ten = phan.trim();
+    if (!ten) continue;
+    const co = f.searchFolders('title = "' + ten.replace(/["\\]/g, '\\$&') + '" and trashed = false');
+    f = co.hasNext() ? co.next() : f.createFolder(ten);
+  }
+  DA_MO[key] = f;
+  return f;
+}
+
 function luuVideo(up) {
-  const folder = thuMucVideo();
+  const folder = up.folder ? thuMucCon(up.folder) : thuMucVideo();
   if (!folder) return tra({ ok: false, error: 'Không mở được thư mục video ' + VIDEO_FOLDER_ID });
   const name = String(up.name || 'reel.mp4').replace(/[\/]/g, '-');
   const old = folder.getFilesByName(name);
@@ -72,7 +96,82 @@ function luuVideo(up) {
   }
   const blob = Utilities.newBlob(Utilities.base64Decode(up.data), up.mime || 'video/mp4', name);
   const file = folder.createFile(blob);
-  return tra({ ok: true, id: file.getId(), url: file.getUrl() });
+  return tra({ ok: true, id: file.getId(), url: file.getUrl(), folder: up.folder || '' });
+}
+
+// Danh sách file trong thư mục Video (kể cả thư mục con): [{id, name, folder: "A/B"}]
+function dsVideo() {
+  const goc = thuMucVideo();
+  if (!goc) return tra({ ok: false, error: 'Không mở được thư mục video ' + VIDEO_FOLDER_ID });
+  const files = [], folders = [];
+  (function duyet(f, duong, sau) {
+    const it = f.searchFiles('trashed = false');
+    while (it.hasNext()) {
+      const x = it.next();
+      files.push({ id: x.getId(), name: x.getName(), folder: duong });
+    }
+    if (sau >= MAX_DEPTH) return;
+    const con = f.searchFolders('trashed = false');
+    while (con.hasNext()) {
+      const c = con.next();
+      const p = duong ? duong + '/' + c.getName() : c.getName();
+      folders.push(p);
+      duyet(c, p, sau + 1);
+    }
+  })(goc, '', 0);
+  return tra({ ok: true, files: files, folders: folders });
+}
+
+// Sắp xếp: ds.files = [{id, folder: "A/B" ("" = thư mục Video), name?: tên mới}]; ds.remove_empty: bỏ thư mục trống
+function sapXepVideo(ds) {
+  const goc = thuMucVideo();
+  if (!goc) return tra({ ok: false, error: 'Không mở được thư mục video ' + VIDEO_FOLDER_ID });
+  let moved = 0, removed = 0;
+  const errors = [];
+  for (const mv of ds.files || []) {
+    try {
+      const file = DriveApp.getFileById(mv.id);
+      if (!trongVideo(file)) { errors.push(mv.id + ': không nằm trong thư mục Video'); continue; }
+      if (mv.name) file.setName(String(mv.name).replace(/[\/]/g, '-'));
+      if (mv.folder !== undefined && mv.folder !== null) file.moveTo(mv.folder ? thuMucCon(mv.folder) : goc);
+      moved++;
+    } catch (err) {
+      errors.push(mv.id + ': ' + err);
+    }
+  }
+  if (ds.remove_empty) removed = boThuMucTrong(goc, 0);
+  return tra({ ok: true, moved: moved, removed: removed, errors: errors });
+}
+
+function boThuMucTrong(f, sau) {
+  let n = 0;
+  const con = f.searchFolders('trashed = false');
+  while (con.hasNext()) {
+    const c = con.next();
+    if (sau < MAX_DEPTH) n += boThuMucTrong(c, sau + 1);
+    if (!c.searchFiles('trashed = false').hasNext() && !c.searchFolders('trashed = false').hasNext()) {
+      c.setTrashed(true);
+      n++;
+    }
+  }
+  return n;
+}
+
+function trongVideo(item) {
+  let level = [item];
+  for (let depth = 0; depth < MAX_DEPTH + 2 && level.length; depth++) {
+    const next = [];
+    for (const it of level) {
+      const parents = it.getParents();
+      while (parents.hasNext()) {
+        const p = parents.next();
+        if (p.getId() === VIDEO_FOLDER_ID) return true;
+        next.push(p);
+      }
+    }
+    level = next;
+  }
+  return false;
 }
 
 function namTrongGoc(item) {

@@ -700,16 +700,24 @@ def mark_done(item: dict) -> bool:
     return False
 
 
-def save_to_video_folder(name: str, data: bytes, mime: str, overwrite: bool = False) -> str | None:
+VIDEO_PAST_FOLDER = "Đã qua"  # thư mục con trong "Video" chứa các ngày đã qua
+VIDEO_TEST_FOLDER = "Ảnh và video thử"  # ảnh ghép nền, ảnh nền trơn, video dựng thử
+
+
+def save_to_video_folder(name: str, data: bytes, mime: str, overwrite: bool = False,
+                         folder: str | None = None) -> str | None:
     """Lưu 1 file vào thư mục "Video" trên Drive (trong thư mục sản phẩm) qua Apps Script; trả link.
 
-    overwrite=True: file chữ đã có cùng tên thì ghi đè nội dung (cần bản Apps Script mới)."""
+    overwrite=True: file chữ đã có cùng tên thì ghi đè nội dung (cần bản Apps Script mới).
+    folder: thư mục con trong "Video" ("A/B"), chưa có thì tạo (Apps Script bản 2; bản cũ lưu thẳng vào "Video")."""
     url, token = os.environ.get("DRIVE_RENAME_URL"), os.environ.get("DRIVE_RENAME_TOKEN")
     if not (url and token):
         return None
     payload = {"token": token, "upload": {"name": name, "mime": mime,
                                           "data": base64.b64encode(data).decode("ascii"),
                                           "overwrite": overwrite}}
+    if folder:
+        payload["upload"]["folder"] = folder
     try:
         res = requests.post(url, json=payload, timeout=300).json()
     except (requests.RequestException, ValueError) as exc:
@@ -726,10 +734,31 @@ def save_to_video_folder(name: str, data: bytes, mime: str, overwrite: bool = Fa
     return res.get("url")
 
 
+def reel_day(entry: dict):
+    """Ngày (giờ VN) Reels của mẫu lên Page (= ngày đăng TikTok); không có giờ Reels thì lấy ngày bài ảnh."""
+    when = entry.get("reel_publish_at")
+    return datetime.fromisoformat(when).astimezone(VN_TZ).date() if when else entry_day(entry)
+
+
+def tiktok_name(name: str) -> str:
+    """Tên mẫu dùng trong tên file/thư mục Drive (bỏ "(DONE)", bỏ ký tự Drive không nhận)."""
+    return re.sub(r'[\\/:*?"<>|]', "-", re.sub(r"\s*\(DONE\)", "", name or "reel")).strip()
+
+
 def tiktok_base_name(entry: dict) -> str:
-    day = entry_day(entry) or datetime.now(VN_TZ).date()
-    name = re.sub(r"\s*\(DONE\)", "", entry.get("name", "reel"))
-    return f"{day:%Y-%m-%d} " + re.sub(r'[\\/:*?"<>|]', "-", name)
+    day = reel_day(entry) or datetime.now(VN_TZ).date()
+    return f"{day:%Y-%m-%d} " + tiktok_name(entry.get("name", "reel"))
+
+
+def tiktok_folder(day, name: str, repost: bool = False) -> str:
+    """Thư mục con trong "Video" cho video + caption TikTok của 1 ngày: "2026-12-17 Nón hồng ... - 300K".
+    Ngày đã qua nằm trong "Đã qua/"; Reels đăng lại thêm đuôi " - đăng lại"."""
+    base = f"{day:%Y-%m-%d} {tiktok_name(name)}" + (" - đăng lại" if repost else "")
+    return f"{VIDEO_PAST_FOLDER}/{base}" if day < datetime.now(VN_TZ).date() else base
+
+
+def entry_tiktok_folder(entry: dict) -> str:
+    return tiktok_folder(reel_day(entry) or datetime.now(VN_TZ).date(), entry.get("name", "reel"))
 
 
 def tiktok_caption_text(entry: dict, caption: str) -> str:
@@ -744,7 +773,7 @@ def tiktok_caption_text(entry: dict, caption: str) -> str:
 def save_tiktok_caption(entry: dict, caption: str, overwrite: bool = False) -> bool:
     text = tiktok_caption_text(entry, caption)
     ok = bool(save_to_video_folder(tiktok_base_name(entry) + " - caption.txt", text.encode("utf-8"),
-                                   "text/plain", overwrite))
+                                   "text/plain", overwrite, folder=entry_tiktok_folder(entry)))
     if ok:
         entry["tiktok_caption"] = text
     return ok
@@ -752,11 +781,93 @@ def save_tiktok_caption(entry: dict, caption: str, overwrite: bool = False) -> b
 
 def save_reel_for_tiktok(entry: dict, video_path: Path, caption: str) -> None:
     """Lưu video Reels + caption vào Drive để tự đăng TikTok."""
-    link = save_to_video_folder(tiktok_base_name(entry) + ".mp4", video_path.read_bytes(), "video/mp4")
+    link = save_to_video_folder(tiktok_base_name(entry) + ".mp4", video_path.read_bytes(), "video/mp4",
+                                folder=entry_tiktok_folder(entry))
     if link:
         save_tiktok_caption(entry, caption)
         entry["tiktok_video"] = link
         print(f"Đã lưu video cho TikTok vào Drive: {link}")
+
+
+def apps_script(payload: dict, timeout: int = 120) -> dict:
+    """Gọi web app Apps Script (DRIVE_RENAME_URL) với mã bí mật; trả JSON hoặc {"ok": False, "error": ...}."""
+    url, token = os.environ.get("DRIVE_RENAME_URL"), os.environ.get("DRIVE_RENAME_TOKEN")
+    if not (url and token):
+        return {"ok": False, "error": "chưa có DRIVE_RENAME_URL / DRIVE_RENAME_TOKEN"}
+    try:
+        return requests.post(url, json={"token": token, **payload}, timeout=timeout).json()
+    except (requests.RequestException, ValueError) as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+TIKTOK_FILE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}) (.+?)( - bản mới)?( - caption\.txt|\.mp4)$")
+
+
+def plan_video_folder(files: list[dict], state: dict) -> list[dict]:
+    """Kế hoạch sắp xếp thư mục "Video": [{id, folder, name?}] cho các file đang sai chỗ/sai tên.
+
+    - Video + caption TikTok → "<ngày Reels> <tên mẫu>" (ngày đã qua → "Đã qua/..."); Reels đăng lại
+      ("bản mới" của mẫu có reel_remakes mode "repost") → thư mục ngày đăng lại, tên file đổi sang ngày đó.
+    - Ảnh ghép nền / ảnh nền trơn / video "THỬ ..." → "Ảnh và video thử".
+    - File khác (không phải tool tạo) để nguyên."""
+    by_name = {tiktok_name(e.get("name", "")): (fid, e) for fid, e in state["posted"].items()}
+    remakes = state.get("reel_remakes", {})
+    moves = []
+    for f in files:
+        name, folder = f["name"], f.get("folder", "")
+        want_name, want_folder = name, None
+        m = TIKTOK_FILE_RE.match(name)
+        if m and m.group(2) in by_name:
+            fid, entry = by_name[m.group(2)]
+            newer, ext = bool(m.group(3)), m.group(4)
+            rm = remakes.get(fid) if newer else None
+            if rm and rm.get("publish_at"):
+                day = datetime.fromisoformat(rm["publish_at"]).astimezone(VN_TZ).date()
+                repost = rm.get("mode") == "repost"
+            else:
+                day, repost = reel_day(entry), False
+            if not day:
+                continue
+            want_name = f"{day:%Y-%m-%d} {m.group(2)}" + (" - bản mới" if newer else "") + ext
+            want_folder = tiktok_folder(day, entry.get("name", ""), repost)
+        elif name.startswith("THỬ ") or " - ảnh nền trơn" in name or " - ảnh ghép nền" in name:
+            want_folder = VIDEO_TEST_FOLDER
+        if want_folder is None or (want_folder == folder and want_name == name):
+            continue
+        move = {"id": f["id"], "folder": want_folder}
+        if want_name != name:
+            move["name"] = want_name
+        moves.append(move)
+    return moves
+
+
+def run_tidy_videos(quiet: bool = False) -> int:
+    """Sắp xếp thư mục "Video" trên Drive: mỗi ngày đăng TikTok 1 thư mục con (video + caption), ngày đã qua
+    chuyển vào "Đã qua", ảnh/video thử vào "Ảnh và video thử". Cần Apps Script DanhDauDone.gs bản 2."""
+    ping = apps_script({"ping": True}, timeout=90)
+    if not ping.get("ok"):
+        print(f"Không gọi được Apps Script: {ping.get('error')}")
+        return 0 if quiet else 1
+    if (ping.get("version") or 1) < 2:
+        print("Apps Script là bản cũ: dán code fb_autopost/apps_script/DanhDauDone.gs mới và triển khai phiên bản "
+              "mới để chia thư mục Video theo ngày.")
+        return 0 if quiet else 1
+    listing = apps_script({"video_list": True})
+    if not listing.get("ok"):
+        print(f"Không đọc được thư mục Video: {listing.get('error')}")
+        return 0 if quiet else 1
+    moves = plan_video_folder(listing.get("files", []), load_state())
+    if not moves and quiet:
+        return 0
+    done = apps_script({"video_moves": {"files": moves, "remove_empty": True}}, timeout=300)
+    if not done.get("ok"):
+        print(f"Sắp xếp thư mục Video lỗi: {done.get('error')}")
+        return 0 if quiet else 1
+    for err in done.get("errors") or []:
+        print(f"[LỖI] {err}")
+    print(f"Thư mục Video: đã sắp xếp {done.get('moved', 0)}/{len(moves)} file, "
+          f"bỏ {done.get('removed', 0)} thư mục trống.")
+    return 1 if done.get("errors") and not quiet else 0
 
 
 def run_save_videos() -> int:
@@ -820,7 +931,8 @@ def run_remotion_test(config: dict) -> int:
     if content.get("_actual_style"):
         print("Remotion lỗi, video thử là kiểu cũ.")
         return 1
-    link = save_to_video_folder(f"THỬ Remotion - {name}.mp4", path.read_bytes(), "video/mp4")
+    link = save_to_video_folder(f"THỬ Remotion - {name}.mp4", path.read_bytes(), "video/mp4",
+                                folder=VIDEO_TEST_FOLDER)
     print(f"Video thử Remotion: {link or path}")
     return 0
 
@@ -2422,6 +2534,8 @@ def run_checks(config: dict) -> int:
                 print("[--]  Apps Script là bản cũ: dán code DanhDauDone.gs mới và triển khai phiên bản mới "
                       "để lưu video vào thư mục 'Video'")
             elif data.get("ok"):
+                if (data.get("version") or 1) < 2:
+                    print("[--]  Apps Script bản 1: dán DanhDauDone.gs mới (bản 2) để chia thư mục Video theo ngày")
                 report(bool(data["video_folder"]), "Thư mục Drive 'Video' lưu video TikTok"
                        + ("" if data["video_folder"] else ": không tìm thấy"))
         except (requests.RequestException, ValueError) as exc:
@@ -2589,6 +2703,8 @@ def main() -> int:
                         help="Đối chiếu lịch đăng 7 ngày tới với trạng thái thật trên Facebook (chỉ đọc).")
     parser.add_argument("--stats", action="store_true",
                         help="Cập nhật số liệu hiệu quả và bao_cao.md ngay.")
+    parser.add_argument("--tidy-videos", action="store_true",
+                        help="Sắp xếp thư mục Video trên Drive theo ngày đăng TikTok.")
     parser.add_argument("--save-videos", action="store_true",
                         help="Lưu bù video Reels đã đăng vào thư mục 'Video' trên Drive.")
     parser.add_argument("--schedule-all", action="store_true",
@@ -2624,6 +2740,8 @@ def main() -> int:
         return run_schedule_test()
     if args.save_videos:
         return run_save_videos()
+    if args.tidy_videos:
+        return run_tidy_videos()
     if args.update_captions:
         return run_update_captions()
     if args.remotion_test:
@@ -2678,6 +2796,11 @@ def main() -> int:
             run_content_schedule(config)
         except Exception as exc:
             print(f"Lịch nội dung lỗi (bỏ qua): {exc}")
+    if not args.dry_run:
+        try:  # video + caption TikTok mỗi ngày 1 thư mục, ngày đã qua vào "Đã qua"
+            run_tidy_videos(quiet=True)
+        except Exception as exc:
+            print(f"Sắp xếp thư mục Video lỗi (bỏ qua): {exc}")
     if not args.dry_run and config.get("background_library", True) and scene.cloudflare_ready():
         try:  # sau khi đăng: vẽ thêm vài nền cất vào kho cho các mẫu sắp tới
             kho_nen.fill(kho_nen.wanted(load_plan().get("days", []), datetime.now(VN_TZ).date()))
@@ -3057,6 +3180,7 @@ def run_remake_reels(config: dict) -> int:
                 print(f"Thay Reels {name} ({reel_at:%H:%M %d/%m}): {new_id}"
                       + ("" if deleted else f" (CHƯA xoá được bản cũ {old_id}, hãy xoá tay)"))
                 label = tiktok_base_name(entry)
+                video_dir = entry_tiktok_folder(entry)
             else:
                 taken = remake_repost_days(state)
                 day = max(now.date(), max(entry_day(e) for e in state["posted"].values())) + timedelta(days=1)
@@ -3068,12 +3192,13 @@ def run_remake_reels(config: dict) -> int:
                 remakes[folder_id] = {"mode": "repost", "reel_id": new_id, "publish_at": at.isoformat(),
                                       "caption": caption}
                 print(f"Hẹn Reels mới cho {name} lúc {at:%H:%M %d/%m}: {new_id}")
-                label = f"{day:%Y-%m-%d} " + re.sub(r'[\\/:*?"<>|]', "-", name)
+                label = f"{day:%Y-%m-%d} " + tiktok_name(name)
+                video_dir = tiktok_folder(day, name, repost=True)
                 save_to_video_folder(label + " - bản mới - caption.txt",
-                                     (caption.replace("#reels", "").strip() + " #tiktok #handmade\n").encode("utf-8"),
-                                     "text/plain", overwrite=True)
+                                     tiktok_caption_text(entry, caption).encode("utf-8"),
+                                     "text/plain", overwrite=True, folder=video_dir)
             save_state(state)
-            link = save_to_video_folder(label + " - bản mới.mp4", path.read_bytes(), "video/mp4")
+            link = save_to_video_folder(label + " - bản mới.mp4", path.read_bytes(), "video/mp4", folder=video_dir)
             if link:
                 remakes[folder_id]["drive"] = link
                 save_state(state)
@@ -3154,7 +3279,8 @@ def run_fix_reels(config: dict) -> int:
             print(f"[OK]  {name}: Reels mới hẹn lúc {when:%H:%M %d/%m}: https://www.facebook.com/reel/{new_id}"
                   + ("" if deleted else f" ([LỖI] chưa xoá được bản cũ {old_id}, cần xoá tay)"))
             failed += 0 if deleted else 1
-            link = save_to_video_folder(tiktok_base_name(entry) + " - bản mới.mp4", path.read_bytes(), "video/mp4")
+            link = save_to_video_folder(tiktok_base_name(entry) + " - bản mới.mp4", path.read_bytes(), "video/mp4",
+                                        folder=entry_tiktok_folder(entry))
             if link:
                 entry["tiktok_video"] = link
                 print(f"[OK]  {name}: đã lưu video TikTok bản mới trên Drive: {link}")
@@ -3220,7 +3346,7 @@ def run_studio_test(config: dict) -> int:
         if not got:
             failed += 1
             continue
-        link = save_to_video_folder(f"{name} - ảnh nền trơn.jpg", got[1], "image/jpeg")
+        link = save_to_video_folder(f"{name} - ảnh nền trơn.jpg", got[1], "image/jpeg", folder=VIDEO_TEST_FOLDER)
         print(f"Ảnh nền trơn {name}: {link or '(chưa lưu được lên Drive)'}")
         pair = Image.new("RGB", (640, 400), "white")
         before = ImageOps.exif_transpose(Image.open(io.BytesIO(photo[1]))).convert("RGB")
@@ -3311,7 +3437,7 @@ def run_scene_test(config: dict) -> int:
             continue
         stamp = datetime.now(VN_TZ).strftime("%d-%m %Hh%M")
         link = save_to_video_folder(f"{name} - ảnh ghép nền {scene.theme_for(day)} ({stamp}).jpg", got[1],
-                                    "image/jpeg")
+                                    "image/jpeg", folder=VIDEO_TEST_FOLDER)
         print(f"Ảnh ghép nền {name}: {link or '(chưa lưu được lên Drive)'}")
         pair = Image.new("RGB", (640, 400), "white")
         before = ImageOps.exif_transpose(Image.open(io.BytesIO(photo[1]))).convert("RGB")
