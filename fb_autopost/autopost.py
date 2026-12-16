@@ -957,6 +957,43 @@ def run_save_videos() -> int:
     return 0
 
 
+def run_resave_tiktok() -> int:
+    """Lưu lại video TikTok trên Drive bằng đúng video Reels đang có trên Facebook (đã đăng hoặc đang hẹn giờ),
+    cho các mẫu trong RESAVE_FOLDERS (id thư mục, cách nhau dấu phẩy); để trống thì lấy các mẫu trong reel_fixes.json
+    ("post": true) có Reels chưa tới giờ lên. Bản trên Drive chuyển vào "Ảnh và video thử/Bản cũ"."""
+    state, failed = load_state(), 0
+    ids = [i for i in (os.environ.get("RESAVE_FOLDERS") or "").replace(" ", "").split(",") if i]
+    if not ids and REEL_FIXES_FILE.exists():
+        now = datetime.now(VN_TZ)
+        ids = [fid for fid, fix in json.loads(REEL_FIXES_FILE.read_text(encoding="utf-8")).items()
+               if fix.get("post") and (state["posted"].get(fid) or {}).get("reel_publish_at")
+               and datetime.fromisoformat(state["posted"][fid]["reel_publish_at"]) > now]
+    print(f"Lưu lại video TikTok cho {len(ids)} mẫu.")
+    for folder_id in ids:
+        entry = state["posted"].get(folder_id)
+        name = (entry or {}).get("name", folder_id)
+        try:
+            if not entry or not entry.get("reel_id"):
+                raise RuntimeError("không có Reels trong posted.json")
+            source = fb_get(entry["reel_id"], fields="source").get("source")
+            if not source:
+                raise RuntimeError("Facebook chưa trả link video (Reels còn đang xử lý?)")
+            video = requests.get(source, timeout=300)
+            video.raise_for_status()
+            stem = tiktok_base_name(entry) + " - bản mới"  # tên file fix_reels/remake dùng
+            link = save_to_video_folder(stem + ".mp4", video.content, "video/mp4",
+                                        folder=entry_tiktok_folder(entry), replace=True)
+            if not link:
+                raise RuntimeError("không lưu được lên Drive")
+            entry["tiktok_video"] = link
+            print(f"[OK]  {name}: đã lưu lại video TikTok ({len(video.content) // 1024} KB): {link}")
+        except Exception as exc:
+            failed += 1
+            print(f"[LỖI] {name}: {exc}")
+    save_state(state)
+    return 1 if failed else 0
+
+
 def run_remotion_test(config: dict) -> int:
     """Dựng thử Reels kiểu Remotion cho mẫu đăng gần nhất và lưu vào thư mục Video trên Drive để xem."""
     state = load_state()
@@ -2808,6 +2845,8 @@ def main() -> int:
                         help="Cập nhật số liệu hiệu quả và bao_cao.md ngay.")
     parser.add_argument("--fix-reposts", action="store_true",
                         help="Dựng lại Reels đăng lại đang hẹn giờ theo repost_fixes.json.")
+    parser.add_argument("--resave-tiktok", action="store_true",
+                        help="Lưu lại video TikTok trên Drive từ Reels trên Facebook (RESAVE_FOLDERS).")
     parser.add_argument("--tidy-videos", action="store_true",
                         help="Sắp xếp thư mục Video trên Drive theo ngày đăng TikTok.")
     parser.add_argument("--save-videos", action="store_true",
@@ -2847,6 +2886,8 @@ def main() -> int:
         return run_save_videos()
     if args.tidy_videos:
         return run_tidy_videos()
+    if args.resave_tiktok:
+        return run_resave_tiktok()
     if args.update_captions:
         return run_update_captions()
     if args.remotion_test:
@@ -3469,7 +3510,7 @@ def run_fix_reels(config: dict) -> int:
                   + ("" if deleted else f" ([LỖI] chưa xoá được bản cũ {old_id}, cần xoá tay)"))
             failed += 0 if deleted else 1
             link = save_to_video_folder(tiktok_base_name(entry) + " - bản mới.mp4", path.read_bytes(), "video/mp4",
-                                        folder=entry_tiktok_folder(entry))
+                                        folder=entry_tiktok_folder(entry), replace=True)
             if link:
                 entry["tiktok_video"] = link
                 print(f"[OK]  {name}: đã lưu video TikTok bản mới trên Drive: {link}")
