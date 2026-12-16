@@ -36,8 +36,9 @@ khi muốn đổi giọng văn; lần chạy sau sẽ dùng ngay. Dựa theo ski
 - Hashtag ít và cụ thể (3-5 thẻ: loại sản phẩm, khu vực, dịp dùng), tránh thẻ chung chung.
 
 ## Không bao giờ
-- Không bịa thông tin: kích thước, loại len, thời gian đan, "số lượng ít/có hạn", "gập gọn/bỏ túi", "giữ ấm",
-  "chống nắng", độ bền, đánh giá của khách. Ý nào đúng thì ghi vào `info.txt` của mẫu hoặc "shop_facts" trong config.json.
+- Không bịa thông tin: kích thước, loại len, thời gian đan, "số lượng ít/có hạn", "gập gọn" (trừ nón len), "bỏ túi/nhét vừa balo", "giữ ấm",
+  "chống nắng", độ bền, đánh giá của khách. Ý nào đúng thì ghi vào `info.txt` của mẫu hoặc "shop_facts" trong config.json
+  (đã xác nhận: nón len gập gọn lại được).
 - Không dùng từ sáo rỗng: "siêu hot", "cực phẩm", "hot trend", "không đụng hàng", "vừa xinh vừa".
 - Không hối thúc quá đà ("mua ngay kẻo hết", "sale sốc") khi không có thật.
 - Không viết không dấu, không dùng tiếng lóng khó hiểu.
