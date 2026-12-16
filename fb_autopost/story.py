@@ -222,10 +222,11 @@ def diagnose() -> int:
          lambda: fb_post(f"{page_id}/video_reels", timeout=60, data={"upload_phase": "start"})),
         ("đọc photo_stories", lambda: fb_get(f"{page_id}/photo_stories", limit=1)),
         ("đọc video_stories", lambda: fb_get(f"{page_id}/video_stories", limit=1)),
+        ("tin đang hiện trên Page", lambda: fb_get(f"{page_id}/stories", limit=10)),
     ]
     for label, call in steps:
         try:
-            print(f"[OK] {label}: {json.dumps(call(), ensure_ascii=False)[:200]}")
+            print(f"[OK] {label}: {json.dumps(call(), ensure_ascii=False)[:1500]}")
         except Exception as exc:
             print(f"[LỖI] {label}: {str(exc)[:300]}")
     return 0
