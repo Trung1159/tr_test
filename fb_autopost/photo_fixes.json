@@ -20,7 +20,17 @@
   "post": true
  },
  "18A7PduDumjRv4x5u82bqkhoSpB0aIBM2": {
+  "images": [
+   "ghep-nen_IMG_0928.jpg",
+   "IMG_0928.jpg",
+   "nen-tron_IMG_0928.jpg",
+   "IMG_0921.jpg",
+   "IMG_0920.jpg",
+   "IMG_0925.jpg",
+   "IMG_0929.jpg"
+  ],
+  "scene_bg": "ai:hat_flat/noel/20261216-071853-209.jpg",
   "regenerate": true,
-  "post": false
+  "post": true
  }
 }
