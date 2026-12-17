@@ -3850,6 +3850,12 @@ def run_scene_set(config: dict) -> int:
     pick, photos_only = cfg.get("photo", {}), bool(cfg.get("photos_only"))
     # Không tốn lượt Gemini: nền mới không cho AI kiểm tra (người duyệt từng ảnh), ảnh ghép dùng trusted=True
     scene.check_background = lambda data, subject="bag": {"center_empty": True, "top_down": True}
+    # FLUX hay vẽ đúng món bị cấm trong câu "No hat, no bag..." (vd thêm nón rơm ở góc): bỏ các chữ đó khi vẽ nền
+    clean = re.sub(r"No hat, no cap, no sun hat, no headwear, |No bag, no handbag, no purse, |no bag, no handbag, "
+                   r"no purse, ", "", scene.PROMPT)
+    scene.PROMPT = clean
+    for sub in ("hat", "hat_flat"):
+        scene.SUBJECTS[sub]["prompt"] = clean
     scene.HAT_VIEW = config.get("hat_view", "flat")
     state, drive = load_state(), make_drive()
     root = folder_id_from(config["drive_folder"])
@@ -3912,47 +3918,51 @@ def run_scene_set(config: dict) -> int:
             key = f"{fid}:{theme}"
             if only and key not in only:
                 continue
-            fname = f"{pi + 1:02d}_{theme}.jpg"
-            row = {"file": fname, "folder": fid, "name": name, "category": prod["category"], "theme": theme}
-            try:
-                src = existing.get(key)
-                if src and key not in redo:
-                    kind, _, ref = src.partition(":")
-                    data = drive.download({"id": ref, "name": name, "mimeType": "image/jpeg"}) if kind == "drive" \
-                        else _fb_first_photo(ref)
-                    row["source"] = f"có sẵn ({src})"
-                else:
-                    opt = redo.get(key, {})
-                    if photos is None:
-                        photos = load_photos()
-                    k = int(opt.get("photo", pick.get(fid, 0))) % len(photos)
-                    order = photos[k:] + photos[:k]
-                    seed = int(opt.get("seed", 0))
-                    bg = opt.get("bg")
-                    pool = sorted((e for e in idx["items"] if e["subject"] == subject and e["theme"] == theme),
-                                  key=lambda e: e["file"])
-                    if bg and bg.startswith("ai:"):
-                        backgrounds = [kho_nen.get(bg)]
-                    elif pool and bg != "new":
-                        e = pool[(pi + seed) % len(pool)]
-                        backgrounds = [((kho_nen.DIR / e["file"]).read_bytes(), f"kho nền: {e['label']}",
-                                        f"ai:{e['file']}")]
-                    else:  # kho chưa có nền loại này: mỗi mẫu 1 nền vẽ mới (Cloudflare), không cất vào kho
-                        data_bg, label_bg = scene.make_background(theme, random.Random(pi * 7919 + seed),
-                                                                  subject=subject)
-                        backgrounds = [(data_bg, label_bg, "")]
-                    data, label = scene.scene_image(order, theme, seed=pi + seed, subject=subject,
-                                                    backgrounds=backgrounds, trusted=True)
-                    row["source"] = f"tạo mới (ảnh gốc {k + 1}, {label})"
-                (out_dir / fname).write_bytes(data)
-                listing.append(row)
-                print(f"[OK]  {name} / {SCENE_SET_THEMES.get(theme, theme)}: {row['source']} → {fname}", flush=True)
-            except scene.QuotaError as exc:
-                failed += 1
-                print(f"[LỖI] {name} / {theme}: hết hạn mức vẽ nền ({str(exc)[:120]})", flush=True)
-            except Exception as exc:
-                failed += 1
-                print(f"[LỖI] {name} / {theme}: {str(exc)[:200]}", flush=True)
+            opt = redo.get(key, {})
+            src = existing.get(key)
+            variants = 1 if src and key not in redo else max(1, int(opt.get("variants", 1)))
+            for v in range(variants):  # redo "variants": n → n phương án (seed, seed+1, ...) để chọn ảnh đẹp nhất
+                fname = f"{pi + 1:02d}_{theme}" + (f"_v{v}" if variants > 1 else "") + ".jpg"
+                row = {"file": fname, "folder": fid, "name": name, "category": prod["category"], "theme": theme}
+                try:
+                    if src and key not in redo:
+                        kind, _, ref = src.partition(":")
+                        data = drive.download({"id": ref, "name": name, "mimeType": "image/jpeg"}) \
+                            if kind == "drive" else _fb_first_photo(ref)
+                        row["source"] = f"có sẵn ({src})"
+                    else:
+                        if photos is None:
+                            photos = load_photos()
+                        k = int(opt.get("photo", pick.get(fid, 0))) % len(photos)
+                        order = photos[k:] + photos[:k]
+                        seed = int(opt.get("seed", 0)) + v
+                        bg = opt.get("bg")
+                        pool = sorted((e for e in idx["items"] if e["subject"] == subject and e["theme"] == theme),
+                                      key=lambda e: e["file"])
+                        if bg and bg.startswith("ai:"):
+                            backgrounds = [kho_nen.get(bg)]
+                        elif pool and bg != "new":
+                            e = pool[(pi + seed) % len(pool)]
+                            backgrounds = [((kho_nen.DIR / e["file"]).read_bytes(), f"kho nền: {e['label']}",
+                                            f"ai:{e['file']}")]
+                        else:  # kho chưa có nền loại này: mỗi ảnh 1 nền vẽ mới (Cloudflare), không cất vào kho
+                            data_bg, label_bg = scene.make_background(theme, random.Random(pi * 7919 + seed),
+                                                                      subject=subject)
+                            backgrounds = [(data_bg, label_bg, "")]
+                        data, label = scene.scene_image(order, theme, seed=pi + seed, subject=subject,
+                                                        backgrounds=backgrounds, trusted=True)
+                        row["source"] = f"tạo mới (ảnh gốc {k + 1}, {label})"
+                    (out_dir / fname).write_bytes(data)
+                    listing.append(row)
+                    print(f"[OK]  {name} / {SCENE_SET_THEMES.get(theme, theme)}: {row['source']} → {fname}",
+                          flush=True)
+                except scene.QuotaError as exc:
+                    failed += 1
+                    print(f"[LỖI] {name} / {theme}: hết hạn mức vẽ nền ({str(exc)[:120]})", flush=True)
+                    break
+                except Exception as exc:
+                    failed += 1
+                    print(f"[LỖI] {name} / {theme}: {str(exc)[:200]}", flush=True)
     (out_dir / "ds.json").write_text(json.dumps(listing, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Bộ ảnh ghép nền: xong {len(listing)}, lỗi {failed}.")
     return 1 if failed and not listing else 0
