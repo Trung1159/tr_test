@@ -47,6 +47,7 @@ import reel
 import remotion_reel
 import stylelab
 import scene
+import smooth
 import studio
 
 # Ảnh chụp từ iPhone thường là HEIC: cho Pillow đọc được và nhận diện đúng đuôi file.
@@ -1228,7 +1229,7 @@ FB_IMAGE_MAX_SIDE = 2048
 
 
 def to_postable(name: str, data: bytes, mime: str, retouch: bool = False) -> tuple[str, bytes, str]:
-    """Chuẩn bị ảnh để đăng: xoay đúng chiều, tối đa 2048px, chỉnh nhẹ nếu retouch=True.
+    """Chuẩn bị ảnh để đăng: xoay đúng chiều, tối đa 2048px, chỉnh nhẹ + làm trơn nền khăn/nệm nếu retouch=True.
 
     Ảnh không phải JPEG/PNG (HEIC, WebP...) luôn được đổi sang JPEG vì Facebook không nhận.
     """
@@ -1237,7 +1238,7 @@ def to_postable(name: str, data: bytes, mime: str, retouch: bool = False) -> tup
     img = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
     img.thumbnail((FB_IMAGE_MAX_SIDE, FB_IMAGE_MAX_SIDE), Image.LANCZOS)
     if retouch:
-        img = enhance.enhance(img)
+        img = smooth.maybe_smooth(enhance.enhance(img))
     out = io.BytesIO()
     img.save(out, format="JPEG", quality=92)
     return f"{Path(name).stem}.jpg", out.getvalue(), "image/jpeg"
@@ -2993,6 +2994,7 @@ def main() -> int:
 
     config = load_config()
     scene.HAT_VIEW = config.get("hat_view", "flat")
+    smooth.ENABLED = bool(config.get("smooth_background", True))
     if os.environ.get("FB_PAGE_ACCESS_TOKEN") and (warn := token_warning()):
         print(warn, flush=True)  # cảnh báo sớm trong mọi lượt chạy, kể cả lượt tự động
     if args.check:

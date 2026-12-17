@@ -1,0 +1,156 @@
+"""Làm trơn nền khăn/nệm trong ảnh chụp sản phẩm, giữ nguyên điểm ảnh sản phẩm.
+
+Shop chụp phần lớn ảnh trên khăn hoặc nệm: vân vải, nếp nhăn, hoa văn làm ảnh rối. Bước này:
+1. Tách sản phẩm bằng rembg (cùng model với ảnh nền trơn / ảnh ghép nền).
+2. Mọi chỗ nằm trong viền sản phẩm (kể cả lòng quai, sọc len trắng rembg hay xoá nhầm) giữ nguyên ảnh gốc.
+3. Phần nền còn lại thay bằng chính nền đó làm mờ thật mạnh (chỉ lấy điểm ảnh nền, không lem màu
+   sản phẩm): giữ màu vải và hướng sáng của ảnh thật, mất vân vải và nếp nhăn.
+   Nền hoa văn rối (nhiều màu) được giảm bớt màu để thành 1 tông nhẹ.
+4. Thêm bóng mềm sát dưới sản phẩm và hạt ảnh rất nhẹ để ảnh vẫn như chụp thật.
+Tách nền không đáng tin (vật quá nhỏ / gần kín ảnh) thì giữ nguyên ảnh.
+"""
+from __future__ import annotations
+
+import numpy as np
+from PIL import Image, ImageFilter
+
+WORK = 640            # cạnh dài (px) khi ước lượng nền trơn: mờ mạnh nên làm ở ảnh nhỏ cho nhanh
+BLUR = 0.07           # độ mờ nền, theo cạnh dài
+BUSY_CHROMA = 9.0     # độ lệch màu nền (sau khi mờ vừa) trên mức này = nền hoa văn rối
+BUSY_KEEP = 0.35      # nền rối: chỉ giữ 35% độ màu
+GRAIN = 1.6
+SURE = 0.45           # mặt nạ thô từ mức này trở lên = chắc chắn là sản phẩm
+MAYBE = 0.12          # từ mức này = có thể là sản phẩm (khoen kim loại, quai trắng): cũng giữ nguyên
+MAIN_PART = 0.002     # mảng sản phẩm chính: từ 0.2% ảnh trở lên
+NEAR = 0.02           # mảnh nhỏ cách vật chính trong 2% cạnh ảnh vẫn tính là sản phẩm
+BAND = 4              # vùng chuyển tiếp bình thường ở viền (px, ảnh tách nền ≤1600px)
+UNSURE_MAX = 0.03     # phần "không chắc" xa viền vượt 3% diện tích hàng = tách nền không tin được → giữ ảnh gốc
+HOLE_TINY = 0.001     # lỗ nhỏ hơn 0.1% ảnh: giữ nguyên (khe len)
+HOLE_RING = 0.08      # vòng xét quanh lỗ: 8% cạnh dài (rộng hơn bản quai)
+HOLE_BODY = 0.9       # lỗ bị thân hàng bao ≥90% vòng quanh → giữ nguyên
+HOLE_THIN = 0.035     # lỗ mảnh (bề dày ≤3.5% cạnh dài) như sọc len trắng rembg xoá nhầm → giữ nguyên
+MIN_AREA, MAX_AREA = 0.03, 0.9
+ENABLED = True        # config.json "smooth_background": false để tắt
+
+
+def _gauss(a: np.ndarray, sigma: float) -> np.ndarray:
+    from scipy import ndimage
+    if a.ndim == 3:
+        return np.stack([ndimage.gaussian_filter(a[..., c], sigma) for c in range(a.shape[2])], axis=2)
+    return ndimage.gaussian_filter(a, sigma)
+
+
+def _raw_mask(img: Image.Image) -> np.ndarray:
+    """Mặt nạ thô của rembg (0..1, chưa làm gọn) ở cỡ ≤1600px."""
+    from rembg import remove
+    import studio
+    small = img.copy()
+    small.thumbnail((1600, 1600), Image.LANCZOS)
+    mask = remove(small, session=studio._get_session(), post_process_mask=False, only_mask=True)
+    return np.asarray(mask.convert("L"), dtype=np.float32) / 255
+
+
+def product_region(raw: np.ndarray) -> np.ndarray | None:
+    """Vùng sản phẩm (bool) từ mặt nạ thô; None nếu tách nền không đáng tin.
+
+    Mặt nạ đã làm gọn của rembg xoá mất khoen kim loại, quai trắng trên nền trắng (rembg chỉ chấm 0.2–0.6).
+    Ở đây mọi chỗ có dấu hiệu là sản phẩm, sát vật chính, đều được giữ: thà sót chút nền cũ còn hơn mất
+    chi tiết hàng. Nếu phần "không chắc" (xa viền) quá nhiều, như nệm hoa văn bị lẫn vào quai,
+    thì không làm trơn ảnh đó."""
+    from scipy import ndimage
+    core = raw > MAYBE
+    lab, n = ndimage.label(core)
+    if not n:
+        return None
+    sizes = ndimage.sum(core, lab, index=np.arange(1, n + 1))
+    main = np.isin(lab, np.flatnonzero(sizes >= MAIN_PART * core.size) + 1)
+    if not main.any():
+        return None
+    near = ndimage.binary_dilation(main, iterations=max(2, int(NEAR * max(raw.shape))))
+    keep = main | (core & near)  # mảnh nhỏ sát vật chính (khoen, đầu quai) vẫn là sản phẩm; đốm lẻ xa thì bỏ
+    unsure = keep & ~ndimage.binary_dilation(raw >= SURE, iterations=BAND)
+    if unsure.sum() > UNSURE_MAX * keep.sum():
+        return None
+    # Lỗ bên trong: lòng quai (rộng, thấy nền, viền quanh có cả nền ngoài) thì làm trơn; lỗ nhỏ, lỗ mảnh
+    # hoặc lỗ bị thân hàng bao gần kín (sọc len trắng rembg xoá nhầm) thì giữ nguyên: nghi ngờ là giữ.
+    holes = ndimage.binary_fill_holes(keep) & ~keep
+    hl, hn = ndimage.label(holes)
+    k = max(3, int(HOLE_RING * max(raw.shape)))
+    for i, sl in enumerate(ndimage.find_objects(hl), start=1):
+        h = hl[sl] == i
+        thick = 2 * ndimage.distance_transform_edt(np.pad(h, 1)).max()
+        if h.sum() < HOLE_TINY * raw.size or thick <= HOLE_THIN * max(raw.shape):
+            keep[sl] |= h
+            continue
+        y0, x0 = max(sl[0].start - k, 0), max(sl[1].start - k, 0)
+        box = (slice(y0, sl[0].stop + k), slice(x0, sl[1].stop + k))
+        hb = hl[box] == i
+        ring = (ndimage.distance_transform_edt(~hb) <= k) & ~hb
+        if keep[box][ring].mean() >= HOLE_BODY:
+            keep[box] |= hb
+    return keep
+
+
+def _smooth_bg(img: Image.Image, whole: np.ndarray) -> np.ndarray:
+    """Nền trơn cỡ WORK: trung bình có trọng số chỉ trên điểm ảnh nền + bóng mềm dưới sản phẩm."""
+    from scipy import ndimage
+    w, h = img.size
+    s = WORK / max(w, h)
+    sw, sh = max(1, round(w * s)), max(1, round(h * s))
+    small = np.asarray(img.convert("RGB").resize((sw, sh), Image.BILINEAR), dtype=np.float32)
+    obj = np.asarray(Image.fromarray(whole.astype(np.uint8) * 255).resize((sw, sh), Image.BILINEAR),
+                     dtype=np.float32) / 255
+    wgt = (ndimage.binary_dilation(obj > 0.02, iterations=2) == 0).astype(np.float32)
+
+    def fill(sigma: float) -> np.ndarray:
+        den = _gauss(wgt, sigma)
+        out = _gauss(small * wgt[..., None], sigma) / np.maximum(den, 1e-4)[..., None]
+        if (den < 0.02).any():  # chỗ quá xa nền thật: lấy theo vùng rộng hơn
+            wide = fill(sigma * 2.5) if sigma < WORK else np.broadcast_to(
+                (small * wgt[..., None]).sum((0, 1)) / max(wgt.sum(), 1), out.shape)
+            out = np.where((den < 0.02)[..., None], wide, out)
+        return out
+
+    bg = fill(BLUR * WORK)
+    # Nền hoa văn rối: nhìn màu sau khi mờ vừa (vẫn còn mảng màu hoa văn), lệch nhiều thì giảm màu
+    mid = fill(0.015 * WORK)
+    lum_mid = mid.mean(axis=2, keepdims=True)
+    chroma = np.abs(mid - lum_mid).mean(axis=2)[wgt > 0]
+    if chroma.size and float(np.std(chroma) + np.mean(chroma)) > BUSY_CHROMA * 2:
+        lum = bg.mean(axis=2, keepdims=True)
+        bg = lum + (bg - lum) * BUSY_KEEP
+    # Bóng mềm sát dưới sản phẩm để không như ảnh dán (lệch nhẹ xuống dưới)
+    def shifted(dy: float, dx: float) -> np.ndarray:
+        return ndimage.shift(obj, (dy * WORK, dx * WORK), order=1, mode="constant")
+    shade = _gauss(shifted(0.006, 0.003), 0.008 * WORK) * 0.12 + _gauss(shifted(0.025, 0.012), 0.04 * WORK) * 0.08
+    return bg * (1 - np.clip(shade, 0, 0.2))[..., None]
+
+
+def smooth_background(img: Image.Image, seed: int = 0) -> Image.Image:
+    """Ảnh RGB đã làm trơn nền; điểm ảnh sản phẩm giữ nguyên. Tách nền không đáng tin thì trả ảnh gốc."""
+    img = img.convert("RGB")
+    region = product_region(_raw_mask(img))
+    if region is None or not MIN_AREA <= float(region.mean()) <= MAX_AREA:
+        return img
+    whole = np.asarray(Image.fromarray(region.astype(np.uint8) * 255).resize(img.size, Image.BILINEAR)) > 127
+    a = np.asarray(Image.fromarray(region.astype(np.uint8) * 255).filter(ImageFilter.BoxBlur(1)).resize(
+        img.size, Image.BILINEAR), dtype=np.float32) / 255
+    a = np.maximum(a, whole)  # trong vùng hàng: 1 tuyệt đối; viền ngoài chuyển mềm 1–2px
+    bg = np.asarray(Image.fromarray(np.clip(_smooth_bg(img, whole), 0, 255).astype(np.uint8)).resize(
+        img.size, Image.BICUBIC), dtype=np.float32)
+    bg += np.random.default_rng(seed).normal(0, GRAIN, (img.height, img.width, 1))
+    src = np.asarray(img, dtype=np.float32)
+    out = src * a[..., None] + bg * (1 - a[..., None])
+    out[a >= 1] = src[a >= 1]  # điểm ảnh sản phẩm: đúng y ảnh gốc
+    return Image.fromarray(np.clip(out + 0.5, 0, 255).astype(np.uint8), "RGB")
+
+
+def maybe_smooth(img: Image.Image) -> Image.Image:
+    """Làm trơn nền nếu đang bật; lỗi gì cũng giữ ảnh như cũ (không bao giờ làm hỏng lượt đăng)."""
+    if not ENABLED:
+        return img
+    try:
+        return smooth_background(img)
+    except Exception as e:  # noqa: BLE001
+        print(f"Bỏ qua làm trơn nền: {e}", flush=True)
+        return img

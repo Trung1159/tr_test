@@ -7,6 +7,7 @@
   "reel_style": "story",
   "reel_layout": "frame",
   "retouch_photos": true,
+  "smooth_background": true,
   "paused": false,
   "reel_subline": "Hàng có sẵn · Nhận làm theo yêu cầu",
   "publish_times": {
