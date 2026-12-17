@@ -22,7 +22,7 @@
  "only": [
   "none"
  ],
- "photos_only": false,
+ "photos_only": true,
  "photo": {
   "17rkYBwUNxGfkw0f40-jH3atz5-MpOCE_": 0,
   "18A7PduDumjRv4x5u82bqkhoSpB0aIBM2": 7,
@@ -39,5 +39,5 @@
   "1GuXMlbPV2yf0-8SVSMup6t_kWMyWa1kf": 0,
   "1YwrexFd3Qbffa7FGJnWaloA7RepNIvvT": 0
  },
- "check_cuts": true
+ "check_cuts": false
 }
