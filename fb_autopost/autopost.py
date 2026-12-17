@@ -2603,8 +2603,14 @@ def run_schedule_test() -> int:
         try:
             thumbs = fb_get(f"{vid}/thumbnails", fields="is_preferred,width,height,uri").get("data", [])
             pref = [t for t in thumbs if t.get("is_preferred")]
-            print(f"Ảnh bìa Reels: {len(thumbs)} ảnh, ảnh được chọn: "
-                  + (f"{pref[0].get('width')}x{pref[0].get('height')} {pref[0].get('uri', '')[:90]}" if pref else "KHÔNG CÓ"))
+            same = False
+            if pref:  # ảnh bìa thử màu đỏ, nền video màu be: đỏ nghĩa là Facebook dùng đúng ảnh tool gửi
+                r, g, b = Image.open(io.BytesIO(requests.get(pref[0]["uri"], timeout=60).content)).convert("RGB") \
+                    .resize((1, 1)).getpixel((0, 0))
+                same = r > 150 and g < 120
+            print(f"Ảnh bìa Reels: {len(thumbs)} ảnh, ảnh được chọn "
+                  + ((f"{pref[0].get('width')}x{pref[0].get('height')}: "
+                      + ("ĐÚNG ảnh tool gửi" if same else "KHÔNG phải ảnh tool gửi")) if pref else "KHÔNG CÓ"))
         except Exception as exc:
             print(f"Không đọc được ảnh bìa Reels: {exc}")
         if info.get("published"):
