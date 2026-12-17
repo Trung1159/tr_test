@@ -3936,6 +3936,9 @@ def run_scene_set(config: dict) -> int:
             photos = load_photos()
             k = int(pick.get(fid, 0)) % len(photos)
             save_cut_check(pi, k, photos[k])
+            src = ImageOps.exif_transpose(Image.open(io.BytesIO(photos[k]))).convert("RGB")
+            src.thumbnail((1600, 1600), Image.LANCZOS)  # cùng cỡ studio.cutout dùng, để soát/chỉnh tách nền
+            src.save(out_dir / f"{pi + 1:02d}_goc_{k}.jpg", quality=95)
             print(f"[OK]  {name}: tách nền ảnh gốc {k + 1} → {pi + 1:02d}_tach_nen_{k}.jpg", flush=True)
         for theme in themes:
             key = f"{fid}:{theme}"

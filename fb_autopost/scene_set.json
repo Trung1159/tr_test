@@ -1,5 +1,5 @@
 {
- "_ghi_chu": "Việc riêng (không thuộc quy trình đăng bài): bộ ảnh ghép nền Noel / Tết / thường ngày cho mọi mẫu, đưa lên Drive 'Kho nền/Ảnh nền'. Chạy tool scene_set. existing: ảnh ghép đã có và ổn, lấy lại không tạo mới (drive:<id file> hoặc fb:<id bài ảnh>). redo: làm lại 1 ảnh (seed, photo = số thứ tự ảnh gốc từ 0, bg = 'ai:<file kho nền>' hoặc 'new'). only: chỉ làm các ảnh này (để trống = tất cả). Khoá: '<id thư mục mẫu>:<noel|tet|everyday>'. photo: ảnh gốc chọn cho từng mẫu {'<id thư mục mẫu>': số thứ tự}. photos_only: true = chỉ xuất ảnh gốc đánh số để chọn. check_cuts: true = xuất ảnh soát tách nền (NN_tach_nen_k.jpg) của mọi mẫu.",
+ "_ghi_chu": "Việc riêng (không thuộc quy trình đăng bài): bộ ảnh ghép nền Noel / Tết / thường ngày cho mọi mẫu, đưa lên Drive 'Kho nền/Ảnh nền'. Chạy tool scene_set. existing: ảnh ghép đã có và ổn, lấy lại không tạo mới (drive:<id file> hoặc fb:<id bài ảnh>). redo: làm lại 1 ảnh (seed, photo = số thứ tự ảnh gốc từ 0, bg = 'ai:<file kho nền>' hoặc 'new'). only: chỉ làm các ảnh này (để trống = tất cả). Khoá: '<id thư mục mẫu>:<noel|tet|everyday>'. photo: ảnh gốc chọn cho từng mẫu {'<id thư mục mẫu>': số thứ tự}. photos_only: true = chỉ xuất ảnh gốc đánh số để chọn. check_cuts: true = xuất ảnh soát tách nền (NN_tach_nen_k.jpg) và ảnh gốc đã chọn (NN_goc_k.jpg) của mọi mẫu; only ['none'] = không làm ảnh ghép nào.",
  "themes": [
   "noel",
   "tet",
@@ -18,29 +18,9 @@
   "18A7PduDumjRv4x5u82bqkhoSpB0aIBM2:noel": "fb:868906756308717_122150005629139912",
   "1hhCwdgSSDdxOrFHUohyc0gZiyYDgRNdO:noel": "fb:868906756308717_122150113515139912"
  },
- "redo": {
-  "1GuXMlbPV2yf0-8SVSMup6t_kWMyWa1kf:noel": {
-   "seed": 3,
-   "variants": 3
-  },
-  "1GuXMlbPV2yf0-8SVSMup6t_kWMyWa1kf:tet": {
-   "seed": 3,
-   "variants": 3
-  },
-  "1Q12g3nA_V3MkkeuyFLwN0NeKKhLnmpUG:tet": {
-   "seed": 3,
-   "variants": 3
-  },
-  "1mlOBpeqhHYs4lrP8UnC0vBx5xdIEVD5e:tet": {
-   "seed": 3,
-   "variants": 3
-  }
- },
+ "redo": {},
  "only": [
-  "1GuXMlbPV2yf0-8SVSMup6t_kWMyWa1kf:noel",
-  "1GuXMlbPV2yf0-8SVSMup6t_kWMyWa1kf:tet",
-  "1Q12g3nA_V3MkkeuyFLwN0NeKKhLnmpUG:tet",
-  "1mlOBpeqhHYs4lrP8UnC0vBx5xdIEVD5e:tet"
+  "none"
  ],
  "photos_only": false,
  "photo": {
