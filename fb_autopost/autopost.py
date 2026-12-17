@@ -3913,7 +3913,8 @@ def run_scene_set(config: dict) -> int:
         def load_photos() -> list[bytes]:
             # Mọi ảnh gốc của mẫu, kèm 1 ảnh tổng hợp đánh số (0, 1, 2...) để chọn ảnh đẹp nhất làm ảnh ghép
             from PIL import ImageDraw
-            got = [to_postable(f["name"], drive.download(f), f["mimeType"])[1] for f in files[:8]]
+            got = [to_postable(f["name"], drive.download(f), f["mimeType"])[1]
+                   for f in files[:20 if photos_only else 8]]
             cols = min(len(got), 4)
             sheet = Image.new("RGB", (cols * 330 + 10, ((len(got) + cols - 1) // cols) * 340 + 10), "white")
             for k, ph in enumerate(got):
@@ -3925,7 +3926,7 @@ def run_scene_set(config: dict) -> int:
                 ImageDraw.Draw(sheet).text((x + 14, y + 8), str(k), fill="white", font_size=26)
             sheet.save(out_dir / f"{pi + 1:02d}_anh_goc.jpg", quality=82)
             (out_dir / f"{pi + 1:02d}_anh_goc.txt").write_text(
-                f"{name} ({fid})\n" + "\n".join(f"{k}: {f['name']}" for k, f in enumerate(files[:8])), encoding="utf-8")
+                f"{name} ({fid})\n" + "\n".join(f"{k}: {f['name']}" for k, f in enumerate(files[:len(got)])), encoding="utf-8")
             return got
 
         if photos_only:
