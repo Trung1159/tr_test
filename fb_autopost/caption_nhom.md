@@ -21,7 +21,9 @@ Mẫu này mình có sẵn, ai thích kiểu này mà muốn màu khác thì mì
 - Reels (lên Page lúc 20:00): https://www.facebook.com/reel/1172255115612366
 
 ```text
-Chiếc nón len trắng phối viền xanh lá này mình vừa móc xong chiều nay 🧶 Mình chọn nền len trắng sáng, xen hai đường viền xanh quanh vành để nón nhìn mộc và dịu mắt. Chất nón móc tay êm ái, gập gọn lại được rất tiện. Ngoài mẫu này, mình còn nhận làm theo yêu cầu tuỳ sở thích, ai thích mẫu riêng cứ nhắn tin hoặc gọi mình qua số 0393682903 nha.
+Khoe cả nhà chiếc nón bucket trắng viền xanh lá mình móc tay 🧶 Nền trắng móc tròn từng vòng xoáy ra từ đỉnh nón, tới chân nón thì mình chen một vòng mũi móc xanh lá đậm kiểu răng cưa, xuống mép vành lại viền thêm một đường xanh nữa. Vành xoè nhẹ, hơi lượn sóng nên nhìn mềm mắt hơn. Nón gập gọn lại được nên cất cũng tiện.
+
+Mẫu này mình có sẵn, ai thích kiểu này mà muốn đổi màu viền thì mình nhận móc theo yêu cầu, nhắn mình qua Page hoặc Zalo 0393682903 nhé.
 
 #phukienlenhandmade #nonlenhandmade
 ```
