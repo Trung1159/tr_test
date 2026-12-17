@@ -3857,11 +3857,29 @@ def run_scene_set(config: dict) -> int:
     for sub in ("hat", "hat_flat"):
         scene.SUBJECTS[sub]["prompt"] = clean
     scene.HAT_VIEW = config.get("hat_view", "flat")
+    # rembg hay xoá nhầm phần len trắng chụp trên vải trắng (vd sọc trắng của túi): lấp lại các lỗ có vân len
+    import functools
+    import studio
+    raw_cutout = studio.cutout
+    studio.cutout = functools.partial(raw_cutout, fill_holes=True)
     state, drive = load_state(), make_drive()
     root = folder_id_from(config["drive_folder"])
     out_dir = OUTPUT_DIR / "preview" / "scene_set"
     out_dir.mkdir(parents=True, exist_ok=True)
     products = []
+    check_cuts = bool(cfg.get("check_cuts"))
+
+    def save_cut_check(pi: int, k: int, photo: bytes) -> None:
+        # Ảnh soát tách nền: trái = rembg, phải = đã lấp lỗ len; nền hồng tươi để lộ rõ chỗ thủng / sót nền cũ
+        check = out_dir / f"{pi + 1:02d}_tach_nen_{k}.jpg"
+        if check.exists():
+            return
+        pair = [raw_cutout(photo), studio.cutout(photo)]
+        sheet = Image.new("RGB", (sum(c.width for c in pair) + 20, max(c.height for c in pair)), (255, 0, 200))
+        sheet.paste(pair[0], (0, 0), pair[0])
+        sheet.paste(pair[1], (pair[0].width + 20, 0), pair[1])
+        sheet.thumbnail((1600, 1600))
+        sheet.save(check, quality=88)
 
     def walk(folder: dict, category: str, depth: int):
         # Như find_products nhưng lấy cả mẫu đã đăng "(DONE)" (cần ảnh gốc của mọi mẫu)
@@ -3914,6 +3932,11 @@ def run_scene_set(config: dict) -> int:
             load_photos()
             print(f"[OK]  {name}: ảnh gốc → {pi + 1:02d}_anh_goc.jpg", flush=True)
             continue
+        if check_cuts:  # soát tách nền ảnh gốc đã chọn của mọi mẫu (không tốn lượt vẽ nền)
+            photos = load_photos()
+            k = int(pick.get(fid, 0)) % len(photos)
+            save_cut_check(pi, k, photos[k])
+            print(f"[OK]  {name}: tách nền ảnh gốc {k + 1} → {pi + 1:02d}_tach_nen_{k}.jpg", flush=True)
         for theme in themes:
             key = f"{fid}:{theme}"
             if only and key not in only:
@@ -3935,6 +3958,7 @@ def run_scene_set(config: dict) -> int:
                             photos = load_photos()
                         k = int(opt.get("photo", pick.get(fid, 0))) % len(photos)
                         order = photos[k:] + photos[:k]
+                        save_cut_check(pi, k, order[0])
                         seed = int(opt.get("seed", 0)) + v
                         bg = opt.get("bg")
                         pool = sorted((e for e in idx["items"] if e["subject"] == subject and e["theme"] == theme),

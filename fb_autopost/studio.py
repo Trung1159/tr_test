@@ -24,13 +24,49 @@ def _get_session():
     return _session
 
 
-def cutout(data: bytes, max_side: int = 1600) -> Image.Image:
-    """Ảnh RGBA đã tách nền, cắt sát vật thể."""
+def fill_yarn_holes(img: Image.Image, alpha: Image.Image) -> Image.Image:
+    """Lấp các lỗ bên trong vật thể mà rembg xoá nhầm, vd sọc len trắng của túi chụp trên vải trắng.
+
+    Lỗ nào có vân len (gồ ghề gần như thân túi) thì lấp lại bằng đúng điểm ảnh gốc. Lỗ phẳng như
+    nền cũ (lòng quai túi nhìn xuyên xuống vải) thì giữ trong suốt."""
+    from scipy import ndimage
+    a = np.asarray(alpha) > 128
+    whole = ndimage.binary_fill_holes(a)
+    lab, n = ndimage.label(whole & ~a)
+    if not n:
+        return alpha
+    g = np.asarray(img.convert("L"), dtype=np.float32)
+    mean = ndimage.uniform_filter(g, 5)
+    rough = np.sqrt(np.maximum(ndimage.uniform_filter(g * g, 5) - mean * mean, 0))
+    outside = ~ndimage.binary_dilation(whole, iterations=8)
+    inside = ndimage.binary_erosion(a, iterations=4)
+    if not outside.any() or not inside.any():
+        return alpha
+    bg_rough, obj_rough = float(np.median(rough[outside])), float(np.median(rough[inside]))
+    out = np.asarray(alpha).copy()
+    for i in range(1, n + 1):
+        hole = lab == i
+        core = ndimage.binary_erosion(hole, iterations=3)  # bỏ viền lỗ (chỗ giáp len luôn gồ ghề)
+        if core.sum() < 20:
+            continue
+        r = float(np.median(rough[core]))
+        if r > 2 * bg_rough and r > 0.4 * obj_rough:
+            out[ndimage.binary_dilation(hole, iterations=1)] = 255
+    return Image.fromarray(out)
+
+
+def cutout(data: bytes, max_side: int = 1600, fill_holes: bool = False) -> Image.Image:
+    """Ảnh RGBA đã tách nền, cắt sát vật thể.
+    fill_holes=True: lấp lỗ len bị xoá nhầm (fill_yarn_holes), màu lấy thẳng từ ảnh gốc."""
     from rembg import remove
     img = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
     img.thumbnail((max_side, max_side), Image.LANCZOS)
     out = remove(img, session=_get_session(), post_process_mask=True)
     alpha = out.getchannel("A")
+    if fill_holes:
+        alpha = fill_yarn_holes(img, alpha)
+        out = img.convert("RGBA")
+        out.putalpha(alpha)
     box = alpha.point(lambda a: 255 if a > 24 else 0).getbbox()
     if not box:
         raise ValueError("không tìm thấy vật thể trong ảnh")
