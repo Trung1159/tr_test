@@ -194,7 +194,7 @@ const InnerShot: React.FC<{shot: ClipShot; index: number}> = ({shot, index}) => 
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   if (shot.kind === 'photo') {
-    return <Photo src={shot.src} index={index} />;
+    return <Photo src={shot.src} index={index} light />;
   }
   return (
     <AbsoluteFill>
@@ -223,8 +223,9 @@ const Word: React.FC<{children: string; delay: number}> = ({children, delay}) =>
     <span
       style={{
         display: 'inline-block',
-        margin: '0 0.13em',
-        scale: interpolate(p, [0, 1], [0.4, 1]),
+        margin: '0 0.15em',
+        // Chặn nảy quá cỡ: chữ phóng >1 lúc bật lên đè sang chữ bên cạnh ("trắngviềnxanh")
+        scale: interpolate(p, [0, 1], [0.4, 1], clamp),
         translate: `0px ${interpolate(p, [0, 1], [28, 0])}px`,
         opacity: interpolate(p, [0, 0.3], [0, 1], clamp),
       }}
@@ -529,7 +530,7 @@ export const FrameReel: React.FC<FrameReelProps> = ({
           <Shine />
         </Sequence>
         <Sequence name="Kêu gọi" from={endAt} durationInFrames={END_F}>
-          <Photo src={endPhoto} index={0} punch={0.06} />
+          <Photo src={endPhoto} index={0} punch={0.06} light />
           <Shine />
         </Sequence>
       </CardShell>
