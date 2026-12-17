@@ -14,10 +14,14 @@ import unicodedata
 RULES: list[tuple[str, str]] = [
     ("khan hiếm", r"số lượng[^.,!?\n]{0,15}?(?:có hạn|ít|giới hạn|hạn chế|không nhiều)|chỉ còn|sắp hết|còn (?:rất )?ít"
                   r"|hàng hiếm|độc nhất|duy nhất|limited|nhanh tay|kẻo hết"),
-    ("gập gọn", r"g[ậấ]p (?:gọn|lại|nhỏ)|bỏ túi|cuộn (?:gọn|lại)|nhét (?:vừa |gọn )?(?:túi|vali|balo|ba lô)"),
+    ("gập gọn", r"g[ậấ]p (?:gọn|lại|nhỏ)|bỏ túi|cuộn (?:gọn|lại)|nhét (?:vừa |gọn )?(?:túi|vali|balo|ba lô)"
+                r"|(?:dễ|tiện|gọn)(?: \w+){0,2} mang (?:theo|đi)"),
     ("giữ ấm", r"giữ ấm|chống lạnh|ấm đầu|ấm tai|che gió"),
     ("chống nắng / nước", r"chống (?:nắng|tia|uv|nước|thấm|bám bẩn)|cản (?:nắng|tia)"
-                          r"|che nắng (?:tốt|hiệu quả|cực|rất|hoàn hảo)"),
+                          r"|che nắng (?:tốt|hiệu quả|cực|rất|hoàn hảo)|che mát|mát (?:đầu|rượi|mẻ)"),
+    # Cảm giác chất liệu / cân nặng: chỉ nhìn ảnh không biết được (bản caption 18/12: "chất len mềm êm", "nhẹ tênh")
+    ("mềm / nhẹ / thoáng", r"mềm (?:mại|êm|mịn)|êm ái|len (?:mềm|êm|mịn)|nhẹ (?:tênh|bẫng|như|hều)|siêu nhẹ"
+                           r"|thoáng (?:mát|khí)"),
     ("vừa vặn", r"vừa vặn|ôm (?:vừa |sát |gọn |trọn )?(?:đầu|đầu nàng|vòng đầu)|đội (?:rất |cực )?(?:vừa|êm|thoải mái)"),
     ("chất liệu cụ thể", r"\b(?:cotton|acrylic|cashmere|merino|polyester|nylon)\b|lông cừu|len sữa|len tăm"
                          r"|len lông|sợi tre|\d+ ?%"),

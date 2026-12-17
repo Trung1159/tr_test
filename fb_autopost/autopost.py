@@ -12,6 +12,7 @@ Quy trình mỗi lần chạy:
 
 import argparse
 import base64
+import hashlib
 import shutil
 import html
 import io
@@ -518,9 +519,15 @@ def auto_reel_style(order: list[str], state: dict) -> str:
     return min(best, key=lambda s: last_use[s])
 
 
+REEL_BG_USED: str | None = None  # nền Reels kiểu khung vừa chọn (ghi vào posted.json "reel_bg" khi đăng Reels)
+
+
 def reel_background(label: str) -> bytes | None:
-    """Ảnh nền mùa lễ cho Reels kiểu khung: lấy 1 nền trong kho nền đúng loại sản phẩm và dịp hiện tại
-    (cố định theo tên mẫu để bản xem trước và bản đăng giống nhau). Không có thì None (nền màu)."""
+    """Ảnh nền mùa lễ cho Reels kiểu khung: lấy 1 nền trong kho nền đúng loại sản phẩm và dịp hiện tại,
+    tránh nền của 4 Reels gần nhất (mẫu khác), cố định theo tên mẫu để bản xem trước và bản đăng giống nhau.
+    Không có thì None (nền màu)."""
+    global REEL_BG_USED
+    REEL_BG_USED = None
     try:
         items = kho_nen.load()["items"]
         subject = scene.subject_for(label.split("/")[0].strip())
@@ -529,8 +536,16 @@ def reel_background(label: str) -> bytes | None:
             [e for e in items if e["theme"] == theme] or items
         if not pool:
             return None
-        pick = sorted(pool, key=lambda e: e["file"])[int.from_bytes(label.encode("utf-8"), "big") % len(pool)]
+        name = label.split("/")[-1].strip()
+        others = sorted((e for e in load_state()["posted"].values() if e.get("reel_bg") and e.get("name") != name),
+                        key=lambda e: e.get("reel_publish_at") or "", reverse=True)
+        recent = {e["reel_bg"] for e in others[:4]}
+        pool = sorted([e for e in pool if e["file"] not in recent] or pool, key=lambda e: e["file"])
+        # Băm cả tên mẫu (trước đây lấy số dư của chuỗi byte nên chỉ phụ thuộc ký tự cuối: mọi mẫu "... - 300K"
+        # đều ra cùng 1 nền)
+        pick = pool[int(hashlib.md5(label.encode("utf-8")).hexdigest(), 16) % len(pool)]
         print(f"Nền Reels kiểu khung: {pick['file']}")
+        REEL_BG_USED = pick["file"]
         return (kho_nen.DIR / pick["file"]).read_bytes()
     except Exception as exc:
         print(f"Không lấy được nền Reels ({exc}), dùng nền màu.")
@@ -3505,6 +3520,8 @@ def run_fix_reels(config: dict) -> int:
             old_id = entry["reel_id"]
             entry.update(reel_id=new_id, video_headline=hook, video_hook=hook, video_beats=beats,
                          video_cta=content["video_cta"])
+            if REEL_BG_USED:
+                entry["reel_bg"] = REEL_BG_USED
             save_state(state)
             deleted = delete_fb_object(old_id)
             print(f"[OK]  {name}: Reels mới hẹn lúc {when:%H:%M %d/%m}: https://www.facebook.com/reel/{new_id}"
@@ -3938,6 +3955,8 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
             return 1
         entry["reel_id"] = reel_id
         entry["reel_caption"] = content["reel_caption"]
+        if REEL_BG_USED:
+            entry["reel_bg"] = REEL_BG_USED
         try:
             save_reel_for_tiktok(entry, video_path, content["reel_caption"])
         except Exception as exc:  # lưu Drive lỗi không được làm hỏng lượt đăng

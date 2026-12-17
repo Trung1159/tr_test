@@ -106,5 +106,51 @@
    ]
   },
   "post": true
+ },
+ "1hhCwdgSSDdxOrFHUohyc0gZiyYDgRNdO": {
+  "hook": "Nón bucket len\ntrắng viền xanh lá",
+  "beats": [
+   "Móc tay từng vòng len",
+   "Viền xanh lá nổi bật",
+   "Gập gọn lại được"
+  ],
+  "cta": "Nhắn Page để đặt nón có sẵn",
+  "moments": {
+   "IMG_0992.MOV": [
+    {
+     "start": 16.0,
+     "end": 18.5,
+     "kind": "full",
+     "whole_in_frame": true,
+     "quality": 9,
+     "note": "full view of white hat with green trim from the side"
+    },
+    {
+     "start": 21.0,
+     "end": 23.5,
+     "kind": "full",
+     "whole_in_frame": true,
+     "quality": 8,
+     "note": "top-down view of the hat showing crown and brim pattern"
+    },
+    {
+     "start": 3.5,
+     "end": 6.5,
+     "kind": "detail",
+     "whole_in_frame": false,
+     "quality": 8,
+     "note": "close-up of the green rim and white crochet texture"
+    },
+    {
+     "start": 24.0,
+     "end": 26.5,
+     "kind": "full",
+     "whole_in_frame": true,
+     "quality": 7,
+     "note": "rotating full top-down view on white surface"
+    }
+   ]
+  },
+  "post": false
  }
 }
