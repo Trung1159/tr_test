@@ -8,6 +8,7 @@ import io
 import os
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 import requests
@@ -141,8 +142,45 @@ def build_reel(images: list[bytes], headline: str, cta: str, out_path: Path,
     return out_path
 
 
-def post_reel(video_path: Path, description: str, graph_url, check_fb, publish_at=None) -> str:
-    """Đăng Reels lên Page theo 3 bước: khởi tạo, tải video, xuất bản (hoặc hẹn giờ nếu có publish_at)."""
+COVER_AT = 1.2  # giây: câu mở đầu đã hiện đủ trên cảnh đầu (chữ bật lên trong ~0,5 giây đầu)
+
+
+def cover_from_video(video_path: Path, at: float = COVER_AT) -> bytes | None:
+    """Ảnh bìa Reels: 1 khung của chính video lúc câu mở đầu đã hiện đủ (Facebook tự chọn thì hay ra khung chưa có chữ)."""
+    out = video_path.with_name(video_path.stem + "_bia.jpg")
+    try:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(at), "-i", str(video_path),
+                        "-frames:v", "1", "-q:v", "2", str(out)], check=True, timeout=120)
+        return out.read_bytes()
+    except Exception as exc:
+        print(f"Không rút được ảnh bìa Reels: {exc}")
+        return None
+
+
+def set_cover(video_id: str, jpg: bytes, graph_url, token: str, tries: int = 6, wait: int = 20) -> bool:
+    """Đặt ảnh bìa cho Reels (POST /{video-id}/thumbnails, is_preferred). Lỗi thì để Facebook tự chọn, không dừng."""
+    last = ""
+    for attempt in range(tries):
+        try:
+            resp = requests.post(graph_url(f"{video_id}/thumbnails"),
+                                 data={"is_preferred": "true", "access_token": token},
+                                 files={"source": ("bia.jpg", jpg, "image/jpeg")}, timeout=120)
+            body = resp.json() if resp.content else {}
+            if resp.ok and not body.get("error"):
+                print("Đã đặt ảnh bìa Reels (khung có câu mở đầu).")
+                return True
+            last = (body.get("error") or {}).get("message") or resp.text[:200]
+        except (requests.RequestException, ValueError) as exc:
+            last = str(exc)
+        if attempt < tries - 1:
+            time.sleep(wait)  # video vừa tải lên còn đang xử lý: đợi rồi thử lại
+    print(f"Chưa đặt được ảnh bìa Reels ({last}), Facebook tự chọn ảnh bìa.")
+    return False
+
+
+def post_reel(video_path: Path, description: str, graph_url, check_fb, publish_at=None, cover=True) -> str:
+    """Đăng Reels lên Page theo 3 bước: khởi tạo, tải video, xuất bản (hoặc hẹn giờ nếu có publish_at).
+    cover: True = ảnh bìa lấy từ khung có câu mở đầu, bytes = ảnh bìa có sẵn, False/None = để Facebook tự chọn."""
     page_id = os.environ["FB_PAGE_ID"]
     token = os.environ["FB_PAGE_ACCESS_TOKEN"]
 
@@ -177,4 +215,8 @@ def post_reel(video_path: Path, description: str, graph_url, check_fb, publish_a
         finish["video_state"] = "SCHEDULED"
         finish["scheduled_publish_time"] = str(int(publish_at.timestamp()))
     check_fb(requests.post(graph_url(f"{page_id}/video_reels"), data=finish, timeout=60))
+    if cover is True:
+        cover = cover_from_video(video_path)
+    if cover:
+        set_cover(video_id, cover, graph_url, token)
     return video_id

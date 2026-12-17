@@ -112,8 +112,13 @@ git fetch origin preview-output && git show FETCH_HEAD:caption.md
 Tool: none, check_schedule, stats, fix_photo_posts, fix_reels, update_captions, fill_backgrounds, ai_test,
 clip_test, scene_test, studio_test, remotion_test, schedule_all, remake_reels, repost_today, shift_reposts,
 content_schedule, content_preview, refresh_content, publish_overdue, save_videos, schedule_test,
-tidy_videos, fix_reposts.
+tidy_videos, fix_reposts, resave_tiktok.
 Chỉ `gh api` (REST) dùng được; `gh pr`/GraphQL bị chặn.
+
+Lượt tự động: GitHub chỉ chạy được khoảng 1/6 lượt hẹn giờ, nên Apps Script (bản 4) gọi thêm fb-daily-post với
+`inputs[auto]=true` lúc 06:30 và 22:00 (chạy như lượt hẹn giờ: hẹn bài nội dung, cập nhật sổ; 22:00 làm mẫu ngày mai
+nếu buổi sáng chưa làm). Mẫu ngày D chỉ được làm từ 07:05 ngày D−1, nên lượt 06:30 không đụng việc buổi sáng.
+Buổi sáng nếu lượt `none` báo mẫu đã làm rồi thì đọc log lượt tự động trước đó (bản xem trước vẫn ở preview-output).
 
 ## Git
 
@@ -124,7 +129,10 @@ git fetch -q origin main && git stash -q -u && git checkout -q -B claude/faceboo
 git add <file> && git commit -m "..."   # kèm dòng Co-Authored-By / Claude-Session theo hướng dẫn phiên
 git push -q -f origin claude/facebook-auto-post-tool-rx0tab
 n=$(gh api repos/trung1159/tr_test/pulls -X POST -f title="..." -f head=claude/facebook-auto-post-tool-rx0tab -f base=main -f body="..." --jq .number)
-gh api repos/trung1159/tr_test/pulls/$n/merge -X PUT --jq .merged   # 405 thì đợi vài giây thử lại
+# đợi CI "Kiểm tra code" (ci.yml: cú pháp, pytest fb_autopost/tests, tsc) xanh rồi mới merge; đỏ thì sửa, không merge
+sha=$(git rev-parse HEAD); for i in $(seq 60); do s=$(gh api repos/trung1159/tr_test/commits/$sha/check-runs \
+  --jq '[.check_runs[]|select(.name=="check")][0]|"\(.status) \(.conclusion)"'); [ "${s%% *}" = completed ] && break; sleep 10; done; echo "CI: $s"
+gh api repos/trung1159/tr_test/pulls/$n/merge -X PUT --jq .merged   # chỉ khi CI: completed success; 405 thì đợi vài giây thử lại
 git pull -q origin main && git push -q origin claude/facebook-auto-post-tool-rx0tab
 ```
 

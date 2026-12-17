@@ -1,0 +1,52 @@
+name: Kiểm tra code
+
+# Chạy cho mỗi PR sửa tool đăng bài: bắt lỗi cú pháp, dữ liệu hỏng, caption có câu bịa trước khi vào main
+# (lượt đăng bài thật chạy từ main, lỗi lọt vào là lỡ giờ đăng).
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            fb_autopost/requirements.txt
+            fb_autopost/constraints.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: fb_autopost/reel_remotion/package-lock.json
+
+      - name: Cú pháp Python
+        run: python -m py_compile fb_autopost/*.py
+
+      - name: Cú pháp Apps Script
+        run: node -e "new (require('vm').Script)(require('fs').readFileSync('fb_autopost/apps_script/DanhDauDone.gs', 'utf8'))"
+
+      - name: Cài thư viện
+        run: |
+          pip install -q -r fb_autopost/requirements.txt -c fb_autopost/constraints.txt pytest==9.2.0
+          (cd fb_autopost/reel_remotion && npm ci --no-audit --no-fund)
+
+      - name: Test Python
+        run: python -m pytest -q fb_autopost/tests
+
+      - name: Kiểm kiểu TypeScript (Reels Remotion)
+        run: cd fb_autopost/reel_remotion && npx tsc --noEmit

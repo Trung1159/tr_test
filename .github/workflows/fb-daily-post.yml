@@ -29,6 +29,10 @@ on:
         description: "Kiểu Reels (để trống = xoay vòng; 'all' = dựng thử mọi kiểu khi chạy thử)"
         type: string
         default: ""
+      auto:
+        description: "Lượt tự động do Apps Script gọi (06:30, 22:00), chạy như lượt hẹn giờ"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -54,7 +58,9 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: fb_autopost/requirements.txt
+          cache-dependency-path: |
+            fb_autopost/requirements.txt
+            fb_autopost/constraints.txt
 
       - uses: actions/setup-node@v4
         with:
@@ -67,7 +73,8 @@ jobs:
           (cd fb_autopost/reel_remotion && npm ci --no-audit --no-fund && npx remotion browser ensure)
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
-          pip install -r fb_autopost/requirements.txt
+          # constraints.txt ghim đúng phiên bản mọi thư viện (kể cả thư viện kéo theo) để lượt nào cũng như nhau
+          pip install -r fb_autopost/requirements.txt -c fb_autopost/constraints.txt
 
       - name: Create post
         # Giới hạn riêng bước này để các bước sau (lưu trạng thái đã đăng) vẫn chạy khi bước này bị dừng.
@@ -81,7 +88,7 @@ jobs:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
-          SCHEDULED_RUN: ${{ github.event_name == 'schedule' && '1' || '0' }}
+          SCHEDULED_RUN: ${{ (github.event_name == 'schedule' || inputs.auto) && '1' || '0' }}
           PYTHONUNBUFFERED: "1"
           REEL_STYLE: ${{ inputs.reel_style }}
           DRIVE_RENAME_URL: ${{ secrets.DRIVE_RENAME_URL }}

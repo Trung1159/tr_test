@@ -239,7 +239,7 @@ công ty tối đa 3 người.
 
 ```bash
 cd fb_autopost
-pip install -r requirements.txt   # cần cài thêm ffmpeg
+pip install -r requirements.txt -c constraints.txt   # cần cài thêm ffmpeg
 export GEMINI_API_KEY=... FB_PAGE_ACCESS_TOKEN=...
 python autopost.py --dry-run   # xem thử caption
 python autopost.py             # đăng thật
