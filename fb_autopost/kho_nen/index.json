@@ -138,7 +138,12 @@
    "theme": "noel",
    "label": "noel: a warm white knitted wool blanket (cloudflare flux-1-schnell)",
    "created": "2026-12-16T07:19:05+07:00",
-   "used": []
+   "used": [
+    {
+     "day": "2026-12-17",
+     "product": "Nón trắng phối viền xanh lá - 300K"
+    }
+   ]
   },
   {
    "file": "hat_flat/noel/20261216-071924-123.jpg",
@@ -195,6 +200,30 @@
    "label": "noel: a rustic light wooden table (cloudflare flux-1-schnell)",
    "created": "2026-12-17T03:01:32+07:00",
    "used": []
+  },
+  {
+   "file": "bag/noel/20261217-072057-879.jpg",
+   "subject": "bag",
+   "theme": "noel",
+   "label": "noel: a rustic light wooden table (cloudflare flux-1-schnell)",
+   "created": "2026-12-17T07:20:57+07:00",
+   "used": []
+  },
+  {
+   "file": "bag/noel/20261217-072102-245.jpg",
+   "subject": "bag",
+   "theme": "noel",
+   "label": "noel: a soft cream linen cloth (cloudflare flux-1-schnell)",
+   "created": "2026-12-17T07:21:02+07:00",
+   "used": []
+  },
+  {
+   "file": "bag/noel/20261217-072107-674.jpg",
+   "subject": "bag",
+   "theme": "noel",
+   "label": "noel: a soft cream linen cloth (cloudflare flux-1-schnell)",
+   "created": "2026-12-17T07:21:07+07:00",
+   "used": []
   }
  ],
  "recent": [
@@ -203,7 +232,8 @@
   "ai:hat_flat/noel/20261215-160110-482.jpg",
   "ai:hat_flat/noel/20261215-160110-482.jpg",
   "ai:hat_flat/noel/20261216-071853-209.jpg",
-  "ai:hat_flat/noel/20261216-071853-209.jpg"
+  "ai:hat_flat/noel/20261216-071853-209.jpg",
+  "ai:hat_flat/noel/20261216-071905-782.jpg"
  ],
  "drive_used": {}
 }
