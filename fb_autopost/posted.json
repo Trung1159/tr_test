@@ -24,7 +24,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-16T14:44+07:00",
+        "updated": "2026-12-17T11:27+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
@@ -60,7 +60,7 @@
           "comments": 0,
           "reach": 2
         },
-        "updated": "2026-12-16T14:44+07:00",
+        "updated": "2026-12-17T11:27+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
@@ -97,7 +97,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-16T14:44+07:00",
+        "updated": "2026-12-17T11:27+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -135,7 +135,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-16T14:44+07:00",
+        "updated": "2026-12-17T11:27+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
@@ -178,12 +178,12 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-16T14:44+07:00",
+        "updated": "2026-12-17T11:27+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
-          "avg_watch_ms": 6379,
-          "plays": 15
+          "avg_watch_ms": 6030,
+          "plays": 16
         }
       }
     },
@@ -222,12 +222,12 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-16T14:44+07:00",
+        "updated": "2026-12-17T11:27+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
           "avg_watch_ms": 1299,
-          "plays": 13
+          "plays": 14
         }
       }
     },
@@ -266,12 +266,12 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-16T14:44+07:00",
+        "updated": "2026-12-17T11:27+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
-          "avg_watch_ms": 1582,
-          "plays": 13
+          "avg_watch_ms": 1494,
+          "plays": 14
         }
       }
     },
@@ -311,12 +311,12 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-16T14:44+07:00",
+        "updated": "2026-12-17T11:27+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
-          "avg_watch_ms": 1537,
-          "plays": 7
+          "avg_watch_ms": 1550,
+          "plays": 8
         }
       }
     },
@@ -366,12 +366,12 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-16T14:44+07:00",
+        "updated": "2026-12-17T11:27+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
-          "avg_watch_ms": 7535,
-          "plays": 3
+          "avg_watch_ms": 7006,
+          "plays": 4
         }
       }
     },
@@ -416,7 +416,22 @@
       "tiktok_video": "https://drive.google.com/file/d/1EOsQHfZyrFrISlhlw-H6bC3Ef95FpcJl/view?usp=drivesdk",
       "reel_publish_at": "2026-12-16T20:00:00+07:00",
       "tiktok_caption": "Nón len trắng viền xanh dương đan tay cho nàng dạo phố 🌊 Có sẵn 300K, nhận làm theo yêu cầu. Nhắn tin Page hoặc Zalo 0393682903 để đặt mẫu này nhé.\n\n #phukienlenhandmade #nonlenhandmade #nonlenhcm #tiktok #xuhuong #handmade #nonlen\n",
-      "video_hook": "Nón len trắng viền xanh dương đan tay"
+      "video_hook": "Nón len trắng viền xanh dương đan tay",
+      "stats": {
+        "photo": {
+          "reactions": 1,
+          "shares": 4,
+          "comments": 0,
+          "reach": 1
+        },
+        "updated": "2026-12-17T11:27+07:00",
+        "reel": {
+          "reactions": 0,
+          "comments": 0,
+          "avg_watch_ms": 0,
+          "plays": 0
+        }
+      }
     },
     "18A7PduDumjRv4x5u82bqkhoSpB0aIBM2": {
       "name": "Nón hồng phối viền nâu - 300K",
@@ -515,7 +530,7 @@
     }
   },
   "queue": [],
-  "stats_updated": "2026-12-16T14:44+07:00",
+  "stats_updated": "2026-12-17T11:27+07:00",
   "content_posts": {
     "2026-12-15-phoi-do": {
       "post_id": "868906756308717_122149793895139912",
@@ -611,6 +626,7 @@
   },
   "followers": {
     "2026-12-15": 1,
-    "2026-12-16": 1
+    "2026-12-16": 1,
+    "2026-12-17": 1
   }
 }
