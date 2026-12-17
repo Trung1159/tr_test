@@ -3874,7 +3874,6 @@ def run_scene_set(config: dict) -> int:
             walk(cat, cat["name"], 0)
     print(f"Bộ ảnh ghép nền: {len(products)} mẫu x {len(themes)} dịp.")
     idx = kho_nen.load()
-    made_bg: dict[tuple[str, str], list[tuple[bytes, str]]] = {}
     listing, failed = [], 0
     for pi, prod in enumerate(products):
         fid = prod["folder"]["id"]
@@ -3938,13 +3937,9 @@ def run_scene_set(config: dict) -> int:
                         e = pool[(pi + seed) % len(pool)]
                         backgrounds = [((kho_nen.DIR / e["file"]).read_bytes(), f"kho nền: {e['label']}",
                                         f"ai:{e['file']}")]
-                    else:  # kho chưa có nền loại này: vẽ nền mới (Cloudflare), không cất vào kho
-                        bucket = made_bg.setdefault((subject, theme), [])
-                        want = (pi + seed) % 4
-                        while len(bucket) <= want:
-                            bucket.append(scene.make_background(theme, random.Random(len(bucket) * 7919 + seed),
-                                                               subject=subject))
-                        data_bg, label_bg = bucket[want]
+                    else:  # kho chưa có nền loại này: mỗi mẫu 1 nền vẽ mới (Cloudflare), không cất vào kho
+                        data_bg, label_bg = scene.make_background(theme, random.Random(pi * 7919 + seed),
+                                                                  subject=subject)
                         backgrounds = [(data_bg, label_bg, "")]
                     data, label = scene.scene_image(order, theme, seed=pi + seed, subject=subject,
                                                     backgrounds=backgrounds, trusted=True)
