@@ -25,6 +25,10 @@ Người dùng nói tiếng Việt: luôn trả lời tiếng Việt, ngắn, r�
    chữ cuối video (video_cta) kiểu "Nhắn shop để đặt nón này". Bài nội dung: hỏi câu hỏi thật, không ra lệnh "comment".
 3. **Không đụng điểm ảnh sản phẩm** (không đổi màu/làm méo nón, túi). Ảnh ghép nền: nón không mất mép, không dính
    nền cũ, không giống ảnh dán, không chìm vào nền cùng màu.
+   Làm trơn nền khăn/nệm (`smooth.py`, từ 18/12, người dùng yêu cầu): ảnh gốc qua `to_postable` khi chỉnh ảnh bật
+   (bài ảnh, Reels từ ảnh, ảnh dùng làm nền trơn/ghép nền) được thay nền khăn/nệm bằng chính nền đó làm mờ; vùng
+   hàng (kể cả khoen, quai trắng, sọc len trắng rembg xoá nhầm) giữ y điểm ảnh gốc. Tách nền không chắc (vd nệm hoa
+   văn lẫn vào quai) → giữ ảnh gốc. Video quay không được làm trơn. Tắt: `"smooth_background": false`.
 4. **Nhạc trong video tự dựng chỉ dùng Mixkit** (file `mk_*`).
 5. **Bí mật** chỉ nằm trong GitHub Actions secrets. Không commit khoá/token, không bảo người dùng dán bí mật vào
    chat. Email người dùng là riêng tư. Không ghi tên/mã model AI trong commit, PR, code.
