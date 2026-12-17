@@ -1031,6 +1031,47 @@ def run_resave_tiktok() -> int:
     return 1 if failed else 0
 
 
+def run_set_covers() -> int:
+    """Đặt ảnh bìa (khung có câu mở đầu, như Reels mới) cho các Reels đang hẹn giờ của mẫu trong COVER_FOLDERS
+    (id thư mục, cách nhau dấu phẩy; để trống = mọi Reels chưa tới giờ lên). Không đổi giờ đăng, caption hay video.
+    Ảnh bìa lưu vào output/preview/bia_<ngày>.jpg để xem lại."""
+    state, failed = load_state(), 0
+    token = os.environ["FB_PAGE_ACCESS_TOKEN"]
+    now = datetime.now(VN_TZ)
+    ids = [i for i in (os.environ.get("COVER_FOLDERS") or "").replace(" ", "").split(",") if i] or \
+        [fid for fid, e in state["posted"].items()
+         if e.get("reel_id") and e.get("reel_publish_at") and datetime.fromisoformat(e["reel_publish_at"]) > now]
+    print(f"Đặt ảnh bìa cho {len(ids)} Reels đang hẹn giờ.")
+    preview = OUTPUT_DIR / "preview"
+    preview.mkdir(parents=True, exist_ok=True)
+    for folder_id in ids:
+        entry = state["posted"].get(folder_id) or {}
+        name = entry.get("name", folder_id)
+        try:
+            if not entry.get("reel_id"):
+                raise RuntimeError("không có Reels trong posted.json")
+            source = fb_get(entry["reel_id"], fields="source").get("source")
+            if not source:
+                raise RuntimeError("Facebook chưa trả link video (Reels còn đang xử lý?)")
+            video = requests.get(source, timeout=300)
+            video.raise_for_status()
+            path = OUTPUT_DIR / f"bia_{entry['reel_id']}.mp4"
+            path.write_bytes(video.content)
+            jpg = reel.cover_from_video(path)
+            if not jpg:
+                raise RuntimeError("không rút được khung ảnh bìa")
+            day = (entry.get("reel_publish_at") or "")[:10]
+            (preview / f"bia_{day}.jpg").write_bytes(jpg)
+            if not reel.set_cover(entry["reel_id"], jpg, graph_url, token):
+                raise RuntimeError("Facebook không nhận ảnh bìa")
+            print(f"[OK]  {name}: đã đặt ảnh bìa cho Reels {entry['reel_id']} (lên lúc "
+                  f"{datetime.fromisoformat(entry['reel_publish_at']):%H:%M %d/%m})")
+        except Exception as exc:
+            failed += 1
+            print(f"[LỖI] {name}: {exc}")
+    return 1 if failed else 0
+
+
 def run_remotion_test(config: dict) -> int:
     """Dựng thử Reels kiểu Remotion cho mẫu đăng gần nhất và lưu vào thư mục Video trên Drive để xem."""
     state = load_state()
@@ -2921,6 +2962,8 @@ def main() -> int:
                         help="Dựng lại Reels đăng lại đang hẹn giờ theo repost_fixes.json.")
     parser.add_argument("--resave-tiktok", action="store_true",
                         help="Lưu lại video TikTok trên Drive từ Reels trên Facebook (RESAVE_FOLDERS).")
+    parser.add_argument("--set-covers", action="store_true",
+                        help="Đặt ảnh bìa (khung có câu mở đầu) cho Reels đang hẹn giờ (COVER_FOLDERS).")
     parser.add_argument("--tidy-videos", action="store_true",
                         help="Sắp xếp thư mục Video trên Drive theo ngày đăng TikTok.")
     parser.add_argument("--save-videos", action="store_true",
@@ -2962,6 +3005,8 @@ def main() -> int:
         return run_tidy_videos()
     if args.resave_tiktok:
         return run_resave_tiktok()
+    if args.set_covers:
+        return run_set_covers()
     if args.update_captions:
         return run_update_captions()
     if args.remotion_test:
