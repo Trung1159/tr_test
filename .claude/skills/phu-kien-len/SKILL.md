@@ -112,7 +112,8 @@ git fetch origin preview-output && git show FETCH_HEAD:caption.md
 Tool: none, check_schedule, stats, fix_photo_posts, fix_reels, update_captions, fill_backgrounds, ai_test,
 clip_test, scene_test, studio_test, remotion_test, schedule_all, remake_reels, repost_today, shift_reposts,
 content_schedule, content_preview, refresh_content, publish_overdue, save_videos, schedule_test,
-tidy_videos, fix_reposts, resave_tiktok, set_covers (ảnh bìa cho Reels đang hẹn; Reels mới tự có ảnh bìa).
+tidy_videos, fix_reposts, resave_tiktok, set_covers (ảnh bìa cho Reels đang hẹn; Reels mới tự có ảnh bìa),
+scene_set (việc riêng: bộ ảnh ghép nền Noel/Tết/thường ngày mọi mẫu theo scene_set.json, duyệt rồi đưa lên Drive "Kho nền/Ảnh nền").
 Chỉ `gh api` (REST) dùng được; `gh pr`/GraphQL bị chặn.
 
 Lượt tự động: GitHub chỉ chạy được khoảng 1/6 lượt hẹn giờ, nên Apps Script (bản 4) gọi thêm fb-daily-post với

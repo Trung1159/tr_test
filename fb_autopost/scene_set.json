@@ -1,0 +1,25 @@
+{
+ "_ghi_chu": "Việc riêng (không thuộc quy trình đăng bài): bộ ảnh ghép nền Noel / Tết / thường ngày cho mọi mẫu, đưa lên Drive 'Kho nền/Ảnh nền'. Chạy tool scene_set. existing: ảnh ghép đã có và ổn, lấy lại không tạo mới (drive:<id file> hoặc fb:<id bài ảnh>). redo: làm lại 1 ảnh (seed, photo = số thứ tự ảnh gốc từ 0, bg = 'ai:<file kho nền>' hoặc 'new'). only: chỉ làm các ảnh này (để trống = tất cả). Khoá: '<id thư mục mẫu>:<noel|tet|everyday>'. photo: ảnh gốc chọn cho từng mẫu {'<id thư mục mẫu>': số thứ tự}. photos_only: true = chỉ xuất ảnh gốc đánh số để chọn.",
+ "themes": [
+  "noel",
+  "tet",
+  "everyday"
+ ],
+ "existing": {
+  "1mlOBpeqhHYs4lrP8UnC0vBx5xdIEVD5e:noel": "drive:1wAKnQVn7WnC6SzuIeFHfVWJVHEFGAYPy",
+  "1jeTGrXgG_jI3Wtu8tg0FzP3JeHK9FGAq:everyday": "drive:1w-gXAKIcuFksyN3egr_vIU9iozlaxVcK",
+  "1Q12g3nA_V3MkkeuyFLwN0NeKKhLnmpUG:noel": "drive:1A0YzaxF6qa3SYFa7zqeGgWSoXWkLEIMC",
+  "1YwrexFd3Qbffa7FGJnWaloA7RepNIvvT:tet": "drive:12g5mX6dyE3VzWyk52n4mdL_KLNdT4Mht",
+  "1i7PPdc0S5zr72U-GNdhWXkhst4E8FKRp:noel": "drive:1uKnlBfqjRhk0Zw6PdOzjk4EdJIw7SS33",
+  "1OaRkbS4RzDEE3EtnBRti6dIlShQh2mst:tet": "drive:10SFH6tikhEi3SO6G5zCbGzSxAhGxUN-3",
+  "1GuXMlbPV2yf0-8SVSMup6t_kWMyWa1kf:everyday": "drive:1IBGMkBZdO_yTEP8JXp3QVkdlbtOC0c5c",
+  "1AguF5pQ19QjkXffplhlEu6y3DT7xRb2d:noel": "fb:868906756308717_122149910397139912",
+  "1qnE2B44x7etLW2tpAB1OEiTL3_OUQUlX:noel": "fb:868906756308717_122149952325139912",
+  "18A7PduDumjRv4x5u82bqkhoSpB0aIBM2:noel": "fb:868906756308717_122150005629139912",
+  "1hhCwdgSSDdxOrFHUohyc0gZiyYDgRNdO:noel": "fb:868906756308717_122150113515139912"
+ },
+ "redo": {},
+ "only": [],
+ "photos_only": true,
+ "photo": {}
+}

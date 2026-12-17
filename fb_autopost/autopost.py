@@ -2962,6 +2962,8 @@ def main() -> int:
                         help="Dựng lại Reels đăng lại đang hẹn giờ theo repost_fixes.json.")
     parser.add_argument("--resave-tiktok", action="store_true",
                         help="Lưu lại video TikTok trên Drive từ Reels trên Facebook (RESAVE_FOLDERS).")
+    parser.add_argument("--scene-set", action="store_true",
+                        help="Việc riêng: bộ ảnh ghép nền Noel/Tết/thường ngày cho mọi mẫu (scene_set.json).")
     parser.add_argument("--set-covers", action="store_true",
                         help="Đặt ảnh bìa (khung có câu mở đầu) cho Reels đang hẹn giờ (COVER_FOLDERS).")
     parser.add_argument("--tidy-videos", action="store_true",
@@ -3007,6 +3009,8 @@ def main() -> int:
         return run_resave_tiktok()
     if args.set_covers:
         return run_set_covers()
+    if args.scene_set:
+        return run_scene_set(load_config())
     if args.update_captions:
         return run_update_captions()
     if args.remotion_test:
@@ -3806,6 +3810,157 @@ def run_scene_test(config: dict) -> int:
         sheet.save(preview / "anh_ghep_nen.jpg", quality=82)
     print(f"Ảnh ghép nền: xong {len(thumbs)}, lỗi {failed}.")
     return 1 if failed and not thumbs else 0
+
+
+SCENE_SET_FILE = Path(__file__).with_name("scene_set.json")
+SCENE_SET_THEMES = {"noel": "Noel", "tet": "Tết", "everyday": "thường ngày"}
+
+
+def _fb_first_photo(post_id: str) -> bytes:
+    """Ảnh đầu tiên (cỡ lớn nhất) của 1 bài ảnh trên Facebook."""
+    att = fb_get(post_id, fields="attachments{target,media,subattachments.limit(20){target,media}}").get("attachments")
+    items = [a for x in (att or {}).get("data", []) for a in ((x.get("subattachments") or {}).get("data") or [x])]
+    if not items:
+        raise RuntimeError("bài không có ảnh")
+    first = items[0]
+    src = (first.get("media") or {}).get("image", {}).get("src")
+    pid = (first.get("target") or {}).get("id")
+    if pid:
+        try:
+            imgs = fb_get(pid, fields="images").get("images") or []
+            if imgs:
+                src = max(imgs, key=lambda i: i.get("width", 0))["source"]
+        except Exception as exc:
+            print(f"  Không lấy được ảnh cỡ lớn ({str(exc)[:80]}), dùng ảnh nhỏ hơn.")
+    resp = requests.get(src, timeout=120)
+    resp.raise_for_status()
+    return resp.content
+
+
+def run_scene_set(config: dict) -> int:
+    """Việc riêng (không thuộc quy trình đăng bài): bộ ảnh ghép nền Noel / Tết / thường ngày cho mọi mẫu trên Drive.
+
+    Theo scene_set.json: "existing" = ảnh ghép đã có và ổn (drive:<id file> hoặc fb:<id bài ảnh>) thì lấy lại,
+    không tạo mới; "redo" = làm lại 1 ảnh với seed / ảnh gốc / nền khác; "only" = chỉ làm các ảnh này.
+    Kết quả ở output/preview/scene_set/ (ds.json, ảnh từng mẫu, ảnh gốc từng mẫu) để duyệt rồi mới đưa lên Drive.
+    Không đổi posted.json, không đánh dấu nền trong kho nền, không hỏi Gemini (người duyệt bằng mắt)."""
+    cfg = json.loads(SCENE_SET_FILE.read_text(encoding="utf-8")) if SCENE_SET_FILE.exists() else {}
+    themes = cfg.get("themes") or list(SCENE_SET_THEMES)
+    existing, redo, only = cfg.get("existing", {}), cfg.get("redo", {}), set(cfg.get("only") or [])
+    pick, photos_only = cfg.get("photo", {}), bool(cfg.get("photos_only"))
+    # Không tốn lượt Gemini: nền mới không cho AI kiểm tra (người duyệt từng ảnh), ảnh ghép dùng trusted=True
+    scene.check_background = lambda data, subject="bag": {"center_empty": True, "top_down": True}
+    scene.HAT_VIEW = config.get("hat_view", "flat")
+    state, drive = load_state(), make_drive()
+    root = folder_id_from(config["drive_folder"])
+    out_dir = OUTPUT_DIR / "preview" / "scene_set"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    products = []
+
+    def walk(folder: dict, category: str, depth: int):
+        # Như find_products nhưng lấy cả mẫu đã đăng "(DONE)" (cần ảnh gốc của mọi mẫu)
+        children = drive.list_children(folder["id"])
+        images = [f for f in children if f["mimeType"].startswith(IMAGE_MIME_PREFIX)]
+        if depth > 0 and images:
+            products.append({"folder": folder, "category": category, "images": images[:MAX_CANDIDATE_IMAGES]})
+            return
+        for child in children:
+            if child["mimeType"] == FOLDER_MIME and not is_skipped(child["name"]) and depth < MAX_FOLDER_DEPTH:
+                walk(child, category, depth + 1)
+
+    for cat in drive.list_children(root):
+        if cat["mimeType"] == FOLDER_MIME and not is_skipped(cat["name"], config.get("skip_folders", [])) \
+                and cat["name"].strip().lower() not in kho_nen.DRIVE_FOLDER_NAMES | {"video"}:
+            walk(cat, cat["name"], 0)
+    print(f"Bộ ảnh ghép nền: {len(products)} mẫu x {len(themes)} dịp.")
+    idx = kho_nen.load()
+    made_bg: dict[tuple[str, str], list[tuple[bytes, str]]] = {}
+    listing, failed = [], 0
+    for pi, prod in enumerate(products):
+        fid = prod["folder"]["id"]
+        name = re.sub(r"\s*\(DONE\)", "", prod["folder"]["name"]).strip()
+        subject = scene.subject_for(prod["category"])
+        entry = state["posted"].get(fid) or {}
+        files = list(prod["images"])
+        chosen = [re.sub(r"^(ghep-nen|nen-tron)_", "", Path(n).stem).lower() for n in entry.get("images") or []]
+        files.sort(key=lambda f: chosen.index(Path(f["name"]).stem.lower())
+                   if Path(f["name"]).stem.lower() in chosen else 99)
+        photos: list[bytes] | None = None
+
+        def load_photos() -> list[bytes]:
+            # Mọi ảnh gốc của mẫu, kèm 1 ảnh tổng hợp đánh số (0, 1, 2...) để chọn ảnh đẹp nhất làm ảnh ghép
+            from PIL import ImageDraw
+            got = [to_postable(f["name"], drive.download(f), f["mimeType"])[1] for f in files[:8]]
+            cols = min(len(got), 4)
+            sheet = Image.new("RGB", (cols * 330 + 10, ((len(got) + cols - 1) // cols) * 340 + 10), "white")
+            for k, ph in enumerate(got):
+                t = ImageOps.exif_transpose(Image.open(io.BytesIO(ph))).convert("RGB")
+                t.thumbnail((320, 320))
+                x, y = 10 + (k % cols) * 330, 10 + (k // cols) * 340
+                sheet.paste(t, (x, y))
+                ImageDraw.Draw(sheet).rectangle((x, y, x + 44, y + 40), fill="black")
+                ImageDraw.Draw(sheet).text((x + 14, y + 8), str(k), fill="white", font_size=26)
+            sheet.save(out_dir / f"{pi + 1:02d}_anh_goc.jpg", quality=82)
+            (out_dir / f"{pi + 1:02d}_anh_goc.txt").write_text(
+                f"{name} ({fid})\n" + "\n".join(f"{k}: {f['name']}" for k, f in enumerate(files[:8])), encoding="utf-8")
+            return got
+
+        if photos_only:
+            load_photos()
+            print(f"[OK]  {name}: ảnh gốc → {pi + 1:02d}_anh_goc.jpg", flush=True)
+            continue
+        for theme in themes:
+            key = f"{fid}:{theme}"
+            if only and key not in only:
+                continue
+            fname = f"{pi + 1:02d}_{theme}.jpg"
+            row = {"file": fname, "folder": fid, "name": name, "category": prod["category"], "theme": theme}
+            try:
+                src = existing.get(key)
+                if src and key not in redo:
+                    kind, _, ref = src.partition(":")
+                    data = drive.download({"id": ref, "name": name, "mimeType": "image/jpeg"}) if kind == "drive" \
+                        else _fb_first_photo(ref)
+                    row["source"] = f"có sẵn ({src})"
+                else:
+                    opt = redo.get(key, {})
+                    if photos is None:
+                        photos = load_photos()
+                    k = int(opt.get("photo", pick.get(fid, 0))) % len(photos)
+                    order = photos[k:] + photos[:k]
+                    seed = int(opt.get("seed", 0))
+                    bg = opt.get("bg")
+                    pool = sorted((e for e in idx["items"] if e["subject"] == subject and e["theme"] == theme),
+                                  key=lambda e: e["file"])
+                    if bg and bg.startswith("ai:"):
+                        backgrounds = [kho_nen.get(bg)]
+                    elif pool and bg != "new":
+                        e = pool[(pi + seed) % len(pool)]
+                        backgrounds = [((kho_nen.DIR / e["file"]).read_bytes(), f"kho nền: {e['label']}",
+                                        f"ai:{e['file']}")]
+                    else:  # kho chưa có nền loại này: vẽ nền mới (Cloudflare), không cất vào kho
+                        bucket = made_bg.setdefault((subject, theme), [])
+                        want = (pi + seed) % 4
+                        while len(bucket) <= want:
+                            bucket.append(scene.make_background(theme, random.Random(len(bucket) * 7919 + seed),
+                                                               subject=subject))
+                        data_bg, label_bg = bucket[want]
+                        backgrounds = [(data_bg, label_bg, "")]
+                    data, label = scene.scene_image(order, theme, seed=pi + seed, subject=subject,
+                                                    backgrounds=backgrounds, trusted=True)
+                    row["source"] = f"tạo mới (ảnh gốc {k + 1}, {label})"
+                (out_dir / fname).write_bytes(data)
+                listing.append(row)
+                print(f"[OK]  {name} / {SCENE_SET_THEMES.get(theme, theme)}: {row['source']} → {fname}", flush=True)
+            except scene.QuotaError as exc:
+                failed += 1
+                print(f"[LỖI] {name} / {theme}: hết hạn mức vẽ nền ({str(exc)[:120]})", flush=True)
+            except Exception as exc:
+                failed += 1
+                print(f"[LỖI] {name} / {theme}: {str(exc)[:200]}", flush=True)
+    (out_dir / "ds.json").write_text(json.dumps(listing, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"Bộ ảnh ghép nền: xong {len(listing)}, lỗi {failed}.")
+    return 1 if failed and not listing else 0
 
 
 SCHEDULE_ALL_DAYS = 2  # ảnh của bài hẹn giờ bị Facebook xoá sau ~5 ngày, nên chỉ hẹn trước tối đa 2 ngày
