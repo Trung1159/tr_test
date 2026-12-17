@@ -18,8 +18,75 @@
   "18A7PduDumjRv4x5u82bqkhoSpB0aIBM2:noel": "fb:868906756308717_122150005629139912",
   "1hhCwdgSSDdxOrFHUohyc0gZiyYDgRNdO:noel": "fb:868906756308717_122150113515139912"
  },
- "redo": {},
- "only": [],
+ "redo": {
+  "17rkYBwUNxGfkw0f40-jH3atz5-MpOCE_:everyday": {
+   "seed": 1,
+   "variants": 3
+  },
+  "18A7PduDumjRv4x5u82bqkhoSpB0aIBM2:everyday": {
+   "seed": 1,
+   "variants": 3
+  },
+  "1nxeJVAyqU5hKJDgkUgcaIf2rg1iS4-X1:tet": {
+   "seed": 1,
+   "variants": 3
+  },
+  "1nxeJVAyqU5hKJDgkUgcaIf2rg1iS4-X1:everyday": {
+   "seed": 1,
+   "variants": 3
+  },
+  "1qnE2B44x7etLW2tpAB1OEiTL3_OUQUlX:tet": {
+   "seed": 1,
+   "variants": 3
+  },
+  "1qnE2B44x7etLW2tpAB1OEiTL3_OUQUlX:everyday": {
+   "seed": 1,
+   "variants": 3
+  },
+  "1hhCwdgSSDdxOrFHUohyc0gZiyYDgRNdO:everyday": {
+   "seed": 1,
+   "variants": 3
+  },
+  "1AguF5pQ19QjkXffplhlEu6y3DT7xRb2d:noel": {
+   "seed": 1,
+   "variants": 3
+  },
+  "1AguF5pQ19QjkXffplhlEu6y3DT7xRb2d:everyday": {
+   "seed": 1,
+   "variants": 3
+  },
+  "1mlOBpeqhHYs4lrP8UnC0vBx5xdIEVD5e:everyday": {
+   "seed": 1,
+   "variants": 3
+  },
+  "1OaRkbS4RzDEE3EtnBRti6dIlShQh2mst:everyday": {
+   "seed": 1,
+   "variants": 3
+  },
+  "1vHzTgNBC3Abk3Veuf4IuQTMIQJJziFXM:noel": {
+   "seed": 1,
+   "variants": 3
+  },
+  "1GuXMlbPV2yf0-8SVSMup6t_kWMyWa1kf:tet": {
+   "seed": 1,
+   "variants": 3
+  }
+ },
+ "only": [
+  "17rkYBwUNxGfkw0f40-jH3atz5-MpOCE_:everyday",
+  "18A7PduDumjRv4x5u82bqkhoSpB0aIBM2:everyday",
+  "1nxeJVAyqU5hKJDgkUgcaIf2rg1iS4-X1:tet",
+  "1nxeJVAyqU5hKJDgkUgcaIf2rg1iS4-X1:everyday",
+  "1qnE2B44x7etLW2tpAB1OEiTL3_OUQUlX:tet",
+  "1qnE2B44x7etLW2tpAB1OEiTL3_OUQUlX:everyday",
+  "1hhCwdgSSDdxOrFHUohyc0gZiyYDgRNdO:everyday",
+  "1AguF5pQ19QjkXffplhlEu6y3DT7xRb2d:noel",
+  "1AguF5pQ19QjkXffplhlEu6y3DT7xRb2d:everyday",
+  "1mlOBpeqhHYs4lrP8UnC0vBx5xdIEVD5e:everyday",
+  "1OaRkbS4RzDEE3EtnBRti6dIlShQh2mst:everyday",
+  "1vHzTgNBC3Abk3Veuf4IuQTMIQJJziFXM:noel",
+  "1GuXMlbPV2yf0-8SVSMup6t_kWMyWa1kf:tet"
+ ],
  "photos_only": false,
  "photo": {
   "17rkYBwUNxGfkw0f40-jH3atz5-MpOCE_": 0,
