@@ -30,12 +30,16 @@
  *
  * Phiên bản 2 (16/12/2026): thêm thư mục con theo ngày cho video TikTok.
  * Phiên bản 3 (16/12/2026): lịch gọi đăng Tin (Story) ngay sau giờ đăng bài.
+ * Phiên bản 4 (17/12/2026): gọi thêm lượt làm bài dự phòng lúc 06:30 và 22:00 (lịch GitHub hay bỏ lượt),
+ *   báo hạn token GitHub và kết quả lần gọi gần nhất cho lượt kiểm tra của tool.
+ *   Cập nhật: dán đè file → Lưu → Triển khai → Quản lý triển khai → bút chì → Phiên bản mới → Triển khai.
+ *   Không cần chạy lại caiLichTin (lịch 10 phút giữ nguyên).
  */
 const ROOT_ID = '1elgckYJg6xup25YIJuWxya3yE6Qwjdnq';
 const DONE = ' (DONE)';
 // Thư mục "Video" lưu video Reels để tự đăng TikTok (mã lấy từ link thư mục)
 const VIDEO_FOLDER_ID = '1bzQtOAjwRf0mPJucRNyvtvkS5VLuYMK_';
-const VERSION = 3;
+const VERSION = 4;
 const MAX_DEPTH = 3; // Video/Đã qua/<ngày>/file
 
 function taoMaBiMat() {
@@ -54,6 +58,11 @@ const STORY_WORKFLOW = 'fb-story.yml';
 // Giờ bài lên Page (giờ VN, theo publish_times trong config.json): ảnh, bài nội dung, Reels dự phòng, Reels
 const GIO_DANG = ['11:30', '17:00', '18:00', '20:00'];
 const CUA_SO_PHUT = 35;
+// Lượt làm bài dự phòng (fb-daily-post.yml, auto=true như lượt hẹn giờ): 06:30 hẹn bài nội dung, cập nhật sổ;
+// 22:00 làm mẫu ngày mai nếu buổi sáng chưa làm được. Mẫu đã làm thì workflow tự bỏ qua.
+const DAILY_WORKFLOW = 'fb-daily-post.yml';
+const GIO_LAM_BAI = ['06:30', '22:00'];
+const CUA_SO_LAM_BAI = 9; // trigger 10 phút/lần: mỗi giờ trên chỉ rơi vào cửa sổ đúng 1 lần
 
 function caiLichTin() {
   if (!PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN')) {
@@ -71,28 +80,65 @@ function coLichTin() {
   return ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'chayTin'; });
 }
 
+function sauGio(phut, ds, tu, den) {
+  return ds.some(function (g) {
+    const p = g.split(':');
+    const sau = phut - (Number(p[0]) * 60 + Number(p[1]));
+    return sau >= tu && sau <= den;
+  });
+}
+
 function chayTin() {
   const hm = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'HH:mm').split(':');
   const phut = Number(hm[0]) * 60 + Number(hm[1]);
-  const trong = GIO_DANG.some(function (g) {
-    const p = g.split(':');
-    const sau = phut - (Number(p[0]) * 60 + Number(p[1]));
-    return sau >= 2 && sau <= CUA_SO_PHUT;
-  });
-  if (trong) Logger.log(goiTin());
+  if (sauGio(phut, GIO_DANG, 2, CUA_SO_PHUT)) Logger.log(goiTin());
+  if (sauGio(phut, GIO_LAM_BAI, 0, CUA_SO_LAM_BAI)) Logger.log(goiLamBai());
 }
 
-function goiTin() {
-  const token = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
-  const res = UrlFetchApp.fetch('https://api.github.com/repos/' + REPO + '/actions/workflows/' + STORY_WORKFLOW + '/dispatches', {
+// Gọi 1 workflow của repo; ghi lại kết quả và hạn token (GitHub trả hạn token trong header mỗi lần gọi)
+function goiWorkflow(workflow, khoa) {
+  const props = PropertiesService.getScriptProperties();
+  const res = UrlFetchApp.fetch('https://api.github.com/repos/' + REPO + '/actions/workflows/' + workflow + '/dispatches', {
     method: 'post',
     contentType: 'application/json',
     muteHttpExceptions: true,
-    headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+    headers: githubHeaders(),
     payload: JSON.stringify({ ref: 'main', inputs: { auto: 'true' } }),
   });
   const code = res.getResponseCode();
-  return code === 204 ? 'Đã gọi đăng tin' : 'Gọi đăng tin lỗi ' + code + ': ' + res.getContentText().slice(0, 300);
+  luuHanToken(res);
+  props.setProperty(khoa, Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'HH:mm dd/MM') + ' → ' + code);
+  return code;
+}
+
+function goiTin() {
+  const code = goiWorkflow(STORY_WORKFLOW, 'LAN_GOI_TIN');
+  return code === 204 ? 'Đã gọi đăng tin' : 'Gọi đăng tin lỗi ' + code;
+}
+
+function goiLamBai() {
+  const code = goiWorkflow(DAILY_WORKFLOW, 'LAN_GOI_LAM_BAI');
+  return code === 204 ? 'Đã gọi lượt làm bài dự phòng' : 'Gọi lượt làm bài lỗi ' + code;
+}
+
+function githubHeaders() {
+  const token = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
+  return { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+}
+
+function luuHanToken(res) {
+  const h = res.getAllHeaders();
+  const k = Object.keys(h).filter(function (x) { return x.toLowerCase() === 'github-authentication-token-expiration'; })[0];
+  if (k) PropertiesService.getScriptProperties().setProperty('GITHUB_TOKEN_HET_HAN', String(h[k]));
+}
+
+// Token GitHub còn dùng được không (gọi thử đọc repo, không chạy gì) và hạn của nó, cho lượt kiểm tra của tool
+function kiemTraToken() {
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('GITHUB_TOKEN')) return { ok: false, error: 'chưa có GITHUB_TOKEN' };
+  const res = UrlFetchApp.fetch('https://api.github.com/repos/' + REPO, { muteHttpExceptions: true, headers: githubHeaders() });
+  luuHanToken(res);
+  return { ok: res.getResponseCode() === 200, code: res.getResponseCode(), expires: props.getProperty('GITHUB_TOKEN_HET_HAN') || '' };
 }
 
 function doPost(e) {
@@ -100,7 +146,12 @@ function doPost(e) {
     const req = JSON.parse(e.postData.contents);
     const token = PropertiesService.getScriptProperties().getProperty('TOKEN');
     if (!token || req.token !== token) return tra({ ok: false, error: 'Sai mã bí mật' });
-    if (req.ping) return tra({ ok: true, ping: true, version: VERSION, video_folder: !!thuMucVideo(), story_trigger: coLichTin() });
+    if (req.ping) {
+      const props = PropertiesService.getScriptProperties();
+      return tra({ ok: true, ping: true, version: VERSION, video_folder: !!thuMucVideo(), story_trigger: coLichTin(),
+                   github_token: kiemTraToken(), last_story_call: props.getProperty('LAN_GOI_TIN') || '',
+                   last_daily_call: props.getProperty('LAN_GOI_LAM_BAI') || '' });
+    }
     if (req.upload) return luuVideo(req.upload);
     if (req.video_list) return dsVideo();
     if (req.video_moves) return sapXepVideo(req.video_moves);

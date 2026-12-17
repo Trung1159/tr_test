@@ -844,6 +844,28 @@ def apps_script(payload: dict, timeout: int = 120) -> dict:
         return {"ok": False, "error": str(exc)}
 
 
+def github_token_status(ping: dict) -> tuple[bool, str]:
+    """Token GitHub trong Apps Script (dùng để gọi đăng Tin và lượt làm bài dự phòng): còn dùng được không, hạn tới đâu.
+    ping: kết quả apps_script({"ping": True}) của Apps Script bản 4 trở lên."""
+    info = ping.get("github_token")
+    if not isinstance(info, dict):
+        return True, ""
+    if not info.get("ok"):
+        return False, (f"Token GitHub trong Apps Script KHÔNG dùng được ({info.get('error') or 'HTTP ' + str(info.get('code'))}): "
+                       "Apps Script không gọi được đăng Tin và lượt làm bài dự phòng. Tạo token mới (bước 5–6 trong "
+                       "DanhDauDone.gs) rồi thay GITHUB_TOKEN trong Thuộc tính tập lệnh.")
+    m = re.match(r"(\d{4}-\d{2}-\d{2})", str(info.get("expires") or ""))
+    if not m:
+        return True, "Token GitHub trong Apps Script dùng được (không có hạn)."
+    end = datetime.fromisoformat(m.group(1)).date()
+    days = (end - datetime.now(VN_TZ).date()).days
+    if days < TOKEN_WARN_DAYS:
+        return False, (f"Token GitHub trong Apps Script {'ĐÃ HẾT HẠN' if days < 0 else f'còn {days} ngày'} "
+                       f"(hết hạn {end:%d/%m/%Y}): tạo token mới (bước 5–6 trong DanhDauDone.gs) rồi thay GITHUB_TOKEN "
+                       "trong Thuộc tính tập lệnh, nếu không Tin và lượt dự phòng sẽ ngừng.")
+    return True, f"Token GitHub trong Apps Script dùng được đến {end:%d/%m/%Y}."
+
+
 TIKTOK_FILE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}) (.+?)( - bản mới)?((?: \(bản sửa\))?(?: - caption\.txt|\.mp4))$")
 
 
@@ -1985,6 +2007,15 @@ def run_check_schedule(days: int = 7) -> int:
         print("\n" + warn)
     elif when:
         print(f"\nToken Facebook ({kind}) dùng được đến {when:%d/%m/%Y}.")
+    ping = apps_script({"ping": True}, timeout=90)
+    if ping.get("ok"):
+        tok_ok, tok_msg = github_token_status(ping)
+        if tok_msg:
+            print(("" if tok_ok else "!!! ") + tok_msg)
+        calls = [f"{label} {ping[key]}" for key, label in (("last_story_call", "gọi Tin"),
+                                                            ("last_daily_call", "gọi lượt dự phòng")) if ping.get(key)]
+        if calls:
+            print("Apps Script lần gần nhất: " + ", ".join(calls) + " (204 là gọi được).")
     print(f"\nĐã kiểm tra {shown} bài trong {days} ngày tới.")
     return 0
 
@@ -2561,10 +2592,21 @@ def run_schedule_test() -> int:
                     "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", "4", "-c:v", "libx264",
                     "-pix_fmt", "yuv420p", "-c:a", "aac", str(video)], check=True)
     try:
-        vid = reel.post_reel(video, "Reels thử hẹn giờ (sẽ xoá ngay)", graph_url, check_fb, when)
+        bia = Image.new("RGB", (1080, 1920), (200, 60, 60))
+        ImageDraw.Draw(bia).text((60, 60), "TEST anh bia", fill=(255, 255, 255))
+        buf = io.BytesIO()
+        bia.save(buf, "JPEG")
+        vid = reel.post_reel(video, "Reels thử hẹn giờ (sẽ xoá ngay)", graph_url, check_fb, when, cover=buf.getvalue())
         time.sleep(20)
         info = fb_get(vid, fields="status,published,scheduled_publish_time")
         print(f"Hẹn giờ Reels OK: {vid} {info}")
+        try:
+            thumbs = fb_get(f"{vid}/thumbnails", fields="is_preferred,width,height,uri").get("data", [])
+            pref = [t for t in thumbs if t.get("is_preferred")]
+            print(f"Ảnh bìa Reels: {len(thumbs)} ảnh, ảnh được chọn: "
+                  + (f"{pref[0].get('width')}x{pref[0].get('height')} {pref[0].get('uri', '')[:90]}" if pref else "KHÔNG CÓ"))
+        except Exception as exc:
+            print(f"Không đọc được ảnh bìa Reels: {exc}")
         if info.get("published"):
             ok = False
             print("!!! Reels thử lại ĐÃ ĐĂNG công khai, xoá ngay.")
@@ -2686,6 +2728,16 @@ def run_checks(config: dict) -> int:
             if data.get("ok") and "story_trigger" in data:
                 report(bool(data["story_trigger"]), "Apps Script gọi đăng Tin đúng giờ" + ("" if data["story_trigger"]
                        else ": chưa cài (làm bước 5–7 trong DanhDauDone.gs)"))
+            if data.get("ok"):
+                tok_ok, tok_msg = github_token_status(data)
+                if tok_msg:
+                    report(tok_ok, tok_msg)
+                if (data.get("version") or 1) < 4:
+                    print("[--]  Apps Script dưới bản 4: dán DanhDauDone.gs mới và triển khai phiên bản mới để có lượt "
+                          "làm bài dự phòng 06:30 / 22:00 và báo hạn token GitHub")
+                for key, label in (("last_story_call", "gọi đăng Tin"), ("last_daily_call", "gọi lượt làm bài dự phòng")):
+                    if data.get(key):
+                        print(f"       Lần {label} gần nhất: {data[key]} (204 là gọi được)")
             if data.get("ok") and "video_folder" not in data:
                 print("[--]  Apps Script là bản cũ: dán code DanhDauDone.gs mới và triển khai phiên bản mới "
                       "để lưu video vào thư mục 'Video'")

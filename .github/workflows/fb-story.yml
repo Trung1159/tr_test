@@ -43,7 +43,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install -q requests
+        run: pip install -q requests -c fb_autopost/constraints.txt
 
       - name: Post stories
         env:
