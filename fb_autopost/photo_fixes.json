@@ -10,6 +10,6 @@
   ],
   "scene_bg": "ai:hat_flat/noel/20261216-071924-123.jpg",
   "regenerate": true,
-  "post": true
+  "post": false
  }
 }
