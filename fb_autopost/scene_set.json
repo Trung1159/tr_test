@@ -107,27 +107,7 @@
   }
  },
  "only": [
-  "1GuXMlbPV2yf0-8SVSMup6t_kWMyWa1kf:noel",
-  "1GuXMlbPV2yf0-8SVSMup6t_kWMyWa1kf:tet",
-  "1GuXMlbPV2yf0-8SVSMup6t_kWMyWa1kf:everyday",
-  "1YwrexFd3Qbffa7FGJnWaloA7RepNIvvT:everyday",
-  "1vHzTgNBC3Abk3Veuf4IuQTMIQJJziFXM:everyday",
-  "1jeTGrXgG_jI3Wtu8tg0FzP3JeHK9FGAq:everyday",
-  "1AguF5pQ19QjkXffplhlEu6y3DT7xRb2d:tet",
-  "1AguF5pQ19QjkXffplhlEu6y3DT7xRb2d:everyday",
-  "1Q12g3nA_V3MkkeuyFLwN0NeKKhLnmpUG:tet",
-  "1mlOBpeqhHYs4lrP8UnC0vBx5xdIEVD5e:tet",
-  "1CIidgcSO3tVG96SVh1W1xD03r5WR1XbO:noel",
-  "1CIidgcSO3tVG96SVh1W1xD03r5WR1XbO:tet",
-  "1CIidgcSO3tVG96SVh1W1xD03r5WR1XbO:everyday",
-  "1bEt-eHHVI2LW4migATVYtq2KpIOrx_PX:noel",
-  "1bEt-eHHVI2LW4migATVYtq2KpIOrx_PX:tet",
-  "1bEt-eHHVI2LW4migATVYtq2KpIOrx_PX:everyday",
-  "11WEBu562KVPaCED8hdRnAkhw1mkCXshD:noel",
-  "11WEBu562KVPaCED8hdRnAkhw1mkCXshD:tet",
-  "11WEBu562KVPaCED8hdRnAkhw1mkCXshD:everyday",
-  "1bNhQw5N9IXQnzpG790_5_X3N6lNMyYko:noel",
-  "1bNhQw5N9IXQnzpG790_5_X3N6lNMyYko:tet"
+  "none"
  ],
  "photos_only": false,
  "photo": {
@@ -150,5 +130,5 @@
   "11WEBu562KVPaCED8hdRnAkhw1mkCXshD": 0,
   "1bNhQw5N9IXQnzpG790_5_X3N6lNMyYko": 0
  },
- "check_cuts": false
+ "check_cuts": true
 }

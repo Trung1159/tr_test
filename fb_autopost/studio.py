@@ -45,7 +45,7 @@ def fill_yarn_holes(img: Image.Image, alpha: Image.Image) -> Image.Image:
 LOOP_COLOR = 22.0  # lòng quai bị rembg nhận nhầm là hàng: màu lệch nền khăn quanh hàng dưới mức này (RGB)
 LOOP_MIN = 0.002   # và rộng từ 0.2% ảnh
 LOOP_LOOSE = 90.0  # mức lệch màu để coi là thân hàng khi khoanh cả lòng quai
-LOOP_SHARE = 0.12  # chỉ làm khi phần cùng màu khăn trong vật dưới 12% (hàng khác hẳn màu khăn)
+LOOP_SHARE = 0.06  # chỉ làm khi phần cùng màu khăn trong vật dưới 6% (nón be trên khăn trắng đo được 11%)
 
 
 def clear_loops(img: Image.Image, alpha: Image.Image) -> Image.Image:

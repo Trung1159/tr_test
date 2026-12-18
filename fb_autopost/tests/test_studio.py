@@ -27,16 +27,16 @@ def test_clear_loops_xoa_long_quai_dinh_khan_giu_non_trang():
     """Túi sẫm màu: lòng quai rembg nhận nhầm là hàng (thấy khăn) bị xoá. Nón trắng trên khăn trắng: giữ nguyên."""
     rng = np.random.default_rng(0)
     img = np.full((300, 300, 3), 230.0) + rng.normal(0, 6, (300, 300, 3))    # khăn kem
-    img[110:295, 10:290] = [25, 30, 60]                                      # thân túi navy
-    img[40:110, 100:112] = img[40:110, 188:200] = img[40:52, 100:200] = [25, 30, 60]  # quai
+    img[100:298, 5:295] = [25, 30, 60]                                       # thân túi navy
+    img[50:100, 120:132] = img[50:100, 168:180] = img[50:62, 120:180] = [25, 30, 60]  # quai
     alpha = np.zeros((300, 300), np.uint8)
-    alpha[110:295, 10:290] = 255
-    alpha[40:110, 100:200] = 255                                             # rembg lấy cả lòng quai
+    alpha[100:298, 5:295] = 255
+    alpha[50:100, 120:180] = 255                                             # rembg lấy cả lòng quai
     rgb = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
     out = np.asarray(studio.clear_loops(rgb, Image.fromarray(alpha)))
-    assert out[60:105, 118:182].max() == 0     # lòng quai: trong suốt
-    assert out[120:290, 20:280].min() == 255   # thân túi giữ nguyên
-    assert out[42:50, 110:190].min() == 255    # bản quai giữ nguyên
+    assert out[66:96, 136:164].max() == 0      # lòng quai: trong suốt
+    assert out[110:290, 15:285].min() == 255   # thân túi giữ nguyên
+    assert out[52:60, 128:172].min() == 255    # bản quai giữ nguyên
     white = np.full((200, 200, 3), 235.0) + rng.normal(0, 6, (200, 200, 3))
     hat = np.zeros((200, 200), np.uint8)
     hat[30:170, 30:170] = 255
