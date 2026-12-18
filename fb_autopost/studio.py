@@ -24,47 +24,96 @@ def _get_session():
     return _session
 
 
+HOLE_BODY = 0.8  # ảnh ghép: lỗ bị thân hàng bao ≥80% vòng quanh mới lấp (lòng quai đo được ≤0.69 trên mặt nạ đã gọn)
+
+
 def fill_yarn_holes(img: Image.Image, alpha: Image.Image) -> Image.Image:
     """Lấp các lỗ bên trong vật thể mà rembg xoá nhầm, vd sọc len trắng của túi chụp trên vải trắng.
 
-    Lỗ nào có vân len (gồ ghề gần như thân túi) thì lấp lại bằng đúng điểm ảnh gốc. Lỗ phẳng như
-    nền cũ (lòng quai túi nhìn xuyên xuống vải) thì giữ trong suốt."""
+    Vân len không phân biệt được với vân khăn, nên xét hình dạng (smooth.product_holes): lỗ bị thân hàng bao
+    gần kín (sọc len) thì lấp bằng đúng điểm ảnh gốc; lòng quai (bên kia bản quai là nền) giữ trong suốt."""
     from scipy import ndimage
+    import smooth
+    fill = smooth.product_holes(np.asarray(alpha) > 128, body=HOLE_BODY, thin=None, tiny=False)
+    if not fill.any():
+        return alpha
+    out = np.asarray(alpha).copy()
+    out[ndimage.binary_dilation(fill, iterations=1)] = 255
+    return Image.fromarray(out)
+
+
+LOOP_COLOR = 22.0  # lòng quai bị rembg nhận nhầm là hàng: màu lệch nền khăn quanh hàng dưới mức này (RGB)
+LOOP_MIN = 0.002   # và rộng từ 0.2% ảnh
+LOOP_LOOSE = 90.0  # mức lệch màu để coi là thân hàng khi khoanh cả lòng quai
+LOOP_SHARE = 0.12  # chỉ làm khi phần cùng màu khăn trong vật dưới 12% (hàng khác hẳn màu khăn)
+
+
+def clear_loops(img: Image.Image, alpha: Image.Image) -> Image.Image:
+    """Xoá lòng quai mà rembg nhận nhầm là hàng (thấy rõ nền khăn bên trong vòng quai).
+
+    Ứng viên: mảng cùng màu nền khăn quanh hàng, nằm lọt bên trong vật (không chạm viền ngoài), đủ rộng.
+    Chỉ xoá khi hình dạng giống lòng quai (smooth.product_holes không coi là phần thân, vd sọc len trắng)."""
+    from scipy import ndimage
+    import smooth
     a = np.asarray(alpha) > 128
-    whole = ndimage.binary_fill_holes(a)
-    lab, n = ndimage.label(whole & ~a)
+    rgb = np.asarray(img.convert("RGB"), dtype=np.float32)
+    ring = ndimage.binary_dilation(a, iterations=20) & ~ndimage.binary_dilation(a, iterations=5)
+    if ring.sum() < 100:
+        return alpha
+    bg = np.median(rgb[ring], axis=0)
+    like_bg = np.abs(rgb - bg).max(axis=2) < LOOP_COLOR
+    inner = ndimage.binary_erosion(a, iterations=3)
+    if (like_bg & inner).sum() > LOOP_SHARE * inner.sum():
+        return alpha  # hàng cùng tông với khăn (nón trắng, túi trắng...): không phân biệt được, giữ nguyên
+    lab, n = ndimage.label(inner & ndimage.binary_opening(like_bg, iterations=2))
     if not n:
         return alpha
-    g = np.asarray(img.convert("L"), dtype=np.float32)
-    mean = ndimage.uniform_filter(g, 5)
-    rough = np.sqrt(np.maximum(ndimage.uniform_filter(g * g, 5) - mean * mean, 0))
-    outside = ~ndimage.binary_dilation(whole, iterations=8)
-    inside = ndimage.binary_erosion(a, iterations=4)
-    if not outside.any() or not inside.any():
+    outside = ndimage.binary_dilation(~a, iterations=4)
+    sizes = ndimage.sum(np.ones_like(a), lab, index=np.arange(1, n + 1))
+    touch = ndimage.maximum(outside, lab, index=np.arange(1, n + 1))
+    cand = np.isin(lab, np.flatnonzero((sizes >= LOOP_MIN * a.size) & ~touch.astype(bool)) + 1)
+    if not cand.any():
         return alpha
-    bg_rough, obj_rough = float(np.median(rough[outside])), float(np.median(rough[inside]))
+    dark = a & (np.abs(rgb - bg).max(axis=2) >= LOOP_LOOSE)  # chắc chắn là thân hàng (khác hẳn màu khăn)
+    cand = ndimage.binary_dilation(cand, iterations=3) & a & ~dark  # cả dải viền lòng quai
+    body = smooth.product_holes(a & ~cand, body=HOLE_BODY, thin=None, tiny=False)
+    clear = cand & ~body
+    if not clear.any():
+        return alpha
+    # mép lòng quai còn sót (mảnh nhỏ cùng màu khăn sát chỗ vừa xoá)
+    clear |= like_bg & a & ~body & ndimage.binary_dilation(clear, iterations=max(2, int(0.02 * max(a.shape))))
+    clear = ndimage.binary_dilation(clear, iterations=2) & a & ~body & ~dark
+    # cả vùng sáng màu khăn bị bản quai bao quanh chứa chỗ vừa xoá (khăn chỗ sáng chỗ tối, viền trong quai)
+    lab, n = ndimage.label(ndimage.binary_fill_holes(dark) & ~dark)
+    if n:
+        hit = np.unique(lab[clear & (lab > 0)])
+        clear |= np.isin(lab, hit) & a & ~body
+    clear |= a & ~dark & ~body & ndimage.binary_dilation(clear, iterations=max(2, int(0.015 * max(a.shape))))
+    # đốm khăn vụn còn lơ lửng trong lòng quai (tách rời khỏi thân hàng) cũng bỏ
+    zone = ndimage.binary_dilation(clear, iterations=max(2, int(0.02 * max(a.shape))))
+    lab, n = ndimage.label(a & ~clear)
+    if n > 1:
+        sizes = ndimage.sum(np.ones_like(a), lab, index=np.arange(1, n + 1))
+        inzone = ndimage.minimum(zone, lab, index=np.arange(1, n + 1)).astype(bool)
+        clear |= np.isin(lab, np.flatnonzero((sizes < 0.0005 * a.size) & inzone) + 1)
     out = np.asarray(alpha).copy()
-    for i in range(1, n + 1):
-        hole = lab == i
-        core = ndimage.binary_erosion(hole, iterations=3)  # bỏ viền lỗ (chỗ giáp len luôn gồ ghề)
-        if core.sum() < 20:
-            continue
-        r = float(np.median(rough[core]))
-        if r > 2 * bg_rough and r > 0.4 * obj_rough:
-            out[ndimage.binary_dilation(hole, iterations=1)] = 255
+    out[clear] = 0
     return Image.fromarray(out)
 
 
 def cutout(data: bytes, max_side: int = 1600, fill_holes: bool = False) -> Image.Image:
     """Ảnh RGBA đã tách nền, cắt sát vật thể.
-    fill_holes=True: lấp lỗ len bị xoá nhầm (fill_yarn_holes), màu lấy thẳng từ ảnh gốc."""
+    fill_holes=True: lấy lại khoen/quai bị làm gọn mất (smooth.attach_parts) và lấp lỗ len bị xoá nhầm
+    (fill_yarn_holes), màu lấy thẳng từ ảnh gốc."""
     from rembg import remove
     img = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
     img.thumbnail((max_side, max_side), Image.LANCZOS)
     out = remove(img, session=_get_session(), post_process_mask=True)
     alpha = out.getchannel("A")
     if fill_holes:
-        alpha = fill_yarn_holes(img, alpha)
+        import smooth
+        alpha = Image.fromarray(smooth.attach_parts(np.asarray(alpha), smooth._raw_mask(img)))
+        alpha = clear_loops(img, fill_yarn_holes(img, alpha))
         out = img.convert("RGBA")
         out.putalpha(alpha)
     box = alpha.point(lambda a: 255 if a > 24 else 0).getbbox()
