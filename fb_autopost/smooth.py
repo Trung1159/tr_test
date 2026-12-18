@@ -1,7 +1,8 @@
 """Làm trơn nền khăn/nệm trong ảnh chụp sản phẩm, giữ nguyên điểm ảnh sản phẩm.
 
 Shop chụp phần lớn ảnh trên khăn hoặc nệm: vân vải, nếp nhăn, hoa văn làm ảnh rối. Bước này:
-1. Tách sản phẩm bằng rembg (cùng model với ảnh nền trơn / ảnh ghép nền).
+1. Tách sản phẩm bằng rembg, 2 model (isnet như ảnh ghép nền + BiRefNet), giữ mọi chỗ một model coi là hàng;
+   model 2 cho kết quả khác khi lật ảnh (ảnh cận cảnh khó) thì giữ nguyên ảnh.
 2. Mọi chỗ nằm trong viền sản phẩm (kể cả lòng quai, sọc len trắng rembg hay xoá nhầm) giữ nguyên ảnh gốc.
 3. Phần nền còn lại thay bằng chính nền đó làm mờ thật mạnh (chỉ lấy điểm ảnh nền, không lem màu
    sản phẩm): giữ màu vải và hướng sáng của ảnh thật, mất vân vải và nếp nhăn.
@@ -31,6 +32,12 @@ HOLE_BODY = 0.9       # lỗ bị thân hàng bao ≥90% vòng quanh → giữ n
 HOLE_THIN = 0.035     # lỗ mảnh (bề dày ≤3.5% cạnh dài) như sọc len trắng rembg xoá nhầm → giữ nguyên
 MIN_AREA, MAX_AREA = 0.03, 0.9
 ENABLED = True        # config.json "smooth_background": false để tắt
+ODD_COLOR = 40.0      # mảng "nền" tách rời khỏi nền chính, màu lệch nền chính từ mức này (RGB) = phần hàng
+ODD_MIN = 0.002       # (lòng túi tối lộ ra ở góc ảnh...) từ 0.2% ảnh trở lên: giữ nguyên, không làm trơn
+SECOND_MODEL = "birefnet-general-lite"  # model tách nền thứ 2: tách sạch hàng trắng trên khăn sáng màu
+FLIP_IOU = 0.97       # model 2 trên ảnh lật ngang lệch quá 3% so với ảnh thường = ảnh khó (cận cảnh len
+                      # kín khung, model đoán bừa từng mảng) → giữ ảnh gốc. Đo: ảnh tách đúng ≥0.997, hỏng ≤0.91
+_second = None
 
 
 def _gauss(a: np.ndarray, sigma: float) -> np.ndarray:
@@ -53,6 +60,67 @@ def _raw_mask(img: Image.Image) -> np.ndarray:
     small.thumbnail((1600, 1600), Image.LANCZOS)
     mask = remove(small, session=studio._get_session(), post_process_mask=False, only_mask=True)
     return np.asarray(mask.convert("L"), dtype=np.float32) / 255
+
+
+def _second_masks(img: Image.Image) -> tuple[np.ndarray, np.ndarray]:
+    """Mặt nạ thô của model 2 trên ảnh thường và ảnh lật ngang (đã lật lại), cùng cỡ với _raw_mask."""
+    from PIL import ImageOps
+    from rembg import new_session, remove
+    global _second
+    if _second is None:
+        _second = new_session(SECOND_MODEL)
+    small = img.copy()
+    small.thumbnail((1600, 1600), Image.LANCZOS)
+
+    def mask(im: Image.Image) -> np.ndarray:
+        m = remove(im, session=_second, post_process_mask=False, only_mask=True)
+        return np.asarray(m.convert("L"), dtype=np.float32) / 255
+
+    return mask(small), mask(ImageOps.mirror(small))[:, ::-1]
+
+
+def product_mask(img: Image.Image, info: dict | None = None) -> np.ndarray | None:
+    """Vùng sản phẩm từ 2 model tách nền (cỡ ≤1600px); None nếu không đáng tin (lý do ghi vào info["skip"]).
+
+    Model 1 (isnet) hay bỏ sót len trắng trên khăn sáng màu mà vẫn rất "chắc" (từng xoá mất vành nón trắng),
+    model 2 (BiRefNet) tách các ảnh đó sạch. Lấy hợp của cả hai (chỗ nào một model coi là hàng thì giữ),
+    và chỉ tin khi model 2 cho cùng kết quả trên ảnh lật ngang: ảnh cận cảnh len kín khung thì cả hai model
+    đều đoán sai từng mảng len, và đoán khác nhau khi lật ảnh."""
+    info = {} if info is None else info
+    b, flipped = _second_masks(img)
+    sb, sf = b >= SURE, flipped >= SURE
+    agree = float((sb & sf).sum()) / max(float((sb | sf).sum()), 1.0)
+    if agree < FLIP_IOU:
+        info["skip"] = f"ảnh khó tách nền (lật ảnh lệch {1 - agree:.0%})"
+        return None
+    region = product_region(np.maximum(_raw_mask(img), np.maximum(b, flipped)))
+    if region is None:
+        info["skip"] = "tách nền không chắc"
+        return None
+    small = img.copy()
+    small.thumbnail((1600, 1600), Image.LANCZOS)
+    return keep_odd_parts(np.asarray(small.convert("RGB"), dtype=np.float32), region)
+
+
+def keep_odd_parts(rgb: np.ndarray, region: np.ndarray) -> np.ndarray:
+    """Thêm vào vùng hàng các mảng "nền" tách rời khỏi nền chính mà màu khác hẳn nền chính.
+
+    Vd lòng túi lót đỏ sẫm lộ ra ở góc ảnh: cả 2 model coi là nền, không bị hàng bao kín nên phép lấp lỗ
+    không giữ được, làm trơn sẽ thành vệt tối loang. Lòng quai thấy khăn (cùng màu nền chính) vẫn làm trơn."""
+    from scipy import ndimage
+    lab, n = ndimage.label(~region)
+    if n < 2:
+        return region
+    idx = np.arange(1, n + 1)
+    sizes = ndimage.sum(np.ones(region.shape), lab, index=idx)
+    main = int(np.argmax(sizes)) + 1
+    ref = np.median(rgb[lab == main], axis=0)
+    out = region.copy()
+    for i in idx[(sizes >= ODD_MIN * region.size) & (idx != main)]:
+        part = lab == i
+        if np.abs(np.median(rgb[part], axis=0) - ref).max() >= ODD_COLOR:
+            out |= part
+    return out
 
 
 def product_region(raw: np.ndarray) -> np.ndarray | None:
@@ -190,9 +258,8 @@ def smooth_background(img: Image.Image, seed: int = 0, info: dict | None = None)
     info (nếu có) nhận lý do: {"skip": "..."} khi giữ ảnh gốc."""
     img = img.convert("RGB")
     info = {} if info is None else info
-    region = product_region(_raw_mask(img))
+    region = product_mask(img, info)
     if region is None:
-        info["skip"] = "tách nền không chắc"
         return img
     if not MIN_AREA <= float(region.mean()) <= MAX_AREA:
         info["skip"] = f"vật chiếm {region.mean():.0%} ảnh"
@@ -210,12 +277,16 @@ def smooth_background(img: Image.Image, seed: int = 0, info: dict | None = None)
     return Image.fromarray(np.clip(out + 0.5, 0, 255).astype(np.uint8), "RGB")
 
 
-def maybe_smooth(img: Image.Image) -> Image.Image:
-    """Làm trơn nền nếu đang bật; lỗi gì cũng giữ ảnh như cũ (không bao giờ làm hỏng lượt đăng)."""
+def maybe_smooth(img: Image.Image, info: dict | None = None) -> Image.Image:
+    """Làm trơn nền nếu đang bật; lỗi gì cũng giữ ảnh như cũ (không bao giờ làm hỏng lượt đăng).
+    info (nếu có) nhận {"skip": lý do} khi ảnh giữ nền gốc."""
+    info = {} if info is None else info
     if not ENABLED:
+        info["skip"] = "tắt làm trơn nền"
         return img
     try:
-        return smooth_background(img)
+        return smooth_background(img, info=info)
     except Exception as e:  # noqa: BLE001
+        info["skip"] = f"lỗi {e}"
         print(f"Bỏ qua làm trơn nền: {e}", flush=True)
         return img

@@ -29,6 +29,11 @@ Người dùng nói tiếng Việt: luôn trả lời tiếng Việt, ngắn, r�
    (bài ảnh, Reels từ ảnh, ảnh dùng làm nền trơn/ghép nền) được thay nền khăn/nệm bằng chính nền đó làm mờ; vùng
    hàng (kể cả khoen, quai trắng, sọc len trắng rembg xoá nhầm) giữ y điểm ảnh gốc. Tách nền không chắc (vd nệm hoa
    văn lẫn vào quai) → giữ ảnh gốc. Video quay không được làm trơn. Tắt: `"smooth_background": false`.
+   Từ 19/12: tách nền bằng 2 model (isnet + BiRefNet, lấy hợp) và chỉ làm trơn khi BiRefNet cho cùng kết quả trên
+   ảnh lật ngang (ảnh cận cảnh len kín khung hay bị cả 2 model xoá nhầm từng mảng len → giữ ảnh gốc; từng xoá mất
+   vành nón trắng). Mảng "nền" tách rời, khác màu nền chính (lòng túi tối ở góc ảnh) giữ nguyên. Bài ảnh ưu tiên
+   ảnh đã làm trơn: ảnh còn nền khăn gốc xếp sau, tối đa 2 ảnh (người dùng: nền khăn gốc kém thẩm mỹ).
+   Soát trước: tool `smooth_preview` (preview-output/smooth/, không đăng, không tốn lượt AI).
 4. **Nhạc trong video tự dựng chỉ dùng Mixkit** (file `mk_*`).
 5. **Bí mật** chỉ nằm trong GitHub Actions secrets. Không commit khoá/token, không bảo người dùng dán bí mật vào
    chat. Email người dùng là riêng tư. Không ghi tên/mã model AI trong commit, PR, code.

@@ -23,9 +23,15 @@ def _anh_khan(rng):
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)), raw
 
 
+def _hai_model(monkeypatch, raw, second=None, flipped=None):
+    second = raw if second is None else second
+    monkeypatch.setattr(smooth, "_raw_mask", lambda _: raw)
+    monkeypatch.setattr(smooth, "_second_masks", lambda _: (second, second if flipped is None else flipped))
+
+
 def test_lam_tron_nen_giu_nguyen_hang(monkeypatch):
     img, raw = _anh_khan(np.random.default_rng(0))
-    monkeypatch.setattr(smooth, "_raw_mask", lambda _: raw)
+    _hai_model(monkeypatch, raw)
     out = np.asarray(smooth.smooth_background(img), dtype=np.float32)
     src = np.asarray(img, dtype=np.float32)
     assert np.array_equal(out[200:360, 80:320], src[200:360, 80:320])   # thân túi + sọc trắng y nguyên
@@ -38,13 +44,48 @@ def test_tach_nen_khong_chac_thi_giu_anh_goc(monkeypatch):
     img, raw = _anh_khan(np.random.default_rng(1))
     raw[20:180, 300:390] = 0.2  # mảng hoa văn nệm bị chấm "có thể là hàng", dính sát quai
     raw[180:200, 300:320] = 0.2
-    monkeypatch.setattr(smooth, "_raw_mask", lambda _: raw)
+    _hai_model(monkeypatch, raw)
     assert np.array_equal(np.asarray(smooth.smooth_background(img)), np.asarray(img))
 
 
 def test_loi_thi_giu_anh(monkeypatch):
     img, _ = _anh_khan(np.random.default_rng(2))
     monkeypatch.setattr(smooth, "_raw_mask", lambda _: 1 / 0)
+    monkeypatch.setattr(smooth, "_second_masks", lambda _: 1 / 0)
     assert smooth.maybe_smooth(img) is img
     monkeypatch.setattr(smooth, "ENABLED", False)
     assert smooth.maybe_smooth(img) is img
+
+
+def test_model_2_giu_phan_model_1_bo_sot(monkeypatch):
+    """Model 1 bỏ sót cả mảng hàng (vành nón trắng) mà vẫn "chắc": model 2 thấy thì vẫn giữ nguyên."""
+    img, raw = _anh_khan(np.random.default_rng(3))
+    second = raw.copy()
+    raw = raw.copy()
+    raw[300:360, 80:320] = 0  # model 1: mất nửa dưới thân túi
+    _hai_model(monkeypatch, raw, second)
+    out = np.asarray(smooth.smooth_background(img), dtype=np.float32)
+    src = np.asarray(img, dtype=np.float32)
+    assert np.array_equal(out[200:360, 80:320], src[200:360, 80:320])
+
+
+def test_lat_anh_lech_thi_giu_anh_goc(monkeypatch):
+    """Ảnh cận cảnh khó: model 2 đoán khác hẳn khi lật ảnh → không làm trơn, giữ ảnh gốc."""
+    img, raw = _anh_khan(np.random.default_rng(4))
+    flipped = raw.copy()
+    flipped[200:280, 80:200] = 0
+    _hai_model(monkeypatch, raw, raw, flipped)
+    info = {}
+    assert np.array_equal(np.asarray(smooth.smooth_background(img, info=info)), np.asarray(img))
+    assert "lật ảnh" in info["skip"]
+
+
+def test_bai_anh_uu_tien_anh_da_lam_tron(monkeypatch):
+    """Ảnh còn nền khăn gốc xếp sau, tối đa 2 ảnh; thiếu thì bù ảnh đã làm trơn chưa chọn."""
+    autopost = pytest.importorskip("autopost")
+    names = [f"IMG_{i}.jpg" for i in range(8)]
+    monkeypatch.setattr(autopost, "ROUGH_BG", {"IMG_0.jpg", "IMG_1.jpg", "IMG_2.jpg", "IMG_7.jpg"})
+    assert autopost.prefer_smooth([0, 1, 2, 3, 4, 5], names) == [3, 4, 5, 6, 0, 1]
+    assert autopost.prefer_smooth([3, 0, 4], names) == [3, 4, 0]
+    monkeypatch.setattr(autopost, "ROUGH_BG", set(names))  # toàn ảnh nền gốc: giữ nguyên lựa chọn
+    assert autopost.prefer_smooth([2, 0, 1, 5], names) == [2, 0, 1, 5]

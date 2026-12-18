@@ -1238,10 +1238,33 @@ def to_postable(name: str, data: bytes, mime: str, retouch: bool = False) -> tup
     img = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
     img.thumbnail((FB_IMAGE_MAX_SIDE, FB_IMAGE_MAX_SIDE), Image.LANCZOS)
     if retouch:
-        img = smooth.maybe_smooth(enhance.enhance(img))
+        info: dict = {}
+        img = smooth.maybe_smooth(enhance.enhance(img), info)
+        if info.get("skip"):
+            ROUGH_BG.add(f"{Path(name).stem}.jpg")
+            print(f"Giữ nền gốc {name}: {info['skip']}", flush=True)
     out = io.BytesIO()
     img.save(out, format="JPEG", quality=92)
     return f"{Path(name).stem}.jpg", out.getvalue(), "image/jpeg"
+
+
+ROUGH_BG: set[str] = set()  # ảnh đã chỉnh nhưng còn nền khăn gốc (tách nền không đáng tin nên không làm trơn)
+MAX_ROUGH_IMAGES = 2        # bài ảnh: tối đa 2 ảnh còn nền khăn gốc, và không làm ảnh đầu
+
+
+def prefer_smooth(selected: list[int], names: list[str]) -> list[int]:
+    """Ảnh AI chọn, ưu tiên ảnh đã làm trơn nền (người dùng: nền khăn gốc kém thẩm mỹ).
+
+    Ảnh còn nền khăn gốc (thường là ảnh cận cảnh) xếp sau, tối đa MAX_ROUGH_IMAGES; chỗ trống bù bằng ảnh
+    đã làm trơn chưa được chọn (theo thứ tự gốc). Không đủ ảnh trơn thì vẫn giữ ảnh cũ cho đủ số ảnh."""
+    rough = {i for i, n in enumerate(names) if n in ROUGH_BG}
+    smooth_pick = [i for i in selected if i not in rough]
+    rough_pick = [i for i in selected if i in rough]
+    spare = [i for i in range(len(names)) if i not in rough and i not in selected]
+    while len(rough_pick) > MAX_ROUGH_IMAGES and spare:
+        rough_pick.pop()
+        smooth_pick.append(spare.pop(0))
+    return smooth_pick + rough_pick
 
 
 def shrink_image(data: bytes) -> str:
@@ -4208,6 +4231,8 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
                             config.get("shop_info", "").strip(), config.get("custom_order", "").strip(),
                             state)
     all_images = images
+    if retouch:
+        content["selected"] = prefer_smooth(content["selected"], [n for n, _, _ in all_images])
     images = [images[i] for i in content["selected"]]
     reel_imgs = reel_images(all_images, content["selected"])
     if config.get("studio_photo", True) and images:
