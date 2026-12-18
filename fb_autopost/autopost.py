@@ -3871,11 +3871,15 @@ def run_scene_set(config: dict) -> int:
     products = []
     check_cuts = bool(cfg.get("check_cuts"))
 
+    cut_checked: set[str] = set()
+
     def save_cut_check(pi: int, k: int, photo: bytes) -> None:
-        # Ảnh soát tách nền: trái = rembg, phải = đã lấp lỗ len; nền hồng tươi để lộ rõ chỗ thủng / sót nền cũ
+        # Ảnh soát tách nền: trái = rembg, phải = đã lấp lỗ len; nền hồng tươi để lộ rõ chỗ thủng / sót nền cũ.
+        # Mỗi lượt ghi lại (không giữ file của lượt trước: code tách nền có thể đã đổi)
         check = out_dir / f"{pi + 1:02d}_tach_nen_{k}.jpg"
-        if check.exists():
+        if check.name in cut_checked:
             return
+        cut_checked.add(check.name)
         pair = [raw_cutout(photo), studio.cutout(photo)]
         sheet = Image.new("RGB", (sum(c.width for c in pair) + 20, max(c.height for c in pair)), (255, 0, 200))
         sheet.paste(pair[0], (0, 0), pair[0])

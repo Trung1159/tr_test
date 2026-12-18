@@ -42,3 +42,27 @@ def test_clear_loops_xoa_long_quai_dinh_khan_giu_non_trang():
     hat[30:170, 30:170] = 255
     same = np.asarray(studio.clear_loops(Image.fromarray(np.clip(white, 0, 255).astype(np.uint8)), Image.fromarray(hat)))
     assert np.array_equal(same, hat)
+
+
+def test_clear_loops_xoa_khan_phang_giua_quai_va_mieng_tui():
+    """Túi mint: khe giữa quai dày và miệng túi lộ mặt khăn trắng sáng hơn khăn quanh túi (rembg lấy luôn).
+    Bị quai + thân túi bao gần kín nên phép xét vòng quanh coi như sọc len; nhận ra nhờ mặt khăn phẳng, len có vân."""
+    rng = np.random.default_rng(1)
+    yy, xx = np.mgrid[0:400, 0:400]
+    yarn = (((yy + xx) % 2) * 60 - 30)[..., None]                           # vân len: sáng tối xen kẽ
+    img = np.array([215.0, 200, 180]) + rng.normal(0, 3, (400, 400, 3))     # khăn kem
+    mint = np.array([110.0, 200, 200]) + yarn
+    img[200:390, 10:390] = mint[200:390, 10:390]                            # thân túi
+    img[120:170, 60:340] = mint[120:170, 60:340]                            # bản quai phía trên
+    img[120:200, 60:100] = mint[120:200, 60:100]
+    img[120:200, 300:340] = mint[120:200, 300:340]
+    img[170:200, 100:300] = np.array([226.0, 226, 216]) + rng.normal(0, 2, (30, 200, 3))  # khăn trong khe, sáng hơn
+    img[280:310, 30:370] = (np.array([236.0, 236, 228]) + yarn)[280:310, 30:370]           # sọc len trắng
+    alpha = np.zeros((400, 400), np.uint8)
+    alpha[200:390, 10:390] = 255
+    alpha[120:200, 60:340] = 255                                             # rembg lấy cả khe
+    rgb = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
+    out = np.asarray(studio.clear_loops(rgb, Image.fromarray(alpha)))
+    assert out[175:195, 110:290].max() == 0      # khăn trong khe: trong suốt
+    assert out[210:380, 20:380].min() == 255     # thân túi và sọc len trắng giữ nguyên
+    assert out[125:165, 70:330].min() == 255     # bản quai giữ nguyên
