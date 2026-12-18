@@ -21,7 +21,9 @@ Mẫu này mình có sẵn, ai thích kiểu này mà muốn đổi màu viền 
 - Reels (lên Page lúc 20:00): https://www.facebook.com/reel/1876307723793894
 
 ```text
-Hôm nay mình hoàn thành chiếc nón be viền nâu này để kịp mang đi dạo 🧶 Mình chọn tông be sáng kết hợp viền nâu để dễ phối đồ hơn. Nón đan tay từng vòng và có thể gấp gọn lại cất túi rất tiện.
+Thêm một chiếc nón bucket trong loạt nón viền của mình, lần này là be kem với nâu sẫm 🧶 Mình móc tròn từng vòng xoáy ra từ đỉnh nón, tới chân nón thì chen một vòng len nâu kiểu răng cưa, xuống mép vành lại viền thêm một đường nâu nữa. Be đi với nâu nhìn ấm hơn mình nghĩ. Nón gập gọn lại được nên cất cũng tiện.
 
-Mình cũng nhận làm theo yêu cầu, ai thích mẫu hoặc màu riêng thì cứ nhắn hoặc gọi mình nhé.
+Mẫu này mình có sẵn, ai thích kiểu này mà muốn đổi màu thì mình nhận móc theo yêu cầu, nhắn mình qua Page hoặc Zalo 0393682903 nhé.
+
+#phukienlenhandmade #nonlenhandmade
 ```
