@@ -3901,7 +3901,10 @@ def run_scene_set(config: dict) -> int:
     print(f"Bộ ảnh ghép nền: {len(products)} mẫu x {len(themes)} dịp.")
     idx = kho_nen.load()
     listing, failed = [], 0
+    quota_out = False  # người dùng: "nếu hết hạn mức làm ảnh thì hãy dừng lại"
     for pi, prod in enumerate(products):
+        if quota_out:
+            break
         fid = prod["folder"]["id"]
         name = re.sub(r"\s*\(DONE\)", "", prod["folder"]["name"]).strip()
         subject = scene.subject_for(prod["category"])
@@ -3944,6 +3947,8 @@ def run_scene_set(config: dict) -> int:
             src.save(out_dir / f"{pi + 1:02d}_goc_{k}.jpg", quality=95)
             print(f"[OK]  {name}: tách nền ảnh gốc {k + 1} → {pi + 1:02d}_tach_nen_{k}.jpg", flush=True)
         for theme in themes:
+            if quota_out:
+                break
             key = f"{fid}:{theme}"
             if only and key not in only:
                 continue
@@ -3988,7 +3993,8 @@ def run_scene_set(config: dict) -> int:
                           flush=True)
                 except scene.QuotaError as exc:
                     failed += 1
-                    print(f"[LỖI] {name} / {theme}: hết hạn mức vẽ nền ({str(exc)[:120]})", flush=True)
+                    print(f"[LỖI] {name} / {theme}: hết hạn mức vẽ nền ({str(exc)[:120]}). Dừng cả lượt.", flush=True)
+                    quota_out = True
                     break
                 except Exception as exc:
                     failed += 1

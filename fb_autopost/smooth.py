@@ -40,6 +40,11 @@ def _gauss(a: np.ndarray, sigma: float) -> np.ndarray:
     return ndimage.gaussian_filter(a, sigma)
 
 
+ATTACH = 0.2          # ảnh ghép: điểm có mặt nạ thô từ mức này, nhô xa khỏi viền = khoen/quai bị làm gọn mất
+ATTACH_MIN = 0.0001   # mảnh nhô ra từ 0.01% ảnh trở lên mới tính (bỏ sợi lông khăn lẻ)
+ATTACH_THICK = 0.03   # và dày không quá 3% cạnh dài (khoen, xích, đầu quai); mảng dày hơn là nền
+
+
 def _raw_mask(img: Image.Image) -> np.ndarray:
     """Mặt nạ thô của rembg (0..1, chưa làm gọn) ở cỡ ≤1600px."""
     from rembg import remove
@@ -73,22 +78,76 @@ def product_region(raw: np.ndarray) -> np.ndarray | None:
         return None
     # Lỗ bên trong: lòng quai (rộng, thấy nền, viền quanh có cả nền ngoài) thì làm trơn; lỗ nhỏ, lỗ mảnh
     # hoặc lỗ bị thân hàng bao gần kín (sọc len trắng rembg xoá nhầm) thì giữ nguyên: nghi ngờ là giữ.
+    return keep | product_holes(keep)
+    return keep
+
+
+def attach_parts(alpha: np.ndarray, raw: np.ndarray) -> np.ndarray:
+    """Mặt nạ đã làm gọn (uint8) + các chi tiết bị rembg làm gọn mất (khoen kim loại, đầu quai, xích).
+
+    Chỉ lấy mảnh nhô xa khỏi viền (không lấy dải chuyển tiếp quanh viền, tránh viền khăn cũ), sát vật chính,
+    và chỉ khi tách nền đáng tin (product_region không trả None)."""
+    from scipy import ndimage
+    if product_region(raw) is None:
+        return alpha
+    pp = alpha > 128
+    near = ndimage.binary_dilation(pp, iterations=max(2, int(NEAR * max(raw.shape))))
+    enclosed = ndimage.binary_fill_holes(pp) & ~pp  # lòng quai: không bao giờ lấy lại (sẽ dính nền cũ)
+    add = (raw > ATTACH) & ~pp & near & ~enclosed
+    far = add & (ndimage.distance_transform_edt(~pp) > BAND)
+    lab, n = ndimage.label(far)
+    if not n:
+        return alpha
+    sizes = ndimage.sum(far, lab, index=np.arange(1, n + 1))
+    thick = ndimage.maximum(ndimage.distance_transform_edt(far), lab, index=np.arange(1, n + 1)) * 2
+    ok = (sizes >= ATTACH_MIN * raw.size) & (thick <= ATTACH_THICK * max(raw.shape))  # khoen, xích: mảnh, nhỏ
+    big = np.isin(lab, np.flatnonzero(ok) + 1)
+    if not big.any():
+        return alpha
+    grown = ndimage.binary_dilation(big, iterations=BAND + 1, mask=add)  # nối mảnh với thân qua dải viền
+    out = alpha.copy()
+    out[grown] = 255
+    return out
+
+
+def product_holes(keep: np.ndarray, body: float = HOLE_BODY, thin: float | None = HOLE_THIN,
+                  tiny: bool = True) -> np.ndarray:
+    """Các lỗ bên trong vùng hàng nên coi là hàng (bool), vd sọc len trắng rembg xoá nhầm.
+
+    Xét vòng quanh mỗi lỗ rộng HOLE_RING cạnh dài: lỗ bị thân hàng bao ≥ `body` là hàng. Đo trên 16 ảnh thật:
+    sọc trắng 0.9–1.0, mọi lòng quai ≤0.78 (vì bên kia bản quai là nền). `thin`: lỗ mảnh hơn mức này cũng là
+    hàng; `tiny`: lỗ rất nhỏ cũng là hàng (làm trơn: nghi ngờ thì giữ; ảnh ghép thì để trong suốt)."""
+    from scipy import ndimage
+    out = np.zeros_like(keep, dtype=bool)
     holes = ndimage.binary_fill_holes(keep) & ~keep
-    hl, hn = ndimage.label(holes)
-    k = max(3, int(HOLE_RING * max(raw.shape)))
+    # Các mảnh lỗ sát nhau (sọc len bị rembg xoá thành nhiều khúc) xét chung một nhóm
+    hl, _ = ndimage.label(ndimage.binary_dilation(holes, iterations=3))
+    hl[~holes] = 0
+    k = max(3, int(HOLE_RING * max(keep.shape)))
     for i, sl in enumerate(ndimage.find_objects(hl), start=1):
+        if sl is None:
+            continue
         h = hl[sl] == i
-        thick = 2 * ndimage.distance_transform_edt(np.pad(h, 1)).max()
-        if h.sum() < HOLE_TINY * raw.size or thick <= HOLE_THIN * max(raw.shape):
-            keep[sl] |= h
+        if h.sum() < HOLE_TINY * keep.size:
+            if tiny:
+                out[sl] |= h
+            continue
+        if thin and 2 * ndimage.distance_transform_edt(np.pad(h, 1)).max() <= thin * max(keep.shape):
+            out[sl] |= h
             continue
         y0, x0 = max(sl[0].start - k, 0), max(sl[1].start - k, 0)
         box = (slice(y0, sl[0].stop + k), slice(x0, sl[1].stop + k))
         hb = hl[box] == i
         ring = (ndimage.distance_transform_edt(~hb) <= k) & ~hb
-        if keep[box][ring].mean() >= HOLE_BODY:
-            keep[box] |= hb
-    return keep
+        if keep[box][ring].mean() >= body:
+            out[box] |= hb
+    if out.any():  # mảnh lỗ vụn nằm sát lỗ vừa lấp (đốm thủng trên sọc len) cũng lấp
+        near = ndimage.binary_dilation(out, iterations=max(2, int(0.01 * max(keep.shape))))
+        lab, _ = ndimage.label(holes & ~out)
+        hit = np.unique(lab[near & (lab > 0)])
+        small = ndimage.sum(holes, lab, index=hit) < HOLE_TINY * keep.size if hit.size else []
+        out |= np.isin(lab, hit[np.asarray(small, dtype=bool)])
+    return out
 
 
 def _smooth_bg(img: Image.Image, whole: np.ndarray) -> np.ndarray:
