@@ -89,3 +89,17 @@ def test_bai_anh_uu_tien_anh_da_lam_tron(monkeypatch):
     assert autopost.prefer_smooth([3, 0, 4], names) == [3, 4, 0]
     monkeypatch.setattr(autopost, "ROUGH_BG", set(names))  # toàn ảnh nền gốc: giữ nguyên lựa chọn
     assert autopost.prefer_smooth([2, 0, 1, 5], names) == [2, 0, 1, 5]
+
+
+def test_mang_nen_tach_roi_khac_mau_thi_giu():
+    """Lòng túi tối lộ ở góc ảnh (tách rời nền khăn chính, màu không có trong nền) giữ nguyên; mảng nệm hoa văn
+    tách rời nhưng cùng màu với chỗ khác trên nệm thì vẫn làm trơn."""
+    rgb = np.full((200, 200, 3), 230.0)                 # khăn trắng
+    region = np.zeros((200, 200), bool)
+    region[60:200, 40:200] = True                       # túi (chạm mép phải, dưới)
+    region[0:60, 120:130] = True                        # quai chia góc trên phải thành mảng riêng
+    rgb[0:60, 130:200] = [60, 10, 20]                   # lòng túi đỏ sẫm ở góc
+    out = smooth.keep_odd_parts(rgb, region)
+    assert out[0:60, 130:200].all() and not out[0:60, 0:120].any()
+    rgb[0:60, 0:60] = [60, 10, 20]                      # nền chính cũng có mảng màu này (nệm hoa văn)
+    assert not smooth.keep_odd_parts(rgb, region)[0:60, 130:200].any()

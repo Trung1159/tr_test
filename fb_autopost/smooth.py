@@ -32,8 +32,9 @@ HOLE_BODY = 0.9       # lỗ bị thân hàng bao ≥90% vòng quanh → giữ n
 HOLE_THIN = 0.035     # lỗ mảnh (bề dày ≤3.5% cạnh dài) như sọc len trắng rembg xoá nhầm → giữ nguyên
 MIN_AREA, MAX_AREA = 0.03, 0.9
 ENABLED = True        # config.json "smooth_background": false để tắt
-ODD_COLOR = 40.0      # mảng "nền" tách rời khỏi nền chính, màu lệch nền chính từ mức này (RGB) = phần hàng
+ODD_COLOR = 40.0      # mảng "nền" tách rời khỏi nền chính, màu lệch mọi màu nền chính từ mức này (RGB) = phần hàng
 ODD_MIN = 0.002       # (lòng túi tối lộ ra ở góc ảnh...) từ 0.2% ảnh trở lên: giữ nguyên, không làm trơn
+ODD_RARE = 0.05       # "màu lệch" = dưới 5% nền chính có màu gần như thế (mảng hoa văn nệm tách rời thì vẫn làm trơn)
 SECOND_MODEL = "birefnet-general-lite"  # model tách nền thứ 2: tách sạch hàng trắng trên khăn sáng màu
 FLIP_IOU = 0.97       # model 2 trên ảnh lật ngang lệch quá 3% so với ảnh thường = ảnh khó (cận cảnh len
                       # kín khung, model đoán bừa từng mảng) → giữ ảnh gốc. Đo: ảnh tách đúng ≥0.997, hỏng ≤0.91
@@ -114,11 +115,12 @@ def keep_odd_parts(rgb: np.ndarray, region: np.ndarray) -> np.ndarray:
     idx = np.arange(1, n + 1)
     sizes = ndimage.sum(np.ones(region.shape), lab, index=idx)
     main = int(np.argmax(sizes)) + 1
-    ref = np.median(rgb[lab == main], axis=0)
+    ref = rgb[lab == main][::7]  # màu của nền chính (nệm hoa văn có nhiều màu: so với mọi màu, không chỉ màu giữa)
     out = region.copy()
     for i in idx[(sizes >= ODD_MIN * region.size) & (idx != main)]:
         part = lab == i
-        if np.abs(np.median(rgb[part], axis=0) - ref).max() >= ODD_COLOR:
+        color = np.median(rgb[part], axis=0)
+        if (np.abs(ref - color).max(axis=1) < ODD_COLOR).mean() < ODD_RARE:
             out |= part
     return out
 
