@@ -2754,7 +2754,7 @@ def run_queue_preview(config: dict) -> int:
 
 def run_smooth_preview(config: dict, count: int = 6) -> int:
     """Soát trước làm trơn nền: mọi ảnh của các mẫu sắp đăng, trái = ảnh gốc đã chỉnh, phải = đã làm trơn.
-    Ảnh bị giữ nền gốc ghi lý do và lưu bản gốc (smooth/NN_k_goc.jpg) để xem lại / chỉnh code."""
+    Ảnh bị giữ nền gốc ghi lý do; mọi ảnh gốc lưu ở smooth/NN_k_goc.jpg để xem lại / chỉnh code."""
     from PIL import ImageDraw
     from datetime import date as _date
     state = load_state()
@@ -2786,11 +2786,10 @@ def run_smooth_preview(config: dict, count: int = 6) -> int:
                 done, info["skip"] = img, f"lỗi {exc}"
             total += 1
             note = f"giữ nền gốc: {info['skip']}" if info.get("skip") else "đã làm trơn"
-            if info.get("skip"):
-                kept_total += 1
-                keep = img.copy()
-                keep.thumbnail((1600, 1600), Image.LANCZOS)
-                keep.save(out_dir / f"{n + 1:02d}_{k}_goc.jpg", quality=92)
+            kept_total += 1 if info.get("skip") else 0
+            keep = img.copy()  # ảnh gốc đã chỉnh, để soát / chỉnh code tách nền
+            keep.thumbnail((1600, 1600), Image.LANCZOS)
+            keep.save(out_dir / f"{n + 1:02d}_{k}_goc.jpg", quality=90)
             lines.append(f"  {k}: {f['name']} — {note}")
             pair = Image.new("RGB", (660, 400), "white")
             for x, im in ((0, img), (330, done)):
