@@ -151,7 +151,12 @@
    "theme": "noel",
    "label": "noel: a rustic light wooden table (cloudflare flux-1-schnell)",
    "created": "2026-12-16T07:19:24+07:00",
-   "used": []
+   "used": [
+    {
+     "day": "2026-12-18",
+     "product": "Nón be phối viền nâu - 300K"
+    }
+   ]
   },
   {
    "file": "hat_flat/noel/20261216-144638-910.jpg",
@@ -297,7 +302,8 @@
   "ai:hat_flat/noel/20261215-160110-482.jpg",
   "ai:hat_flat/noel/20261216-071853-209.jpg",
   "ai:hat_flat/noel/20261216-071853-209.jpg",
-  "ai:hat_flat/noel/20261216-071905-782.jpg"
+  "ai:hat_flat/noel/20261216-071905-782.jpg",
+  "ai:hat_flat/noel/20261216-071924-123.jpg"
  ],
  "drive_used": {}
 }
