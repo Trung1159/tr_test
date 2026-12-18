@@ -1,156 +1,64 @@
 {
- "1qnE2B44x7etLW2tpAB1OEiTL3_OUQUlX": {
-  "hook": "Nón len trắng viền xanh dương đan tay",
+ "17rkYBwUNxGfkw0f40-jH3atz5-MpOCE_": {
+  "hook": "Nón len be viền nâu móc tay",
   "beats": [
-   "Len trắng đan tay",
-   "Viền xanh dương đậm",
-   "Vành nón che nắng"
-  ],
-  "cta": "Nhắn shop để đặt nón này",
-  "moments": {
-   "IMG_0979.MOV": [
-    {
-     "start": 27,
-     "end": 30.5,
-     "kind": "full",
-     "whole_in_frame": true,
-     "quality": 9,
-     "note": "top view of the whole white sunhat with blue trim"
-    },
-    {
-     "start": 13.5,
-     "end": 17,
-     "kind": "full",
-     "whole_in_frame": false,
-     "quality": 8,
-     "note": "side angle showing brim and crown structure"
-    },
-    {
-     "start": 3,
-     "end": 6,
-     "kind": "detail",
-     "whole_in_frame": false,
-     "quality": 8,
-     "note": "close-up pan on the blue trim line"
-    },
-    {
-     "start": 7,
-     "end": 10,
-     "kind": "detail",
-     "whole_in_frame": false,
-     "quality": 8,
-     "note": "detailed view of the crochet stitches on the brim"
-    },
-    {
-     "start": 0,
-     "end": 2.5,
-     "kind": "detail",
-     "whole_in_frame": false,
-     "quality": 7,
-     "note": "close-up of the center top spiral stitches"
-    }
-   ]
-  },
-  "post": true
- },
- "18A7PduDumjRv4x5u82bqkhoSpB0aIBM2": {
-  "hook": "Đường viền nâu lạ mắt\ntrên nón len hồng",
-  "beats": [
-   "Móc tay từng vòng len",
-   "Hai đường viền nâu sẫm",
+   "Viền nâu đậm",
+   "Móc tay từng vòng",
    "Gập gọn lại được"
   ],
   "cta": "Nhắn shop để đặt nón này",
   "moments": {
-   "IMG_0927.MOV": [
+   "IMG_0940.MOV": [
     {
-     "start": 4.1,
-     "end": 8.0,
-     "kind": "full",
-     "whole_in_frame": true,
-     "quality": 8,
-     "note": "full view of pink hat with brown trim"
-    },
-    {
-     "start": 41.5,
-     "end": 44.0,
-     "kind": "full",
-     "whole_in_frame": true,
-     "quality": 8,
-     "note": "full hat display from top to brim"
-    },
-    {
-     "start": 0.0,
-     "end": 3.0,
-     "kind": "detail",
-     "whole_in_frame": false,
-     "quality": 7,
-     "note": "close-up of the crochet stitches and dark band"
-    },
-    {
-     "start": 29.5,
-     "end": 33.5,
-     "kind": "detail",
-     "whole_in_frame": false,
-     "quality": 7,
-     "note": "close-up of the brim edge detail"
-    },
-    {
-     "start": 39.5,
-     "end": 41.5,
-     "kind": "detail",
-     "whole_in_frame": false,
-     "quality": 7,
-     "note": "top crown detail of the hat"
-    }
-   ]
-  },
-  "post": true
- },
- "1hhCwdgSSDdxOrFHUohyc0gZiyYDgRNdO": {
-  "hook": "Nón bucket len\ntrắng viền xanh lá",
-  "beats": [
-   "Móc tay từng vòng len",
-   "Viền xanh lá nổi bật",
-   "Gập gọn lại được"
-  ],
-  "cta": "Nhắn Page để đặt nón có sẵn",
-  "moments": {
-   "IMG_0992.MOV": [
-    {
-     "start": 16.0,
-     "end": 18.5,
+     "start": 29.0,
+     "end": 31.4,
      "kind": "full",
      "whole_in_frame": true,
      "quality": 9,
-     "note": "full view of white hat with green trim from the side"
+     "note": "Top view of the crochet hat on a clean white background"
     },
     {
-     "start": 21.0,
-     "end": 23.5,
+     "start": 7.5,
+     "end": 10.0,
      "kind": "full",
      "whole_in_frame": true,
      "quality": 8,
-     "note": "top-down view of the hat showing crown and brim pattern"
+     "note": "Side angle of the hat clearly showing its shape"
+    },
+    {
+     "start": 12.5,
+     "end": 15.0,
+     "kind": "full",
+     "whole_in_frame": true,
+     "quality": 8,
+     "note": "Slow camera rotation showcasing the brim and trim"
     },
     {
      "start": 3.5,
      "end": 6.5,
-     "kind": "detail",
-     "whole_in_frame": false,
-     "quality": 8,
-     "note": "close-up of the green rim and white crochet texture"
-    },
-    {
-     "start": 24.0,
-     "end": 26.5,
      "kind": "full",
      "whole_in_frame": true,
      "quality": 7,
-     "note": "rotating full top-down view on white surface"
+     "note": "Front view of the bucket hat on a flat surface"
+    },
+    {
+     "start": 22.5,
+     "end": 25.5,
+     "kind": "detail",
+     "whole_in_frame": false,
+     "quality": 7,
+     "note": "Close-up of the neat crown crochet stitches"
+    },
+    {
+     "start": 1.5,
+     "end": 3.0,
+     "kind": "detail",
+     "whole_in_frame": false,
+     "quality": 6,
+     "note": "Close-up of the brown and cream trim texture"
     }
    ]
   },
-  "post": true
+  "post": false
  }
 }
