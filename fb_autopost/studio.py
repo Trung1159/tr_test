@@ -46,13 +46,19 @@ LOOP_COLOR = 22.0  # lòng quai bị rembg nhận nhầm là hàng: màu lệch 
 LOOP_MIN = 0.002   # và rộng từ 0.2% ảnh
 LOOP_LOOSE = 90.0  # mức lệch màu để coi là thân hàng khi khoanh cả lòng quai
 LOOP_SHARE = 0.06  # chỉ làm khi phần cùng màu khăn trong vật dưới 6% (nón be trên khăn trắng đo được 11%)
+PALE_CHROMA = 30.0  # khăn trong lòng quai sáng/tối khác khăn quanh hàng: nhận thêm vùng gần như không màu...
+PALE_LIGHT = 0.5    # ...không tối hơn nửa độ sáng khăn quanh hàng...
+PALE_FLAT = 12.0    # ...và phẳng (độ lệch sáng trong ô 7px; mặt khăn đo được ~7, len/khoen lon 20-40)
+TOWEL_FLAT = 0.75   # mảng ≥75% điểm phẳng là mặt khăn (sọc len trắng túi xanh phối trắng chỉ 8%)
+SURE_CHROMA = 25.0  # đậm màu hơn khăn từ mức này là thân hàng chắc chắn (len mint, hồng...)
 
 
 def clear_loops(img: Image.Image, alpha: Image.Image) -> Image.Image:
     """Xoá lòng quai mà rembg nhận nhầm là hàng (thấy rõ nền khăn bên trong vòng quai).
 
-    Ứng viên: mảng cùng màu nền khăn quanh hàng, nằm lọt bên trong vật (không chạm viền ngoài), đủ rộng.
-    Chỉ xoá khi hình dạng giống lòng quai (smooth.product_holes không coi là phần thân, vd sọc len trắng)."""
+    Ứng viên: mảng cùng màu nền khăn quanh hàng (hoặc gần như không màu và phẳng như mặt khăn), nằm lọt bên
+    trong vật (không chạm viền ngoài), đủ rộng. Mảng phẳng như mặt khăn thì xoá luôn (khe giữa quai và miệng túi);
+    còn lại chỉ xoá khi hình dạng giống lòng quai (smooth.product_holes không coi là phần thân, vd sọc len trắng)."""
     from scipy import ndimage
     import smooth
     a = np.asarray(alpha) > 128
@@ -61,34 +67,55 @@ def clear_loops(img: Image.Image, alpha: Image.Image) -> Image.Image:
     if ring.sum() < 100:
         return alpha
     bg = np.median(rgb[ring], axis=0)
-    like_bg = np.abs(rgb - bg).max(axis=2) < LOOP_COLOR
+    diff = np.abs(rgb - bg).max(axis=2)
+    like_bg = diff < LOOP_COLOR
     inner = ndimage.binary_erosion(a, iterations=3)
     if (like_bg & inner).sum() > LOOP_SHARE * inner.sum():
         return alpha  # hàng cùng tông với khăn (nón trắng, túi trắng...): không phân biệt được, giữ nguyên
-    lab, n = ndimage.label(inner & ndimage.binary_opening(like_bg, iterations=2))
+    chroma = rgb.max(axis=2) - rgb.min(axis=2)
+    lum = rgb.mean(axis=2)
+    mean = ndimage.uniform_filter(lum, 7)
+    flat = np.sqrt(np.maximum(ndimage.uniform_filter(lum * lum, 7) - mean * mean, 0)) < PALE_FLAT
+    pale = (chroma < PALE_CHROMA) & (lum >= PALE_LIGHT * bg.mean()) & flat
+    lab, n = ndimage.label(inner & ndimage.binary_opening(like_bg | pale, iterations=2))
     if not n:
         return alpha
     outside = ndimage.binary_dilation(~a, iterations=4)
-    sizes = ndimage.sum(np.ones_like(a), lab, index=np.arange(1, n + 1))
-    touch = ndimage.maximum(outside, lab, index=np.arange(1, n + 1))
-    cand = np.isin(lab, np.flatnonzero((sizes >= LOOP_MIN * a.size) & ~touch.astype(bool)) + 1)
-    if not cand.any():
+    idx = np.arange(1, n + 1)
+    sizes = ndimage.sum(np.ones_like(a), lab, index=idx)
+    touch = ndimage.maximum(outside, lab, index=idx).astype(bool)
+    big = (sizes >= LOOP_MIN * a.size) & ~touch
+    towel_like = ndimage.mean(flat, lab, index=idx) >= TOWEL_FLAT
+    towel = np.isin(lab, np.flatnonzero(big & towel_like) + 1)
+    cand = np.isin(lab, np.flatnonzero(big & ~towel_like) + 1)
+    if not (towel.any() or cand.any()):
         return alpha
-    dark = a & (np.abs(rgb - bg).max(axis=2) >= LOOP_LOOSE)  # chắc chắn là thân hàng (khác hẳn màu khăn)
-    cand = ndimage.binary_dilation(cand, iterations=3) & a & ~dark  # cả dải viền lòng quai
-    body = smooth.product_holes(a & ~cand, body=HOLE_BODY, thin=None, tiny=False)
-    clear = cand & ~body
+    # chắc chắn là thân hàng: khác hẳn màu khăn, hoặc đậm màu hơn hẳn khăn
+    dark = a & ((diff >= LOOP_LOOSE) | (chroma >= bg.max() - bg.min() + SURE_CHROMA))
+    clear = np.zeros_like(a)
+    if towel.any():
+        # mặt khăn phẳng lọt giữa quai và miệng túi: là lòng quai dù bị quai + thân hàng bao gần kín (len có vân,
+        # kể cả sọc len trắng, không lọt vào đây). Chỉ nới sang phần nhạt màu sát bên, không lan sang khoen lon
+        t = ndimage.binary_dilation(towel, iterations=3) & a & ~dark
+        t |= (like_bg | pale) & a & ~dark & ndimage.binary_dilation(t, iterations=max(2, int(0.01 * max(a.shape))))
+        clear |= ndimage.binary_dilation(t, iterations=2) & a & ~dark
+    if cand.any():
+        cand = ndimage.binary_dilation(cand, iterations=3) & a & ~dark  # cả dải viền lòng quai
+        body = smooth.product_holes(a & ~cand, body=HOLE_BODY, thin=None, tiny=False)
+        c = cand & ~body
+        if c.any():
+            # mép lòng quai còn sót (mảnh nhỏ cùng màu khăn sát chỗ vừa xoá)
+            c |= like_bg & a & ~body & ndimage.binary_dilation(c, iterations=max(2, int(0.02 * max(a.shape))))
+            c = ndimage.binary_dilation(c, iterations=2) & a & ~body & ~dark
+            # cả vùng sáng màu khăn bị bản quai bao quanh chứa chỗ vừa xoá (khăn chỗ sáng chỗ tối, viền trong quai)
+            lab, n = ndimage.label(ndimage.binary_fill_holes(dark) & ~dark)
+            if n:
+                hit = np.unique(lab[c & (lab > 0)])
+                c |= np.isin(lab, hit) & a & ~body
+            c |= a & ~dark & ~body & ndimage.binary_dilation(c, iterations=max(2, int(0.015 * max(a.shape))))
+            clear |= c
     if not clear.any():
         return alpha
-    # mép lòng quai còn sót (mảnh nhỏ cùng màu khăn sát chỗ vừa xoá)
-    clear |= like_bg & a & ~body & ndimage.binary_dilation(clear, iterations=max(2, int(0.02 * max(a.shape))))
-    clear = ndimage.binary_dilation(clear, iterations=2) & a & ~body & ~dark
-    # cả vùng sáng màu khăn bị bản quai bao quanh chứa chỗ vừa xoá (khăn chỗ sáng chỗ tối, viền trong quai)
-    lab, n = ndimage.label(ndimage.binary_fill_holes(dark) & ~dark)
-    if n:
-        hit = np.unique(lab[clear & (lab > 0)])
-        clear |= np.isin(lab, hit) & a & ~body
-    clear |= a & ~dark & ~body & ndimage.binary_dilation(clear, iterations=max(2, int(0.015 * max(a.shape))))
     # đốm khăn vụn còn lơ lửng trong lòng quai (tách rời khỏi thân hàng) cũng bỏ
     zone = ndimage.binary_dilation(clear, iterations=max(2, int(0.02 * max(a.shape))))
     lab, n = ndimage.label(a & ~clear)
