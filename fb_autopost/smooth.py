@@ -185,11 +185,17 @@ def _smooth_bg(img: Image.Image, whole: np.ndarray) -> np.ndarray:
     return bg * (1 - np.clip(shade, 0, 0.2))[..., None]
 
 
-def smooth_background(img: Image.Image, seed: int = 0) -> Image.Image:
-    """Ảnh RGB đã làm trơn nền; điểm ảnh sản phẩm giữ nguyên. Tách nền không đáng tin thì trả ảnh gốc."""
+def smooth_background(img: Image.Image, seed: int = 0, info: dict | None = None) -> Image.Image:
+    """Ảnh RGB đã làm trơn nền; điểm ảnh sản phẩm giữ nguyên. Tách nền không đáng tin thì trả ảnh gốc.
+    info (nếu có) nhận lý do: {"skip": "..."} khi giữ ảnh gốc."""
     img = img.convert("RGB")
+    info = {} if info is None else info
     region = product_region(_raw_mask(img))
-    if region is None or not MIN_AREA <= float(region.mean()) <= MAX_AREA:
+    if region is None:
+        info["skip"] = "tách nền không chắc"
+        return img
+    if not MIN_AREA <= float(region.mean()) <= MAX_AREA:
+        info["skip"] = f"vật chiếm {region.mean():.0%} ảnh"
         return img
     whole = np.asarray(Image.fromarray(region.astype(np.uint8) * 255).resize(img.size, Image.BILINEAR)) > 127
     a = np.asarray(Image.fromarray(region.astype(np.uint8) * 255).filter(ImageFilter.BoxBlur(1)).resize(

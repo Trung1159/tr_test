@@ -2752,6 +2752,64 @@ def run_queue_preview(config: dict) -> int:
     return 0
 
 
+def run_smooth_preview(config: dict, count: int = 6) -> int:
+    """Soát trước làm trơn nền: mọi ảnh của các mẫu sắp đăng, trái = ảnh gốc đã chỉnh, phải = đã làm trơn.
+    Ảnh bị giữ nền gốc ghi lý do và lưu bản gốc (smooth/NN_k_goc.jpg) để xem lại / chỉnh code."""
+    from PIL import ImageDraw
+    state = load_state()
+    drive = make_drive()
+    root = folder_id_from(config["drive_folder"])
+    pending = {}
+    for item in drive.list_children(root):
+        if item["mimeType"] == FOLDER_MIME and not is_skipped(item["name"], config.get("skip_folders", [])):
+            for product in find_products(drive, item, item["name"], state["posted"]):
+                if not product["posted"]:
+                    pending[product["folder"]["id"]] = product
+    out_dir = OUTPUT_DIR / "preview" / "smooth"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    lines, kept_total, total = [], 0, 0
+    order = [q["id"] for q in state["queue"] if q["id"] in pending][:count]
+    for n, fid in enumerate(order):
+        product = pending[fid]
+        name = re.sub(r"\s*\(DONE\)", "", product["folder"]["name"]).strip()
+        lines.append(f"{n + 1:02d} {name} ({fid})")
+        pairs = []
+        for k, f in enumerate(product["images"]):
+            img = ImageOps.exif_transpose(Image.open(io.BytesIO(drive.download(f)))).convert("RGB")
+            img.thumbnail((FB_IMAGE_MAX_SIDE, FB_IMAGE_MAX_SIDE), Image.LANCZOS)
+            img = enhance.enhance(img)
+            info: dict = {}
+            try:
+                done = smooth.smooth_background(img, info=info)
+            except Exception as exc:  # noqa: BLE001
+                done, info["skip"] = img, f"lỗi {exc}"
+            total += 1
+            note = f"giữ nền gốc: {info['skip']}" if info.get("skip") else "đã làm trơn"
+            if info.get("skip"):
+                kept_total += 1
+                keep = img.copy()
+                keep.thumbnail((1600, 1600), Image.LANCZOS)
+                keep.save(out_dir / f"{n + 1:02d}_{k}_goc.jpg", quality=92)
+            lines.append(f"  {k}: {f['name']} — {note}")
+            pair = Image.new("RGB", (660, 400), "white")
+            for x, im in ((0, img), (330, done)):
+                t = im.copy()
+                t.thumbnail((320, 360))
+                pair.paste(t, (x + (320 - t.width) // 2, 0))
+            ImageDraw.Draw(pair).text((8, 368), f"{k}: {note}", fill="red" if info.get("skip") else "black",
+                                      font_size=20)
+            pairs.append(pair)
+        sheet = Image.new("RGB", (2 * 670, 410 * ((len(pairs) + 1) // 2)), "white")
+        for i, pr in enumerate(pairs):
+            sheet.paste(pr, ((i % 2) * 670, (i // 2) * 410))
+        sheet.save(out_dir / f"{n + 1:02d}.jpg", quality=80)
+        print(f"[OK]  {name}: {len(pairs)} ảnh → smooth/{n + 1:02d}.jpg", flush=True)
+    lines.append(f"Tổng: {total} ảnh, giữ nền gốc {kept_total}.")
+    (out_dir / "ds.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
+    return 0
+
+
 def run_checks(config: dict) -> int:
     failures = 0
 
@@ -2963,6 +3021,8 @@ def main() -> int:
                         help="Dựng lại Reels đăng lại đang hẹn giờ theo repost_fixes.json.")
     parser.add_argument("--resave-tiktok", action="store_true",
                         help="Lưu lại video TikTok trên Drive từ Reels trên Facebook (RESAVE_FOLDERS).")
+    parser.add_argument("--smooth-preview", action="store_true",
+                        help="Soát làm trơn nền cho ảnh của các mẫu sắp đăng (không đăng, không tốn lượt AI).")
     parser.add_argument("--scene-set", action="store_true",
                         help="Việc riêng: bộ ảnh ghép nền Noel/Tết/thường ngày cho mọi mẫu (scene_set.json).")
     parser.add_argument("--set-covers", action="store_true",
@@ -3013,6 +3073,8 @@ def main() -> int:
         return run_set_covers()
     if args.scene_set:
         return run_scene_set(load_config())
+    if args.smooth_preview:
+        return run_smooth_preview(load_config())
     if args.update_captions:
         return run_update_captions()
     if args.remotion_test:
