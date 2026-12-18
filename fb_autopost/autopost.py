@@ -2756,25 +2756,26 @@ def run_smooth_preview(config: dict, count: int = 6) -> int:
     """Soát trước làm trơn nền: mọi ảnh của các mẫu sắp đăng, trái = ảnh gốc đã chỉnh, phải = đã làm trơn.
     Ảnh bị giữ nền gốc ghi lý do và lưu bản gốc (smooth/NN_k_goc.jpg) để xem lại / chỉnh code."""
     from PIL import ImageDraw
+    from datetime import date as _date
     state = load_state()
     drive = make_drive()
-    root = folder_id_from(config["drive_folder"])
-    pending = {}
-    for item in drive.list_children(root):
-        if item["mimeType"] == FOLDER_MIME and not is_skipped(item["name"], config.get("skip_folders", [])):
-            for product in find_products(drive, item, item["name"], state["posted"]):
-                if not product["posted"]:
-                    pending[product["folder"]["id"]] = product
     out_dir = OUTPUT_DIR / "preview" / "smooth"
     out_dir.mkdir(parents=True, exist_ok=True)
     lines, kept_total, total = [], 0, 0
-    order = [q["id"] for q in state["queue"] if q["id"] in pending][:count]
-    for n, fid in enumerate(order):
-        product = pending[fid]
-        name = re.sub(r"\s*\(DONE\)", "", product["folder"]["name"]).strip()
-        lines.append(f"{n + 1:02d} {name} ({fid})")
+    # Các mẫu theo lịch (product_plan.json) từ ngày chưa hẹn bài đầu tiên
+    start = datetime.now(VN_TZ).date()
+    taken = [d for d in (entry_day(e) for e in state["posted"].values()) if d]
+    if taken and max(taken) >= start:
+        start = max(taken) + timedelta(days=1)
+    days = sorted((d for d in load_plan().get("days", []) if _date.fromisoformat(d["date"]) >= start),
+                  key=lambda d: d["date"])[:count]
+    order = [d["folder"] for d in days]
+    for n, (fid, day) in enumerate(zip(order, days)):
+        name = re.sub(r"\s*\(DONE\)", "", day.get("name") or fid).strip()
+        images = [f for f in drive.list_children(fid) if f["mimeType"].startswith(IMAGE_MIME_PREFIX)]
+        lines.append(f"{n + 1:02d} {day['date']} {name} ({fid})")
         pairs = []
-        for k, f in enumerate(product["images"]):
+        for k, f in enumerate(images[:MAX_CANDIDATE_IMAGES]):
             img = ImageOps.exif_transpose(Image.open(io.BytesIO(drive.download(f)))).convert("RGB")
             img.thumbnail((FB_IMAGE_MAX_SIDE, FB_IMAGE_MAX_SIDE), Image.LANCZOS)
             img = enhance.enhance(img)
@@ -2799,6 +2800,8 @@ def run_smooth_preview(config: dict, count: int = 6) -> int:
             ImageDraw.Draw(pair).text((8, 368), f"{k}: {note}", fill="red" if info.get("skip") else "black",
                                       font_size=20)
             pairs.append(pair)
+        if not pairs:
+            continue
         sheet = Image.new("RGB", (2 * 670, 410 * ((len(pairs) + 1) // 2)), "white")
         for i, pr in enumerate(pairs):
             sheet.paste(pr, ((i % 2) * 670, (i // 2) * 410))
