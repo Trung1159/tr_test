@@ -18,7 +18,7 @@ Mẫu này mình có sẵn, ai thích kiểu này mà muốn đổi màu viền 
 ## 19/12/2026: Nón / Nón be phối viền nâu - 300K
 
 - Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122150268957139912
-- Reels (lên Page lúc 20:00): https://www.facebook.com/reel/1876307723793894
+- Reels (lên Page lúc 20:00): https://www.facebook.com/reel/1154005764293985
 
 ```text
 Thêm một chiếc nón bucket trong loạt nón viền của mình, lần này là be kem với nâu sẫm 🧶 Mình móc tròn từng vòng xoáy ra từ đỉnh nón, tới chân nón thì chen một vòng len nâu kiểu răng cưa, xuống mép vành lại viền thêm một đường nâu nữa. Be đi với nâu nhìn ấm hơn mình nghĩ. Nón gập gọn lại được nên cất cũng tiện.
