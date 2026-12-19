@@ -21,7 +21,9 @@ Mẫu này mình có sẵn, ai thích kiểu này mà muốn đổi màu thì m�
 - Reels (lên Page lúc 20:00): https://www.facebook.com/reel/29095530603476758
 
 ```text
-Chiếc nón len trắng viền nâu nhạt này là mẫu mình ưng ý nhất tuần qua 🧶 Nền len trắng sáng kết hợp cùng đường zíc zắc nâu nhạt mộc mạc quanh thân và vành nón. Nón len móc tay tỉ mỉ, nón len gập gọn lại được nên mang đi cà phê hay dạo phố đều tiện.
+Mẫu nón len trắng kem viền nâu nhạt của shop mình 🤎 Một hàng zíc zắc nâu nhạt chạy quanh thân, mép vành có thêm đường viền nâu mảnh. Nón móc tay hoàn toàn và gập gọn lại được.
+
+Giá 300K, hàng có sẵn, giao trong ngày nội thành TP.HCM. Bạn nào thích thì nhắn Page hoặc Zalo 0393682903 cho mình nhé.
 
 Ngoài các sản phẩm có sẵn, mình còn nhận làm mẫu theo yêu cầu: ai cần làm theo mẫu tuỳ theo nhu cầu, sở thích thì nhắn tin hoặc gọi cho mình qua số 0393682903 nhé.
 
