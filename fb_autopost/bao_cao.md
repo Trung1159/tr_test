@@ -1,10 +1,10 @@
 # Báo cáo hiệu quả bài đăng
 
-Cập nhật: 13:46 18/12/2026 (giờ VN). Số liệu lấy từ Facebook, bài mới lên dưới 6 tiếng chưa tính.
+Cập nhật: 15:05 19/12/2026 (giờ VN). Số liệu lấy từ Facebook, bài mới lên dưới 6 tiếng chưa tính.
 
 ## Người theo dõi Page
 
-- Hiện có: **1** người theo dõi (ngày 18/12).
+- Hiện có: **1** người theo dõi (ngày 19/12).
 - So với 7 ngày trước: chưa đủ số liệu; so với 30 ngày trước: chưa đủ số liệu.
 - Từ lúc bắt đầu ghi (15/12): 0.
 - Bài ảnh chủ yếu tới người đã theo dõi Page; người mới biết Page chủ yếu qua Reels và chia sẻ nhóm.
@@ -14,8 +14,8 @@ Cập nhật: 13:46 18/12/2026 (giờ VN). Số liệu lấy từ Facebook, bài
 | Ngày | Mẫu | Kiểu Reels | Ảnh: tiếp cận | Ảnh: cảm xúc / bình luận / chia sẻ | Reels: lượt xem | Reels: xem TB | Reels: cảm xúc / bình luận |
 |---|---|---|---|---|---|---|---|
 | 19/12 | Nón be phối viền nâu - 300K | clips | – | – / – / – | – | – | – / – |
-| 18/12 | Nón trắng phối viền xanh lá - 300K | clips | – | – / – / – | – | – | – / – |
-| 17/12 | Nón hồng phối viền nâu - 300K | clips | 2 | 1 / 0 / 4 | 2 | 7.3 giây | 0 / 0 |
+| 18/12 | Nón trắng phối viền xanh lá - 300K | clips | 1 | 0 / 0 / 3 | 1 | 1.7 giây | 0 / 0 |
+| 17/12 | Nón hồng phối viền nâu - 300K | clips | 2 | 1 / 0 / 4 | 3 | 5.4 giây | 0 / 0 |
 | 16/12 | Nón trắng phối viền xanh dương - 300K | clips | 1 | 1 / 0 / 4 | 1 | 1.2 giây | 0 / 0 |
 | 15/12 | Nón đỏ phối viền đen - 300K | clips | 1 | 1 / 0 / 4 | 4 | 7.0 giây | 0 / 0 |
 | 14/12 | Túi quai xách phối 3 màu - 550K | story | 1 | 1 / 0 / 3 | 8 | 1.6 giây | 0 / 0 |
@@ -36,6 +36,6 @@ Cập nhật: 13:46 18/12/2026 (giờ VN). Số liệu lấy từ Facebook, bài
 | dreamy | 1 | 37 | 0 |
 | magazine | 1 | 18 | 1 |
 | story | 4 | 13 | 0 |
-| clips | 3 | 2 | 0 |
+| clips | 4 | 2 | 0 |
 
 Khi mỗi kiểu có đủ 2 Reels có số liệu, công cụ chỉ xoay vòng 4 kiểu đứng đầu bảng này.
