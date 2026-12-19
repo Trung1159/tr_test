@@ -34,6 +34,7 @@ Người dùng nói tiếng Việt: luôn trả lời tiếng Việt, ngắn, r�
    vành nón trắng). Mảng "nền" tách rời, khác màu nền chính (lòng túi tối ở góc ảnh) giữ nguyên. Bài ảnh ưu tiên
    ảnh đã làm trơn: ảnh còn nền khăn gốc xếp sau, tối đa 2 ảnh (người dùng: nền khăn gốc kém thẩm mỹ).
    Soát trước: tool `smooth_preview` (preview-output/smooth/, không đăng, không tốn lượt AI).
+   Ảnh gốc có hàng chạm mép khung (>2% chiều dài cạnh, `studio.TOUCH_EDGE`) không dùng làm ảnh nền trơn (thử ảnh kế, tối đa 3) và xếp sau khi chọn ảnh ghép nền: ghép ra sẽ cụt đầu vành (lỗi bài 20/12).
 4. **Nhạc trong video tự dựng chỉ dùng Mixkit** (file `mk_*`).
 5. **Bí mật** chỉ nằm trong GitHub Actions secrets. Không commit khoá/token, không bảo người dùng dán bí mật vào
    chat. Email người dùng là riêng tư. Không ghi tên/mã model AI trong commit, PR, code.

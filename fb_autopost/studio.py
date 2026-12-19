@@ -158,12 +158,21 @@ def cutout(data: bytes, max_side: int = 1600, fill_holes: bool = False) -> Image
     if not box:
         raise ValueError("không tìm thấy vật thể trong ảnh")
     cut = out.crop(box)
-    # Các cạnh ảnh gốc mà vật thể chạm vào (túi bị cắt mép khi chụp sát): ghép vào nền sẽ lộ đường cắt thẳng
-    a = np.asarray(alpha) > 128
-    edge = {"left": a[:, :3], "right": a[:, -3:], "top": a[:3, :], "bottom": a[-3:, :]}
-    span = {"left": a.shape[0], "right": a.shape[0], "top": a.shape[1], "bottom": a.shape[1]}
-    cut.info["touches"] = [k for k, v in edge.items() if v.any(axis=0 if k in ("top", "bottom") else 1).sum() > 0.12 * span[k]]
+    contact = edge_contact(np.asarray(alpha) > 128)
+    cut.info["contact"] = {k: round(c, 3) for k, c in contact.items()}
+    cut.info["touches"] = [k for k, c in contact.items() if c > TOUCH_EDGE]
     return cut
+
+
+TOUCH_EDGE = 0.02  # vật dính mép ảnh gốc quá 2% chiều dài cạnh = bị khung cắt (đo: ảnh sạch 0%; đầu vành nón cụt 4-9%)
+
+
+def edge_contact(mask: np.ndarray) -> dict[str, float]:
+    """Tỉ lệ chiều dài mỗi cạnh ảnh gốc mà vật thể chạm vào (vật bị khung cắt khi chụp sát): đem ghép vào nền
+    hay làm ảnh nền trơn sẽ lộ đường cắt thẳng (từng làm cụt đầu vành nón trắng 20/12)."""
+    edge = {"left": mask[:, :3], "right": mask[:, -3:], "top": mask[:3, :], "bottom": mask[-3:, :]}
+    span = {"left": mask.shape[0], "right": mask.shape[0], "top": mask.shape[1], "bottom": mask.shape[1]}
+    return {k: float(v.any(axis=0 if k in ("top", "bottom") else 1).sum()) / span[k] for k, v in edge.items()}
 
 
 def check_mask(cut: Image.Image, source_size: tuple[int, int]) -> None:
@@ -192,6 +201,8 @@ def studio_image(data: bytes, accent: tuple[int, int, int] | None = None, size: 
     cut = cutout(data)
     scale = min(1600 / max(src_size), 1)
     check_mask(cut, (int(src_size[0] * scale), int(src_size[1] * scale)))
+    if cut.info.get("touches"):
+        raise ValueError(f"sản phẩm chạm mép ảnh gốc ({', '.join(cut.info['touches'])}), nền trơn sẽ lộ đường cắt")
     if accent is None:
         import stylelab
         accent = stylelab.accent_from(cut.convert("RGB"))

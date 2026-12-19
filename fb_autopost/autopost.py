@@ -3746,16 +3746,21 @@ def run_fill_backgrounds(config: dict) -> int:
     return 0 if made or kho_nen.load()["items"] else 1
 
 
-def make_studio_photo(image: tuple[str, bytes, str], subject: str | None = None) -> tuple[str, bytes, str] | None:
+def make_studio_photo(image: tuple[str, bytes, str] | list[tuple[str, bytes, str]],
+                      subject: str | None = None) -> tuple[str, bytes, str] | None:
     """Ảnh nền trơn (studio.py, rembg) từ 1 ảnh sản phẩm; lỗi thì bỏ qua, bài vẫn đăng bình thường.
 
+    Cho danh sách ảnh thì dùng ảnh đầu tiên tách nền được (ảnh bị khung cắt mép thì thử ảnh sau).
     Có `subject` thì nhờ AI soát ảnh tách nền (mất mép sản phẩm, dính nền cũ): lỗi thì không đăng ảnh này.
     """
-    name, data, _ = image
-    try:
-        out = studio.studio_image(data)
-    except Exception as exc:
-        print(f"Không tạo được ảnh nền trơn từ {name}: {exc}")
+    out = None
+    for name, data, _ in (image if isinstance(image, list) else [image]):
+        try:
+            out = studio.studio_image(data)
+            break
+        except Exception as exc:
+            print(f"Không tạo được ảnh nền trơn từ {name}: {exc}")
+    if out is None:
         return None
     if subject:
         try:
@@ -4236,7 +4241,7 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
     images = [images[i] for i in content["selected"]]
     reel_imgs = reel_images(all_images, content["selected"])
     if config.get("studio_photo", True) and images:
-        studio_img = make_studio_photo(images[0], scene.subject_for(product["category"]))
+        studio_img = make_studio_photo(images[:3], scene.subject_for(product["category"]))
         if studio_img:  # ảnh nền trơn đặt thứ 2: ảnh thật vẫn đứng đầu bài
             images.insert(1, studio_img)
     want_scene = plan_item.get("scene", False) if plan_item else config.get("scene_photo", False)

@@ -66,3 +66,30 @@ def test_clear_loops_xoa_khan_phang_giua_quai_va_mieng_tui():
     assert out[175:195, 110:290].max() == 0      # khăn trong khe: trong suốt
     assert out[210:380, 20:380].min() == 255     # thân túi và sọc len trắng giữ nguyên
     assert out[125:165, 70:330].min() == 255     # bản quai giữ nguyên
+
+
+def test_edge_contact_nhan_dau_vanh_non_bi_khung_cat():
+    # Nón chạm mép trên 5% chiều ngang (đầu vành bị khung cắt): phải tính là chạm mép
+    m = np.zeros((400, 600), bool)
+    m[0:300, 200:230] = True
+    m[100:300, 100:500] = True
+    contact = studio.edge_contact(m)
+    assert contact["top"] == pytest.approx(30 / 600)
+    assert [k for k, c in contact.items() if c > studio.TOUCH_EDGE] == ["top"]
+    # Nằm gọn trong khung: không chạm mép nào
+    inside = np.zeros((400, 600), bool)
+    inside[50:350, 100:500] = True
+    assert max(studio.edge_contact(inside).values()) == 0
+
+
+def test_anh_nen_tron_bo_anh_cham_mep_dung_anh_sau(monkeypatch):
+    import autopost
+
+    def fake(data):
+        if data == b"cham":
+            raise ValueError("sản phẩm chạm mép ảnh gốc (top)")
+        return b"jpeg"
+    monkeypatch.setattr(studio, "studio_image", fake)
+    got = autopost.make_studio_photo([("IMG_1.jpg", b"cham", "image/jpeg"), ("IMG_2.jpg", b"ok", "image/jpeg")])
+    assert got == ("nen-tron_IMG_2.jpg", b"jpeg", "image/jpeg")
+    assert autopost.make_studio_photo([("IMG_1.jpg", b"cham", "image/jpeg")]) is None
