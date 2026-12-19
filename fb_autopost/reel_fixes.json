@@ -1,64 +1,48 @@
 {
- "17rkYBwUNxGfkw0f40-jH3atz5-MpOCE_": {
-  "hook": "Nón len be viền nâu móc tay",
+ "1nxeJVAyqU5hKJDgkUgcaIf2rg1iS4-X1": {
+  "hook": "Nón len trắng viền nâu móc tay",
   "beats": [
-   "Viền nâu đậm",
-   "Móc tay từng vòng",
+   "Móc tay từng vòng tròn",
+   "Zíc zắc nâu nhạt quanh thân",
    "Gập gọn lại được"
   ],
   "cta": "Nhắn shop để đặt nón này",
   "moments": {
-   "IMG_0940.MOV": [
+   "IMG_0965.MOV": [
     {
-     "start": 29.0,
-     "end": 31.4,
-     "kind": "full",
-     "whole_in_frame": true,
-     "quality": 9,
-     "note": "Top view of the crochet hat on a clean white background"
-    },
-    {
-     "start": 7.5,
-     "end": 10.0,
+     "start": 2,
+     "end": 5,
      "kind": "full",
      "whole_in_frame": true,
      "quality": 8,
-     "note": "Side angle of the hat clearly showing its shape"
+     "note": "full view of the white hat with brown trim"
     },
     {
-     "start": 12.5,
-     "end": 15.0,
+     "start": 15,
+     "end": 18,
+     "kind": "detail",
+     "whole_in_frame": false,
+     "quality": 8,
+     "note": "close-up of the crocheted stitches and brown pattern"
+    },
+    {
+     "start": 32,
+     "end": 34.6,
      "kind": "full",
      "whole_in_frame": true,
      "quality": 8,
-     "note": "Slow camera rotation showcasing the brim and trim"
+     "note": "nice full angle view of the hat"
     },
     {
-     "start": 3.5,
-     "end": 6.5,
+     "start": 23,
+     "end": 26,
      "kind": "full",
      "whole_in_frame": true,
      "quality": 7,
-     "note": "Front view of the bucket hat on a flat surface"
-    },
-    {
-     "start": 22.5,
-     "end": 25.5,
-     "kind": "detail",
-     "whole_in_frame": false,
-     "quality": 7,
-     "note": "Close-up of the neat crown crochet stitches"
-    },
-    {
-     "start": 1.5,
-     "end": 3.0,
-     "kind": "detail",
-     "whole_in_frame": false,
-     "quality": 6,
-     "note": "Close-up of the brown and cream trim texture"
+     "note": "top view of the hat"
     }
    ]
   },
-  "post": true
+  "post": false
  }
 }
