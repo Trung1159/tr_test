@@ -18,7 +18,7 @@ Mẫu này mình có sẵn, ai thích kiểu này mà muốn đổi màu thì m�
 ## 20/12/2026: Nón / Nón trắng phối viền nâu nhạt - 300K
 
 - Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122150434773139912
-- Reels (lên Page lúc 20:00): https://www.facebook.com/reel/29095530603476758
+- Reels (lên Page lúc 20:00): https://www.facebook.com/reel/1155089167304846
 
 ```text
 Mẫu nón len trắng kem viền nâu nhạt của shop mình 🤎 Một hàng zíc zắc nâu nhạt chạy quanh thân, mép vành có thêm đường viền nâu mảnh. Nón móc tay hoàn toàn và gập gọn lại được.
