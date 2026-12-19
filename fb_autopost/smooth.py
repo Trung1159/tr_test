@@ -66,10 +66,11 @@ def _raw_mask(img: Image.Image) -> np.ndarray:
 def _second_masks(img: Image.Image) -> tuple[np.ndarray, np.ndarray]:
     """Mặt nạ thô của model 2 trên ảnh thường và ảnh lật ngang (đã lật lại), cùng cỡ với _raw_mask."""
     from PIL import ImageOps
-    from rembg import new_session, remove
+    from rembg import remove
+    import studio
     global _second
     if _second is None:
-        _second = new_session(SECOND_MODEL)
+        _second = studio.new_session(SECOND_MODEL)
     small = img.copy()
     small.thumbnail((1600, 1600), Image.LANCZOS)
 

@@ -16,10 +16,21 @@ SIZE = (1080, 1350)          # khung 4:5 như ảnh bài đăng Facebook
 _session = None
 
 
+def new_session(model: str):
+    """Phiên rembg không giữ vùng nhớ đệm của onnxruntime (nhập khi cần: rembg nặng, lỗi cài đặt không làm hỏng
+    việc đăng bài). Mặc định onnxruntime giữ lại vùng nhớ lúc chạy: BiRefNet chiếm ~12 GB sau 1 ảnh, máy GitHub
+    16 GB hết RAM khi dựng Reels sau đó (lượt làm bài 19/12 chết giữa chừng). Tắt đi: đỉnh ~7 GB, xong còn ~0.8 GB."""
+    import onnxruntime as ort
+    from rembg import new_session as rembg_session
+    opts = ort.SessionOptions()
+    opts.enable_cpu_mem_arena = False
+    opts.enable_mem_pattern = False
+    return rembg_session(model, sess_opts=opts)
+
+
 def _get_session():
     global _session
     if _session is None:
-        from rembg import new_session  # nhập khi cần: rembg nặng, lỗi cài đặt không làm hỏng việc đăng bài
         _session = new_session(MODEL)
     return _session
 
