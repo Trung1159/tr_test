@@ -1,45 +1,95 @@
 {
- "1nxeJVAyqU5hKJDgkUgcaIf2rg1iS4-X1": {
-  "hook": "Nón len trắng viền nâu móc tay",
+ "1CIidgcSO3tVG96SVh1W1xD03r5WR1XbO": {
+  "hook": "Combo túi len Noel\nkèm túi phụ kiện",
   "beats": [
-   "Móc tay từng vòng tròn",
-   "Zíc zắc nâu nhạt quanh thân",
-   "Gập gọn lại được"
+   "Xanh, trắng, đỏ phối màu",
+   "Túi phụ kiện đi kèm",
+   "Móc tay từng mũi"
   ],
-  "cta": "Nhắn shop để đặt nón này",
+  "cta": "Nhắn shop để đặt túi này",
   "moments": {
-   "IMG_0965.MOV": [
+   "IMG_1022.MOV": [
     {
-     "start": 2,
-     "end": 5,
+     "start": 0,
+     "end": 2.5,
      "kind": "full",
      "whole_in_frame": true,
      "quality": 8,
-     "note": "full view of the white hat with brown trim"
+     "note": "top-down view of the crochet bag interior and side"
     },
     {
-     "start": 15,
-     "end": 18,
-     "kind": "detail",
-     "whole_in_frame": false,
-     "quality": 8,
-     "note": "close-up of the crocheted stitches and brown pattern"
-    },
-    {
-     "start": 32,
-     "end": 34.6,
+     "start": 8,
+     "end": 10.5,
      "kind": "full",
      "whole_in_frame": true,
      "quality": 8,
-     "note": "nice full angle view of the hat"
+     "note": "view of the bottom and side of the bag"
     },
     {
-     "start": 23,
+     "start": 10.5,
+     "end": 13,
+     "kind": "full",
+     "whole_in_frame": true,
+     "quality": 8,
+     "note": "pan showing the three colored layers of the bag"
+    },
+    {
+     "start": 13,
+     "end": 15.5,
+     "kind": "full",
+     "whole_in_frame": true,
+     "quality": 8,
+     "note": "side angle showing texture and strap"
+    },
+    {
+     "start": 23.5,
      "end": 26,
      "kind": "full",
      "whole_in_frame": true,
+     "quality": 8,
+     "note": "detail of the bag with decorative button"
+    },
+    {
+     "start": 3,
+     "end": 5,
+     "kind": "full",
+     "whole_in_frame": true,
      "quality": 7,
-     "note": "top view of the hat"
+     "note": "inside view showing the bottom lining"
+    },
+    {
+     "start": 17,
+     "end": 19.5,
+     "kind": "full",
+     "whole_in_frame": false,
+     "quality": 7,
+     "note": "showing the red strap attached to the bag"
+    },
+    {
+     "start": 21.5,
+     "end": 23.5,
+     "kind": "full",
+     "whole_in_frame": false,
+     "quality": 7,
+     "note": "close-up of the opening and button"
+    }
+   ],
+   "IMG_1032.MOV": [
+    {
+     "start": 14.3,
+     "end": 16.5,
+     "kind": "full",
+     "whole_in_frame": true,
+     "quality": 8,
+     "note": "Full overview of the crochet bag"
+    },
+    {
+     "start": 0.0,
+     "end": 2.2,
+     "kind": "full",
+     "whole_in_frame": true,
+     "quality": 7,
+     "note": "Clear front view of the bag"
     }
    ]
   },
