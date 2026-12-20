@@ -24,7 +24,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-19T15:05+07:00",
+        "updated": "2026-12-20T13:35+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
@@ -60,7 +60,7 @@
           "comments": 0,
           "reach": 2
         },
-        "updated": "2026-12-19T15:05+07:00",
+        "updated": "2026-12-20T13:35+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
@@ -97,7 +97,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-19T15:05+07:00",
+        "updated": "2026-12-20T13:35+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -135,7 +135,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-19T15:05+07:00",
+        "updated": "2026-12-20T13:35+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
@@ -178,7 +178,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-19T15:05+07:00",
+        "updated": "2026-12-20T13:35+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
@@ -222,7 +222,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-19T15:05+07:00",
+        "updated": "2026-12-20T13:35+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
@@ -266,7 +266,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-19T15:05+07:00",
+        "updated": "2026-12-20T13:35+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -311,7 +311,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-19T15:05+07:00",
+        "updated": "2026-12-20T13:35+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -366,7 +366,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-19T15:05+07:00",
+        "updated": "2026-12-20T13:35+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -424,7 +424,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-19T15:05+07:00",
+        "updated": "2026-12-20T13:35+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -490,7 +490,7 @@
           "comments": 0,
           "reach": 2
         },
-        "updated": "2026-12-19T15:05+07:00",
+        "updated": "2026-12-20T13:35+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -549,7 +549,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-19T15:05+07:00",
+        "updated": "2026-12-20T13:35+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -606,7 +606,22 @@
       "tiktok_caption": "Be kem viền nâu sẫm, móc tay từng vòng từ đỉnh nón ☕ Nón bucket có sẵn 300K, gập gọn lại được. Nhắn Page hoặc Zalo 0393682903 để đặt nhé.\n\n #phukienlenhandmade #nonlenhandmade #nonbucket #tiktok #xuhuong #handmade #nonlen\n",
       "tiktok_video": "https://drive.google.com/file/d/1l_fcxNDw8I7PmOOkizJ5I7BE6e0lwFNT/view?usp=drivesdk",
       "reel_publish_at": "2026-12-19T20:00:00+07:00",
-      "video_hook": "Nón len be viền nâu móc tay"
+      "video_hook": "Nón len be viền nâu móc tay",
+      "stats": {
+        "photo": {
+          "reactions": 0,
+          "shares": 4,
+          "comments": 0,
+          "reach": 1
+        },
+        "updated": "2026-12-20T13:35+07:00",
+        "reel": {
+          "reactions": 0,
+          "comments": 0,
+          "avg_watch_ms": 0,
+          "plays": 0
+        }
+      }
     },
     "1nxeJVAyqU5hKJDgkUgcaIf2rg1iS4-X1": {
       "name": "Nón trắng phối viền nâu nhạt - 300K",
@@ -709,7 +724,7 @@
     }
   },
   "queue": [],
-  "stats_updated": "2026-12-19T15:05+07:00",
+  "stats_updated": "2026-12-20T13:35+07:00",
   "content_posts": {
     "2026-12-15-phoi-do": {
       "post_id": "868906756308717_122149793895139912",
@@ -813,6 +828,7 @@
     "2026-12-16": 1,
     "2026-12-17": 1,
     "2026-12-18": 1,
-    "2026-12-19": 1
+    "2026-12-19": 1,
+    "2026-12-20": 1
   }
 }
