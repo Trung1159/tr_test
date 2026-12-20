@@ -225,7 +225,12 @@
    "theme": "noel",
    "label": "noel: a rustic light wooden table (cloudflare flux-1-schnell)",
    "created": "2026-12-17T03:01:32+07:00",
-   "used": []
+   "used": [
+    {
+     "day": "2026-12-20",
+     "product": "Combo túi xách kèm túi phụ kiện phong cách noel - 900K"
+    }
+   ]
   },
   {
    "file": "bag/noel/20261217-072057-879.jpg",
@@ -329,7 +334,8 @@
   "ai:hat_flat/noel/20261216-071924-123.jpg",
   "ai:hat_flat/noel/20261215-230654-808.jpg",
   "ai:hat_flat/noel/20261215-230654-808.jpg",
-  "ai:hat_flat/noel/20261215-230654-808.jpg"
+  "ai:hat_flat/noel/20261215-230654-808.jpg",
+  "ai:bag/noel/20261217-030132-811.jpg"
  ],
  "drive_used": {}
 }
