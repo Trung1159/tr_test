@@ -23,7 +23,11 @@ Ngoài các sản phẩm có sẵn, mình còn nhận làm mẫu theo yêu cầu
 - Reels (lên Page lúc 18:00): https://www.facebook.com/reel/1027026797131796
 
 ```text
-Chào cả nhà, mình vừa hoàn thành combo túi xách kèm túi phụ mang phong cách Noel với ba màu xanh lá, trắng và đỏ quen thuộc 🧶 Chiếc túi chính có quai kim loại kết hợp dây đeo chéo màu đỏ, đi kèm một túi nhỏ xinh xắn để đựng điện thoại hoặc đồ cá nhân rất tiện lợi. Ai thích mẫu này hay muốn đổi màu sắc theo sở thích riêng thì cứ nhắn hoặc gọi mình qua Zalo 0393682903 nhé.
+Mẫu combo túi len phong cách Noel của shop mình 🎄 Túi xách chia ba tầng màu xanh lá, trắng và đỏ, giữa là ba hàng hoạ tiết trắng xen xanh, quai cầm kim loại vàng hình lục giác, miệng túi có khoá kéo. Đi kèm là một túi phụ kiện nhỏ cùng tông, có nút tròn chấm bi đỏ và dây đeo len đỏ.
 
-Ngoài các mẫu có sẵn, mình còn nhận làm theo yêu cầu, ai cần mẫu tuỳ theo nhu cầu, sở thích thì cứ nhắn hoặc gọi 0393682903 cho mình nhé.
+Combo giá 900K, hàng có sẵn, giao trong ngày nội thành TP.HCM. Bạn nào thích thì nhắn Page hoặc Zalo 0393682903 cho mình nhé.
+
+Ngoài các sản phẩm có sẵn, mình còn nhận làm mẫu theo yêu cầu: ai cần làm theo mẫu tuỳ theo nhu cầu, sở thích thì nhắn tin hoặc gọi cho mình qua số 0393682903 nhé.
+
+#phukienlenhandmade #tuilenhandmade
 ```
