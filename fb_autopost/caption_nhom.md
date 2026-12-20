@@ -19,7 +19,7 @@ Ngoài các sản phẩm có sẵn, mình còn nhận làm mẫu theo yêu cầu
 
 ## 21/12/2026: Túi xách / Combo túi xách kèm túi phụ kiện phong cách noel - 900K
 
-- Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122150509899139912
+- Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122150577081139912
 - Reels (lên Page lúc 18:00): https://www.facebook.com/reel/1027026797131796
 
 ```text
