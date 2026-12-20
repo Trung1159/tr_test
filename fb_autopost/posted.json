@@ -705,21 +705,22 @@
         "revised": false,
         "notes": "Đã chỉnh sửa hook để tránh trùng lặp với các bài gần đây, loại bỏ cụm từ sáo rỗng 'không đụng hàng' ở video_headline, thay bằng thông tin cụ thể, đồng thời giữ nguyên vẹn các thông tin thật và cấu trúc yêu cầu."
       },
-      "video_headline": "Combo túi len Noel không đụng hàng",
+      "video_headline": "Combo túi len Noel\nkèm túi phụ kiện",
       "video_cta": "Nhắn shop để đặt túi này",
       "video_beats": [
-        "Xanh đỏ phối màu",
-        "Túi phụ kèm theo",
-        "Đan tay thủ công"
+        "Xanh, trắng, đỏ phối màu",
+        "Túi phụ kiện đi kèm",
+        "Móc tay từng mũi"
       ],
       "publish_at": "2026-12-21T11:30:00+07:00",
       "marked_done": true,
-      "reel_id": "1027026797131796",
+      "reel_id": "2000581710923237",
       "reel_caption": "Combo túi xách len xanh đỏ trắng kèm túi phụ kiện nhỏ, đúng tông Noel 🎄 Có sẵn 900K, giao trong ngày nội thành TP.HCM. Nhắn Page hoặc Zalo 0393682903 để đặt nhé! #tuilenhandmade #tuixachlen #phukienlenhandmade",
       "reel_bg": "bag/noel/20261217-072057-879.jpg",
       "tiktok_caption": "Combo túi xách len xanh đỏ trắng kèm túi phụ kiện nhỏ, đúng tông Noel 🎄 Có sẵn 900K, giao trong ngày nội thành TP.HCM. Nhắn Page hoặc Zalo 0393682903 để đặt nhé! #tuilenhandmade #tuixachlen #phukienlenhandmade #tiktok #xuhuong #handmade #tuilen\n",
-      "tiktok_video": "https://drive.google.com/file/d/1vRDDZbY5uCjk9sj6kuBRFY2Z8fQguJ3M/view?usp=drivesdk",
-      "reel_publish_at": "2026-12-21T18:00:00+07:00"
+      "tiktok_video": "https://drive.google.com/file/d/1Lb0aHB1bwntLwltSXjcD0nozuO2R0MZJ/view?usp=drivesdk",
+      "reel_publish_at": "2026-12-21T18:00:00+07:00",
+      "video_hook": "Combo túi len Noel\nkèm túi phụ kiện"
     }
   },
   "queue": [],
