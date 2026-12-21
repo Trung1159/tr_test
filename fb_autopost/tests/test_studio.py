@@ -93,3 +93,27 @@ def test_anh_nen_tron_bo_anh_cham_mep_dung_anh_sau(monkeypatch):
     got = autopost.make_studio_photo([("IMG_1.jpg", b"cham", "image/jpeg"), ("IMG_2.jpg", b"ok", "image/jpeg")])
     assert got == ("nen-tron_IMG_2.jpg", b"jpeg", "image/jpeg")
     assert autopost.make_studio_photo([("IMG_1.jpg", b"cham", "image/jpeg")]) is None
+
+
+def test_anh_ghep_bo_anh_cham_mep(monkeypatch):
+    """Ảnh ghép nền không dùng ảnh gốc có hàng chạm mép khung (dây đeo bị cắt ngang, lỗi bài 22/12)."""
+    import io
+    import scene
+
+    def png(color):
+        buf = io.BytesIO()
+        Image.new("RGB", (40, 30), color).save(buf, "PNG")
+        return buf.getvalue()
+
+    clean, cut_off = png("navy"), png("teal")
+
+    def fake_cutout(data):
+        img = Image.new("RGBA", (40, 30))
+        img.info["touches"] = ["top"] if data == cut_off else []
+        img.info["src"] = "cham" if data == cut_off else "sach"
+        return img
+    monkeypatch.setattr(studio, "cutout", fake_cutout)
+    monkeypatch.setattr(studio, "check_mask", lambda cut, size: None)
+    assert [c.info["src"] for c in scene.cutouts([cut_off, clean])] == ["sach"]
+    with pytest.raises(ValueError, match="chạm mép"):
+        scene.cutouts([cut_off])

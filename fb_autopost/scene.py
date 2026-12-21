@@ -442,7 +442,8 @@ def compose(cut: Image.Image, background: bytes, size: tuple[int, int] = SIZE, s
 
 
 def cutouts(products: list[bytes]) -> list:
-    """Tách nền tối đa 4 ảnh. Ảnh túi không chạm mép ảnh gốc (không bị cắt) xếp trước."""
+    """Tách nền tối đa 4 ảnh. Ảnh có hàng chạm mép ảnh gốc (bị khung cắt) bị bỏ: ghép ra sẽ cụt vành nón
+    hoặc dây đeo bị cắt ngang (lỗi bài 20/12, 22/12). Không còn ảnh nào thì báo lỗi, bài đăng không có ảnh ghép."""
     import studio
     good, touching, last_err = [], [], None
     for data in products[:4]:
@@ -457,7 +458,9 @@ def cutouts(products: list[bytes]) -> list:
         (touching if cut.info.get("touches") else good).append(cut)
     if not good and not touching:
         raise ValueError(f"không tách được nền ảnh sản phẩm: {last_err}")
-    return good + touching
+    if not good:
+        raise ValueError("ảnh gốc nào cũng có hàng chạm mép khung, ảnh ghép sẽ bị cắt mép")
+    return good
 
 
 def pick_cutout(products: list[bytes]):
