@@ -449,7 +449,8 @@ def cutouts(products: list[bytes]) -> list:
     for data in products[:4]:
         try:
             src_size = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).size
-            cut = studio.cutout(data)
+            # Lấp sọc len trắng bị xoá nhầm, xoá nền cũ kẹt trong lòng quai (đã soát trên bộ ảnh ghép scene_set)
+            cut = studio.cutout(data, fill_holes=True)
             scale = min(1600 / max(src_size), 1)
             studio.check_mask(cut, (int(src_size[0] * scale), int(src_size[1] * scale)))
         except Exception as exc:

@@ -107,7 +107,8 @@ def test_anh_ghep_bo_anh_cham_mep(monkeypatch):
 
     clean, cut_off = png("navy"), png("teal")
 
-    def fake_cutout(data):
+    def fake_cutout(data, fill_holes=False):
+        assert fill_holes
         img = Image.new("RGBA", (40, 30))
         img.info["touches"] = ["top"] if data == cut_off else []
         img.info["src"] = "cham" if data == cut_off else "sach"
