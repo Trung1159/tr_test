@@ -209,7 +209,12 @@
    "theme": "noel",
    "label": "noel: a warm white knitted wool blanket (cloudflare flux-1-schnell)",
    "created": "2026-12-17T02:59:52+07:00",
-   "used": []
+   "used": [
+    {
+     "day": "2026-12-21",
+     "product": "Túi len xanh navy phối xanh mint - 550K"
+    }
+   ]
   },
   {
    "file": "bag/noel/20261217-030129-890.jpg",
@@ -351,7 +356,8 @@
   "ai:bag/noel/20261217-030132-811.jpg",
   "ai:bag/noel/20261217-030132-811.jpg",
   "ai:bag/noel/20261217-030129-890.jpg",
-  "ai:bag/noel/20261217-030129-890.jpg"
+  "ai:bag/noel/20261217-030129-890.jpg",
+  "ai:bag/noel/20261217-025952-949.jpg"
  ],
  "drive_used": {}
 }

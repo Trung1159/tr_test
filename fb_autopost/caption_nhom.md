@@ -2,21 +2,6 @@
 
 Cách dùng: đúng ngày của mẫu, sau giờ lên Page, mở link bài ảnh → Chia sẻ → Chia sẻ lên nhóm → dán caption. Mỗi ngày chỉ nên chia sẻ vào 2-3 nhóm và đọc kỹ nội quy đăng bán của nhóm.
 
-## 20/12/2026: Nón / Nón trắng phối viền nâu nhạt - 300K
-
-- Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122150434773139912
-- Reels (lên Page lúc 20:00): https://www.facebook.com/reel/1155089167304846
-
-```text
-Mẫu nón len trắng kem viền nâu nhạt của shop mình 🤎 Một hàng zíc zắc nâu nhạt chạy quanh thân, mép vành có thêm đường viền nâu mảnh. Nón móc tay hoàn toàn và gập gọn lại được.
-
-Giá 300K, hàng có sẵn, giao trong ngày nội thành TP.HCM. Bạn nào thích thì nhắn Page hoặc Zalo 0393682903 cho mình nhé.
-
-Ngoài các sản phẩm có sẵn, mình còn nhận làm mẫu theo yêu cầu: ai cần làm theo mẫu tuỳ theo nhu cầu, sở thích thì nhắn tin hoặc gọi cho mình qua số 0393682903 nhé.
-
-#phukienlenhandmade #nonlenhandmade
-```
-
 ## 21/12/2026: Túi xách / Combo túi xách kèm túi phụ kiện phong cách noel - 900K
 
 - Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122150577081139912
@@ -28,6 +13,19 @@ Mẫu combo túi len phong cách Noel của shop mình 🎄 Túi xách chia ba t
 Combo giá 900K, hàng có sẵn, giao trong ngày nội thành TP.HCM. Bạn nào thích thì nhắn Page hoặc Zalo 0393682903 cho mình nhé.
 
 Ngoài các sản phẩm có sẵn, mình còn nhận làm mẫu theo yêu cầu: ai cần làm theo mẫu tuỳ theo nhu cầu, sở thích thì nhắn tin hoặc gọi cho mình qua số 0393682903 nhé.
+
+#phukienlenhandmade #tuilenhandmade
+```
+
+## 22/12/2026: Túi xách / Túi len xanh navy phối xanh mint - 550K
+
+- Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122150642391139912
+- Reels (lên Page lúc 18:00): https://www.facebook.com/reel/1473224997727310
+
+```text
+Ghé khoe với cả nhà chiếc túi len mình vừa hoàn thiện xong 🧶 Lần này mình chọn sợi màu xanh navy làm tông chủ đạo, nhấn thêm một dải len xanh mint lượn sóng ngang miệng túi để tạo nét tươi tắn hơn. Túi có may khoá kéo kim loại và gắn quai móc càng cua chắc chắn.
+
+Mình cũng nhận đan mẫu theo yêu cầu và màu sắc riêng, bạn nào thích kiểu phối này hoặc muốn chọn màu khác thì nhắn hoặc gọi Zalo 0393682903 cho mình nhé.
 
 #phukienlenhandmade #tuilenhandmade
 ```
