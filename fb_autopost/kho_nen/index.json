@@ -264,7 +264,12 @@
    "theme": "noel",
    "label": "noel: a soft cream linen cloth (cloudflare flux-1-schnell)",
    "created": "2026-12-17T07:21:02+07:00",
-   "used": []
+   "used": [
+    {
+     "day": "2026-12-21",
+     "product": "Túi len xanh navy phối xanh mint - 550K"
+    }
+   ]
   },
   {
    "file": "bag/noel/20261217-072107-674.jpg",
@@ -357,7 +362,8 @@
   "ai:bag/noel/20261217-030132-811.jpg",
   "ai:bag/noel/20261217-030129-890.jpg",
   "ai:bag/noel/20261217-030129-890.jpg",
-  "ai:bag/noel/20261217-025952-949.jpg"
+  "ai:bag/noel/20261217-025952-949.jpg",
+  "ai:bag/noel/20261217-072102-245.jpg"
  ],
  "drive_used": {}
 }
