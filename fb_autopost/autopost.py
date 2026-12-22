@@ -560,14 +560,16 @@ def make_reel(drive, root_folder_id, images: list[bytes], content: dict, label: 
     headline = content["video_headline"]
     if price:  # giá đã hiện riêng trên video
         headline = re.sub(r"\s{2,}", " ", PRICE_RE.sub("", headline)).strip(" -–·|,:") or headline
-    cfg = stylelab.STYLES[style]
+    layout = config.get("reel_layout", "classic")
+    # Kiểu sang mịn: nhạc nhẹ và tiếng giá êm riêng (khung hình do layout "luxe" quyết định)
+    cfg = stylelab.STYLES["luxe" if layout == "luxe" and style == "story" else style]
     library = LibraryAudio(drive, root_folder_id)
     music, start = None, 0.0
     for sound_id in random.sample(cfg["music"], len(cfg["music"])):
         got = library.get(sound_id, "music")
         if got:
             music, start = got
-            print(f"Nhạc nền thư viện: {sound_id} ({stylelab.STYLES[style]['label'].split(' (')[0]})")
+            print(f"Nhạc nền thư viện: {sound_id} ({cfg['label'].split(' (')[0]})")
             break
     if music is None and drive:
         music = pick_music(drive, root_folder_id)
@@ -579,7 +581,6 @@ def make_reel(drive, root_folder_id, images: list[bytes], content: dict, label: 
     print(f"Kiểu Reels: {style} – {cfg['label']}" + (f", SFX: {', '.join(sorted(sfx))}" if sfx else ""))
     brand = config.get("reel_brand", "Phụ kiện len · Handmade")
     subline = config.get("reel_subline", "Hàng có sẵn · Giao trong ngày TP.HCM")
-    layout = config.get("reel_layout", "classic")
     background = reel_background(label) if layout == "frame" else None
     if videos and drive and config.get("video_reels", True) and clipreel.available():
         try:
@@ -3704,7 +3705,9 @@ def run_fix_reels(config: dict) -> int:
                        "_clip_moments": fix.get("moments")}
             random.seed(folder_id)  # bản xem trước và bản đăng chọn cùng bản nhạc
             label = f"{entry.get('category', '')} / {name}"
-            path = make_reel(drive, root, [d for _, d, _ in imgs], content, label, "story", config,
+            # "layout" trong reel_fixes.json: thử kiểu khung khác (vd "luxe") cho riêng bản này
+            run_config = {**config, "reel_layout": fix["layout"]} if fix.get("layout") else config
+            path = make_reel(drive, root, [d for _, d, _ in imgs], content, label, "story", run_config,
                              OUTPUT_DIR / f"fix_{folder_id}.mp4", videos=product["videos"])
             if content.get("_actual_style") != "clips":
                 raise RuntimeError("không dựng được từ video quay, giữ Reels cũ")
