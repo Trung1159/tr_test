@@ -54,7 +54,7 @@ Người dùng nói tiếng Việt: luôn trả lời tiếng Việt, ngắn, r�
    Dòng cần xem: "Lịch mẫu theo ngày", "Kho nền (...)", "Đã tạo ảnh ghép nền", "Dựng Reels từ video quay",
    "Đoạn ...", "Chặn câu bịa", "Tự chấm caption", giờ hẹn ảnh và Reels, model đã dùng.
 3. Bản xem trước ở nhánh `preview-output`: `anh_*.jpg`, `reels.mp4`, `reels_doan_cat.jpg`, `caption.md`.
-   Xem ảnh ghép ở cỡ lớn; rút 4–6 khung Reels bằng ffmpeg để xem đoạn cắt và chữ (kiểu chữ mặc định "keo").
+   Xem ảnh ghép ở cỡ lớn; rút 4–6 khung Reels bằng ffmpeg để xem đoạn cắt và chữ (kiểu "sang mịn": chữ có chân, không lấp lánh).
 4. Đọc caption bài ảnh, `caption_nhom.md`, chữ Reels theo luật 1–2.
 5. Dispatch `check_schedule`: bài ảnh và Reels đúng giờ, ảnh xem được hết.
 5b. **Viết lại caption bằng Claude** (người dùng giao từ 16/12): chính bạn viết caption bài ảnh, caption Reels, caption
@@ -64,7 +64,17 @@ Người dùng nói tiếng Việt: luôn trả lời tiếng Việt, ngắn, r�
 6. Gửi người dùng duyệt: mẫu, giờ đăng, ảnh ghép + vài khung Reels (SendUserFile), và **luôn dán caption chia sẻ
    nhóm** (khối text + link bài ảnh + link Reels) để họ copy.
 
-Reels kiểu khung (config `reel_layout: frame`, `FrameReel.tsx`): video trong khung trên nền kho nền, chữ Be Vietnam Pro.
+Reels kiểu "sang mịn" (mặc định từ 22/12, người dùng chọn; config `reel_layout: luxe`, `reel_remotion/src/luxe/LuxeReel.tsx`),
+học từ video sản phẩm handmade/thời trang viral: video dọc tràn 9:16, mỗi cảnh trôi rất chậm (đẩy vào/kéo ra),
+cảnh sau hoà tan lên cảnh trước (9 khung), tiêu đề Playfair Display hiện từ mờ sang nét, ý ngắn Be Vietnam Pro mảnh
+có vạch nhỏ, giá hiện giữa 2 vạch mảnh, cảnh kết là ảnh sản phẩm như tấm ảnh in viền kem + lời mời nhắn tin; nhạc nhẹ
+(style `luxe` trong stylelab.py), tiếng giá êm. KHÔNG thêm lại sao lấp lánh, đốm sáng, chữ bật nảy, huy hiệu giá nổ,
+nút nhịp đập (người dùng muốn "sang, xịn, mịn"). Chữ nằm trong vùng an toàn: ngang ≤760px giữa khung (tránh cột nút
+TikTok), dọc trong vùng 4:5 (Facebook cắt 4:5 trong bảng tin). Không đổi màu sản phẩm (chỉ tối nhẹ ở mép, dải trên/dưới).
+Cùng một file dùng cho Facebook và TikTok. Mẫu không có video: Reels từ ảnh cùng kiểu (ảnh đặt trọn, nền chính ảnh làm mờ).
+Thử kiểu khác cho riêng một bài: `reel_fixes.json` thêm `"layout": "frame"` / `"luxe"`. Kiểu cũ: `reel_layout: frame` (`FrameReel.tsx`).
+Gợi ý quay cho người dùng (ảnh hưởng nhiều nhất): quay dọc cạnh cửa sổ, nền vải trơn, mỗi cảnh 3–5 giây cầm máy chậm và
+vững (xoay quanh túi, kéo khoá, nhấc quai, cận mũi len), 1–2 cảnh đeo trên vai/cầm tay, đoạn gói đơn giữ tiếng thật.
 Giờ đăng (config `publish_times`): ảnh 11:30, Reels 20:00 (dự phòng 18:00), bài nội dung 17:00.
 Tin (Story): workflow riêng `fb-story.yml` (`story.py`) chạy 15 phút/lần 11:03–22:48 VN, mỗi bài vừa lên (ảnh,
 nội dung, Reels) có 1 tin (Reels → tin video, bài → ảnh đầu); ghi ở `stories.json`; đăng tay: dispatch workflow
