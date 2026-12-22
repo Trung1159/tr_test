@@ -156,6 +156,19 @@ const Hook: React.FC<{text: string}> = ({text}) => {
   const lines = text.split('\n').filter(Boolean).slice(0, 3);
   const out = interpolate(frame, [durationInFrames - 10, durationInFrames], [1, 0], clamp);
   return (
+    <>
+    {/* Quầng tối mềm sau chữ: sản phẩm màu trắng/sáng vẫn đọc rõ câu mở đầu */}
+    <div
+      style={{
+        position: 'absolute',
+        top: 190,
+        left: 0,
+        width: 1080,
+        height: 520,
+        opacity: out,
+        background: 'radial-gradient(ellipse 58% 46% at 50% 52%, #00000073 0%, #00000038 55%, #00000000 100%)',
+      }}
+    />
     <div
       style={{
         position: 'absolute',
@@ -189,6 +202,7 @@ const Hook: React.FC<{text: string}> = ({text}) => {
         );
       })}
     </div>
+    </>
   );
 };
 
