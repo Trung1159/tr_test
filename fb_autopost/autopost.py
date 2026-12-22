@@ -3683,7 +3683,10 @@ def run_fix_reels(config: dict) -> int:
             when = datetime.fromisoformat(entry["reel_publish_at"])
             hook, beats = fix["hook"].strip(), [b.strip() for b in fix.get("beats", []) if b.strip()]
             same_cta = not fix.get("cta") or entry.get("video_cta") == fix["cta"]
-            if fix.get("post") and entry.get("video_hook") == hook and entry.get("video_beats") == beats and same_cta:
+            # Đổi kiểu khung (vd "luxe") cũng là bản mới dù chữ giữ nguyên
+            same_layout = not fix.get("layout") or entry.get("reel_layout") == fix["layout"]
+            if (fix.get("post") and entry.get("video_hook") == hook and entry.get("video_beats") == beats and same_cta
+                    and same_layout):
                 print(f"[OK]  {name}: Reels đã là bản mới, không cần làm lại")
                 continue
             if when < now + REMAKE_LEAD:
@@ -3718,7 +3721,7 @@ def run_fix_reels(config: dict) -> int:
             new_id = reel.post_reel(path, entry.get("reel_caption", ""), graph_url, check_fb, when)
             old_id = entry["reel_id"]
             entry.update(reel_id=new_id, video_headline=hook, video_hook=hook, video_beats=beats,
-                         video_cta=content["video_cta"])
+                         video_cta=content["video_cta"], reel_layout=run_config.get("reel_layout", "classic"))
             if REEL_BG_USED:
                 entry["reel_bg"] = REEL_BG_USED
             save_state(state)
