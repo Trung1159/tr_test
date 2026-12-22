@@ -1,95 +1,79 @@
 {
- "1CIidgcSO3tVG96SVh1W1xD03r5WR1XbO": {
-  "hook": "Combo túi len Noel\nkèm túi phụ kiện",
+ "1bNhQw5N9IXQnzpG790_5_X3N6lNMyYko": {
+  "hook": "Túi len trắng\nđính nắp lon bạc",
   "beats": [
-   "Xanh, trắng, đỏ phối màu",
-   "Túi phụ kiện đi kèm",
-   "Móc tay từng mũi"
+   "Len trắng móc xen nắp lon",
+   "Khoá kéo kim loại ở miệng túi",
+   "Quai len trắng bản to"
   ],
-  "cta": "Nhắn shop để đặt túi này",
+  "cta": "Inbox Page hoặc Zalo đặt mẫu này",
   "moments": {
-   "IMG_1022.MOV": [
+   "IMG_1070.MOV": [
+    {
+     "start": 28,
+     "end": 31,
+     "kind": "full",
+     "whole_in_frame": true,
+     "quality": 8,
+     "note": "front view of the handmade bag"
+    },
     {
      "start": 0,
-     "end": 2.5,
+     "end": 2,
      "kind": "full",
      "whole_in_frame": true,
-     "quality": 8,
-     "note": "top-down view of the crochet bag interior and side"
+     "quality": 7,
+     "note": "initial product view"
     },
     {
-     "start": 8,
-     "end": 10.5,
-     "kind": "full",
-     "whole_in_frame": true,
-     "quality": 8,
-     "note": "view of the bottom and side of the bag"
-    },
-    {
-     "start": 10.5,
-     "end": 13,
-     "kind": "full",
-     "whole_in_frame": true,
-     "quality": 8,
-     "note": "pan showing the three colored layers of the bag"
-    },
-    {
-     "start": 13,
-     "end": 15.5,
-     "kind": "full",
-     "whole_in_frame": true,
-     "quality": 8,
-     "note": "side angle showing texture and strap"
-    },
-    {
-     "start": 23.5,
+     "start": 23,
      "end": 26,
-     "kind": "full",
-     "whole_in_frame": true,
-     "quality": 8,
-     "note": "detail of the bag with decorative button"
-    },
-    {
-     "start": 3,
-     "end": 5,
-     "kind": "full",
-     "whole_in_frame": true,
-     "quality": 7,
-     "note": "inside view showing the bottom lining"
-    },
-    {
-     "start": 17,
-     "end": 19.5,
-     "kind": "full",
+     "kind": "detail",
      "whole_in_frame": false,
      "quality": 7,
-     "note": "showing the red strap attached to the bag"
-    },
-    {
-     "start": 21.5,
-     "end": 23.5,
-     "kind": "full",
-     "whole_in_frame": false,
-     "quality": 7,
-     "note": "close-up of the opening and button"
+     "note": "close-up of the pop tab and crochet texture"
     }
    ],
-   "IMG_1032.MOV": [
+   "IMG_1071.MOV": [
     {
-     "start": 14.3,
-     "end": 16.5,
+     "start": 17.0,
+     "end": 20.2,
      "kind": "full",
      "whole_in_frame": true,
      "quality": 8,
-     "note": "Full overview of the crochet bag"
+     "note": "Full view of the crochet soda can tab bag"
     },
     {
      "start": 0.0,
-     "end": 2.2,
+     "end": 3.5,
      "kind": "full",
-     "whole_in_frame": true,
+     "whole_in_frame": false,
      "quality": 7,
-     "note": "Clear front view of the bag"
+     "note": "Front and side view showing crochet and tab pattern"
+    },
+    {
+     "start": 3.5,
+     "end": 6.0,
+     "kind": "detail",
+     "whole_in_frame": false,
+     "quality": 6,
+     "note": "Side detail of strap attachment and soda can tabs"
+    },
+    {
+     "start": 7.5,
+     "end": 10.5,
+     "kind": "detail",
+     "whole_in_frame": false,
+     "quality": 6,
+     "note": "Close-up of gold zipper hardware and crochet edge"
+    },
+    {
+     "start": 13.5,
+     "end": 16.5,
+     "kind": "detail",
+     "whole_in_frame": false,
+     "quality": 5,
+     "note": "Top view looking down at zipper and crochet texture"
     }
    ]
   },
