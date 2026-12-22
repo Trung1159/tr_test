@@ -77,7 +77,7 @@
     }
    ]
   },
-  "post": true,
+  "post": false,
   "layout": "luxe"
  }
 }
