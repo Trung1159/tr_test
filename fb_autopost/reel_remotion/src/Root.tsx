@@ -4,6 +4,8 @@ import {CollectionCard, CollectionProps} from './card/CollectionCard';
 import {ClipReel} from './clips/ClipReel';
 import {FrameReel} from './frame/FrameReel';
 import {FrameReelProps} from './frame/types';
+import {LuxeReel} from './luxe/LuxeReel';
+import {luxeFrames, LuxeReelProps} from './luxe/types';
 import {clipFrames, ClipReelProps, FPS as CLIP_FPS} from './clips/types';
 import {StoryReel} from './story/StoryReel';
 import {storyFrames, StoryProps} from './story/types';
@@ -101,6 +103,12 @@ const frameMetadata: CalculateMetadataFunction<FrameReelProps> = ({props}) => ({
 
 const sampleFrame: FrameReelProps = {...sampleClip, cta: 'Nhắn shop để đặt nón này', background: null};
 
+const luxeMetadata: CalculateMetadataFunction<LuxeReelProps> = ({props}) => ({
+  durationInFrames: luxeFrames(props),
+});
+
+const sampleLuxe: LuxeReelProps = {...sampleClip, cta: 'Nhắn shop để đặt nón này'};
+
 export const RemotionRoot: React.FC = () => (
   <>
   <Still id="TipCard" component={TipCard} width={1080} height={1350} defaultProps={sampleCard} />
@@ -134,6 +142,16 @@ export const RemotionRoot: React.FC = () => (
     durationInFrames={clipFrames(sampleFrame)}
     defaultProps={sampleFrame}
     calculateMetadata={frameMetadata}
+  />
+  <Composition
+    id="LuxeReel"
+    component={LuxeReel}
+    fps={CLIP_FPS}
+    width={1080}
+    height={1920}
+    durationInFrames={luxeFrames(sampleLuxe)}
+    defaultProps={sampleLuxe}
+    calculateMetadata={luxeMetadata}
   />
   <Composition
     id="ProductReel"

@@ -131,7 +131,8 @@ def render_story(images: list[bytes], hook: str, beats: list[str], price: str | 
                  music: bytes | None = None, music_start: float = 0.0, price_sfx: bytes | None = None,
                  text_style: str = "sticker", layout: str = "classic", background: bytes | None = None) -> Path:
     """Reels kiểu "story": câu mở đầu ngay khung hình đầu, cảnh 0,9 giây, giá bật ra, lời kêu gọi (~10-12 giây).
-    layout="frame": ảnh nằm trong khung trên nền mùa lễ (composition FrameReel), cảnh dài hơn chút cho kịp đọc."""
+    layout="frame": ảnh nằm trong khung trên nền mùa lễ (composition FrameReel), cảnh dài hơn chút cho kịp đọc.
+    layout="luxe": kiểu sang mịn (composition LuxeReel), ảnh trôi chậm, hoà tan giữa các cảnh."""
     if not available():
         raise RuntimeError("Chưa cài Remotion (chạy npm ci trong fb_autopost/reel_remotion)")
     shutil.rmtree(JOB, ignore_errors=True)
@@ -150,18 +151,23 @@ def render_story(images: list[bytes], hook: str, beats: list[str], price: str | 
         "music": None, "musicStart": float(music_start), "priceSfx": None, "textStyle": text_style,
     }
     composition = "StoryReel"
-    if layout == "frame" and names:
+    if layout in ("frame", "luxe") and names:
         from clipreel import wrap_hook
         middle = names[1:6] or names[:1]
+        luxe = layout == "luxe"  # kiểu sang mịn: cảnh dài hơn, hoà tan chậm
         props.update(
             hook=wrap_hook(hook),
-            shots=[{"kind": "photo", "src": names[0], "duration": 2.0}]
-            + [{"kind": "photo", "src": n, "duration": 1.2} for n in middle],
+            shots=[{"kind": "photo", "src": names[0], "duration": 2.4 if luxe else 2.0}]
+            + [{"kind": "photo", "src": n, "duration": 1.7 if luxe else 1.2} for n in middle],
             priceShot={"kind": "photo", "src": names[0], "duration": 1.8},
             endPhoto=names[1] if len(names) > 1 else names[0],
-            background=_background(background),
         )
-        composition = "FrameReel"
+        if luxe:
+            props["endPhoto"] = names[0]
+            composition = "LuxeReel"
+        else:
+            props["background"] = _background(background)
+            composition = "FrameReel"
     if music:
         (JOB / "music.mp3").write_bytes(music)
         props["music"] = "job/music.mp3"
@@ -187,7 +193,8 @@ def render_clips(hook_cut, middle_cuts, price_cut, photos: list[bytes], end_phot
                  price_sfx: bytes | None = None, text_style: str = "sticker", layout: str = "classic",
                  background: bytes | None = None) -> Path:
     """Reels từ video quay thật (clipreel.Cut) xen ảnh chi tiết, dựng bằng composition ClipReel
-    (layout="frame": video nằm trong khung trên nền mùa lễ, composition FrameReel)."""
+    (layout="frame": video nằm trong khung trên nền mùa lễ, composition FrameReel;
+    layout="luxe": video tràn màn hình, hoà tan chậm, chữ có chân, composition LuxeReel)."""
     if not available():
         raise RuntimeError("Chưa cài Remotion (chạy npm ci trong fb_autopost/reel_remotion)")
     shutil.rmtree(JOB, ignore_errors=True)
@@ -210,7 +217,7 @@ def render_clips(hook_cut, middle_cuts, price_cut, photos: list[bytes], end_phot
     for i, cut in enumerate(middle_cuts):
         shots.append(video(cut))
         if i < len(photo_names) and i < len(middle_cuts) - 1:  # ảnh chi tiết xen giữa 2 đoạn video
-            shots.append({"kind": "photo", "src": photo_names[i], "duration": 1.0})
+            shots.append({"kind": "photo", "src": photo_names[i], "duration": 1.4 if layout == "luxe" else 1.0})
     if accent is None:
         import stylelab
         accent = stylelab.accent_from(end)
@@ -224,6 +231,8 @@ def render_clips(hook_cut, middle_cuts, price_cut, photos: list[bytes], end_phot
     if layout == "frame":
         props["background"] = _background(background)
         composition = "FrameReel"
+    elif layout == "luxe":  # video tràn màn hình, hoà tan chậm, chữ có chân (LuxeReel.tsx)
+        composition = "LuxeReel"
     if music:
         (JOB / "music.mp3").write_bytes(music)
         props["music"] = "job/music.mp3"

@@ -47,7 +47,7 @@ CREAM, ESPRESSO, FOAM = (239, 227, 211), (78, 52, 40), (250, 244, 235)
 
 # Thứ tự xoay vòng: xen kẽ kiểu sang/tối với kiểu tươi/sáng để Page không bị đơn điệu.
 ROTATION = ["lux_gold", "sale_pop", "dreamy", "magazine", "clean_white", "polaroid", "latte", "kinetic"]
-REMOTION_STYLES = {"kinetic", "story"}  # dựng bằng Remotion (remotion_reel.py), không qua build() ở đây
+REMOTION_STYLES = {"kinetic", "story", "luxe"}  # dựng bằng Remotion (remotion_reel.py), không qua build() ở đây
 
 STYLES = {
     "lux_gold": {
@@ -105,6 +105,13 @@ STYLES = {
         "vignette": 0, "grain": 0, "letterbox": False, "price_at": 1.0,
         "music": ["mk_13", "mk_695", "mk_158", "mk_475"],
         "sfx": {"price": "mk_2358"},
+    },
+    "luxe": {
+        "label": "Sang mịn Remotion (video tràn màn hình, hoà tan chậm, chữ có chân, không lấp lánh; ~13 giây)",
+        "shot": 1.8, "td": 0.3, "transition": "dissolve", "grade": "none",
+        "vignette": 0.3, "grain": 0, "letterbox": False, "price_at": 1.0,
+        "music": ["mk_443", "mk_528", "mk_1000", "mk_288"],
+        "sfx": {"price": "mk_3060"},
     },
     "kinetic": {
         "label": "Chữ động Remotion (spring, chuyển cảnh trượt/quét, nhãn giá bật)",
