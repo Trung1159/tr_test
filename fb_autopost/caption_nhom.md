@@ -20,7 +20,7 @@ Ngoài các sản phẩm có sẵn, mình còn nhận làm mẫu theo yêu cầu
 ## 23/12/2026: Túi xách / Túi len trắng nắp lon - 600K
 
 - Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122150923605139912
-- Reels (lên Page lúc 18:00): https://www.facebook.com/reel/1505596895018239
+- Reels (lên Page lúc 18:00): https://www.facebook.com/reel/1521015859941617
 
 ```text
 Mẫu túi len trắng nắp lon của shop mình 🤍 Thân túi móc len trắng, xen từng hàng nắp lon màu bạc nối nhau quanh túi. Miệng túi có khoá kéo kim loại, quai len trắng bản to gắn bằng móc kim loại vàng, đáy là tấm đế màu be có 4 chân đinh vàng.
