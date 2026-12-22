@@ -19,7 +19,7 @@ Ngoài các sản phẩm có sẵn, mình còn nhận làm mẫu theo yêu cầu
 
 ## 23/12/2026: Túi xách / Túi len trắng nắp lon - 600K
 
-- Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122150793273139912
+- Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122150923605139912
 - Reels (lên Page lúc 18:00): https://www.facebook.com/reel/1505596895018239
 
 ```text
