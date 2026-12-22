@@ -281,7 +281,12 @@
    "theme": "noel",
    "label": "noel: a soft cream linen cloth (cloudflare flux-1-schnell)",
    "created": "2026-12-17T07:21:07+07:00",
-   "used": []
+   "used": [
+    {
+     "day": "2026-12-22",
+     "product": "Túi len trắng nắp lon - 600K"
+    }
+   ]
   },
   {
    "file": "bag/tet/20261217-093435-378.jpg",
@@ -357,7 +362,6 @@
   }
  ],
  "recent": [
-  "ai:hat/noel/20261215-125707-368.jpg",
   "ai:hat_flat/noel/20261215-155401-853.jpg",
   "ai:hat_flat/noel/20261215-160110-482.jpg",
   "ai:hat_flat/noel/20261215-160110-482.jpg",
@@ -376,7 +380,8 @@
   "ai:bag/noel/20261217-030129-890.jpg",
   "ai:bag/noel/20261217-025952-949.jpg",
   "ai:bag/noel/20261217-072102-245.jpg",
-  "ai:bag/noel/20261217-072102-245.jpg"
+  "ai:bag/noel/20261217-072102-245.jpg",
+  "ai:bag/noel/20261217-072107-674.jpg"
  ],
  "drive_used": {}
 }
