@@ -48,6 +48,7 @@ import remotion_reel
 import stylelab
 import scene
 import engage
+import kit
 import weekly
 import smooth
 import studio
@@ -2527,15 +2528,38 @@ def fetch_reel_stats(video_id: str) -> dict:
         st["comments"] = _total(fb_get(video_id, fields="comments.summary(true).limit(0)"), "comments")
 
     def insights():  # cần quyền read_insights
+        graph = None
         for item in fb_get(f"{video_id}/video_insights").get("data", []):
             value = (item.get("values") or [{}])[0].get("value")
             if item.get("name") in REEL_METRICS and isinstance(value, (int, float)):
                 st[REEL_METRICS[item["name"]]] = value
+            elif item.get("name") == "post_video_retention_graph" and isinstance(value, dict):
+                graph = value
+        length = fb_get(video_id, fields="length").get("length")
+        st.update(retention_stats(graph, length, st.get("avg_watch_ms")))
 
     _try(st, likes)
     _try(st, comments, "comments_error")
     _try(st, insights, "insights_error")
     return st
+
+
+def retention_stats(graph: dict | None, length: float | None, avg_ms: float | None) -> dict:
+    """Giữ chân người xem của 1 Reels: % còn xem ở giây thứ 3 (câu mở đầu có giữ được người lướt không) và
+    thời gian xem trung bình so với độ dài video. graph: post_video_retention_graph {"0": 1.0, "1": 0.8, ...},
+    các mốc chia đều độ dài video."""
+    out: dict = {}
+    if length:
+        out["length"] = round(float(length), 1)
+        if avg_ms:
+            out["watch_ratio"] = round(min(avg_ms / 1000 / float(length), 3.0), 2)
+    if graph and length:
+        points = sorted((int(k), float(v)) for k, v in graph.items() if str(k).isdigit())
+        if len(points) >= 2:
+            step = float(length) / (len(points) - 1)
+            idx = min(len(points) - 1, max(0, round(3.0 / step)))
+            out["hold3"] = round(points[idx][1], 2)
+    return out
 
 
 def refresh_stats(state: dict) -> None:
@@ -2614,13 +2638,17 @@ def _fmt(v) -> str:
     return "–" if v is None else f"{v:,}".replace(",", ".") if isinstance(v, int) else f"{v:.0f}"
 
 
+def _pct(v) -> str:
+    return "–" if v is None else f"{v * 100:.0f}%"
+
+
 def _sec(ms) -> str:
     return "–" if ms is None else f"{ms / 1000:.1f} giây"
 
 
 def write_report(state: dict) -> None:
     now = datetime.now(VN_TZ)
-    rows, by_style, missing = [], {}, set()
+    rows, by_style, missing, reels_rank = [], {}, set(), []
     entries = sorted(state["posted"].values(), key=lambda e: e.get("publish_at") or e.get("posted_at") or "",
                      reverse=True)
     for e in entries:
@@ -2636,16 +2664,24 @@ def write_report(state: dict) -> None:
         name = re.sub(r"\s*\(DONE\)", "", e.get("name", ""))
         rows.append(f"| {day:%d/%m} | {name} | {e.get('reel_style', '–')} | {_fmt(ph.get('reach'))} | "
                     f"{_fmt(ph.get('reactions'))} / {_fmt(ph.get('comments'))} / {_fmt(ph.get('shares'))} | "
-                    f"{_fmt(rl.get('plays'))} | {_sec(rl.get('avg_watch_ms'))} | "
+                    f"{_fmt(rl.get('plays'))} | {_sec(rl.get('avg_watch_ms'))} | {_pct(rl.get('hold3'))} | "
                     f"{_fmt(rl.get('reactions'))} / {_fmt(rl.get('comments'))} |")
+        if rl.get("plays"):
+            reels_rank.append((rl.get("hold3") or 0, rl.get("plays") or 0, day, name))
         if e.get("reel_style") and (score := reel_score(e)) is not None:
             by_style.setdefault(e["reel_style"], []).append((score, rl))
     lines = [f"# Báo cáo hiệu quả bài đăng", "", f"Cập nhật: {now:%H:%M %d/%m/%Y} (giờ VN). "
              "Số liệu lấy từ Facebook, bài mới lên dưới 6 tiếng chưa tính.", "",
              "## 14 ngày gần nhất", "",
              "| Ngày | Mẫu | Kiểu Reels | Ảnh: tiếp cận | Ảnh: cảm xúc / bình luận / chia sẻ | Reels: lượt xem "
-             "| Reels: xem TB | Reels: cảm xúc / bình luận |",
-             "|---|---|---|---|---|---|---|---|", *rows, ""]
+             "| Reels: xem TB | Reels: còn xem ở giây 3 | Reels: cảm xúc / bình luận |",
+             "|---|---|---|---|---|---|---|---|---|", *rows, ""]
+    if reels_rank:  # Reels giữ chân tốt nhất: đáng đăng lại, hoặc chạy thử quảng cáo tin nhắn nếu có ngân sách
+        best = sorted(reels_rank, reverse=True)[:3]
+        lines += ["## Reels giữ chân người xem tốt nhất (14 ngày)", "",
+                  *[f"- {d:%d/%m} {n}: còn {_pct(h)} người xem ở giây 3, {p} lượt xem" for h, p, d, n in best], "",
+                  "Câu mở đầu giữ chân dưới 50% ở giây 3 là người lướt chưa dừng lại: đổi câu hoặc cảnh mở đầu. "
+                  "Reels đứng đầu là ứng viên tốt để đăng lại hoặc chạy thử quảng cáo tin nhắn với ngân sách nhỏ.", ""]
     lines[4:4] = followers_lines(state, now.date())
     if warn := token_warning():
         lines[4:4] = [f"> {warn}", ""]
@@ -2755,7 +2791,9 @@ def write_group_caption_file(state: dict) -> None:
     at = lambda t: f" (lên Page lúc {datetime.fromisoformat(t).astimezone(VN_TZ):%H:%M})" if t else ""
     lines = ["# Caption chia sẻ vào nhóm", "",
              "Cách dùng: đúng ngày của mẫu, sau giờ lên Page, mở link bài ảnh → Chia sẻ → Chia sẻ lên nhóm → "
-             "dán caption. Mỗi ngày chỉ nên chia sẻ vào 2-3 nhóm và đọc kỹ nội quy đăng bán của nhóm.", ""]
+             "dán caption. Mỗi ngày chỉ nên chia sẻ vào 2-3 nhóm và đọc kỹ nội quy đăng bán của nhóm.",
+             "Mỗi nơi dùng một bản khác nhau (cùng một đoạn chữ đăng vào nhiều nhóm dễ bị Facebook coi là spam): "
+             "bản 1 cho nhóm handmade và trang cá nhân, bản 2 cho nhóm mua bán khu vực, bản 3 đăng Marketplace.", ""]
     for e in upcoming:
         name = re.sub(r"\s*\(DONE\)", "", e.get("name", ""))
         label = name if e.get("category") in (None, name) else f"{e['category']} / {name}"
@@ -2763,7 +2801,7 @@ def write_group_caption_file(state: dict) -> None:
                   f"- Bài ảnh trên Page{at(e.get('publish_at'))}: https://www.facebook.com/{e['post_id']}"]
         if e.get("reel_id"):
             lines.append(f"- Reels{at(e.get('reel_publish_at'))}: https://www.facebook.com/reel/{e['reel_id']}")
-        lines += ["", "```text", e["group_caption"], "```", ""]
+        lines += ["", *kit.kit_markdown(e)]
     GROUP_CAPTION_FILE.write_text("\n".join(lines), encoding="utf-8")
 
 

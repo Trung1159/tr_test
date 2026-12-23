@@ -59,3 +59,11 @@ def test_stories_and_report():
     text = weekly.report(items, stories, now, {"posts": 16, "stories": 8, "margin": 2})
     assert "20/12–26/12" in text and "THIẾU" in text and "T4 23/12" in text
     assert weekly.stories_posted(stories, now) == 1
+
+
+def test_giu_chan_giay_3():
+    import autopost
+    graph = {str(i): v for i, v in enumerate([1.0, 0.8, 0.6, 0.5, 0.4, 0.35, 0.3, 0.28, 0.25, 0.2, 0.15])}
+    out = autopost.retention_stats(graph, 10.0, 4000)
+    assert out["hold3"] == 0.5 and out["watch_ratio"] == 0.4 and out["length"] == 10.0
+    assert autopost.retention_stats(None, None, None) == {}
