@@ -3476,10 +3476,20 @@ def catalog_items(state: dict, sold: set, today) -> list[dict]:
 
 
 CATALOG_FOLDER = "Bảng mẫu gửi khách"
+CATALOG_PER_PAGE = 6  # 3x2 ô cao, ảnh rõ (9 mẫu/trang làm ô dẹt, cắt mất sản phẩm)
+
+
+def split_pages(items: list, per_page: int) -> list[list]:
+    """Chia đều: 11 mẫu, tối đa 6/trang → 6 + 5 (không để trang cuối chỉ có 1-2 mẫu)."""
+    if not items:
+        return []
+    n = -(-len(items) // per_page)
+    size = -(-len(items) // n)
+    return [items[i:i + size] for i in range(0, len(items), size)]
 
 
 def run_catalog(config: dict) -> int:
-    """Bảng mẫu gửi khách: các trang ảnh kiểu lookbook (9 mẫu/trang) mọi mẫu đang bán kèm giá, lưu vào Drive
+    """Bảng mẫu gửi khách: các trang ảnh kiểu lookbook (tối đa 6 mẫu/trang) mọi mẫu đang bán kèm giá, lưu vào Drive
     (thư mục Video/Bảng mẫu gửi khách) và preview-output. Khách hỏi "shop có mẫu nào" thì gửi các ảnh này."""
     state = load_state()
     today = datetime.now(VN_TZ).date()
@@ -3495,7 +3505,7 @@ def run_catalog(config: dict) -> int:
     for it in items:
         it["image"] = leads.get(it["folder"], it["image"])
     groups = [[it for it in items if not it["hat"]], [it for it in items if it["hat"]]]  # túi riêng, nón riêng
-    pages = [g[i:i + 9] for g in groups for i in range(0, len(g), 9)]
+    pages = [p for g in groups for p in split_pages(g, CATALOG_PER_PAGE)]
     failed = 0
     for n, page in enumerate(pages, 1):
         try:
