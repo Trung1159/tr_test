@@ -1,85 +1,4 @@
 {
- "1bNhQw5N9IXQnzpG790_5_X3N6lNMyYko": {
-  "hook": "Túi len trắng\nđính nắp lon bạc",
-  "beats": [
-   "Len trắng móc xen nắp lon",
-   "Khoá kéo kim loại ở miệng túi",
-   "Quai len trắng bản to"
-  ],
-  "cta": "Inbox Page hoặc Zalo đặt mẫu này",
-  "moments": {
-   "IMG_1070.MOV": [
-    {
-     "start": 28,
-     "end": 31,
-     "kind": "full",
-     "whole_in_frame": true,
-     "quality": 8,
-     "note": "front view of the handmade bag"
-    },
-    {
-     "start": 0,
-     "end": 2,
-     "kind": "full",
-     "whole_in_frame": true,
-     "quality": 7,
-     "note": "initial product view"
-    },
-    {
-     "start": 23,
-     "end": 26,
-     "kind": "detail",
-     "whole_in_frame": false,
-     "quality": 7,
-     "note": "close-up of the pop tab and crochet texture"
-    }
-   ],
-   "IMG_1071.MOV": [
-    {
-     "start": 17.0,
-     "end": 20.2,
-     "kind": "full",
-     "whole_in_frame": true,
-     "quality": 8,
-     "note": "Full view of the crochet soda can tab bag"
-    },
-    {
-     "start": 0.0,
-     "end": 3.5,
-     "kind": "full",
-     "whole_in_frame": false,
-     "quality": 7,
-     "note": "Front and side view showing crochet and tab pattern"
-    },
-    {
-     "start": 3.5,
-     "end": 6.0,
-     "kind": "detail",
-     "whole_in_frame": false,
-     "quality": 6,
-     "note": "Side detail of strap attachment and soda can tabs"
-    },
-    {
-     "start": 7.5,
-     "end": 10.5,
-     "kind": "detail",
-     "whole_in_frame": false,
-     "quality": 6,
-     "note": "Close-up of gold zipper hardware and crochet edge"
-    },
-    {
-     "start": 13.5,
-     "end": 16.5,
-     "kind": "detail",
-     "whole_in_frame": false,
-     "quality": 5,
-     "note": "Top view looking down at zipper and crochet texture"
-    }
-   ]
-  },
-  "post": false,
-  "layout": "luxe"
- },
  "11WEBu562KVPaCED8hdRnAkhw1mkCXshD": {
   "hook": "Túi len xanh mint\nxen nắp lon bạc",
   "beats": [
@@ -157,6 +76,6 @@
     }
    ]
   },
-  "post": false
+  "post": true
  }
 }
