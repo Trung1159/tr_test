@@ -18,6 +18,95 @@ PROJECT = Path(__file__).parent / "reel_remotion"
 JOB = PROJECT / "public" / "job"
 RENDER_TIMEOUT = 900
 
+# Kiểu "sang mịn" bản 15-20 giây (khớp luxe/types.ts: XF = 9 khung hoà tan, LOOP_F = 18 khung nối về đầu)
+LUXE_FPS = 30
+LUXE_XF = 9 / LUXE_FPS
+LUXE_LOOP = 18 / LUXE_FPS
+LUXE_MIN, LUXE_MAX = 15.0, 20.0
+LUXE_PRICE_S, LUXE_END_S = 2.2, 2.6
+# Cảnh cận từ ảnh: phóng vào giữa thân sản phẩm (ảnh sản phẩm luôn chụp/ghép ở giữa khung)
+LUXE_CROPS = [{"zoom": 1.7, "x": 0.5, "y": 0.55}, {"zoom": 1.6, "x": 0.5, "y": 0.42},
+              {"zoom": 1.55, "x": 0.46, "y": 0.62}]
+
+
+def luxe_length(durations: list[float], price_sec: float, end_sec: float, loop: bool = True) -> float:
+    """Độ dài video (giây): tổng các đoạn trừ phần chồng nhau khi hoà tan."""
+    segs = list(durations) + [price_sec, end_sec] + ([LUXE_LOOP] if loop else [])
+    return sum(segs) - LUXE_XF * (len(segs) - 1)
+
+
+def _video_room(shot: dict) -> float | None:
+    """Số giây còn lại trong file video từ điểm bắt đầu của cảnh (để không kéo cảnh dài quá cuối file)."""
+    if shot.get("kind") != "video" or not shot.get("_path"):
+        return None
+    try:
+        out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                              str(shot["_path"])], capture_output=True, text=True, timeout=60).stdout
+        return max(0.9, float(out.strip()) - shot["start"] - 0.05)
+    except (ValueError, OSError, subprocess.SubprocessError):
+        return shot["duration"]
+
+
+def fit_luxe(shots: list[dict], extras: list[dict], music: bytes | None, music_start: float,
+             price_sec: float = LUXE_PRICE_S, end_sec: float = LUXE_END_S) -> tuple[list[dict], float, float, str]:
+    """Đưa Reels về 15-20 giây và đặt điểm chuyển cảnh đúng phách nhạc.
+
+    - Ngắn quá: chèn cảnh cận từ ảnh (extras) xen giữa cảnh toàn, rồi kéo dài nhẹ các cảnh ảnh.
+    - Dài quá: rút ngắn các cảnh sau cảnh mở đầu (không dưới 1,3 giây).
+    - Nhạc có nhịp rõ (beats.CLEAR): dời mỗi điểm chuyển cảnh về phách gần nhất (beats.snap_segments).
+    Trả (các cảnh, giây cảnh giá, giây cảnh kết, ghi chú để in log)."""
+    import beats as beat_mod
+
+    shots = [dict(s) for s in shots]
+    extras = list(extras)
+    durs = lambda: [s["duration"] for s in shots]
+    pos = 1
+    while luxe_length(durs(), price_sec, end_sec) < LUXE_MIN + 0.4 and extras:
+        shots.insert(min(pos, len(shots)), dict(extras.pop(0)))
+        pos = pos + 3 if pos + 3 <= len(shots) else 2
+    for _ in range(20):
+        if luxe_length(durs(), price_sec, end_sec) >= LUXE_MIN + 0.2:
+            break
+        grew = False
+        for s in shots:
+            if s["kind"] == "photo" and s["duration"] < 2.6:
+                s["duration"] = round(s["duration"] + 0.1, 2)
+                grew = True
+        if not grew:
+            break
+    while luxe_length(durs(), price_sec, end_sec) > LUXE_MAX - 0.4:
+        cand = [s for s in shots[1:] if s["duration"] > 1.3]
+        if not cand:
+            break
+        for s in cand:
+            s["duration"] = round(max(1.3, s["duration"] - 0.1), 2)
+    note = ""
+    info = beat_mod.analyse(music, music_start, 30.0) if music else None
+    if info and info["clarity"] >= beat_mod.CLEAR:
+        caps = [_video_room(s) for s in shots] + [None, None, None]
+        snapped = beat_mod.snap_segments(durs() + [price_sec, end_sec, LUXE_LOOP], info["beats"], overlap=LUXE_XF,
+                                         min_len=0.9, caps=caps)
+        for s, d in zip(shots, snapped):
+            s["duration"] = d
+        price_sec, end_sec = snapped[len(shots)], snapped[len(shots) + 1]
+        note = f"nhịp nhạc {info['bpm']:.0f}/phút (độ rõ {info['clarity']}), chuyển cảnh đúng phách"
+    elif info:
+        note = f"nhạc êm, nhịp không rõ (độ rõ {info['clarity']}): giữ độ dài cảnh như dự kiến"
+    # Làm tròn theo khung hình mà không cộng dồn sai số (điểm chuyển cảnh vẫn trúng phách)
+    raw = durs() + [price_sec, end_sec]
+    out, acc, prev = [], 0.0, 0
+    for d in raw:
+        acc += d
+        f = round(acc * LUXE_FPS)
+        out.append((f - prev) / LUXE_FPS)
+        prev = f
+    for s, d in zip(shots, out):
+        s["duration"] = round(d, 4)
+        s.pop("_path", None)
+    price_sec, end_sec = round(out[len(shots)], 4), round(out[len(shots) + 1], 4)
+    total = luxe_length([s["duration"] for s in shots], price_sec, end_sec)
+    return shots, price_sec, end_sec, (note + "; " if note else "") + f"Reels dài {total:.1f} giây, {len(shots)} cảnh"
+
 
 def available() -> bool:
     return (PROJECT / "node_modules" / "remotion").exists() and shutil.which("npx") is not None
@@ -158,12 +247,17 @@ def render_story(images: list[bytes], hook: str, beats: list[str], price: str | 
         props.update(
             hook=wrap_hook(hook),
             shots=[{"kind": "photo", "src": names[0], "duration": 2.4 if luxe else 2.0}]
-            + [{"kind": "photo", "src": n, "duration": 1.7 if luxe else 1.2} for n in middle],
+            + [{"kind": "photo", "src": n, "duration": 1.9 if luxe else 1.2} for n in middle],
             priceShot={"kind": "photo", "src": names[0], "duration": 1.8},
             endPhoto=names[1] if len(names) > 1 else names[0],
         )
         if luxe:
-            props["endPhoto"] = names[0]
+            # Cảnh cận: ảnh bìa trước (ngay sau câu mở đầu: thấy cả chiếc rồi soi chi tiết), rồi các ảnh giữa
+            extras = [{"kind": "photo", "src": n, "duration": 1.6, "crop": LUXE_CROPS[i % len(LUXE_CROPS)]}
+                      for i, n in enumerate([names[0]] + middle[:2])]
+            shots, price_sec, end_sec, plan = fit_luxe(props["shots"], extras, music, music_start)
+            print(f"Reels sang mịn: {plan}", flush=True)
+            props.update(shots=shots, priceSec=price_sec, endSec=end_sec, loop=True, endPhoto=names[0])
             composition = "LuxeReel"
         else:
             props["background"] = _background(background)
@@ -206,7 +300,8 @@ def render_clips(hook_cut, middle_cuts, price_cut, photos: list[bytes], end_phot
         if key not in copied:
             copied[key] = f"job/v{len(copied)}.mp4"
             shutil.copyfile(cut.src, PROJECT / "public" / copied[key])
-        return {"kind": "video", "src": copied[key], "start": round(cut.start, 2), "duration": round(cut.duration, 2)}
+        return {"kind": "video", "src": copied[key], "start": round(cut.start, 2), "duration": round(cut.duration, 2),
+                "_path": str(cut.src)}
 
     photo_names = []
     for i, data in enumerate(photos[:2], 1):
@@ -217,12 +312,24 @@ def render_clips(hook_cut, middle_cuts, price_cut, photos: list[bytes], end_phot
     for i, cut in enumerate(middle_cuts):
         shots.append(video(cut))
         if i < len(photo_names) and i < len(middle_cuts) - 1:  # ảnh chi tiết xen giữa 2 đoạn video
-            shots.append({"kind": "photo", "src": photo_names[i], "duration": 1.4 if layout == "luxe" else 1.0})
+            shots.append({"kind": "photo", "src": photo_names[i], "duration": 1.6 if layout == "luxe" else 1.0})
     if accent is None:
         import stylelab
         accent = stylelab.accent_from(end)
+    price_shot = video(price_cut)
+    price_shot.pop("_path", None)
+    extra = {}
+    if layout == "luxe":  # 15-20 giây, chuyển cảnh đúng phách, nối về đầu (LuxeReel.tsx)
+        crops = [{"kind": "photo", "src": n, "duration": 1.5, "crop": LUXE_CROPS[i % len(LUXE_CROPS)]}
+                 for i, n in enumerate(["job/end.jpg"] + photo_names)]
+        shots, price_sec, end_sec, plan = fit_luxe(shots, crops, music, music_start)
+        print(f"Reels sang mịn: {plan}", flush=True)
+        extra = {"priceSec": price_sec, "endSec": end_sec, "loop": True}
+    for s in shots:
+        s.pop("_path", None)
     props = {
-        "shots": shots, "hook": hook, "beats": [b for b in beats if b][:4], "priceShot": video(price_cut),
+        **extra,
+        "shots": shots, "hook": hook, "beats": [b for b in beats if b][:4], "priceShot": price_shot,
         "price": price, "note": note, "endPhoto": "job/end.jpg", "cta": cta, "contact": contact, "brand": brand,
         "accent": "#%02x%02x%02x" % accent, "music": None, "musicStart": float(music_start), "priceSfx": None,
         "textStyle": text_style,

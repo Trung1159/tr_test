@@ -107,7 +107,18 @@ const luxeMetadata: CalculateMetadataFunction<LuxeReelProps> = ({props}) => ({
   durationInFrames: luxeFrames(props),
 });
 
-const sampleLuxe: LuxeReelProps = {...sampleClip, cta: 'Nhắn shop để đặt nón này'};
+const sampleLuxe: LuxeReelProps = {
+  ...sampleClip,
+  shots: [
+    ...sampleClip.shots.slice(0, 2),
+    {...sampleClip.shots[sampleClip.shots.length - 1], crop: {zoom: 1.6, x: 0.5, y: 0.55}},
+    ...sampleClip.shots.slice(2),
+  ],
+  cta: 'Nhắn shop để đặt nón này',
+  priceSec: 2.2,
+  endSec: 2.6,
+  loop: true,
+};
 
 export const RemotionRoot: React.FC = () => (
   <>

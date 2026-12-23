@@ -1,10 +1,20 @@
 import {Audio, Video} from '@remotion/media';
 import React from 'react';
-import {AbsoluteFill, Easing, Img, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {
+  AbsoluteFill,
+  Easing,
+  Freeze,
+  Img,
+  interpolate,
+  Sequence,
+  staticFile,
+  useCurrentFrame,
+  useVideoConfig,
+} from 'remotion';
 import {ClipShot} from '../clips/types';
 import {FONT} from '../reel/fonts';
 import {FONTS} from '../text/theme';
-import {LuxeReelProps, luxeSegments, luxeStarts, XF} from './types';
+import {LuxeReelProps, LuxeShot, luxeSegments, luxeStarts, XF} from './types';
 
 /**
  * Reels kiểu "sang mịn" (học từ video sản phẩm thời trang/handmade viral: video dọc tràn màn hình, nhịp chậm,
@@ -15,6 +25,9 @@ import {LuxeReelProps, luxeSegments, luxeStarts, XF} from './types';
  *   Chữ nằm trong vùng an toàn 4:5 ở giữa (Facebook cắt 4:5 trong bảng tin) và tránh cột nút bên phải
  *   + chú thích dưới đáy của TikTok.
  * - Giá hiện từ mờ sang nét trên vạch mảnh; cảnh kết là ảnh sản phẩm đặt như tấm ảnh in, lời mời nhắn tin bên dưới.
+ * - Bản 15-20 giây (23/12): câu mở đầu đọc được ngay trong 0,3 giây đầu; điểm chuyển cảnh do công cụ đặt đúng phách
+ *   nhạc (beats.py); cảnh cận (crop) xen cảnh toàn để đổi nhịp nhìn; đoạn cuối nối về đúng khung đầu (loop) để video
+ *   tự phát lại liền mạch.
  */
 
 const CREAM = '#fbf6ee';
@@ -37,8 +50,14 @@ const FadeIn: React.FC<{children: React.ReactNode; first: boolean}> = ({children
 const VideoShot: React.FC<{shot: Extract<ClipShot, {kind: 'video'}>; index: number}> = ({shot, index}) => {
   const frame = useCurrentFrame();
   const {fps, durationInFrames} = useVideoConfig();
-  const t = interpolate(frame, [0, durationInFrames], [0, 1], clamp);
-  const zoom = index % 2 === 0 ? interpolate(t, [0, 1], [1.0, 1.07]) : interpolate(t, [0, 1], [1.07, 1.0]);
+  const t = interpolate(frame, [0, durationInFrames], [0, 1], {...clamp, easing: soft});
+  // Cảnh chẵn đẩy vào, cảnh lẻ kéo ra; mỗi cảnh thứ 3 kéo ra từ xa hơn (lộ dần cả chiếc) để đổi nhịp nhìn
+  const zoom =
+    index % 3 === 2
+      ? interpolate(t, [0, 1], [1.14, 1.0])
+      : index % 2 === 0
+        ? interpolate(t, [0, 1], [1.0, 1.08])
+        : interpolate(t, [0, 1], [1.08, 1.0]);
   return (
     <AbsoluteFill style={{backgroundColor: '#111'}}>
       <Video
@@ -53,11 +72,39 @@ const VideoShot: React.FC<{shot: Extract<ClipShot, {kind: 'video'}>; index: numb
   );
 };
 
+/** Cảnh cận từ ảnh: phủ kín khung, phóng vào vùng chi tiết rồi trôi chậm sâu thêm (cận mũi len, nắp lon, quai) */
+const CropShot: React.FC<{src: string; crop: {zoom: number; x: number; y: number}; index: number}> = ({
+  src,
+  crop,
+  index,
+}) => {
+  const frame = useCurrentFrame();
+  const {durationInFrames} = useVideoConfig();
+  const t = interpolate(frame, [0, durationInFrames], [0, 1], {...clamp, easing: soft});
+  const dir = index % 2 === 0 ? 1 : -1;
+  return (
+    <AbsoluteFill style={{backgroundColor: '#141210', overflow: 'hidden'}}>
+      <Img
+        src={staticFile(src)}
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          objectPosition: `${crop.x * 100}% ${crop.y * 100}%`,
+          transformOrigin: `${crop.x * 100}% ${crop.y * 100}%`,
+          scale: crop.zoom * interpolate(t, [0, 1], [1, 1.07]),
+          translate: `${dir * 14 * t}px 0px`,
+        }}
+      />
+    </AbsoluteFill>
+  );
+};
+
 /** Ảnh đặt trọn (không cắt mất túi) trên nền chính ảnh đó làm mờ tối, trôi chậm */
 const PhotoShot: React.FC<{src: string; index: number}> = ({src, index}) => {
   const frame = useCurrentFrame();
   const {durationInFrames} = useVideoConfig();
-  const t = interpolate(frame, [0, durationInFrames], [0, 1], clamp);
+  const t = interpolate(frame, [0, durationInFrames], [0, 1], {...clamp, easing: soft});
   const dir = index % 2 === 0 ? 1 : -1;
   return (
     <AbsoluteFill style={{backgroundColor: '#141210'}}>
@@ -78,8 +125,8 @@ const PhotoShot: React.FC<{src: string; index: number}> = ({src, index}) => {
             width: '100%',
             height: '100%',
             objectFit: 'contain',
-            scale: 1 + 0.045 * t,
-            translate: `${dir * 10 * t}px ${-8 * t}px`,
+            scale: 1 + 0.06 * t,
+            translate: `${dir * 12 * t}px ${-8 * t}px`,
           }}
         />
       </AbsoluteFill>
@@ -87,8 +134,14 @@ const PhotoShot: React.FC<{src: string; index: number}> = ({src, index}) => {
   );
 };
 
-const Shot: React.FC<{shot: ClipShot; index: number}> = ({shot, index}) =>
-  shot.kind === 'video' ? <VideoShot shot={shot} index={index} /> : <PhotoShot src={shot.src} index={index} />;
+const Shot: React.FC<{shot: LuxeShot; index: number}> = ({shot, index}) =>
+  shot.kind === 'video' ? (
+    <VideoShot shot={shot} index={index} />
+  ) : shot.crop ? (
+    <CropShot src={shot.src} crop={shot.crop} index={index} />
+  ) : (
+    <PhotoShot src={shot.src} index={index} />
+  );
 
 /** Phủ tối nhẹ ở mép và dải trên/dưới để chữ trắng dễ đọc; không đổi màu sản phẩm ở giữa */
 const Grade: React.FC = () => (
@@ -155,6 +208,8 @@ const Hook: React.FC<{text: string}> = ({text}) => {
   const {durationInFrames} = useVideoConfig();
   const lines = text.split('\n').filter(Boolean).slice(0, 3);
   const out = interpolate(frame, [durationInFrames - 10, durationInFrames], [1, 0], clamp);
+  // Quầng tối hiện cùng chữ: khung đầu tiên chỉ có cảnh, trùng với khung cuối của đoạn nối (video lặp liền mạch)
+  const halo = interpolate(frame, [0, 8], [0, 1], {...clamp, easing: soft});
   return (
     <>
     {/* Quầng tối mềm sau chữ: sản phẩm màu trắng/sáng vẫn đọc rõ câu mở đầu */}
@@ -165,7 +220,7 @@ const Hook: React.FC<{text: string}> = ({text}) => {
         left: 0,
         width: 1080,
         height: 520,
-        opacity: out,
+        opacity: out * halo,
         background: 'radial-gradient(ellipse 58% 46% at 50% 52%, #00000073 0%, #00000038 55%, #00000000 100%)',
       }}
     />
@@ -180,7 +235,8 @@ const Hook: React.FC<{text: string}> = ({text}) => {
       }}
     >
       {lines.map((line, i) => {
-        const p = interpolate(frame - 2 - i * 7, [0, 22], [0, 1], {...clamp, easing: soft});
+        // Dòng đầu rõ hẳn sau ~0,3 giây (người xem quyết định lướt hay xem trong 1-3 giây đầu)
+        const p = interpolate(frame - i * 4, [0, 10], [0, 1], {...clamp, easing: soft});
         return (
           <div
             key={i}
@@ -192,9 +248,9 @@ const Hook: React.FC<{text: string}> = ({text}) => {
               color: CREAM,
               textShadow: shadow,
               opacity: p,
-              translate: `0px ${interpolate(p, [0, 1], [26, 0])}px`,
-              letterSpacing: `${interpolate(p, [0, 1], [0.09, 0.005])}em`,
-              filter: `blur(${interpolate(p, [0, 1], [8, 0])}px)`,
+              translate: `0px ${interpolate(p, [0, 1], [16, 0])}px`,
+              letterSpacing: `${interpolate(frame - i * 4, [0, 40], [0.05, 0.005], {...clamp, easing: soft})}em`,
+              filter: `blur(${interpolate(p, [0, 1], [6, 0])}px)`,
             }}
           >
             {line}
@@ -398,17 +454,30 @@ export const LuxeReel: React.FC<LuxeReelProps> = ({
   music,
   musicStart,
   priceSfx,
+  priceSec,
+  endSec,
+  loop,
 }) => {
   const {fps, durationInFrames} = useVideoConfig();
-  const segs = luxeSegments({shots});
+  const segs = luxeSegments({shots, priceSec, endSec, loop});
   const starts = luxeStarts(segs);
   const priceI = shots.length;
   const endI = shots.length + 1;
+  const loopI = shots.length + 2;
   const middle = shots.length - 1;
   const beatOf = (i: number) => (beats.length && middle > 0 ? beats[Math.floor((i * beats.length) / middle)] : '');
   // Chữ của một đoạn hiện từ lúc đoạn đó đã rõ hẳn tới lúc đoạn sau bắt đầu hiện
   const textFrom = (i: number) => starts[i] + (i === 0 ? 0 : XF);
   const textLen = (i: number) => starts[i] + segs[i] - (i + 1 < segs.length ? XF : 0) - textFrom(i);
+  // Mỗi ý ngắn hiện 1 lần, kéo qua các cảnh liền nhau được giao cùng ý (video 15-20 giây có nhiều cảnh hơn số ý)
+  const beatGroups: {text: string; first: number; last: number}[] = [];
+  for (let j = 0; j < middle; j++) {
+    const text = beatOf(j);
+    const g = beatGroups[beatGroups.length - 1];
+    if (!text) continue;
+    if (g && g.text === text && g.last === j) g.last = j + 1;
+    else beatGroups.push({text, first: j + 1, last: j + 1});
+  }
   return (
     <AbsoluteFill style={{backgroundColor: '#000'}}>
       {shots.map((shot, i) => (
@@ -429,22 +498,36 @@ export const LuxeReel: React.FC<LuxeReelProps> = ({
           <EndCard src={endPhoto} cta={cta} contact={contact} />
         </FadeIn>
       </Sequence>
+      {loop ? (
+        // Đoạn nối: hiện lại đúng khung đầu (cảnh mở đầu đứng yên, chưa có chữ) để lúc phát lại không bị giật
+        <Sequence name="Nối về đầu" from={starts[loopI]} durationInFrames={segs[loopI]}>
+          <FadeIn first={false}>
+            <Freeze frame={0}>
+              <Shot shot={shots[0]} index={0} />
+              <Grade />
+            </Freeze>
+          </FadeIn>
+        </Sequence>
+      ) : null}
       <Sequence name="Tên shop" durationInFrames={starts[endI] + XF}>
         <BrandLine brand={brand} />
       </Sequence>
-      <Sequence name="Tên shop (kết)" from={starts[endI] + XF}>
+      <Sequence name="Tên shop (kết)" from={starts[endI] + XF} durationInFrames={segs[endI] - XF}>
         <BrandLine brand={brand} top={226} />
       </Sequence>
       <Sequence name="Câu mở đầu" durationInFrames={textLen(0)}>
         <Hook text={hook} />
       </Sequence>
-      {shots.slice(1).map((_, j) =>
-        beatOf(j) ? (
-          <Sequence key={j} name={`Ý ${j + 1}`} from={textFrom(j + 1)} durationInFrames={textLen(j + 1)}>
-            <Beat text={beatOf(j)} />
-          </Sequence>
-        ) : null,
-      )}
+      {beatGroups.map((g, k) => (
+        <Sequence
+          key={k}
+          name={`Ý ${k + 1}`}
+          from={textFrom(g.first)}
+          durationInFrames={textFrom(g.last) + textLen(g.last) - textFrom(g.first)}
+        >
+          <Beat text={g.text} />
+        </Sequence>
+      ))}
       {price ? (
         <Sequence name="Chữ giá" from={textFrom(priceI) - 4} durationInFrames={textLen(priceI) + 4}>
           <Price price={price} note={note} />
@@ -455,7 +538,7 @@ export const LuxeReel: React.FC<LuxeReelProps> = ({
           name="Nhạc nền"
           src={staticFile(music)}
           trimBefore={Math.round(musicStart * fps)}
-          volume={(f) => interpolate(f, [0, 12, durationInFrames - 36, durationInFrames], [0, 0.8, 0.8, 0], clamp)}
+          volume={(f) => interpolate(f, [0, 4, durationInFrames - 30, durationInFrames], [0, 0.8, 0.8, 0], clamp)}
         />
       ) : null}
       {priceSfx && price ? (

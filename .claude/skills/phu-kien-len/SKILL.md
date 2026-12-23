@@ -81,6 +81,15 @@ có vạch nhỏ, giá hiện giữa 2 vạch mảnh, cảnh kết là ảnh s�
 nút nhịp đập (người dùng muốn "sang, xịn, mịn"). Chữ nằm trong vùng an toàn: ngang ≤760px giữa khung (tránh cột nút
 TikTok), dọc trong vùng 4:5 (Facebook cắt 4:5 trong bảng tin). Không đổi màu sản phẩm (chỉ tối nhẹ ở mép, dải trên/dưới).
 Cùng một file dùng cho Facebook và TikTok. Mẫu không có video: Reels từ ảnh cùng kiểu (ảnh đặt trọn, nền chính ảnh làm mờ).
+Bản 15-20 giây (người dùng 23/12 "reels và video tiktok hay hơn nữa, 15-20s, áp dụng phương thức viral"):
+`remotion_reel.fit_luxe` đưa video về 15-20 giây (chèn cảnh cận phóng từ ảnh xen cảnh toàn, tới 4 đoạn video giữa),
+`beats.py` dò phách nhạc và đặt điểm chuyển cảnh đúng phách (nhạc êm không rõ nhịp thì giữ độ dài cảnh), câu mở
+đầu rõ trong 0,3 giây, mỗi ý ngắn hiện 1 lần trên vài cảnh, cuối video có đoạn nối 0,6 giây về đúng khung đầu (video
+tự lặp liền mạch). Log in dòng "Reels sang mịn: nhịp nhạc .../phút ..., Reels dài ... giây". Chữ hook: câu hỏi
+tò mò giọng người xem + ý 1 trả lời ngay (vd "Thứ lấp lánh trên túi này là gì?" → "Là nắp lon bạc"), hoặc chi tiết
+lạ nhìn thấy ngay, hoặc gọi đúng kiểu người hợp. Dựng thử trên máy: `REMOTION_BROWSER_EXECUTABLE` phải là
+chrome-headless-shell (`/opt/pw-browsers/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell`);
+Chrome đầy đủ cho ra khung hình lỗi lặp ô.
 Thử kiểu khác cho riêng một bài: `reel_fixes.json` thêm `"layout": "frame"` / `"luxe"`. Kiểu cũ: `reel_layout: frame` (`FrameReel.tsx`).
 Gợi ý quay cho người dùng (ảnh hưởng nhiều nhất): quay dọc cạnh cửa sổ, nền vải trơn, mỗi cảnh 3–5 giây cầm máy chậm và
 vững (xoay quanh túi, kéo khoá, nhấc quai, cận mũi len), 1–2 cảnh đeo trên vai/cầm tay, đoạn gói đơn giữ tiếng thật.

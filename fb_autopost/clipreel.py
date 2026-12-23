@@ -30,10 +30,11 @@ API = "https://generativelanguage.googleapis.com/v1beta/models"
 W, H, FPS = 1080, 1920, 30
 STAT_FPS = 5  # số khung/giây dùng để chấm điểm
 HOOK_S, MID_S, PRICE_S, PHOTO_S = 2.2, 1.8, 1.8, 1.0
+MAX_MIDDLES = 4  # Reels 15-20 giây: tới 4 đoạn giữa (trước 23/12 là 3, video ~13 giây)
 MAX_ANALYSE_S = 180
 
 MOMENTS_PROMPT = """This is a phone video of one handmade crochet product from a small shop: "{name}".
-We are cutting a 12-15 second vertical Reel from it. List up to 8 of the best moments to use, each 1.5 to 4 seconds
+We are cutting a 15-20 second vertical Reel from it. List up to 10 of the best moments to use, each 1.5 to 4 seconds
 long, with start and end in seconds (the video is {duration:.1f} seconds long).
 Good moments: the whole product clearly visible and in focus, nice angles (turning it around, top view, side view),
 the product worn or held so its size is clear, close-ups of the stitches or the colored trim, steady camera,
@@ -263,8 +264,9 @@ def plan_cuts(sources: list[Source]) -> tuple[Cut, list[Cut], Cut]:
     price = (take(lambda c: c.whole and c.kind in ("full", "hand", "worn"))
              or take(lambda c: c.kind in ("full", "hand", "worn")) or take(lambda c: True))
     middles = []
-    for kinds in (("detail",), ("worn", "full", "hand"), ("full", "hand", "detail", "worn", "other", "auto")):
-        if len(middles) >= 3:
+    for kinds in (("detail",), ("worn", "full", "hand"), ("full", "hand", "detail", "worn", "other", "auto"),
+                  ("detail", "full", "hand", "worn")):
+        if len(middles) >= MAX_MIDDLES:
             break
         got = take(lambda c, k=kinds: c.kind in k and c.score >= 0.3)
         if got:
