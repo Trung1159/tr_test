@@ -23,7 +23,11 @@ Ngoài các sản phẩm có sẵn, mình còn nhận làm mẫu theo yêu cầu
 - Reels (lên Page lúc 18:00): https://www.facebook.com/reel/1191007486707025
 
 ```text
-Khoe với cả nhà chiếc túi len xanh mint đính nắp lon bạc mình vừa hoàn thành 🧶 Mình dùng len xanh mint móc tay kết hợp đan xen từng hàng nắp lon bạc để tạo điểm nhấn lạ mắt cho thân túi. Bên trong có lót vải và khóa kéo đầy đủ, quai đeo chéo gọn gàng.
+Mẫu túi len xanh mint nắp lon của shop mình 🩵 Thân túi móc len xanh mint, xen từng hàng nắp lon màu bạc nối nhau quanh túi. Miệng túi có khoá kéo kim loại vàng, quai len cùng màu gắn bằng móc kim loại vàng, lòng túi cũng móc len xanh mint.
 
-Mình cũng nhận làm theo yêu cầu, ai thích mẫu hoặc màu riêng thì cứ nhắn hoặc gọi mình nhé.
+Giá 600K, hàng có sẵn, giao trong ngày nội thành TP.HCM. Bạn nào thích thì nhắn Page hoặc Zalo 0393682903 cho mình nhé.
+
+Ngoài các sản phẩm có sẵn, mình còn nhận làm mẫu theo yêu cầu: ai cần làm theo mẫu tuỳ theo nhu cầu, sở thích thì nhắn tin hoặc gọi cho mình qua số 0393682903 nhé.
+
+#tuilenhandmade #tuinaplon
 ```
