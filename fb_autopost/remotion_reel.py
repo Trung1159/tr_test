@@ -159,6 +159,33 @@ def fit_luxe(shots: list[dict], extras: list[dict], music: bytes | None, music_s
     return shots, price_sec, end_sec, (note + "; " if note else "") + f"Reels dài {total:.1f} giây, {len(shots)} cảnh"
 
 
+def _remotion(kind: str, composition: str, props: dict, out_path: Path, job: Path, timeout: int = RENDER_TIMEOUT,
+              jpeg_quality: int | None = None, tries: int = 2) -> Path:
+    """Chạy `npx remotion render|still` cho 1 composition với props (ghi vào job/props.json); thử lại 1 lần khi lỗi
+    (trình duyệt dựng hay sập thoáng qua trên máy GitHub) rồi mới báo lỗi; xong thì xoá thư mục job."""
+    props_file = job / "props.json"
+    props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
+    cmd = ["npx", "remotion", kind, "src/index.ts", composition, str(Path(out_path).resolve()),
+           f"--props={props_file}", "--log=error"]
+    if jpeg_quality:
+        cmd[-1:-1] = ["--image-format=jpeg", f"--jpeg-quality={jpeg_quality}"]
+    if os.environ.get("REMOTION_BROWSER_EXECUTABLE"):
+        cmd.append(f"--browser-executable={os.environ['REMOTION_BROWSER_EXECUTABLE']}")
+    err = ""
+    for attempt in range(1, tries + 1):
+        try:
+            res = subprocess.run(cmd, cwd=PROJECT, capture_output=True, text=True, timeout=timeout)
+            if res.returncode == 0 and Path(out_path).exists():
+                shutil.rmtree(job, ignore_errors=True)
+                return Path(out_path)
+            err = (res.stderr or res.stdout)[-800:]
+        except subprocess.TimeoutExpired:
+            err = f"quá {timeout} giây"
+        if attempt < tries:
+            print(f"Remotion {kind} {composition} lỗi, thử lại lần {attempt + 1}: {err[-200:]}", flush=True)
+    raise RuntimeError(f"Remotion {kind} lỗi: {err}")
+
+
 def available() -> bool:
     return (PROJECT / "node_modules" / "remotion").exists() and shutil.which("npx") is not None
 
@@ -196,17 +223,7 @@ def render(images: list[bytes], headline: str, cta: str, price: str | None, bran
     if price_sfx:
         (JOB / "price.mp3").write_bytes(price_sfx)
         props["priceSfx"] = "job/price.mp3"
-    props_file = JOB / "props.json"
-    props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
-    cmd = ["npx", "remotion", "render", "src/index.ts", "ProductReel", str(Path(out_path).resolve()),
-           f"--props={props_file}", "--log=error"]
-    if os.environ.get("REMOTION_BROWSER_EXECUTABLE"):
-        cmd.append(f"--browser-executable={os.environ['REMOTION_BROWSER_EXECUTABLE']}")
-    res = subprocess.run(cmd, cwd=PROJECT, capture_output=True, text=True, timeout=RENDER_TIMEOUT)
-    if res.returncode != 0 or not Path(out_path).exists():
-        raise RuntimeError(f"Remotion render lỗi: {(res.stderr or res.stdout)[-800:]}")
-    shutil.rmtree(JOB, ignore_errors=True)
-    return Path(out_path)
+    return _remotion("render", "ProductReel", props, out_path, JOB, timeout=RENDER_TIMEOUT)
 
 
 def render_card(background: bytes, tag: str, title: str, lines: list[str], accent: str, brand: str,
@@ -219,17 +236,7 @@ def render_card(background: bytes, tag: str, title: str, lines: list[str], accen
     job.mkdir(parents=True)
     _save_jpeg(background, job / "bg.jpg", max_side=1800)
     props = {"image": "job/bg.jpg", "tag": tag, "title": title, "lines": lines, "accent": accent, "brand": brand}
-    props_file = job / "props.json"
-    props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
-    cmd = ["npx", "remotion", "still", "src/index.ts", "TipCard", str(Path(out_path).resolve()),
-           f"--props={props_file}", "--image-format=jpeg", "--jpeg-quality=92", "--log=error"]
-    if os.environ.get("REMOTION_BROWSER_EXECUTABLE"):
-        cmd.append(f"--browser-executable={os.environ['REMOTION_BROWSER_EXECUTABLE']}")
-    res = subprocess.run(cmd, cwd=PROJECT, capture_output=True, text=True, timeout=300)
-    if res.returncode != 0 or not Path(out_path).exists():
-        raise RuntimeError(f"Remotion still lỗi: {(res.stderr or res.stdout)[-800:]}")
-    shutil.rmtree(job, ignore_errors=True)
-    return Path(out_path)
+    return _remotion("still", "TipCard", props, out_path, job, timeout=300, jpeg_quality=92)
 
 
 def render_collection(images: list[bytes], labels: list[str], swatches: list[str], tag: str, title: str,
@@ -245,17 +252,7 @@ def render_collection(images: list[bytes], labels: list[str], swatches: list[str
         _save_jpeg(data, job / f"c{i}.jpg", max_side=1200)
         items.append({"image": f"job/c{i}.jpg", "label": label, "swatch": swatch})
     props = {"items": items, "tag": tag, "title": title, "footer": footer, "accent": accent, "brand": brand}
-    props_file = job / "props.json"
-    props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
-    cmd = ["npx", "remotion", "still", "src/index.ts", "CollectionCard", str(Path(out_path).resolve()),
-           f"--props={props_file}", "--image-format=jpeg", "--jpeg-quality=92", "--log=error"]
-    if os.environ.get("REMOTION_BROWSER_EXECUTABLE"):
-        cmd.append(f"--browser-executable={os.environ['REMOTION_BROWSER_EXECUTABLE']}")
-    res = subprocess.run(cmd, cwd=PROJECT, capture_output=True, text=True, timeout=300)
-    if res.returncode != 0 or not Path(out_path).exists():
-        raise RuntimeError(f"Remotion still lỗi: {(res.stderr or res.stdout)[-800:]}")
-    shutil.rmtree(job, ignore_errors=True)
-    return Path(out_path)
+    return _remotion("still", "CollectionCard", props, out_path, job, timeout=300, jpeg_quality=92)
 
 
 def _edge_color(img: Image.Image) -> tuple[int, int, int]:
@@ -266,17 +263,7 @@ def _edge_color(img: Image.Image) -> tuple[int, int, int]:
 
 
 def _still(composition: str, props: dict, out_path: Path) -> Path:
-    props_file = JOB / "props.json"
-    props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
-    cmd = ["npx", "remotion", "still", "src/index.ts", composition, str(Path(out_path).resolve()),
-           f"--props={props_file}", "--image-format=jpeg", "--jpeg-quality=93", "--log=error"]
-    if os.environ.get("REMOTION_BROWSER_EXECUTABLE"):
-        cmd.append(f"--browser-executable={os.environ['REMOTION_BROWSER_EXECUTABLE']}")
-    res = subprocess.run(cmd, cwd=PROJECT, capture_output=True, text=True, timeout=300)
-    if res.returncode != 0 or not Path(out_path).exists():
-        raise RuntimeError(f"Remotion still lỗi: {(res.stderr or res.stdout)[-800:]}")
-    shutil.rmtree(JOB, ignore_errors=True)
-    return Path(out_path)
+    return _remotion("still", composition, props, out_path, JOB, timeout=300, jpeg_quality=93)
 
 
 def short_label(name: str, limit: int = 26) -> str:
@@ -360,17 +347,7 @@ def render_collection_reel(hero: bytes, images: list[bytes], labels: list[str], 
     if music:
         (JOB / "music.mp3").write_bytes(music)
         props["music"] = "job/music.mp3"
-    props_file = JOB / "props.json"
-    props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
-    cmd = ["npx", "remotion", "render", "src/index.ts", "LuxeReel", str(Path(out_path).resolve()),
-           f"--props={props_file}", "--log=error"]
-    if os.environ.get("REMOTION_BROWSER_EXECUTABLE"):
-        cmd.append(f"--browser-executable={os.environ['REMOTION_BROWSER_EXECUTABLE']}")
-    res = subprocess.run(cmd, cwd=PROJECT, capture_output=True, text=True, timeout=RENDER_TIMEOUT)
-    if res.returncode != 0 or not Path(out_path).exists():
-        raise RuntimeError(f"Remotion render lỗi: {(res.stderr or res.stdout)[-800:]}")
-    shutil.rmtree(JOB, ignore_errors=True)
-    return Path(out_path)
+    return _remotion("render", "LuxeReel", props, out_path, JOB, timeout=RENDER_TIMEOUT)
 
 
 def _background(data: bytes | None) -> str | None:
@@ -438,17 +415,7 @@ def render_story(images: list[bytes], hook: str, beats: list[str], price: str | 
     if price_sfx:
         (JOB / "price.mp3").write_bytes(price_sfx)
         props["priceSfx"] = "job/price.mp3"
-    props_file = JOB / "props.json"
-    props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
-    cmd = ["npx", "remotion", "render", "src/index.ts", composition, str(Path(out_path).resolve()),
-           f"--props={props_file}", "--log=error"]
-    if os.environ.get("REMOTION_BROWSER_EXECUTABLE"):
-        cmd.append(f"--browser-executable={os.environ['REMOTION_BROWSER_EXECUTABLE']}")
-    res = subprocess.run(cmd, cwd=PROJECT, capture_output=True, text=True, timeout=RENDER_TIMEOUT)
-    if res.returncode != 0 or not Path(out_path).exists():
-        raise RuntimeError(f"Remotion render lỗi: {(res.stderr or res.stdout)[-800:]}")
-    shutil.rmtree(JOB, ignore_errors=True)
-    return Path(out_path)
+    return _remotion("render", composition, props, out_path, JOB, timeout=RENDER_TIMEOUT)
 
 
 def render_clips(hook_cut, middle_cuts, price_cut, photos: list[bytes], end_photo: bytes, hook: str,
@@ -519,14 +486,4 @@ def render_clips(hook_cut, middle_cuts, price_cut, photos: list[bytes], end_phot
     if price_sfx:
         (JOB / "price.mp3").write_bytes(price_sfx)
         props["priceSfx"] = "job/price.mp3"
-    props_file = JOB / "props.json"
-    props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
-    cmd = ["npx", "remotion", "render", "src/index.ts", composition, str(Path(out_path).resolve()),
-           f"--props={props_file}", "--log=error"]
-    if os.environ.get("REMOTION_BROWSER_EXECUTABLE"):
-        cmd.append(f"--browser-executable={os.environ['REMOTION_BROWSER_EXECUTABLE']}")
-    res = subprocess.run(cmd, cwd=PROJECT, capture_output=True, text=True, timeout=RENDER_TIMEOUT)
-    if res.returncode != 0 or not Path(out_path).exists():
-        raise RuntimeError(f"Remotion render lỗi: {(res.stderr or res.stdout)[-800:]}")
-    shutil.rmtree(JOB, ignore_errors=True)
-    return Path(out_path)
+    return _remotion("render", composition, props, out_path, JOB, timeout=RENDER_TIMEOUT)

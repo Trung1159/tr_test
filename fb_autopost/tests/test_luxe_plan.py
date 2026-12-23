@@ -91,3 +91,36 @@ def test_pop_cutout_bo_khi_tach_nen_khong_dat(tmp_path, monkeypatch):
     assert rr.pop_cutout(data, out) is None  # dính mép ảnh
     monkeypatch.setattr(studio, "cutout", fake((100, 100)))
     assert rr.pop_cutout(data, out) is None  # vật quá nhỏ
+
+
+def test_remotion_thu_lai_mot_lan(tmp_path, monkeypatch):
+    import subprocess
+    calls = []
+    out = tmp_path / "out.jpg"
+    job = tmp_path / "job"
+    job.mkdir()
+
+    class Res:
+        def __init__(self, code):
+            self.returncode, self.stderr, self.stdout = code, "Target closed", ""
+
+    def fake_run(cmd, **kw):
+        calls.append(cmd)
+        if len(calls) == 2:
+            out.write_bytes(b"ok")
+            return Res(0)
+        return Res(1)
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    assert rr._remotion("still", "LookbookCard", {"a": 1}, out, job, timeout=5, jpeg_quality=93) == out
+    assert len(calls) == 2 and "--jpeg-quality=93" in calls[0] and calls[0][-1].startswith("--")
+    assert not job.exists()  # dọn thư mục job khi xong
+    calls.clear()
+    out.unlink()
+    job.mkdir()
+    monkeypatch.setattr(subprocess, "run", lambda cmd, **kw: (calls.append(cmd), Res(1))[1])
+    try:
+        rr._remotion("render", "LuxeReel", {}, out, job, timeout=5)
+        raise AssertionError("phải báo lỗi")
+    except RuntimeError as exc:
+        assert "Target closed" in str(exc) and len(calls) == 2
