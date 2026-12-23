@@ -1939,7 +1939,7 @@ STATS_DAYS = 21                       # lấy số liệu các bài trong 21 ng�
 STATS_EVERY = timedelta(hours=20)     # mỗi ngày cập nhật 1 lần
 STATS_MIN_AGE = timedelta(hours=6)    # bài mới lên chưa đủ số liệu
 REEL_METRICS = {"blue_reels_play_count": "plays", "post_impressions_unique": "reach",
-                "post_video_avg_time_watched": "avg_watch_ms"}
+                "post_video_avg_time_watched": "avg_watch_ms", "fb_reels_replay_count": "replays"}
 
 
 def fb_get(path: str, **params) -> dict:
@@ -2545,9 +2545,11 @@ def fetch_reel_stats(video_id: str) -> dict:
 
 
 def retention_stats(graph: dict | None, length: float | None, avg_ms: float | None) -> dict:
-    """Giữ chân người xem của 1 Reels: % còn xem ở giây thứ 3 (câu mở đầu có giữ được người lướt không) và
-    thời gian xem trung bình so với độ dài video. graph: post_video_retention_graph {"0": 1.0, "1": 0.8, ...},
-    các mốc chia đều độ dài video."""
+    """Mức giữ chân người xem của 1 Reels.
+    - watch_ratio: thời gian xem trung bình / độ dài video (0.36 = trung bình xem 36% video; có xem lại thì > 1).
+    - drop50: giây mà một nửa số người xem kỹ đã rời đi. post_video_retention_graph {"0": 1, "1": 1, ...} mỗi mốc
+      1 giây, nhưng Facebook chỉ tính những lượt đã xem quá vài giây (đầu đường luôn là 100%), nên không dùng để suy
+      ra tỉ lệ người lướt qua; đo phần giữa video người xem bỏ đi ở đâu."""
     out: dict = {}
     if length:
         out["length"] = round(float(length), 1)
@@ -2557,8 +2559,8 @@ def retention_stats(graph: dict | None, length: float | None, avg_ms: float | No
         points = sorted((int(k), float(v)) for k, v in graph.items() if str(k).isdigit())
         if len(points) >= 2:
             step = float(length) / (len(points) - 1)
-            idx = min(len(points) - 1, max(0, round(3.0 / step)))
-            out["hold3"] = round(points[idx][1], 2)
+            below = next((i for i, v in points if v < 0.5), None)
+            out["drop50"] = round(below * step, 1) if below is not None else round(float(length), 1)
     return out
 
 
@@ -2664,24 +2666,25 @@ def write_report(state: dict) -> None:
         name = re.sub(r"\s*\(DONE\)", "", e.get("name", ""))
         rows.append(f"| {day:%d/%m} | {name} | {e.get('reel_style', '–')} | {_fmt(ph.get('reach'))} | "
                     f"{_fmt(ph.get('reactions'))} / {_fmt(ph.get('comments'))} / {_fmt(ph.get('shares'))} | "
-                    f"{_fmt(rl.get('plays'))} | {_sec(rl.get('avg_watch_ms'))} | {_pct(rl.get('hold3'))} | "
+                    f"{_fmt(rl.get('plays'))} | {_sec(rl.get('avg_watch_ms'))} | {_pct(rl.get('watch_ratio'))} | "
                     f"{_fmt(rl.get('reactions'))} / {_fmt(rl.get('comments'))} |")
-        if rl.get("plays"):
-            reels_rank.append((rl.get("hold3") or 0, rl.get("plays") or 0, day, name))
+        if (rl.get("plays") or 0) >= 5 and rl.get("watch_ratio") is not None:
+            reels_rank.append((rl["watch_ratio"], rl.get("plays") or 0, rl.get("drop50"), day, name))
         if e.get("reel_style") and (score := reel_score(e)) is not None:
             by_style.setdefault(e["reel_style"], []).append((score, rl))
     lines = [f"# Báo cáo hiệu quả bài đăng", "", f"Cập nhật: {now:%H:%M %d/%m/%Y} (giờ VN). "
              "Số liệu lấy từ Facebook, bài mới lên dưới 6 tiếng chưa tính.", "",
              "## 14 ngày gần nhất", "",
              "| Ngày | Mẫu | Kiểu Reels | Ảnh: tiếp cận | Ảnh: cảm xúc / bình luận / chia sẻ | Reels: lượt xem "
-             "| Reels: xem TB | Reels: còn xem ở giây 3 | Reels: cảm xúc / bình luận |",
+             "| Reels: xem TB | Reels: % video được xem | Reels: cảm xúc / bình luận |",
              "|---|---|---|---|---|---|---|---|---|", *rows, ""]
     if reels_rank:  # Reels giữ chân tốt nhất: đáng đăng lại, hoặc chạy thử quảng cáo tin nhắn nếu có ngân sách
         best = sorted(reels_rank, reverse=True)[:3]
-        lines += ["## Reels giữ chân người xem tốt nhất (14 ngày)", "",
-                  *[f"- {d:%d/%m} {n}: còn {_pct(h)} người xem ở giây 3, {p} lượt xem" for h, p, d, n in best], "",
-                  "Câu mở đầu giữ chân dưới 50% ở giây 3 là người lướt chưa dừng lại: đổi câu hoặc cảnh mở đầu. "
-                  "Reels đứng đầu là ứng viên tốt để đăng lại hoặc chạy thử quảng cáo tin nhắn với ngân sách nhỏ.", ""]
+        lines += ["## Reels giữ chân người xem tốt nhất (14 ngày, từ 5 lượt xem)", "",
+                  *[f"- {d:%d/%m} {n}: trung bình xem {_pct(r)} video, {p} lượt xem"
+                    + (f", người xem kỹ rời đi một nửa ở giây {x:g}" if x is not None else "") for r, p, x, d, n in best],
+                  "", "Xem dưới 30% video: người xem lướt đi sớm, cần câu và cảnh mở đầu mạnh hơn. Reels đứng đầu là "
+                  "ứng viên tốt để đăng lại hoặc chạy thử quảng cáo tin nhắn với ngân sách nhỏ.", ""]
     lines[4:4] = followers_lines(state, now.date())
     if warn := token_warning():
         lines[4:4] = [f"> {warn}", ""]

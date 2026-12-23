@@ -84,9 +84,10 @@ Người dùng nói tiếng Việt: luôn trả lời tiếng Việt, ngắn, r�
    `weekly_goals.auto_repost` = true (người dùng phải đồng ý rõ). Kho kịch bản đăng lại sắp hết thì viết thêm vào
    `reel_scripts.json` (hook, beats, cta, repost_caption; kiểm fact_guard). Nhiệm vụ người dùng tự làm: trả lời tin
    nhắn (tỷ lệ phản hồi), mở Thông tin chi tiết; quảng cáo tốn tiền, Page chưa có Instagram → không làm.
-8. **Số liệu chuyển đổi**: `bao_cao.md` (tool `stats`, cũng chạy trong lượt hằng ngày) có cột "Reels: còn xem ở giây 3"
-   (`retention_stats`, từ `post_video_retention_graph`) và mục "Reels giữ chân người xem tốt nhất". Dưới 50% ở giây 3:
-   câu/cảnh mở đầu chưa giữ được người lướt, đổi kiểu hook ở mẫu sau. Việc một lần của người dùng (tên người dùng Page
+8. **Số liệu chuyển đổi**: `bao_cao.md` (tool `stats`, cũng chạy trong lượt hằng ngày) có cột "Reels: % video được
+   xem" (thời gian xem TB / độ dài) và mục "Reels giữ chân người xem tốt nhất" (kèm giây mà nửa số người xem kỹ rời đi,
+   `retention_stats`). Lưu ý: `post_video_retention_graph` chỉ tính lượt đã xem quá vài giây (đầu đường luôn 100%), không
+   suy ra được tỉ lệ người lướt qua. Dưới 30%: câu/cảnh mở đầu chưa giữ được người lướt, đổi kiểu hook ở mẫu sau. Việc một lần của người dùng (tên người dùng Page
    cho link m.me, phần giới thiệu, nút Gửi tin nhắn, ghim bài lookbook, hộp thư tự động, bình luận thành tin nhắn):
    `fb_autopost/chuyen_doi.md`; hỏi lại khi nào họ làm xong, đừng nhắc mỗi ngày.
 
