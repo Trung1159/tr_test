@@ -31,7 +31,7 @@ Chào bạn, shop đã nhận tin nhắn 🧶 Bạn gửi shop ảnh mẫu bạn
 | Mẫu này còn không shop? | Dạ bạn gửi shop ảnh mẫu bạn xem nhé, hàng trên Page là hàng có sẵn, shop kiểm tra và báo bạn ngay. |
 | Giá bao nhiêu vậy shop? | Dạ giá ghi trong từng bài đăng, nón len 300K, túi len tuỳ mẫu. Bạn gửi ảnh mẫu để shop báo đúng giá nha. |
 | Shop giao hàng thế nào? | Dạ shop giao trong ngày nội thành TP.HCM. Bạn gửi địa chỉ để shop báo phí và giờ giao nha. |
-| Shop có làm theo màu riêng không? | Dạ có, shop nhận làm theo yêu cầu, màu và kiểu bạn chọn. Bạn gửi ảnh hoặc kể ý tưởng, shop tư vấn nha. |
+| Shop có làm theo màu riêng không? | Dạ có, shop nhận làm theo yêu cầu, màu và kiểu bạn chọn, thường xong trong khoảng 3-5 ngày. Bạn gửi ảnh hoặc kể ý tưởng, shop tư vấn nha. |
 | Xem thêm mẫu ở đâu? | Dạ bạn xem bài ghim đầu trang Page có đủ các màu và giá, hoặc nhắn shop gửi ảnh từng mẫu nha. |
 
 **Tin nhắn vắng mặt** (ngoài giờ):

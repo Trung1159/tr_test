@@ -68,3 +68,14 @@ def test_che_do_nhap_khong_gui(monkeypatch, capsys):
     assert not sent
     engage.run_engage({"engage": {"auto_reply": True}}, {})
     assert len(sent) == 2  # nhắn riêng + trả lời công khai
+
+
+def test_fact_guard_chan_hen_gio_va_giao_tinh():
+    import fact_guard
+    allowed = ("Hàng có sẵn, giao trong ngày nội thành TP.HCM. Shop nhận làm theo yêu cầu, thường xong trong khoảng "
+               "3-5 ngày.")
+    assert fact_guard.scan_text("Làm xong trong 2 ngày", allowed)
+    assert fact_guard.scan_text("Ship COD toàn quốc", allowed)
+    assert fact_guard.scan_text("có gói quà", allowed)
+    assert not fact_guard.scan_text("thường xong trong khoảng 3-5 ngày", allowed)
+    assert not fact_guard.scan_text("Giao trong ngày nội thành TP.HCM", allowed)

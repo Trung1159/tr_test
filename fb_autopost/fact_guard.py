@@ -33,6 +33,10 @@ RULES: list[tuple[str, str]] = [
     ("đánh giá / bán chạy", r"bán chạy|best ?seller|khách (?:khen|đã mua|feedback|review)|đã bán|hàng trăm"
                             r"|hàng nghìn|cháy hàng|hot trend|được săn"),
     ("thời gian làm", r"\d+ ?(?:giờ|tiếng|ngày|tuần) (?:đan|móc|làm|hoàn thiện)|mất \d+ ?(?:giờ|tiếng|ngày)"),
+    # Hẹn thời gian xong hàng / giao hàng: chỉ được nói đúng con số shop đã xác nhận (làm theo yêu cầu 3-5 ngày)
+    ("hẹn thời gian", r"(?:xong|giao|nhận hàng|có hàng|hoàn thành|gửi)[^.,!?\n]{0,25}?\d+(?: ?- ?\d+)? ?(?:giờ|tiếng|ngày|tuần)"
+                      r"|\d+(?: ?- ?\d+)? ?(?:giờ|tiếng|ngày|tuần) (?:là )?(?:xong|có hàng|nhận hàng)"),
+    ("phạm vi giao", r"toàn quốc|ship (?:tỉnh|cod)|giao (?:tỉnh|toàn quốc|khắp)|\bcod\b|gói quà"),
 ]
 # Xin tương tác (engagement bait): Facebook giảm hiển thị bài xin comment/tag/share/thả tim, Page dùng lặp lại còn
 # bị giảm cả trang (Meta Content Distribution Guidelines). Lời mời hành động chỉ là nhắn tin Page / Zalo.

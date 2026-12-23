@@ -26,6 +26,7 @@ VN_TZ = timezone(timedelta(hours=7))
 PRIVATE_REPLY_DAYS = 7   # Facebook chỉ cho nhắn riêng trong 7 ngày kể từ lúc khách bình luận
 LOOKBACK_DAYS = 14       # xét bài lên trong 14 ngày gần nhất
 PHONE = "0393682903"
+CUSTOM_DAYS = "3-5 ngày"  # thời gian làm theo yêu cầu, shop xác nhận 23/12 (chỉ giao nội thành TP.HCM, không gói quà)
 PRICE_RE = re.compile(r"\d+(?:[.,]\d+)?\s*[kK]\b|\d{2,3}(?:[.,]\d{3})+\s*(?:đ|vnđ|vnd)?", re.I)
 
 
@@ -102,8 +103,8 @@ def draft_reply(intent: str, product: str | None, price: str | None, comment_id:
         return (f"Dạ shop giao trong ngày nội thành TP.HCM ạ. Bạn nhắn Page hoặc Zalo {PHONE} để shop báo phí "
                 "và thời gian giao tới chỗ bạn nha.")
     if intent == "custom":
-        return (f"Dạ shop có nhận làm theo yêu cầu ạ, màu và kiểu bạn chọn. Bạn nhắn Page hoặc Zalo {PHONE} "
-                "kể shop nghe ý tưởng nha.")
+        return (f"Dạ shop có nhận làm theo yêu cầu ạ, màu và kiểu bạn chọn, thường xong trong khoảng {CUSTOM_DAYS}. "
+                f"Bạn nhắn Page hoặc Zalo {PHONE} kể shop nghe ý tưởng nha.")
     if intent == "compliment":
         return _pick(["Cảm ơn bạn nhiều nha 💛", "Shop cảm ơn bạn nha, bạn thích là shop vui lắm 💛",
                       "Cảm ơn bạn đã ghé xem nha 🧶"], comment_id)
@@ -116,8 +117,11 @@ def draft_private(intent: str, product: str | None, price: str | None, sold: boo
         return None
     item = product or "mẫu bạn hỏi"
     if sold:
-        return (f"Chào bạn, {item} shop vừa bán mất rồi. Shop nhận làm lại theo yêu cầu, màu và kiểu bạn chọn. "
-                "Bạn thích màu nào cứ nhắn shop nhé.")
+        return (f"Chào bạn, {item} shop vừa bán mất rồi. Shop nhận làm lại theo yêu cầu, màu và kiểu bạn chọn, "
+                f"thường xong trong khoảng {CUSTOM_DAYS}. Bạn thích màu nào cứ nhắn shop nhé.")
+    if intent == "custom":
+        return (f"Chào bạn, shop nhận làm theo yêu cầu, màu và kiểu bạn chọn, thường xong trong khoảng {CUSTOM_DAYS}. "
+                f"Bạn gửi shop ảnh mẫu hoặc kể ý tưởng ngay đây, hoặc Zalo {PHONE} nhé.")
     price_part = f" giá {price}," if price else ","
     return (f"Chào bạn, shop gửi thông tin {item}:{price_part} hàng có sẵn, giao trong ngày nội thành TP.HCM. "
             f"Bạn muốn xem thêm ảnh hay video thật thì nhắn shop ngay đây, hoặc Zalo {PHONE} nhé.")
@@ -298,4 +302,14 @@ def run_fb_access() -> int:
           f" | Đọc hộp thư: {yes(cap['read_messages'])}")
     if not cap["read_messages"] and cap.get("read_messages_error"):
         print("   (hộp thư:", cap["read_messages_error"], ")")
+    reel = os.environ.get("RETENTION_SAMPLE")
+    if reel:  # in dữ liệu gốc đường giữ chân của 1 Reels để kiểm tra cách đọc
+        try:
+            for item in _get(f"{reel}/video_insights").get("data", []):
+                if "retention" in item.get("name", "") or item.get("name") in (
+                        "post_video_avg_time_watched", "blue_reels_play_count", "fb_reels_total_plays"):
+                    print("   ", item.get("name"), item.get("period"), str(item.get("values"))[:900])
+            print("    length:", _get(reel, fields="length").get("length"))
+        except Exception as exc:
+            print("   Không đọc được đường giữ chân:", exc)
     return 0

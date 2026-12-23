@@ -3230,6 +3230,11 @@ def main() -> int:
     if args.engage:
         return engage.run_engage(load_config(), load_state())
     if args.fb_access:
+        # Reels nhiều lượt xem nhất: in kèm dữ liệu gốc đường giữ chân người xem để đối chiếu cách đọc
+        reels = [(((e.get("stats") or {}).get("reel") or {}).get("plays") or 0, e.get("reel_id"))
+                 for e in load_state()["posted"].values() if e.get("reel_id")]
+        if reels and not os.environ.get("RETENTION_SAMPLE"):
+            os.environ["RETENTION_SAMPLE"] = str(max(reels)[1])
         return engage.run_fb_access()
     if args.check_schedule:
         return run_check_schedule()
