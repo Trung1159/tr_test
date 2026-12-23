@@ -79,5 +79,84 @@
   },
   "post": false,
   "layout": "luxe"
+ },
+ "11WEBu562KVPaCED8hdRnAkhw1mkCXshD": {
+  "hook": "Túi len xanh mint\nxen nắp lon bạc",
+  "beats": [
+   "Len xanh mint móc xen nắp lon",
+   "Khoá kéo kim loại vàng",
+   "Quai len cùng màu"
+  ],
+  "moments": {
+   "IMG_1058.MOV": [
+    {
+     "start": 0.0,
+     "end": 3.0,
+     "kind": "detail",
+     "whole_in_frame": false,
+     "quality": 8,
+     "note": "Close-up of the pop-tab and crochet texture"
+    },
+    {
+     "start": 10.0,
+     "end": 13.0,
+     "kind": "full",
+     "whole_in_frame": true,
+     "quality": 8,
+     "note": "Top view of the open bag with handle"
+    },
+    {
+     "start": 21.0,
+     "end": 24.0,
+     "kind": "full",
+     "whole_in_frame": true,
+     "quality": 8,
+     "note": "Top-down overview of the bag interior"
+    },
+    {
+     "start": 6.0,
+     "end": 8.5,
+     "kind": "full",
+     "whole_in_frame": true,
+     "quality": 7,
+     "note": "Side angle showing the strap connection"
+    }
+   ],
+   "IMG_1059.MOV": [
+    {
+     "start": 17.0,
+     "end": 20.0,
+     "kind": "full",
+     "whole_in_frame": true,
+     "quality": 8,
+     "note": "Clean shot showing the full bag and zipper clearly."
+    },
+    {
+     "start": 0.0,
+     "end": 3.0,
+     "kind": "detail",
+     "whole_in_frame": false,
+     "quality": 7,
+     "note": "Close-up of the crochet work and ring details."
+    },
+    {
+     "start": 5.0,
+     "end": 8.0,
+     "kind": "detail",
+     "whole_in_frame": false,
+     "quality": 7,
+     "note": "Close-up showing texture of the pull tabs and yarn."
+    },
+    {
+     "start": 13.0,
+     "end": 16.0,
+     "kind": "full",
+     "whole_in_frame": true,
+     "quality": 7,
+     "note": "Overview shot showing the strap and top angle."
+    }
+   ]
+  },
+  "post": false
  }
 }
