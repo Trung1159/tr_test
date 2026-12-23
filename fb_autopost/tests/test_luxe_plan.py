@@ -1,0 +1,47 @@
+import beats
+import remotion_reel as rr
+
+
+def _story(n):
+    shots = [{"kind": "photo", "src": "job/1.jpg", "duration": 2.4}] + \
+        [{"kind": "photo", "src": f"job/{i}.jpg", "duration": 1.9} for i in range(2, n + 1)]
+    extras = [{"kind": "photo", "src": f"job/{i}.jpg", "duration": 1.6, "crop": rr.LUXE_CROPS[0]} for i in (1, 2, 3)]
+    return shots, extras
+
+
+def _length(shots, price, end):
+    return rr.luxe_length([s["duration"] for s in shots], price, end)
+
+
+def test_fit_luxe_reaches_15_to_20_seconds_without_music():
+    for n in (2, 3, 4, 5, 6, 7):
+        shots, extras = _story(n)
+        out, price, end, note = rr.fit_luxe(shots, extras, None, 0.0)
+        total = _length(out, price, end)
+        assert total <= rr.LUXE_MAX, (n, total)
+        if n >= 4:
+            assert total >= rr.LUXE_MIN, (n, total)
+        assert out[0]["src"] == "job/1.jpg" and "crop" not in out[0]  # cảnh mở đầu giữ nguyên
+        assert "giây" in note
+
+
+def test_fit_luxe_snaps_cuts_to_beats(monkeypatch):
+    grid = [round(0.25 + 0.5 * k, 3) for k in range(80)]
+    monkeypatch.setattr(beats, "analyse", lambda *a, **k: {"bpm": 120.0, "period": 0.5, "beats": grid, "clarity": 5.0})
+    shots, extras = _story(6)
+    out, price, end, note = rr.fit_luxe(shots, extras, b"mp3", 0.0)
+    assert "đúng phách" in note
+    t, frames = 0.0, []
+    for d in [s["duration"] for s in out] + [price]:
+        t += d - rr.LUXE_XF
+        cut = t + rr.LUXE_XF / 2
+        assert min(abs(cut - b) for b in grid) <= 1 / rr.LUXE_FPS + 1e-6
+    for s in out:  # số khung nguyên (Remotion làm tròn theo khung)
+        assert abs(s["duration"] * rr.LUXE_FPS - round(s["duration"] * rr.LUXE_FPS)) < 1e-3
+
+
+def test_fit_luxe_soft_music_keeps_plan(monkeypatch):
+    monkeypatch.setattr(beats, "analyse", lambda *a, **k: {"bpm": 90.0, "period": 0.66, "beats": [1.0], "clarity": 1.3})
+    shots, extras = _story(6)
+    out, price, end, note = rr.fit_luxe(shots, extras, b"mp3", 0.0)
+    assert "nhịp không rõ" in note

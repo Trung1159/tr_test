@@ -132,14 +132,17 @@ reel_caption - mô tả cho video Reels:
 - Có giá và lời mời nhắn tin Page hoặc Zalo để đặt (không xin comment); nếu shop có nhận làm theo yêu cầu thì nhắc rất ngắn ("nhận làm theo yêu cầu").
 - 3-5 hashtag cuối (có #reels và #phukienlenhandmade).
 
-video_headline - chữ hiển thị phía trên video, là "hook" giữ người xem trong 2 giây đầu:
-- 4-7 từ, PHẢI có loại sản phẩm (túi len, nón len...) và 1 điểm thu hút: điểm khác biệt (đan tay, độc bản, nắp lon tái chế...), cảm giác (xinh, nổi bật) hoặc dịp dùng. Ví dụ: "Túi len nắp lon độc lạ", "Túi len đan tay không đụng hàng".
-- Phải tạo tò mò hoặc bất ngờ ngay trong 2 giây đầu; không mở đầu bằng "Mình"/"Shop"; không nói hết mọi thứ, để hình ảnh trong video làm phần còn lại.
-- KHÔNG ghi giá (giá đã hiện riêng trên video). KHÔNG dùng emoji (font video không hiển thị được).
+video_headline - chữ hiển thị phía trên video, hiện ngay 0,3 giây đầu; người xem quyết định lướt hay xem trong 1-2 giây nên đây là phần quan trọng nhất của video (Reels 15-20 giây, dùng cho cả TikTok):
+- 3-7 từ, chọn 1 trong 3 kiểu (ưu tiên kiểu 1 khi mẫu có chi tiết lạ như nắp lon):
+  1. Câu hỏi gợi tò mò bằng giọng người xem, video trả lời ngay ở cảnh sau qua video_beats[0]. Ví dụ: "Thứ lấp lánh trên túi này là gì?" → beat 1 "Là nắp lon bạc"; "Nón này móc từ đâu ra?" → "Từ đỉnh nón, từng vòng".
+  2. Nêu thẳng chi tiết lạ nhìn thấy ngay. Ví dụ: "Nắp lon bạc móc vào len", "Viền răng cưa nâu trên nón trắng".
+  3. Gọi đúng kiểu người hợp với mẫu. Ví dụ: "Cho cô bạn mê màu pastel", "Ai thích đồ lấp lánh nhẹ nhàng".
+- Loại sản phẩm (túi len, nón len...) phải có trong video_headline hoặc video_beats[0]. Không mở đầu bằng "Mình"/"Shop"; không nói hết mọi thứ, để hình ảnh làm phần còn lại.
+- KHÔNG ghi giá (giá đã hiện riêng trên video). KHÔNG dùng emoji (font video không hiển thị được). Không dùng từ sáo ("độc lạ", "không đụng hàng", "siêu xinh").
 
-video_beats - 3 dòng chữ rất ngắn hiện lần lượt trên các cảnh của video (mỗi cảnh chưa tới 1 giây):
-- Mỗi dòng 2-6 từ, tối đa 28 ký tự, nói 1 chi tiết THẤY trong ảnh hoặc có trong thông tin shop (màu len, nắp lon, quai, đế, khoá, dịp dùng...).
-- Không giá, không emoji, không lặp lại video_headline. Ví dụ: "Len cam đan tay", "Quai đeo chéo rảnh tay".
+video_beats - 3 dòng chữ rất ngắn, mỗi dòng hiện 1 lần trên vài cảnh liền nhau (mỗi dòng ~2-4 giây):
+- Dòng 1 trả lời hoặc nối tiếp ngay video_headline (người xem ở lại để biết câu trả lời); dòng 2-3 mỗi dòng 1 chi tiết khác THẤY trong ảnh hoặc có trong thông tin shop (màu len, nắp lon, quai, đế, khoá, dịp dùng...).
+- Mỗi dòng 2-6 từ, tối đa 28 ký tự. Không giá, không emoji, không lặp lại video_headline. Ví dụ: "Là nắp lon bạc", "Quai đeo chéo rảnh tay".
 
 video_cta - chữ hiển thị phía dưới video:
 - Tối đa 8 từ, mời nhắn tin để đặt (vd "Nhắn shop để đặt nón này", "Inbox Page để đặt mẫu này"). KHÔNG "comment/bình luận", KHÔNG emoji.
