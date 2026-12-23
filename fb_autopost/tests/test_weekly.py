@@ -79,3 +79,13 @@ def test_dang_lai_tranh_ngay_gioi_thieu_lai():
     spot = {"CAM": [date(2027, 1, 4)]}
     todo = autopost.pair_reposts(days, cands, spot)
     assert [(d.day, c[0]) for d, c in todo] == [(3, "HONG"), (4, "XANH")]
+
+
+def test_nhac_vua_dung_de_cuoi():
+    import autopost
+    state = {"posted": {"a": {"reel_publish_at": "2026-12-24T18:00:00+07:00", "reel_music": "mk_288"}},
+             "reel_remakes": {"b": {"publish_at": "2026-12-24T20:00:00+07:00", "music": "mk_443"}},
+             "content_posts": {}}
+    assert autopost.recent_music(state)[:2] == ["mk_443", "mk_288"]
+    order = autopost.fresh_music_order(["mk_288", "mk_443", "mk_1000", "mk_528"], state)
+    assert set(order[-2:]) == {"mk_288", "mk_443"} and len(order) == 4

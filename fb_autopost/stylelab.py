@@ -110,7 +110,9 @@ STYLES = {
         "label": "Sang mịn Remotion (video tràn màn hình, hoà tan chậm, chữ có chân, không lấp lánh; ~13 giây)",
         "shot": 1.8, "td": 0.3, "transition": "dissolve", "grade": "none",
         "vignette": 0.3, "grain": 0, "letterbox": False, "price_at": 1.0,
-        "music": ["mk_443", "mk_528", "mk_1000", "mk_288"],
+        # 15 bản nhẹ, sang trong thư viện (dreamy, magazine, polaroid, latte, clean_white), đều đã chọn đoạn bắt đầu
+        "music": ["mk_443", "mk_528", "mk_1000", "mk_288", "mk_292", "mk_148", "mk_324", "mk_1210", "mk_250",
+                  "mk_821", "mk_801", "mk_529", "mk_234", "mk_33", "mk_1072"],
         "sfx": {"price": "mk_3060"},
     },
     "kinetic": {

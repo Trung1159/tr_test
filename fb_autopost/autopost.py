@@ -555,6 +555,29 @@ def reel_background(label: str) -> bytes | None:
         return None
 
 
+RECENT_MUSIC = 6  # không dùng lại bản nhạc của 6 Reels gần nhất (đỡ trùng nhạc giữa các ngày liền nhau)
+
+
+def recent_music(state: dict | None = None, n: int = RECENT_MUSIC) -> list[str]:
+    """Mã nhạc Mixkit của n Reels gần nhất (Reels mẫu mới, Reels đăng lại, Reels bộ sưu tập)."""
+    try:
+        state = state or load_state()
+    except Exception:
+        return []
+    used = [(e.get("reel_publish_at") or e.get("publish_at") or "", e.get("reel_music"))
+            for e in state.get("posted", {}).values()]
+    used += [(r.get("publish_at") or "", r.get("music")) for r in (state.get("reel_remakes") or {}).values()]
+    used += [(c.get("publish_at") or "", c.get("music")) for c in (state.get("content_posts") or {}).values()]
+    return [m for _, m in sorted((u for u in used if u[1]), reverse=True)[:n]]
+
+
+def fresh_music_order(pool: list[str], state: dict | None = None) -> list[str]:
+    """Thứ tự thử nhạc: ngẫu nhiên, bản chưa dùng gần đây trước, bản vừa dùng để cuối."""
+    order = random.sample(pool, len(pool))
+    recent = set(recent_music(state))
+    return [s for s in order if s not in recent] + [s for s in order if s in recent]
+
+
 REEL_VARIANTS = 3  # số kiểu dựng Reels sang mịn (LuxeReel.tsx: tạp chí, thanh lịch, tối giản)
 
 
@@ -575,10 +598,11 @@ def make_reel(drive, root_folder_id, images: list[bytes], content: dict, label: 
     cfg = stylelab.STYLES["luxe" if layout == "luxe" and style == "story" else style]
     library = LibraryAudio(drive, root_folder_id)
     music, start = None, 0.0
-    for sound_id in random.sample(cfg["music"], len(cfg["music"])):
+    for sound_id in fresh_music_order(cfg["music"]):
         got = library.get(sound_id, "music")
         if got:
             music, start = got
+            content["_music"] = sound_id
             print(f"Nhạc nền thư viện: {sound_id} ({cfg['label'].split(' (')[0]})")
             break
     if music is None and drive:
@@ -3370,9 +3394,10 @@ def content_reel(item: dict, photo, config: dict, out_path: Path) -> Path:
     random.seed(item["id"])  # bản xem trước và bản đăng cùng nhạc
     music, start = None, 0.0
     library = LibraryAudio(None, None)
-    for sound_id in random.sample(stylelab.STYLES["luxe"]["music"], len(stylelab.STYLES["luxe"]["music"])):
+    for sound_id in fresh_music_order(stylelab.STYLES["luxe"]["music"]):
         if got := library.get(sound_id, "music"):
             music, start = got
+            item["_music"] = sound_id
             print(f"Nhạc nền thư viện: {sound_id}", flush=True)
             break
     cells = spec["items"]
@@ -3553,7 +3578,8 @@ def run_content_schedule(config: dict) -> int:
         done[item["id"]] = {"post_id": post_id, "publish_at": at.isoformat(), "pillar": item.get("pillar"),
                             **({"name": state["posted"].get(item["spotlight"]["folder"], {}).get("name", "")}
                                if item.get("spotlight") else {}),
-                            **({"kind": "reel", "caption": item["caption"]} if item.get("reel") else {})}
+                            **({"kind": "reel", "caption": item["caption"], "music": item.get("_music")}
+                               if item.get("reel") else {})}
         save_state(state)
         count += 1
         title = card["title"] if card else item.get("reel", {}).get("hook", item["id"]).replace("\n", " ")
@@ -3609,6 +3635,7 @@ def story_reel_video(drive, root, config: dict, folder_id: str, entry: dict, scr
                      "story", config, OUTPUT_DIR / f"story_{folder_id}.mp4")
     if content.get("_actual_style"):
         raise RuntimeError("Remotion lỗi, không dùng bản dựng kiểu cũ")
+    script["_music"] = content.get("_music")  # schedule_repost ghi lại để Reels sau không trùng nhạc
     return path
 
 
@@ -3622,7 +3649,8 @@ def schedule_repost(state: dict, config: dict, folder_id: str, entry: dict, scri
     remakes = state.setdefault("reel_remakes", {})
     earlier = {"earlier": remakes[folder_id]} if folder_id in remakes else {}  # giữ dấu bản thay Reels cũ
     remakes[folder_id] = {"mode": "repost", "reel_id": new_id, "publish_at": at.isoformat(), "caption": caption,
-                          "intro": config.get("reel_intro", "pop"), **earlier}
+                          "intro": config.get("reel_intro", "pop"),
+                          **({"music": script["_music"]} if script.get("_music") else {}), **earlier}
     print(f"Hẹn Reels đăng lại cho {name} lúc {at:%H:%M %d/%m}: {new_id}", flush=True)
     label = f"{day:%Y-%m-%d} " + tiktok_name(name)
     video_dir = tiktok_folder(day, name, repost=True)
@@ -4026,7 +4054,8 @@ def run_fix_reposts(config: dict) -> int:
             new_id = reel.post_reel(path, remake.get("caption") or script.get("repost_caption", ""),
                                     graph_url, check_fb, when)
             old_id = remake["reel_id"]
-            remake.update(reel_id=new_id, cta=cta, hook=hook, old_reel_id=old_id, intro=intro)
+            remake.update(reel_id=new_id, cta=cta, hook=hook, old_reel_id=old_id, intro=intro,
+                          **({"music": content["_music"]} if content.get("_music") else {}))
             save_state(state)
             deleted = delete_fb_object(old_id)
             remake["old_deleted"] = deleted
@@ -4120,7 +4149,8 @@ def run_fix_reels(config: dict) -> int:
             old_id = entry["reel_id"]
             entry.update(reel_id=new_id, video_headline=hook, video_hook=hook, video_beats=beats,
                          video_cta=content["video_cta"], reel_layout=run_config.get("reel_layout", "classic"),
-                         reel_intro=config.get("reel_intro", "pop"))
+                         reel_intro=config.get("reel_intro", "pop"), **({"reel_music": content["_music"]}
+                                                                        if content.get("_music") else {}))
             if REEL_BG_USED:
                 entry["reel_bg"] = REEL_BG_USED
             save_state(state)
@@ -4739,6 +4769,8 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
     if content.get("fact_guard"):
         entry["fact_guard"] = content["fact_guard"]
     entry["video_headline"], entry["video_cta"] = content["video_headline"], content["video_cta"]
+    if content.get("_music"):
+        entry["reel_music"] = content["_music"]
     if content.get("video_beats"):
         entry["video_beats"] = content["video_beats"]
     if photo_at:
