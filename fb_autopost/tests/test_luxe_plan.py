@@ -65,3 +65,29 @@ def test_nhieu_mau_bo_suu_tap_rut_ve_20_giay():
     out, price_sec, end_sec, _ = rr.fit_luxe(shots, [], None, 0.0, price_sec=0.0)
     assert rr.luxe_length([s["duration"] for s in out], price_sec, end_sec) <= rr.LUXE_MAX
     assert min(s["duration"] for s in out[1:]) >= 1.3
+
+
+def test_pop_cutout_bo_khi_tach_nen_khong_dat(tmp_path, monkeypatch):
+    import io
+    import studio
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.new("RGB", (1000, 1000), "white").save(buf, "JPEG")
+    data = buf.getvalue()
+    monkeypatch.setattr(rr, "PROJECT", tmp_path)
+    (tmp_path / "public" / "job").mkdir(parents=True)
+    out = tmp_path / "public" / "job" / "pop.png"
+
+    def fake(size, touches=()):
+        def cut(_data):
+            img = Image.new("RGBA", size, (200, 0, 0, 255))
+            img.info["touches"] = list(touches)
+            return img
+        return cut
+
+    monkeypatch.setattr(studio, "cutout", fake((600, 700)))
+    assert rr.pop_cutout(data, out) == "job/pop.png" and out.exists()
+    monkeypatch.setattr(studio, "cutout", fake((600, 700), ["left"]))
+    assert rr.pop_cutout(data, out) is None  # dính mép ảnh
+    monkeypatch.setattr(studio, "cutout", fake((100, 100)))
+    assert rr.pop_cutout(data, out) is None  # vật quá nhỏ
