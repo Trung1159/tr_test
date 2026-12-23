@@ -62,11 +62,14 @@ jobs:
             fb_autopost/requirements.txt
             fb_autopost/constraints.txt
 
-      # Model tách nền rembg (isnet + BiRefNet, ~400MB): giữ lại giữa các lượt, khỏi tải lại mỗi lần
+      # Model tách nền rembg (isnet + BiRefNet, ~400MB): giữ lại giữa các lượt, khỏi tải lại mỗi lần.
+      # rembg 2.0.92 cất model ở ~/.rembg/models (bản cũ ở ~/.u2net): trước đây cache sai chỗ nên lượt nào cũng tải lại
       - uses: actions/cache@v4
         with:
-          path: ~/.u2net
-          key: rembg-models-isnet-birefnet-lite-v1
+          path: |
+            ~/.rembg
+            ~/.u2net
+          key: rembg-models-isnet-birefnet-lite-v2
 
       - uses: actions/setup-node@v4
         with:

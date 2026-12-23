@@ -578,7 +578,7 @@ def fresh_music_order(pool: list[str], state: dict | None = None) -> list[str]:
     return [s for s in order if s not in recent] + [s for s in order if s in recent]
 
 
-REEL_VARIANTS = 3  # số kiểu dựng Reels sang mịn (LuxeReel.tsx: tạp chí, thanh lịch, tối giản)
+REEL_VARIANTS = 5  # số kiểu dựng Reels sang mịn (LuxeReel.tsx: tạp chí, thanh lịch, tối giản, cổ điển, hiện đại mềm)
 
 
 def reel_variant(content: dict) -> int:
@@ -2696,7 +2696,7 @@ def write_report(state: dict) -> None:
             reels_rank.append((rl["watch_ratio"], rl.get("plays") or 0, rl.get("drop50"), day, name))
         if e.get("reel_style") and (score := reel_score(e)) is not None:
             by_style.setdefault(e["reel_style"], []).append((score, rl))
-    lines = [f"# Báo cáo hiệu quả bài đăng", "", f"Cập nhật: {now:%H:%M %d/%m/%Y} (giờ VN). "
+    lines = ["# Báo cáo hiệu quả bài đăng", "", f"Cập nhật: {now:%H:%M %d/%m/%Y} (giờ VN). "
              "Số liệu lấy từ Facebook, bài mới lên dưới 6 tiếng chưa tính.", "",
              "## 14 ngày gần nhất", "",
              "| Ngày | Mẫu | Kiểu Reels | Ảnh: tiếp cận | Ảnh: cảm xúc / bình luận / chia sẻ | Reels: lượt xem "

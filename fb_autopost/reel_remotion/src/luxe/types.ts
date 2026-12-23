@@ -19,7 +19,7 @@ export type LuxeReelProps = Omit<ClipReelProps, 'shots'> & {
   endSec?: number;
   /** Thêm đoạn nối cuối video về đúng khung đầu: Reels/TikTok tự phát lại liền mạch, người xem dễ xem lại */
   loop?: boolean;
-  /** Kiểu dựng, xoay vòng theo ngày để mỗi mẫu một vẻ mà vẫn chung khung (0 tạp chí, 1 thanh lịch, 2 tối giản) */
+  /** Kiểu dựng, xoay vòng theo ngày để mỗi mẫu một vẻ mà vẫn chung khung (0 tạp chí, 1 thanh lịch, 2 tối giản, 3 cổ điển, 4 hiện đại mềm) */
   variant?: number;
   /** Reels bộ sưu tập: chữ riêng cho từng cảnh (vd "Xanh mint · 600K") thay cho các ý ngắn */
   labels?: string[];

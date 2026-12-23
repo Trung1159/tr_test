@@ -64,7 +64,21 @@ const LOOKS: Look[] = [
     hookFont: FONT, hookWeight: [600, 500], hookSize: [66, 54], hookUpper: true, hookSpacing: [0.2, 0.12],
     beatFont: FONT, beatSize: 42, beatWeight: 500, priceFont: FONT, priceSize: 128, ctaFont: FONT,
   },
+  // 3 "cổ điển": EB Garamond nghiêng, cảnh sau hiện từ mờ nhoè sang nét
+  {
+    hookFont: FONTS.garamondItalic, hookWeight: [600, 500], hookSize: [100, 84], hookUpper: false,
+    hookSpacing: [0.03, 0.0], beatFont: FONTS.garamond, beatSize: 52, beatWeight: 500, priceFont: FONTS.garamond,
+    priceSize: 164, ctaFont: FONTS.garamondItalic,
+  },
+  // 4 "hiện đại mềm": Fraunces bo tròn + Manrope giãn chữ, cảnh sau trượt nhẹ từ phải sang
+  {
+    hookFont: FONTS.fraunces, hookWeight: [600, 400], hookSize: [88, 72], hookUpper: false, hookSpacing: [0.02, -0.005],
+    beatFont: FONTS.manrope, beatSize: 42, beatWeight: 600, priceFont: FONTS.fraunces, priceSize: 150,
+    ctaFont: FONTS.fraunces,
+  },
 ];
+/** Cảnh kết theo kiểu dựng: ảnh in viền kem / ảnh tràn khung / nền kem catalog */
+const END_KIND: ('print' | 'full' | 'catalog')[] = ['print', 'full', 'catalog', 'full', 'catalog'];
 
 const LookContext = React.createContext<{look: Look; variant: number}>({look: LOOKS[0], variant: 0});
 const useLook = () => React.useContext(LookContext);
@@ -78,13 +92,18 @@ const FadeIn: React.FC<{children: React.ReactNode; first: boolean}> = ({children
   const frame = useCurrentFrame();
   const {variant} = useLook();
   const p = first ? 1 : interpolate(frame, [0, XF], [0, 1], {...clamp, easing: soft});
-  // Kiểu 1: cảnh sau trượt nhẹ lên; kiểu 2: cảnh sau thu từ gần về (như máy quay lùi nhẹ); kiểu 0: hoà tan
+  // Kiểu 1: cảnh sau trượt nhẹ lên; kiểu 2: thu từ gần về (như máy quay lùi nhẹ); kiểu 3: từ mờ nhoè sang nét;
+  // kiểu 4: trượt nhẹ từ phải sang; kiểu 0: hoà tan
   const move =
     variant === 1
       ? {translate: `0px ${interpolate(p, [0, 1], [70, 0])}px`}
       : variant === 2
         ? {scale: interpolate(p, [0, 1], [1.08, 1])}
-        : {};
+        : variant === 3
+          ? {filter: `blur(${interpolate(p, [0, 1], [14, 0])}px)`}
+          : variant === 4
+            ? {translate: `${interpolate(p, [0, 1], [90, 0])}px 0px`}
+            : {};
   return <AbsoluteFill style={{opacity: p, ...move}}>{children}</AbsoluteFill>;
 };
 
@@ -206,7 +225,10 @@ const PopShot: React.FC<{src: string; pop: string; swap?: string[]; swapEvery?: 
   const {durationInFrames} = useVideoConfig();
   const {variant} = useLook();
   // Mỗi kiểu dựng một cách xuất hiện: 0 hạ từ trên xuống, 1 nhô lên từ dưới, 2 lùi từ rất gần về (chậm hơn)
-  const from = [{y: -50, s: 1.16, f: 18}, {y: 80, s: 1.08, f: 18}, {y: 0, s: 1.3, f: 26}][variant] ?? {y: -50, s: 1.16, f: 18};
+  const from =
+    [{y: -50, s: 1.16, f: 18}, {y: 80, s: 1.08, f: 18}, {y: 0, s: 1.3, f: 26}, {y: 40, s: 1.12, f: 24}, {y: -30, s: 1.2, f: 20}][
+      variant
+    ] ?? {y: -50, s: 1.16, f: 18};
   const land = interpolate(frame, [0, from.f], [0, 1], {...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1)});
   // Đoạn nối cuối video chỉ dài 18 khung (đứng ở khung 0): giữ mốc tăng dần để không lỗi
   const t = interpolate(frame, [18, Math.max(19, durationInFrames)], [0, 1], {...clamp, easing: soft});
@@ -623,8 +645,9 @@ const EndCatalog: React.FC<{src: string; cta: string; contact: string}> = ({src,
 /** Cảnh kết: ảnh sản phẩm như tấm ảnh in viền kem trên nền chính ảnh làm mờ, lời mời nhắn tin bên dưới */
 const EndCard: React.FC<{src: string; cta: string; contact: string}> = (props) => {
   const {variant} = useLook();
-  if (variant === 1) return <EndFull {...props} />;
-  if (variant === 2) return <EndCatalog {...props} />;
+  const kind = END_KIND[variant] ?? 'print';
+  if (kind === 'full') return <EndFull {...props} />;
+  if (kind === 'catalog') return <EndCatalog {...props} />;
   return <EndPrint {...props} />;
 };
 
@@ -793,7 +816,7 @@ export const LuxeReel: React.FC<LuxeReelProps> = ({
         <BrandLine brand={brand} />
       </Sequence>
       <Sequence name="Tên shop (kết)" from={starts[endI] + XF} durationInFrames={segs[endI] - XF}>
-        <BrandLine brand={brand} top={226} color={v === 2 ? INK : CREAM} />
+        <BrandLine brand={brand} top={226} color={END_KIND[v] === 'catalog' ? INK : CREAM} />
       </Sequence>
       <Sequence name="Câu mở đầu" durationInFrames={textLen(0)}>
         <Hook text={hook} />
