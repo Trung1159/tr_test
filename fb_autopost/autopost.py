@@ -3311,14 +3311,23 @@ def run_content_preview(config: dict, days: int = 7) -> int:
     preview = OUTPUT_DIR / "preview"
     preview.mkdir(parents=True, exist_ok=True)
 
+    cache: dict = {}
+
     def photo(ref: dict) -> tuple[str, bytes, str]:
+        # Cùng 1 ảnh dùng nhiều lần (lookbook, ảnh kèm, Reels): tải và làm trơn nền 1 lần
+        key = (ref["folder"], Path(ref.get("image") or "").stem.lower())
+        if key not in cache:
+            cache[key] = _photo(ref)
+        return cache[key]
+
+    def _photo(ref: dict) -> tuple[str, bytes, str]:
         if ref["folder"] not in folders:
             folders[ref["folder"]] = drive.list_children(ref["folder"])
         want = Path(ref.get("image") or first_image(folders[ref["folder"]])).stem.lower()
         for f in folders[ref["folder"]]:
             if Path(f["name"]).stem.lower() == want and f["mimeType"].startswith(IMAGE_MIME_PREFIX):
                 return to_postable(f["name"], drive.download(f), f["mimeType"], retouch)
-        raise RuntimeError(f"Không thấy ảnh {ref['image']} trong thư mục {ref['folder']}")
+        raise RuntimeError(f"Không thấy ảnh {want} trong thư mục {ref['folder']}")
 
     def contact_sheet(item: dict) -> None:
         try:
@@ -3386,7 +3395,16 @@ def run_content_schedule(config: dict) -> int:
     retouch = bool(config.get("retouch_photos"))
     drive, folders, count, failed = None, {}, 0, 0
 
+    cache: dict = {}
+
     def photo(ref: dict) -> tuple[str, bytes, str]:
+        # Cùng 1 ảnh dùng nhiều lần (lookbook, ảnh kèm, Reels): tải và làm trơn nền 1 lần
+        key = (ref["folder"], Path(ref.get("image") or "").stem.lower())
+        if key not in cache:
+            cache[key] = _photo(ref)
+        return cache[key]
+
+    def _photo(ref: dict) -> tuple[str, bytes, str]:
         if ref["folder"] not in folders:
             folders[ref["folder"]] = drive.list_children(ref["folder"])
         # khớp theo tên gốc, bỏ đuôi (.HEIC, .JPG, .jpg...); không ghi tên ảnh thì lấy ảnh đầu của thư mục
@@ -3394,7 +3412,7 @@ def run_content_schedule(config: dict) -> int:
         for f in folders[ref["folder"]]:
             if Path(f["name"]).stem.lower() == want and f["mimeType"].startswith(IMAGE_MIME_PREFIX):
                 return to_postable(f["name"], drive.download(f), f["mimeType"], retouch)
-        raise RuntimeError(f"Không thấy ảnh {ref['image']} trong thư mục {ref['folder']}")
+        raise RuntimeError(f"Không thấy ảnh {want} trong thư mục {ref['folder']}")
 
     for item in plan.get("posts", []):
         if item["id"] in done:

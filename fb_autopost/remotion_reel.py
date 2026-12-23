@@ -213,6 +213,13 @@ def render_collection(images: list[bytes], labels: list[str], swatches: list[str
     return Path(out_path)
 
 
+def _edge_color(img: Image.Image) -> tuple[int, int, int]:
+    """Màu nền ở mép trên và dưới ảnh (trung vị), để lấp phần trống khi đặt trọn ảnh ngang vào ô dọc."""
+    small = img.convert("RGB").resize((64, 64))
+    px = [small.getpixel((x, y)) for y in (0, 1, 62, 63) for x in range(64)]
+    return tuple(sorted(c[k] for c in px)[len(px) // 2] for k in range(3))
+
+
 def _still(composition: str, props: dict, out_path: Path) -> Path:
     props_file = JOB / "props.json"
     props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
@@ -237,8 +244,10 @@ def render_lookbook(images: list[bytes], labels: list[str], prices: list[str | N
     items = []
     for i, (data, label, price) in enumerate(zip(images[:9], labels, prices), 1):
         img = _save_jpeg(data, JOB / f"l{i}.jpg", max_side=1000)
-        fit = "contain" if img.width > img.height * 1.05 else "cover"  # ảnh ngang: đặt trọn, không cắt sản phẩm
-        items.append({"image": f"job/l{i}.jpg", "label": label, "fit": fit, **({"price": price} if price else {})})
+        item = {"image": f"job/l{i}.jpg", "label": label, **({"price": price} if price else {})}
+        if img.width > img.height * 1.05:  # ảnh ngang: đặt trọn, không cắt sản phẩm, nền là màu mép ảnh
+            item.update(fit="contain", bg="#%02x%02x%02x" % _edge_color(img))
+        items.append(item)
     return _still("LookbookCard", {"items": items, "kicker": kicker, "title": title, "subtitle": subtitle,
                                    "footer": footer, "brand": brand}, out_path)
 
