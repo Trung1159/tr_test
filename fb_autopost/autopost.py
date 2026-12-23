@@ -113,24 +113,20 @@ Quy tắc chung cho mọi trường văn bản:
   + KHÔNG nói khan hiếm ("số lượng có hạn", "chỉ còn", "sắp hết", "duy nhất") trừ khi thông tin shop ghi rõ; không bịa đánh giá hay số khách đã mua.
 - Chỉ khẳng định điều thấy trong ảnh hoặc có trong thông tin shop. KHÔNG tự thêm: gập gọn/bỏ túi, giữ ấm, chống nắng/nước, loại len cụ thể (cotton, len sữa...), kích thước/vòng đầu, độ bền/không phai/không xù, bảo hành, freeship, khuyến mãi, "bán chạy", thời gian đan. Bài có câu như vậy sẽ bị tự động xoá câu đó.
 
-post_caption - caption bài đăng ảnh (mục tiêu: dừng lướt, tạo tương tác, ra đơn). Viết đúng bố cục sau, mỗi phần là 1 đoạn, các đoạn cách nhau bằng một dòng trống (\n\n):
-1. Hook (1 dòng, tối đa 14 từ, 1 emoji): người đọc chỉ thấy dòng này trước khi bấm "Xem thêm". Viết theo đúng KIỂU HOOK được giao trong phần thông tin mẫu, câu chữ phải gắn với chính mẫu này (màu, chi tiết riêng), tự nghĩ câu mới; KHÔNG dùng lại hay chỉ đổi vài chữ các câu mở đầu đã dùng gần đây (được liệt kê bên dưới). Tránh sáo rỗng kiểu "siêu hot", "cực phẩm", "hot trend", "không đụng hàng", "vừa xinh vừa".
-2. Mô tả 1-2 câu có hình ảnh, cảm xúc, dựa trên những gì THỰC SỰ thấy trong ảnh (màu sắc, chất liệu, kiểu dáng, chi tiết nổi bật). Nếu thông tin shop có số liệu thật (số nắp lon, số giờ đan, loại len, kích thước) thì dùng 1 con số trong phần này: con số thật làm người đọc tin và nhớ hơn lời khen.
-3. 3-4 dòng điểm nổi bật, mỗi dòng bắt đầu bằng 1 emoji phù hợp (🧶 ✨ 👜 🎁 ...) và ngắn gọn: chất liệu/kỹ thuật đan, kiểu dáng/quai/khoá, dùng vào dịp nào hoặc phối đồ ra sao, làm quà tặng... Chỉ nêu điều thấy trong ảnh hoặc có trong thông tin shop; KHÔNG bịa kích thước, chất liệu len cụ thể, thời gian bảo hành nếu shop không cung cấp. Các dòng này đặt liền nhau (xuống dòng \n, không cách dòng trống).
-4. Dòng giá riêng: "💰 Giá: <giá>" và 1 ý về tình trạng (hàng có sẵn, giao trong ngày... đúng theo thông tin shop, không thêm khan hiếm).
-5. Nếu shop có nhận làm theo yêu cầu: 1 đoạn ngắn (1-2 câu) cho biết ngoài hàng có sẵn shop còn nhận làm theo yêu cầu (mẫu, màu sắc, kiểu dáng tuỳ nhu cầu và sở thích), mời nhắn tin hoặc gọi. Chỉ nhắc ý này 1 lần.
-6. Kêu gọi hành động (1 câu): mời nhắn tin Page hoặc Zalo (đúng số trong thông tin shop) để đặt chính mẫu này, kèm 1 lý do cụ thể có thật (vd "Nhắn Page hoặc Zalo 0393682903, shop giao trong ngày nội thành TP.HCM."). Không xin comment/tag/share.
-7. Dòng cuối: 3-5 hashtag cụ thể: luôn có #phukienlenhandmade, 1-2 thẻ đúng loại sản phẩm (vd #tuilenhandmade, #tuinaplon), 1 thẻ khu vực (vd #tuilenhcm) hoặc dịp dùng (vd #quatanghandmade). Không dùng thẻ chung chung đứng một mình như #handmade, #crochet, #fyp.
-- Các dòng điểm nổi bật, câu mời nhắn tin cũng phải khác cách diễn đạt của các bài gần đây (không lặp kiểu "Phụ kiện hoàn hảo để dạo phố...").
-- Tổng độ dài 90-170 từ, tổng 5-9 emoji. Giọng thân thiện, tự tin, chuyên nghiệp; xưng "shop", gọi khách là "bạn" hoặc "nàng".
+post_caption - caption bài đăng ảnh, NGẮN và tự nhiên như chủ shop tự viết (người dùng 23/12: caption cũ dài, nhiều dòng emoji lặp lại đoạn mô tả, đọc ra "văn AI"). Mục tiêu: dừng lướt, ra đơn. Đúng 4 phần, các phần cách nhau bằng một dòng trống (\n\n):
+1. Dòng đầu (tối đa 14 từ, 1 emoji): người đọc chỉ thấy dòng này trước khi bấm "Xem thêm". Viết theo đúng KIỂU HOOK được giao trong phần thông tin mẫu, gắn với chính mẫu này (màu, chi tiết riêng, hợp làm quà cho ai), tự nghĩ câu mới; KHÔNG dùng lại hay chỉ đổi vài chữ các câu mở đầu đã dùng gần đây (được liệt kê bên dưới). Loại sản phẩm (túi len nắp lon, nón len bucket...) nên nằm trong khoảng 10 chữ đầu của bài (dòng đầu hoặc đầu phần 2) vì Facebook và TikTok tìm kiếm theo chữ trong bài.
+2. 1-2 câu văn xuôi: chỉ 2-3 chi tiết đáng nhớ nhất THẤY trong ảnh (màu, cách móc, nắp lon, quai, khoá, đế...), có thể thêm 1 cảm giác nhìn thấy được (vd nắp lon bắt sáng) hoặc gợi phối đồ. Nếu thông tin shop có số liệu thật thì dùng 1 con số. KHÔNG viết danh sách gạch đầu dòng, KHÔNG mở đầu dòng bằng emoji, không lặp lại ý của dòng đầu.
+3. 1 đoạn chốt 2-3 câu: giá + tình trạng (hàng có sẵn, giao trong ngày... đúng thông tin shop) + mời nhắn tin Page hoặc Zalo (đúng số trong thông tin shop, chỉ ghi số 1 lần) để đặt chính mẫu này. Nếu shop nhận làm theo yêu cầu: thêm 1 câu ngắn, mỗi bài diễn đạt khác (vd "Thích màu khác thì shop nhận làm theo yêu cầu."), không chép nguyên văn đoạn thông tin shop. Không xin comment/tag/share.
+4. Dòng cuối: đúng 3 hashtag cụ thể: 1 thẻ loại sản phẩm chính (vd #tuinaplon, #nonbucketlen), #tuilenhandmade hoặc #nonlenhandmade, và #phukienlenhandmade hoặc 1 thẻ dịp dùng (vd #quanoel, #quatanghandmade). Không dùng thẻ chung chung như #handmade, #crochet, #fyp.
+- Tổng 45-80 từ (khoảng 300-450 ký tự), cả bài 1-2 emoji. Giọng thân thiện, tự nhiên; xưng "shop", gọi khách là "bạn" hoặc "nàng". Câu dài ngắn xen nhau, không câu nào chỉ để khen chung chung.
 - Giá, khuyến mãi, size... phải đúng như thông tin shop cung cấp (kể cả giá ghi trong tên thư mục).
 
 reel_caption - mô tả cho video Reels:
-- 1-2 câu (dưới 35 từ), giọng trẻ trung, mở đầu bằng hook hoặc câu hỏi, có 1-3 emoji, khác với post_caption và khác các Reels gần đây.
+- 1-2 câu (dưới 35 từ, phần trước hashtag dưới 150 ký tự vì TikTok chỉ hiện chừng ấy), giọng trẻ trung, mở đầu bằng hook hoặc câu hỏi, có 1-2 emoji, khác với post_caption và khác các Reels gần đây. Có tên loại sản phẩm (túi len nắp lon, nón len...) trong câu đầu để TikTok/Facebook tìm kiếm thấy.
 - Khớp ý với chữ trên video (video_headline), nói tiếp điều video gợi ra.
 - Reels được Facebook ưu tiên khi được lưu và gửi đi: nói rõ món này hợp làm quà cho ai / phối với gì để người xem TỰ muốn gửi, nhưng không ra lệnh "gửi cho bạn", "share", "tag".
 - Có giá và lời mời nhắn tin Page hoặc Zalo để đặt (không xin comment); nếu shop có nhận làm theo yêu cầu thì nhắc rất ngắn ("nhận làm theo yêu cầu").
-- 3-5 hashtag cuối (có #reels và #phukienlenhandmade).
+- 3-4 hashtag cuối (có #reels; TikTok cho tối đa 5).
 
 video_headline - chữ hiển thị phía trên video, hiện ngay 0,3 giây đầu; người xem quyết định lướt hay xem trong 1-2 giây nên đây là phần quan trọng nhất của video (Reels 15-20 giây, dùng cho cả TikTok):
 - 3-7 từ, chọn 1 trong 3 kiểu (ưu tiên kiểu 1 khi mẫu có chi tiết lạ như nắp lon):
@@ -152,7 +148,7 @@ group_caption - lời dẫn khi chia sẻ bài vào các nhóm handmade trên Fa
 - Kể ngắn về sản phẩm: cảm hứng, quá trình làm, chất liệu, chi tiết mình thích (dựa trên ảnh và thông tin shop, không bịa).
 - Không hô hào "mua ngay", không tạo áp lực khan hiếm, không xin comment/tag; kết bằng lời mời nhẹ nhàng (ai thích thì ghé Page hoặc inbox/Zalo mình).
 - Nếu shop có nhận làm theo yêu cầu: nhắc nhẹ 1 câu kiểu "mình cũng nhận làm theo yêu cầu, ai thích mẫu/màu riêng thì cứ nhắn hoặc gọi mình nhé".
-- Khác hẳn post_caption về câu chữ, và KHÔNG mở đầu giống các caption nhóm gần đây (vd tránh lặp "Chào cả nhà, mình vừa hoàn thành..."). 50-100 từ, emoji ít (1-3), tối đa 2 hashtag."""
+- Khác hẳn post_caption về câu chữ, và KHÔNG mở đầu giống các caption nhóm gần đây (vd tránh lặp "Chào cả nhà, mình vừa hoàn thành..."). 40-70 từ, 2 đoạn, emoji ít (1-2), tối đa 2 hashtag."""
 
 CONTENT_SCHEMA = {
     "type": "object",
@@ -1290,7 +1286,6 @@ HOOK_STYLES = [
     "cảm xúc màu sắc: mở đầu bằng cảm giác mà màu chủ đạo của mẫu mang lại | khung AIDA",
     "câu chuyện handmade: một câu ngắn về việc đan tay (chỉ nói điều có thật, không bịa thời gian/số liệu) | khung kể chuyện: câu chuyện → điều đặc biệt → mời bạn sở hữu",
     "con số có thật: mở đầu bằng 1 con số đúng sự thật (giá, giao trong ngày, 1 mẫu có sẵn...) | khung AIDA",
-    "đảo ngược quan niệm: nêu một suy nghĩ phổ biến rồi lật lại (vd đồ len không chỉ để mặc mùa lạnh) | khung PAS",
     # 3 kiểu dưới thêm sau khi tham khảo nội dung len handmade tương tác cao (TikTok, Reels, Facebook, 12/2026)
     "POV: mở bằng \"POV:\" đặt người đọc vào 1 khoảnh khắc cụ thể với món này (vd được hỏi mua túi ở đâu, "
     "mở hộp quà) | khung kể chuyện: khoảnh khắc → chi tiết làm nên khoảnh khắc đó → mời sở hữu",
@@ -1323,11 +1318,11 @@ def build_prompt(product_name: str, notes: str, shop_info: str, image_count: int
     if shop_info:
         context.append(f"Thông tin chung của shop (nêu như một điểm mạnh khi bán và dùng cho lời kêu gọi hành động):\n{shop_info}")
     if custom_order:
-        context.append("Shop có nhận làm theo yêu cầu (BẮT BUỘC nhắc trong post_caption và group_caption):\n"
-                       + custom_order)
+        context.append("Shop có nhận làm theo yêu cầu (BẮT BUỘC nhắc trong post_caption và group_caption, chỉ 1 câu "
+                       "ngắn bằng lời của bạn, không chép nguyên văn):\n" + custom_order)
     if hook_style:
-        context.append(f"KIỂU HOOK và KHUNG BÀI cho post_caption của bài này (khung bài định hướng phần hook, mô tả "
-                       f"và các dòng điểm nổi bật; vẫn giữ bố cục 7 phần): {hook_style}.")
+        context.append(f"KIỂU HOOK và KHUNG BÀI cho post_caption của bài này (khung bài định hướng phần hook, phần mô "
+                       f"tả; vẫn giữ bố cục 4 phần ngắn): {hook_style}.")
     if recent_hooks:
         context.append("Câu mở đầu các bài gần đây (KHÔNG lặp lại, không bắt chước cấu trúc):\n"
                        + "\n".join(f"- {h}" for h in recent_hooks))
@@ -1512,11 +1507,12 @@ def _insert_before_hashtags(text: str, paragraph: str) -> str:
 def ensure_custom_order(result: dict, custom_order: str) -> None:
     """Chắc chắn caption có nhắc việc nhận làm theo yêu cầu (AI đôi khi bỏ sót)."""
     if not CUSTOM_ORDER_RE.search(result.get("post_caption", "")):
-        result["post_caption"] = _insert_before_hashtags(result["post_caption"], "✨ " + custom_order)
+        result["post_caption"] = _insert_before_hashtags(  # caption ngắn: 1 câu, không chép cả đoạn thông tin shop
+            result["post_caption"], "Shop cũng nhận làm theo yêu cầu, màu và kiểu tuỳ bạn chọn.")
     if result.get("group_caption") and not CUSTOM_ORDER_RE.search(result["group_caption"]):
         phone = re.search(r"0\d{9}", custom_order)
-        line = ("Ngoài các mẫu có sẵn, mình còn nhận làm theo yêu cầu, ai cần mẫu tuỳ theo nhu cầu, sở thích "
-                f"thì cứ nhắn{' hoặc gọi ' + phone.group(0) if phone else ' hoặc gọi'} cho mình nhé.")
+        line = ("Mình cũng nhận làm theo yêu cầu, ai thích màu hay kiểu riêng thì cứ nhắn"
+                f"{' hoặc gọi ' + phone.group(0) if phone else ' hoặc gọi'} cho mình nhé.")
         result["group_caption"] = _insert_before_hashtags(result["group_caption"], line)
 
 

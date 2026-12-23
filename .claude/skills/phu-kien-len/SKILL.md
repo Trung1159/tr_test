@@ -61,6 +61,10 @@ Người dùng nói tiếng Việt: luôn trả lời tiếng Việt, ngắn, r�
    nhóm mới cho mẫu ngày tới (theo voice.md + luật trong `CAPTION_SYSTEM_PROMPT`/`build_prompt`, chỉ chi tiết thấy trong
    ảnh và thông tin trong config.json), kiểm `fact_guard.scan_text(text, allowed)` = [] (allowed = shop_info +
    custom_order + shop_facts + tên mẫu), ghi `caption_updates.json` → tool `update_captions`, log phải có [OK].
+   Kiểu caption NGẮN (người dùng duyệt 23/12, mẫu: bài 24/12 túi xanh mint trong caption_updates.json): bài ảnh
+   45-80 từ = dòng đầu gợi cảm xúc/dịp thật/người nhận quà + 1-2 câu tả 2-3 chi tiết thấy trong ảnh + đoạn chốt
+   (giá, có sẵn, giao trong ngày, nhắn Page/Zalo 1 lần, 1 câu nhận làm theo yêu cầu) + 3 hashtag; Reels <150 ký tự
+   trước hashtag; nhóm 40-70 từ giọng "mình". Không dòng emoji đầu dòng, không "Giá:" kiểu nhãn, không lặp ý.
 6. Gửi người dùng duyệt: mẫu, giờ đăng, ảnh ghép + vài khung Reels (SendUserFile), và **luôn dán caption chia sẻ
    nhóm** (khối text + link bài ảnh + link Reels) để họ copy.
 7. **Chỉ tiêu tuần** (người dùng 23/12: "page đang xây, muốn luôn hoàn thành nhiệm vụ tuần"): cuối log `check_schedule`

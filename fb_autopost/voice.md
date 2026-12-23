@@ -15,6 +15,11 @@ khi muốn đổi giọng văn; lần chạy sau sẽ dùng ngay. Dựa theo ski
 - Thân thiện, ấm áp như người làm đồ trò chuyện với khách; tự tin nhưng không khoe khoang.
 - Xưng "shop" trên Page, "mình" khi chia sẻ vào nhóm; gọi khách là "bạn" hoặc "nàng".
 - Câu ngắn, dễ đọc trên điện thoại. Mỗi đoạn 1-2 câu.
+- Caption NGẮN (người dùng 23/12): bài ảnh 45-80 từ gồm dòng đầu, 1-2 câu tả 2-3 chi tiết đáng nhớ, 1 đoạn chốt
+  (giá, có sẵn, giao trong ngày, nhắn Page/Zalo, 1 câu nhận làm theo yêu cầu), 3 hashtag. Không danh sách dòng
+  emoji, không lặp lại ý đã nói; số điện thoại ghi 1 lần. Loại sản phẩm nằm trong 10 chữ đầu (Facebook/TikTok
+  tìm kiếm theo chữ trong bài). Khi biết ngày đăng (Claude viết lại mỗi sáng) có thể gắn dịp thật: vd bài 24/12
+  "giao trong ngày nên vẫn kịp tối Noel".
 - Cụ thể, có hình ảnh: nói màu gì, chi tiết gì, đeo đi đâu, hợp với đồ gì.
 
 ## Cách mở đầu
@@ -39,7 +44,8 @@ khi muốn đổi giọng văn; lần chạy sau sẽ dùng ngay. Dựa theo ski
   ảnh sản phẩm tĩnh. Video tự quay luôn được ưu tiên hơn video ghép từ ảnh.
 - Túi nắp lon là đồ tái chế: kể câu chuyện nắp lon được gom và móc lại (chỉ kể điều có thật).
 - Quà tặng (Noel, Tết, sinh nhật, người yêu) là góc bán chạy nhất của đồ len handmade.
-- Hashtag ít và cụ thể (3-5 thẻ: loại sản phẩm, khu vực, dịp dùng), tránh thẻ chung chung.
+- Hashtag ít và cụ thể (3 thẻ ở bài ảnh, 3-4 thẻ ở Reels: loại sản phẩm, dịp dùng), tránh thẻ chung chung;
+  hashtag gần như không giúp tăng hiển thị trên Facebook, từ khoá trong câu chữ quan trọng hơn.
 
 ## Không bao giờ
 - Không bịa thông tin: kích thước, loại len, thời gian đan, "số lượng ít/có hạn", "gập gọn" (trừ nón len), "bỏ túi/nhét vừa balo", "giữ ấm",
