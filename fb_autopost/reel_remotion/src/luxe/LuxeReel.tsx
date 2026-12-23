@@ -178,13 +178,77 @@ const PhotoShot: React.FC<{src: string; index: number}> = ({src, index}) => {
 
 /** Nửa giây đầu: cảnh mở đầu lùi nhanh từ gần về (mạnh lúc đầu, dịu dần) để mắt người đang lướt bắt được chuyển
  * động ngay khung đầu; khung 0 giống hệt khung cuối của đoạn nối nên video vẫn lặp liền mạch. */
-const Opening: React.FC<{children: React.ReactNode}> = ({children}) => {
+const Opening: React.FC<{children: React.ReactNode; disabled?: boolean}> = ({children, disabled}) => {
   const frame = useCurrentFrame();
   return (
     <AbsoluteFill
-      style={{scale: interpolate(frame, [0, 16], [1.1, 1], {...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1)})}}
+      style={{
+        scale: disabled ? 1 : interpolate(frame, [0, 16], [1.1, 1], {...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1)}),
+      }}
     >
       {children}
+    </AbsoluteFill>
+  );
+};
+
+/**
+ * Cảnh mở đầu dựng bằng code, không cần quay: sản phẩm đã tách nền nổi lên trên nền là chính ảnh đó làm mờ.
+ * Nửa giây đầu sản phẩm hạ từ gần xuống và đáp nhẹ (bóng đổ hiện dần dưới đáy), nền trôi ngược chiều tạo chiều sâu;
+ * sau đó trôi rất chậm. Chỉ phóng to/dời chỗ, không đổi màu hay méo sản phẩm.
+ */
+const PopShot: React.FC<{src: string; pop: string}> = ({src, pop}) => {
+  const frame = useCurrentFrame();
+  const {durationInFrames} = useVideoConfig();
+  const {variant} = useLook();
+  // Mỗi kiểu dựng một cách xuất hiện: 0 hạ từ trên xuống, 1 nhô lên từ dưới, 2 lùi từ rất gần về (chậm hơn)
+  const from = [{y: -50, s: 1.16, f: 18}, {y: 80, s: 1.08, f: 18}, {y: 0, s: 1.3, f: 26}][variant] ?? {y: -50, s: 1.16, f: 18};
+  const land = interpolate(frame, [0, from.f], [0, 1], {...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1)});
+  // Đoạn nối cuối video chỉ dài 18 khung (đứng ở khung 0): giữ mốc tăng dần để không lỗi
+  const t = interpolate(frame, [18, Math.max(19, durationInFrames)], [0, 1], {...clamp, easing: soft});
+  return (
+    <AbsoluteFill style={{backgroundColor: '#141210', overflow: 'hidden'}}>
+      <Img
+        src={staticFile(src)}
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          filter: 'blur(36px) brightness(0.55) saturate(0.9)',
+          scale: interpolate(land, [0, 1], [1.4, 1.28]) + 0.04 * t,
+        }}
+      />
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 55%, #00000000 40%, #00000073 100%)'}} />
+      {/* Bóng đổ mềm dưới đáy sản phẩm, rõ dần khi sản phẩm "đáp" xuống */}
+      <div
+        style={{
+          position: 'absolute',
+          left: 190,
+          top: 1440,
+          width: 700,
+          height: 90,
+          borderRadius: '50%',
+          background: 'radial-gradient(ellipse at 50% 50%, #000000a6 0%, #00000040 55%, #00000000 75%)',
+          opacity: land,
+          scale: interpolate(land, [0, 1], [1.25, 1]),
+          filter: 'blur(6px)',
+        }}
+      />
+      <Img
+        src={staticFile(pop)}
+        style={{
+          position: 'absolute',
+          left: 90,
+          top: 590,
+          width: 900,
+          height: 900,
+          objectFit: 'contain',
+          objectPosition: '50% 100%',
+          transformOrigin: '50% 100%',
+          scale: interpolate(land, [0, 1], [from.s, 1]) + 0.035 * t,
+          translate: `0px ${interpolate(land, [0, 1], [from.y, 0]) - 10 * t}px`,
+          filter: 'drop-shadow(0px 18px 26px #00000059)',
+        }}
+      />
     </AbsoluteFill>
   );
 };
@@ -192,6 +256,8 @@ const Opening: React.FC<{children: React.ReactNode}> = ({children}) => {
 const Shot: React.FC<{shot: LuxeShot; index: number}> = ({shot, index}) =>
   shot.kind === 'video' ? (
     <VideoShot shot={shot} index={index} />
+  ) : shot.pop ? (
+    <PopShot src={shot.src} pop={shot.pop} />
   ) : shot.crop ? (
     <CropShot src={shot.src} crop={shot.crop} index={index} />
   ) : (
@@ -681,7 +747,7 @@ export const LuxeReel: React.FC<LuxeReelProps> = ({
       {shots.map((shot, i) => (
         <Sequence key={i} name={i === 0 ? 'Mở đầu' : `Cảnh ${i + 1}`} from={starts[i]} durationInFrames={segs[i]}>
           <FadeIn first={i === 0}>
-            {i === 0 ? (
+            {i === 0 && !shot.pop ? (
               <Opening>
                 <Shot shot={shot} index={i} />
               </Opening>
@@ -709,7 +775,7 @@ export const LuxeReel: React.FC<LuxeReelProps> = ({
         <Sequence name="Nối về đầu" from={starts[loopI]} durationInFrames={segs[loopI]}>
           <FadeIn first={false}>
             <Freeze frame={0}>
-              <Opening>
+              <Opening disabled={Boolean(shots[0].pop)}>
                 <Shot shot={shots[0]} index={0} />
               </Opening>
               <Grade />

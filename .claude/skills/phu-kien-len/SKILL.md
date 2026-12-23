@@ -108,6 +108,13 @@ tò mò giọng người xem + ý 1 trả lời ngay (vd "Thứ lấp lánh trê
 lạ nhìn thấy ngay, hoặc gọi đúng kiểu người hợp. Dựng thử trên máy: `REMOTION_BROWSER_EXECUTABLE` phải là
 chrome-headless-shell (`/opt/pw-browsers/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell`);
 Chrome đầy đủ cho ra khung hình lỗi lặp ô.
+Intro dựng bằng code, không cần quay (người dùng 23/12 "phần quay video intro tôi quay xấu, bạn tự làm bằng code"):
+config `reel_intro: "pop"` → cảnh mở đầu mọi Reels sang mịn (ảnh, video quay, bộ sưu tập) là sản phẩm tách nền
+(`remotion_reel.pop_cutout`, rembg isnet) nổi lên trên nền chính ảnh đó làm mờ tối, bóng đổ mềm, câu hook ở trên
+(`PopShot` trong LuxeReel.tsx; cách xuất hiện đổi theo variant: hạ xuống / nhô lên / lùi từ gần). Tách nền dính mép
+ảnh, vật chiếm <12% hoặc >92% ảnh, lỗi rembg → tự dùng cảnh mở đầu thường (log "Bỏ cảnh nổi lên: ..."). Reels từ video
+quay: chèn cảnh nổi lên 2,2 giây trước đoạn video đầu. Không dùng AI vẽ người cầm sản phẩm (AI vẽ lại sản phẩm, sai
+màu, sai chi tiết, trái luật 3). Tắt: `reel_intro: "none"`.
 Mỗi mẫu một kiểu, chung khung (người dùng 23/12 "mỗi mẫu làm mỗi kiểu khác nhau nhưng vẫn giữ format chung"):
 LuxeReel có 3 kiểu dựng `variant`, chọn theo ngày đăng (`ngày % 3`, Reels đăng lại lệch 1 để khác Reels mẫu mới cùng
 ngày): 0 tạp chí (Playfair, hoà tan, cảnh kết ảnh in viền kem), 1 thanh lịch (Cormorant nghiêng, cảnh sau trượt nhẹ lên,

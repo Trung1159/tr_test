@@ -29,6 +29,33 @@ LUXE_CROPS = [{"zoom": 1.7, "x": 0.5, "y": 0.55}, {"zoom": 1.6, "x": 0.5, "y": 0
               {"zoom": 1.55, "x": 0.46, "y": 0.62}]
 
 
+POP_MIN_AREA, POP_MAX_AREA = 0.12, 0.92  # sản phẩm tách nền chiếm quá ít / gần hết ảnh: tách nền không đáng tin
+
+
+def pop_cutout(data: bytes, out: Path) -> str | None:
+    """Tách nền ảnh sản phẩm thành PNG trong suốt cho cảnh mở đầu "nổi lên" (LuxeReel PopShot).
+    Trả đường dẫn trong public/ hoặc None khi tách không đạt (dính mép ảnh, vật quá nhỏ/quá to, lỗi rembg)."""
+    try:
+        import studio
+        src = ImageOps.exif_transpose(Image.open(io.BytesIO(data)))
+        cut = studio.cutout(data)
+        if cut.info.get("touches"):
+            print(f"Bỏ cảnh nổi lên: sản phẩm dính mép ảnh ({', '.join(cut.info['touches'])})", flush=True)
+            return None
+        scale = min(1600 / max(src.size), 1)
+        area = (cut.width * cut.height) / (src.width * scale * src.height * scale)
+        if not POP_MIN_AREA <= area <= POP_MAX_AREA:
+            print(f"Bỏ cảnh nổi lên: sản phẩm chiếm {area:.0%} ảnh", flush=True)
+            return None
+        cut.thumbnail((1100, 1100), Image.LANCZOS)
+        cut.save(out, "PNG", optimize=True)
+        print(f"Cảnh mở đầu nổi lên: đã tách nền ({cut.width}x{cut.height})", flush=True)
+        return str(out.relative_to(PROJECT / "public"))
+    except Exception as exc:  # không có rembg / lỗi: dùng cảnh mở đầu thường
+        print(f"Bỏ cảnh nổi lên: {exc}", flush=True)
+        return None
+
+
 def luxe_length(durations: list[float], price_sec: float, end_sec: float, loop: bool = True) -> float:
     """Độ dài video (giây): tổng các đoạn trừ phần chồng nhau khi hoà tan. price_sec = 0: không có cảnh giá."""
     segs = list(durations) + ([price_sec] if price_sec > 0 else []) + [end_sec] + ([LUXE_LOOP] if loop else [])
@@ -268,6 +295,8 @@ def render_collection_reel(hero: bytes, images: list[bytes], labels: list[str], 
     # Cảnh mở đầu: cận chi tiết của ảnh đại diện (ảnh toàn của mẫu đó còn xuất hiện lại trong lượt các mẫu)
     shots = [{"kind": "photo", "src": "job/hero.jpg", "duration": 2.4, "label": "",
               "crop": {"zoom": 1.45, "x": 0.5, "y": 0.5}}]
+    if cut := pop_cutout(hero, JOB / "pop.png"):  # mở đầu: mẫu đại diện tách nền nổi lên thay cho cảnh cận
+        shots[0] = {"kind": "photo", "src": "job/hero.jpg", "duration": 2.4, "label": "", "pop": cut}
     for i, (data, label) in enumerate(zip(images[:12], labels), 1):
         _save_jpeg(data, JOB / f"m{i}.jpg", max_side=1920)
         shots.append({"kind": "photo", "src": f"job/m{i}.jpg", "duration": 1.9, "label": label})
@@ -310,7 +339,7 @@ def render_story(images: list[bytes], hook: str, beats: list[str], price: str | 
                  contact: str, brand: str, out_path: Path, accent: tuple[int, int, int] | None = None,
                  music: bytes | None = None, music_start: float = 0.0, price_sfx: bytes | None = None,
                  text_style: str = "sticker", layout: str = "classic", background: bytes | None = None,
-                 variant: int = 0) -> Path:
+                 variant: int = 0, intro: str = "pop") -> Path:
     """Reels kiểu "story": câu mở đầu ngay khung hình đầu, cảnh 0,9 giây, giá bật ra, lời kêu gọi (~10-12 giây).
     layout="frame": ảnh nằm trong khung trên nền mùa lễ (composition FrameReel), cảnh dài hơn chút cho kịp đọc.
     layout="luxe": kiểu sang mịn (composition LuxeReel), ảnh trôi chậm, hoà tan giữa các cảnh."""
@@ -347,6 +376,8 @@ def render_story(images: list[bytes], hook: str, beats: list[str], price: str | 
             # Cảnh cận: ảnh bìa trước (ngay sau câu mở đầu: thấy cả chiếc rồi soi chi tiết), rồi các ảnh giữa
             extras = [{"kind": "photo", "src": n, "duration": 1.6, "crop": LUXE_CROPS[i % len(LUXE_CROPS)]}
                       for i, n in enumerate([names[0]] + middle[:2])]
+            if intro == "pop" and (cut := pop_cutout(images[0], JOB / "pop.png")):
+                props["shots"][0]["pop"] = cut  # mở đầu: sản phẩm tách nền nổi lên, không cần video quay
             shots, price_sec, end_sec, plan = fit_luxe(props["shots"], extras, music, music_start)
             print(f"Reels sang mịn: {plan}", flush=True)
             props.update(shots=shots, priceSec=price_sec, endSec=end_sec, loop=True, endPhoto=names[0],
@@ -378,7 +409,7 @@ def render_clips(hook_cut, middle_cuts, price_cut, photos: list[bytes], end_phot
                  beats: list[str], price: str | None, note: str, cta: str, contact: str, brand: str, out_path: Path,
                  accent: tuple[int, int, int] | None = None, music: bytes | None = None, music_start: float = 0.0,
                  price_sfx: bytes | None = None, text_style: str = "sticker", layout: str = "classic",
-                 background: bytes | None = None, variant: int = 0) -> Path:
+                 background: bytes | None = None, variant: int = 0, intro: str = "pop") -> Path:
     """Reels từ video quay thật (clipreel.Cut) xen ảnh chi tiết, dựng bằng composition ClipReel
     (layout="frame": video nằm trong khung trên nền mùa lễ, composition FrameReel;
     layout="luxe": video tràn màn hình, hoà tan chậm, chữ có chân, composition LuxeReel)."""
@@ -412,6 +443,9 @@ def render_clips(hook_cut, middle_cuts, price_cut, photos: list[bytes], end_phot
     price_shot = video(price_cut)
     price_shot.pop("_path", None)
     extra = {}
+    if layout == "luxe" and intro == "pop" and (cut := pop_cutout(end_photo, JOB / "pop.png")):
+        # Mở đầu bằng cảnh sản phẩm tách nền nổi lên (dựng bằng code), rồi mới tới các đoạn video quay
+        shots.insert(0, {"kind": "photo", "src": "job/end.jpg", "pop": cut, "duration": 2.2})
     if layout == "luxe":  # 15-20 giây, chuyển cảnh đúng phách, nối về đầu (LuxeReel.tsx)
         crops = [{"kind": "photo", "src": n, "duration": 1.5, "crop": LUXE_CROPS[i % len(LUXE_CROPS)]}
                  for i, n in enumerate(["job/end.jpg"] + photo_names)]

@@ -1,7 +1,11 @@
 import {ClipReelProps, ClipShot, FPS, shotFrames} from '../clips/types';
 
 /** Ảnh cận: phóng to vào 1 vùng của ảnh (x, y: 0-1 theo bề ngang/dọc) để có cảnh cận chi tiết từ ảnh chụp */
-export type LuxeShot = ClipShot & {crop?: {zoom: number; x: number; y: number}};
+export type LuxeShot = ClipShot & {
+  crop?: {zoom: number; x: number; y: number};
+  /** Ảnh sản phẩm đã tách nền (PNG trong suốt): cảnh "nổi lên", sản phẩm tách khỏi nền mờ của chính ảnh đó */
+  pop?: string;
+};
 
 /** Reels kiểu "sang mịn": cùng dữ liệu với ClipReel (cảnh video quay hoặc ảnh), thêm vài tuỳ chọn dựng */
 export type LuxeReelProps = Omit<ClipReelProps, 'shots'> & {
