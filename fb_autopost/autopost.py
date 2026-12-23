@@ -4750,6 +4750,36 @@ def product_from_folder(drive, item: dict) -> dict:
             "notes": [f for f in children if f["mimeType"] in TEXT_MIME_TYPES], "videos": unique_videos(children)}
 
 
+def known_post_ids(state: dict) -> set[str]:
+    """Mọi mã bài / Reels công cụ đã ghi sổ (để nhận ra bài hẹn giờ lạ trên Facebook)."""
+    ids = set()
+    for e in (state.get("posted") or {}).values():
+        ids |= {str(e.get(k)) for k in ("post_id", "reel_id") if e.get(k)}
+    for r in (state.get("reel_remakes") or {}).values():
+        ids |= {str(r.get(k)) for k in ("reel_id", "old_reel_id") if r.get(k)}
+    for c in (state.get("content_posts") or {}).values():
+        if c.get("post_id"):
+            ids.add(str(c["post_id"]))
+    return ids
+
+
+def unknown_scheduled_at(state: dict, when: datetime) -> str | None:
+    """Mã bài hẹn giờ trên Facebook đúng giờ `when` mà sổ không có (None nếu không có / không đọc được)."""
+    try:
+        data = fb_get(f"{os.environ['FB_PAGE_ID']}/scheduled_posts", fields="id,scheduled_publish_time",
+                      limit=100).get("data", [])
+    except Exception as exc:  # không đọc được thì không chặn (giữ như trước)
+        print(f"Không kiểm tra được bài hẹn giờ trên Facebook: {str(exc)[:120]}", flush=True)
+        return None
+    known = known_post_ids(state)
+    for p in data:
+        at = _fb_time(p.get("scheduled_publish_time"))
+        if at == int(when.timestamp()) and str(p.get("id")) not in known \
+                and not any(str(p.get("id")).endswith("_" + k) or k.endswith("_" + str(p.get("id"))) for k in known):
+            return str(p.get("id"))
+    return None
+
+
 def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
     """Làm 1 mẫu tiếp theo trong hàng đợi: đăng ngay hoặc hẹn giờ vào ngày trống gần nhất."""
     root_folder_id = folder_id_from(config["drive_folder"])
@@ -4770,6 +4800,11 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
         publish_day = date.fromisoformat(plan_item["date"])
         print(f"Lịch mẫu theo ngày: làm {plan_item['name']} cho ngày {publish_day:%d/%m}: "
               f"ảnh {times['photo']}, Reels {times['reel']}.")
+        if (clash := unknown_scheduled_at(state, slot_time(publish_day, times["photo"]))):
+            # Lượt trước đã hẹn bài mà sổ (posted.json) không lưu lên được: đăng nữa sẽ trùng bài
+            print(f"!!! Facebook đã có bài hẹn {times['photo']} {publish_day:%d/%m} (mã {clash}) mà sổ không ghi. "
+                  f"Không làm {plan_item['name']} để tránh đăng trùng: xem bài đó trên Page rồi ghi lại sổ.")
+            return 1
     elif times and not dry_run:
         publish_day = next_publish_day(state, times, max_days=max_days)
         if publish_day is None:

@@ -201,12 +201,19 @@ jobs:
           if [ ! -d fb_autopost/output/preview ] || [ -z "$(ls -A fb_autopost/output/preview)" ]; then
             echo "Không có bản xem trước."; exit 0
           fi
-          cd fb_autopost/output/preview
+          # Gộp với bản xem trước đang có (giữ file các lượt khác 3 ngày) thay vì ghi đè cả nhánh
+          REPO="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          OLD="$RUNNER_TEMP/preview_old"; OUT="$RUNNER_TEMP/preview_out"
+          rm -rf "$OLD" "$OUT"; mkdir -p "$OLD"
+          (cd "$OLD" && git init -q && git fetch -q --depth 1 "$REPO" preview-output && git checkout -q FETCH_HEAD) \
+            || echo "Chưa có nhánh preview-output, tạo mới."
+          python fb_autopost/preview_branch.py "$OLD" fb_autopost/output/preview "$OUT"
+          cd "$OUT"
           git init -q -b preview-output
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -qm "Bản xem trước (dry run)"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" preview-output
+          git add -A && git commit -qm "Bản xem trước"
+          git push -f "$REPO" preview-output
 
       - name: Save posted state
         if: ${{ always() && !inputs.dry_run && !inputs.check_only && !inputs.queue_preview }}

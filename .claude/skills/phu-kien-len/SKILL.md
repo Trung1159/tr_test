@@ -54,6 +54,7 @@ Người dùng nói tiếng Việt: luôn trả lời tiếng Việt, ngắn, r�
    Dòng cần xem: "Lịch mẫu theo ngày", "Kho nền (...)", "Đã tạo ảnh ghép nền", "Dựng Reels từ video quay",
    "Đoạn ...", "Chặn câu bịa", "Tự chấm caption", giờ hẹn ảnh và Reels, model đã dùng.
 3. Bản xem trước ở nhánh `preview-output`: `anh_*.jpg`, `reels.mp4`, `reels_doan_cat.jpg`, `caption.md`.
+   Nhánh giờ GỘP file các lượt (giữ 3 ngày, `preview_branch.py`): xem `.preview_dates.json` để biết file nào của lượt nào.
    Xem ảnh ghép ở cỡ lớn; rút 4–6 khung Reels bằng ffmpeg để xem đoạn cắt và chữ (kiểu "sang mịn": chữ có chân, không lấp lánh).
 4. Đọc caption bài ảnh, `caption_nhom.md`, chữ Reels theo luật 1–2.
 5. Dispatch `check_schedule`: bài ảnh và Reels đúng giờ, ảnh xem được hết.
