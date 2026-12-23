@@ -176,6 +176,19 @@ const PhotoShot: React.FC<{src: string; index: number}> = ({src, index}) => {
   );
 };
 
+/** Nửa giây đầu: cảnh mở đầu lùi nhanh từ gần về (mạnh lúc đầu, dịu dần) để mắt người đang lướt bắt được chuyển
+ * động ngay khung đầu; khung 0 giống hệt khung cuối của đoạn nối nên video vẫn lặp liền mạch. */
+const Opening: React.FC<{children: React.ReactNode}> = ({children}) => {
+  const frame = useCurrentFrame();
+  return (
+    <AbsoluteFill
+      style={{scale: interpolate(frame, [0, 16], [1.1, 1], {...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1)})}}
+    >
+      {children}
+    </AbsoluteFill>
+  );
+};
+
 const Shot: React.FC<{shot: LuxeShot; index: number}> = ({shot, index}) =>
   shot.kind === 'video' ? (
     <VideoShot shot={shot} index={index} />
@@ -668,7 +681,13 @@ export const LuxeReel: React.FC<LuxeReelProps> = ({
       {shots.map((shot, i) => (
         <Sequence key={i} name={i === 0 ? 'Mở đầu' : `Cảnh ${i + 1}`} from={starts[i]} durationInFrames={segs[i]}>
           <FadeIn first={i === 0}>
-            <Shot shot={shot} index={i} />
+            {i === 0 ? (
+              <Opening>
+                <Shot shot={shot} index={i} />
+              </Opening>
+            ) : (
+              <Shot shot={shot} index={i} />
+            )}
           </FadeIn>
         </Sequence>
       ))}
@@ -690,7 +709,9 @@ export const LuxeReel: React.FC<LuxeReelProps> = ({
         <Sequence name="Nối về đầu" from={starts[loopI]} durationInFrames={segs[loopI]}>
           <FadeIn first={false}>
             <Freeze frame={0}>
-              <Shot shot={shots[0]} index={0} />
+              <Opening>
+                <Shot shot={shots[0]} index={0} />
+              </Opening>
               <Grade />
             </Freeze>
           </FadeIn>

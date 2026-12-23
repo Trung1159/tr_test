@@ -66,7 +66,15 @@ Người dùng nói tiếng Việt: luôn trả lời tiếng Việt, ngắn, r�
    (giá, có sẵn, giao trong ngày, nhắn Page/Zalo 1 lần, 1 câu nhận làm theo yêu cầu) + 3 hashtag; Reels <150 ký tự
    trước hashtag; nhóm 40-70 từ giọng "mình". Không dòng emoji đầu dòng, không "Giá:" kiểu nhãn, không lặp ý.
 6. Gửi người dùng duyệt: mẫu, giờ đăng, ảnh ghép + vài khung Reels (SendUserFile), và **luôn dán caption chia sẻ
-   nhóm** (khối text + link bài ảnh + link Reels) để họ copy.
+   nhóm** (khối text + link bài ảnh + link Reels) để họ copy. `caption_nhom.md` có 3 bản cho mỗi mẫu (`kit.py`):
+   bản 1 nhóm handmade + trang cá nhân (group_caption), bản 2 nhóm mua bán TP.HCM, bản 3 tin Marketplace (tiêu đề,
+   giá, mô tả). Dán bản 1 như cũ, nhắc người dùng bản 2-3 có trong file (không đăng cùng 1 đoạn vào nhiều nhóm).
+6b. **Bình luận khách** (người dùng 23/12 "gia tăng tỉ lệ chuyển đổi"): log `check_schedule` có mục "Bình luận đang
+   chờ shop trả lời" (`engage.py`, nháp câu trả lời, mục "CẦN BẠN XEM"). Có bình luận thì báo người dùng ngay đầu báo cáo
+   kèm câu gợi ý để họ trả lời tay (khách hỏi giá mà chờ lâu thường bỏ đi). Token hiện thiếu `pages_manage_engagement`
+   và `pages_messaging` nên tool không tự trả lời được; khi người dùng đổi token (chuyen_doi.md mục 3), chạy tool
+   `fb_access` kiểm tra rồi mới bật `engage.auto_reply`. Mẫu đã bán: thêm mã thư mục vào config `sold` (câu trả lời
+   tự đổi sang "vừa bán, nhận làm lại") và bỏ mẫu khỏi bài bộ sưu tập chưa đăng.
 7. **Chỉ tiêu tuần** (người dùng 23/12: "page đang xây, muốn luôn hoàn thành nhiệm vụ tuần"): cuối log `check_schedule`
    có khối "Chỉ tiêu tuần" (`weekly.py`; tuần Facebook = Chủ nhật → thứ Bảy; Facebook đếm bài ảnh + Reels + bài nội
    dung là "bài viết", Tin đếm riêng; công cụ đếm có thể hơn Facebook 1 bài). Báo 1 dòng trong báo cáo sáng: số bài
@@ -76,6 +84,11 @@ Người dùng nói tiếng Việt: luôn trả lời tiếng Việt, ngắn, r�
    `weekly_goals.auto_repost` = true (người dùng phải đồng ý rõ). Kho kịch bản đăng lại sắp hết thì viết thêm vào
    `reel_scripts.json` (hook, beats, cta, repost_caption; kiểm fact_guard). Nhiệm vụ người dùng tự làm: trả lời tin
    nhắn (tỷ lệ phản hồi), mở Thông tin chi tiết; quảng cáo tốn tiền, Page chưa có Instagram → không làm.
+8. **Số liệu chuyển đổi**: `bao_cao.md` (tool `stats`, cũng chạy trong lượt hằng ngày) có cột "Reels: còn xem ở giây 3"
+   (`retention_stats`, từ `post_video_retention_graph`) và mục "Reels giữ chân người xem tốt nhất". Dưới 50% ở giây 3:
+   câu/cảnh mở đầu chưa giữ được người lướt, đổi kiểu hook ở mẫu sau. Việc một lần của người dùng (tên người dùng Page
+   cho link m.me, phần giới thiệu, nút Gửi tin nhắn, ghim bài lookbook, hộp thư tự động, bình luận thành tin nhắn):
+   `fb_autopost/chuyen_doi.md`; hỏi lại khi nào họ làm xong, đừng nhắc mỗi ngày.
 
 Reels kiểu "sang mịn" (mặc định từ 22/12, người dùng chọn; config `reel_layout: luxe`, `reel_remotion/src/luxe/LuxeReel.tsx`),
 học từ video sản phẩm handmade/thời trang viral: video dọc tràn 9:16, mỗi cảnh trôi rất chậm (đẩy vào/kéo ra),
@@ -169,6 +182,8 @@ content_schedule, content_preview, refresh_content, publish_overdue, save_videos
 tidy_videos, fix_reposts, resave_tiktok, set_covers (ảnh bìa cho Reels đang hẹn; Reels mới tự có ảnh bìa),
 scene_set (việc riêng: bộ ảnh ghép nền Noel/Tết/thường ngày mọi mẫu theo scene_set.json, duyệt rồi đưa lên Drive "Kho nền/Ảnh nền").
 week_check (in chỉ tiêu tuần: bài đã lên/đã hẹn/sắp làm từng ngày, Tin; không đăng gì).
+engage (bình luận khách chưa trả lời: nháp, hoặc tự trả lời nếu `engage.auto_reply`), fb_access (quyền token, tên
+người dùng Page, đọc/trả lời bình luận, nhắn riêng; chỉ đọc).
 Chỉ `gh api` (REST) dùng được; `gh pr`/GraphQL bị chặn.
 
 Lượt tự động: GitHub chỉ chạy được khoảng 1/6 lượt hẹn giờ, nên Apps Script (bản 4) gọi thêm fb-daily-post với
