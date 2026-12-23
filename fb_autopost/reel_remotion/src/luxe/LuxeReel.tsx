@@ -280,13 +280,18 @@ const Hook: React.FC<{text: string}> = ({text}) => {
       {lines.map((line, i) => {
         // Dòng đầu rõ hẳn sau ~0,3 giây (người xem quyết định lướt hay xem trong 1-3 giây đầu)
         const p = interpolate(frame - i * 4, [0, 10], [0, 1], {...clamp, easing: soft});
+        // Dòng dài thì thu nhỏ chữ cho vừa 1 dòng (chữ in hoa giãn rộng hơn chữ thường), không rớt 1 chữ xuống dòng
+        const base = look.hookSize[i === 0 ? 0 : 1];
+        const perChar = look.hookUpper ? 0.66 + Math.max(...look.hookSpacing) : 0.5;
+        const size = Math.min(base, Math.floor((SAFE_W + 60) / (Math.max(1, line.length) * perChar)));
         return (
           <div
             key={i}
             style={{
               fontFamily: look.hookFont,
               fontWeight: look.hookWeight[i === 0 ? 0 : 1],
-              fontSize: look.hookSize[i === 0 ? 0 : 1],
+              fontSize: size,
+              textWrap: 'balance',
               lineHeight: look.hookUpper ? 1.3 : 1.16,
               textTransform: look.hookUpper ? 'uppercase' : 'none',
               color: CREAM,

@@ -9,8 +9,9 @@ export type LookbookItem = {
   label: string;
   /** Giá, vd "600K" (bỏ trống thì không hiện) */
   price?: string;
-  /** "contain": ảnh ngang, đặt trọn trong ô (nền là chính ảnh làm mờ) để không cắt mất sản phẩm */
+  /** "contain": ảnh ngang, đặt trọn trong ô trên nền màu mép ảnh (`bg`) để không cắt mất sản phẩm */
   fit?: 'cover' | 'contain';
+  bg?: string;
 };
 
 export type LookbookProps = {
@@ -102,16 +103,9 @@ export const LookbookCard: React.FC<LookbookProps> = ({items, kicker, title, sub
               }}
             >
               {item.fit === 'contain' ? (
-                <>
-                  <Img
-                    src={staticFile(item.image)}
-                    style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(14px) brightness(0.97)', scale: 1.15}}
-                  />
-                  <Img
-                    src={staticFile(item.image)}
-                    style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain'}}
-                  />
-                </>
+                <div style={{width: '100%', height: '100%', backgroundColor: item.bg || '#e9e0d3'}}>
+                  <Img src={staticFile(item.image)} style={{width: '100%', height: '100%', objectFit: 'contain'}} />
+                </div>
               ) : (
                 <Img src={staticFile(item.image)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
               )}
