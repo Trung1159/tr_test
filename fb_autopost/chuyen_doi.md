@@ -32,7 +32,7 @@ Chào bạn, shop đã nhận tin nhắn 🧶 Bạn gửi shop ảnh mẫu bạn
 | Giá bao nhiêu vậy shop? | Dạ giá ghi trong từng bài đăng, nón len 300K, túi len tuỳ mẫu. Bạn gửi ảnh mẫu để shop báo đúng giá nha. |
 | Shop giao hàng thế nào? | Dạ shop giao trong ngày nội thành TP.HCM. Bạn gửi địa chỉ để shop báo phí và giờ giao nha. |
 | Shop có làm theo màu riêng không? | Dạ có, shop nhận làm theo yêu cầu, màu và kiểu bạn chọn, thường xong trong khoảng 3-5 ngày. Bạn gửi ảnh hoặc kể ý tưởng, shop tư vấn nha. |
-| Xem thêm mẫu ở đâu? | Dạ bạn xem bài ghim đầu trang Page có đủ các màu và giá, hoặc nhắn shop gửi ảnh từng mẫu nha. |
+| Xem thêm mẫu ở đâu? | Dạ bạn xem bài ghim đầu trang Page có đủ các màu và giá, hoặc nhắn shop gửi bảng mẫu nha. |
 
 **Tin nhắn vắng mặt** (ngoài giờ):
 ```text
@@ -69,6 +69,9 @@ Mỗi mẫu có 3 bản chữ trong `caption_nhom.md` (đăng cùng một đoạ
 3. Marketplace: Bán > Mặt hàng, dùng tiêu đề, giá, mô tả bản 3, ảnh lấy từ bài trên Page, vị trí quận của bạn.
 4. TikTok: đăng video và caption trong thư mục Video trên Drive của ngày đó. Tài khoản mới trên TikTok vẫn được đề
    xuất cho người chưa theo dõi, nên đăng đều mỗi ngày quan trọng hơn đăng nhiều một lúc.
+
+**Bảng mẫu gửi khách**: mỗi tuần tool làm lại các trang ảnh có mọi mẫu đang bán kèm giá (túi riêng, nón riêng), lưu
+trong Drive, thư mục Video/Bảng mẫu gửi khách. Khách hỏi "shop có mẫu nào" thì gửi luôn các ảnh này trong Messenger.
 
 ## 5. Đo và làm theo số liệu
 
