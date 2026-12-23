@@ -6,6 +6,7 @@ hiệu ứng zoom chậm, chuyển cảnh mờ dần, chữ hook ở trên và l
 
 import io
 import os
+import re
 import subprocess
 import tempfile
 import time
@@ -178,21 +179,44 @@ def set_cover(video_id: str, jpg: bytes, graph_url, token: str, tries: int = 6, 
     return False
 
 
+RETRY_WAITS = (15, 30, 60)  # giây chờ giữa các lần thử lại khi Facebook báo lỗi tạm thời
+
+
+def _transient(exc: Exception) -> bool:
+    """Lỗi tạm thời của Facebook / mạng (đáng thử lại): is_transient, mã 1/2/4/17/341, HTTP 5xx, mất kết nối."""
+    text = str(exc)
+    return (isinstance(exc, requests.RequestException) or "is_transient': True" in text
+            or any(f"'code': {c}," in text or f"'code': {c}}}" in text for c in (1, 2, 4, 17, 341))
+            or bool(re.search(r"\b5\d\d\b", text) and "HTTP" in text))
+
+
+def _retry(what: str, fn, waits=RETRY_WAITS):
+    """Gọi fn(); lỗi tạm thời thì đợi rồi thử lại (tối đa len(waits) lần), lỗi khác báo ngay."""
+    for i in range(len(waits) + 1):
+        try:
+            return fn()
+        except Exception as exc:  # noqa: BLE001
+            if i == len(waits) or not _transient(exc):
+                raise
+            print(f"Reels: {what} lỗi tạm thời, thử lại sau {waits[i]} giây ({str(exc)[:120]})", flush=True)
+            time.sleep(waits[i])
+
+
 def post_reel(video_path: Path, description: str, graph_url, check_fb, publish_at=None, cover=True) -> str:
     """Đăng Reels lên Page theo 3 bước: khởi tạo, tải video, xuất bản (hoặc hẹn giờ nếu có publish_at).
     cover: True = ảnh bìa lấy từ khung có câu mở đầu, bytes = ảnh bìa có sẵn, False/None = để Facebook tự chọn."""
     page_id = os.environ["FB_PAGE_ID"]
     token = os.environ["FB_PAGE_ACCESS_TOKEN"]
 
-    start = check_fb(requests.post(
+    start = _retry("khởi tạo", lambda: check_fb(requests.post(
         graph_url(f"{page_id}/video_reels"),
         data={"upload_phase": "start", "access_token": token},
         timeout=60,
-    ))
+    )))
     video_id = start["video_id"]
 
     data = video_path.read_bytes()
-    upload = requests.post(
+    _retry("tải video", lambda: check_fb(requests.post(  # tải lại từ đầu (offset 0) là an toàn
         start["upload_url"],
         headers={
             "Authorization": f"OAuth {token}",
@@ -201,8 +225,7 @@ def post_reel(video_path: Path, description: str, graph_url, check_fb, publish_a
         },
         data=data,
         timeout=600,
-    )
-    check_fb(upload)
+    )))
 
     finish = {
         "upload_phase": "finish",
@@ -214,7 +237,8 @@ def post_reel(video_path: Path, description: str, graph_url, check_fb, publish_a
     if publish_at is not None:
         finish["video_state"] = "SCHEDULED"
         finish["scheduled_publish_time"] = str(int(publish_at.timestamp()))
-    check_fb(requests.post(graph_url(f"{page_id}/video_reels"), data=finish, timeout=60))
+    # Gọi lại bước xuất bản cho cùng video_id không tạo Reels mới nên thử lại được
+    _retry("xuất bản", lambda: check_fb(requests.post(graph_url(f"{page_id}/video_reels"), data=finish, timeout=60)))
     if cover is True:
         cover = cover_from_video(video_path)
     if cover:
