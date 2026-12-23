@@ -313,13 +313,21 @@ def render_collection_reel(hero: bytes, images: list[bytes], labels: list[str], 
     # Cảnh mở đầu: cận chi tiết của ảnh đại diện (ảnh toàn của mẫu đó còn xuất hiện lại trong lượt các mẫu)
     shots = [{"kind": "photo", "src": "job/hero.jpg", "duration": 2.4, "label": "",
               "crop": {"zoom": 1.45, "x": 0.5, "y": 0.5}}]
-    if cut := pop_cutout(hero, JOB / "pop.png"):  # mở đầu: mẫu đại diện tách nền nổi lên thay cho cảnh cận
-        shots[0] = {"kind": "photo", "src": "job/hero.jpg", "duration": 2.4, "label": "", "pop": cut}
-        # Các mẫu khác tách nền thay nhau đúng chỗ đó theo phách nhạc: "một kiểu, nhiều màu" ngay giây đầu
-        swap = [cut] + [c for i, data in enumerate([d for d in images if d != hero][:SWAP_MAX - 1], 1)
-                        if (c := pop_cutout(data, JOB / f"swap{i}.png"))]
-        if len(swap) >= 3:
-            shots[0].update(swap=swap, swapEvery=swap_interval(music, music_start))
+    # Mở đầu: mẫu tách nền nổi lên (ưu tiên mẫu đại diện; ảnh đó tách nền không đạt thì lấy mẫu kế tiếp tách được),
+    # các mẫu khác thay nhau đúng chỗ đó theo phách nhạc: "một kiểu, nhiều màu" ngay giây đầu
+    cuts: list[tuple[str, str]] = []  # (ảnh nền trong job/, PNG tách nền)
+    if cut := pop_cutout(hero, JOB / "pop.png"):
+        cuts.append(("job/hero.jpg", cut))
+    for i, data in enumerate([d for d in images[:12] if d != hero], 1):
+        if len(cuts) >= SWAP_MAX:
+            break
+        if c := pop_cutout(data, JOB / f"swap{i}.png"):
+            src = f"job/m{images.index(data) + 1}.jpg"
+            cuts.append((src, c))
+    if cuts:
+        shots[0] = {"kind": "photo", "src": cuts[0][0], "duration": 2.4, "label": "", "pop": cuts[0][1]}
+        if len(cuts) >= 3:
+            shots[0].update(swap=[c for _, c in cuts], swapEvery=swap_interval(music, music_start))
     for i, (data, label) in enumerate(zip(images[:12], labels), 1):
         _save_jpeg(data, JOB / f"m{i}.jpg", max_side=1920)
         shots.append({"kind": "photo", "src": f"job/m{i}.jpg", "duration": 1.9, "label": label})
