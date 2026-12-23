@@ -50,7 +50,7 @@ Mình cũng nhận làm theo yêu cầu, màu và kiểu tuỳ bạn chọn.
 ## 24/12/2026: Túi xách / Túi len xanh mint nắp lon - 600K
 
 - Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122151009021139912
-- Reels (lên Page lúc 18:00): https://www.facebook.com/reel/2039900853652231
+- Reels (lên Page lúc 18:00): https://www.facebook.com/reel/1473151045887741
 
 **1. Nhóm handmade, trang cá nhân** (giọng kể chuyện):
 
