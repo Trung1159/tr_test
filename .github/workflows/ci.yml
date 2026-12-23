@@ -42,7 +42,7 @@ jobs:
 
       - name: Cài thư viện
         run: |
-          pip install -q -r fb_autopost/requirements.txt -c fb_autopost/constraints.txt pytest==9.2.0
+          pip install -q -r fb_autopost/requirements.txt -c fb_autopost/constraints.txt pytest==9.2.0 pyflakes==4.1.0
           (cd fb_autopost/reel_remotion && npm ci --no-audit --no-fund)
 
       - name: Test Python

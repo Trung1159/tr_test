@@ -89,3 +89,23 @@ def test_nhac_vua_dung_de_cuoi():
     assert autopost.recent_music(state)[:2] == ["mk_443", "mk_288"]
     order = autopost.fresh_music_order(["mk_288", "mk_443", "mk_1000", "mk_528"], state)
     assert set(order[-2:]) == {"mk_288", "mk_443"} and len(order) == 4
+
+
+def test_chan_dang_trung_khi_so_khong_luu(monkeypatch):
+    import autopost
+    from datetime import datetime
+    monkeypatch.setenv("FB_PAGE_ID", "PAGE")
+    when = datetime(2026, 12, 25, 11, 30, tzinfo=autopost.VN_TZ)
+    ts = int(when.timestamp())
+    state = {"posted": {"A": {"post_id": "PAGE_111"}}, "content_posts": {}, "reel_remakes": {}}
+    monkeypatch.setattr(autopost, "fb_get", lambda *a, **k: {"data": [{"id": "PAGE_999", "scheduled_publish_time": ts}]})
+    assert autopost.unknown_scheduled_at(state, when) == "PAGE_999"
+    monkeypatch.setattr(autopost, "fb_get", lambda *a, **k: {"data": [{"id": "PAGE_111", "scheduled_publish_time": ts}]})
+    assert autopost.unknown_scheduled_at(state, when) is None  # bài đã ghi sổ
+    monkeypatch.setattr(autopost, "fb_get", lambda *a, **k: {"data": [{"id": "X", "scheduled_publish_time": ts + 60}]})
+    assert autopost.unknown_scheduled_at(state, when) is None  # khác giờ
+
+    def boom(*a, **k):
+        raise RuntimeError("mạng lỗi")
+    monkeypatch.setattr(autopost, "fb_get", boom)
+    assert autopost.unknown_scheduled_at(state, when) is None  # không đọc được thì không chặn
