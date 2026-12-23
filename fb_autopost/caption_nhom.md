@@ -20,7 +20,7 @@ Ngoài các sản phẩm có sẵn, mình còn nhận làm mẫu theo yêu cầu
 ## 24/12/2026: Túi xách / Túi len xanh mint nắp lon - 600K
 
 - Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122151009021139912
-- Reels (lên Page lúc 18:00): https://www.facebook.com/reel/1191007486707025
+- Reels (lên Page lúc 18:00): https://www.facebook.com/reel/4683625755208849
 
 ```text
 Mẫu túi len xanh mint nắp lon của shop mình 🩵 Thân túi móc len xanh mint, xen từng hàng nắp lon màu bạc nối nhau quanh túi. Miệng túi có khoá kéo kim loại vàng, quai len cùng màu gắn bằng móc kim loại vàng, lòng túi cũng móc len xanh mint.
