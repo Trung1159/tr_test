@@ -74,3 +74,11 @@ def test_chon_anh_dep_bo_anh_dinh_mep(monkeypatch):
     monkeypatch.setattr(autopost.Image, "open", lambda fp: real_open(io.BytesIO(fp.getvalue().split(b"|", 1)[1])))
     monkeypatch.setattr(studio, "cutout", cutout)
     assert autopost.best_image(files, fetch) == "IMG_3.jpg"  # IMG_1 dính mép, IMG_2 quá nhỏ (3,5%)
+
+
+def test_chia_trang_deu():
+    import autopost
+    assert [len(p) for p in autopost.split_pages(list(range(11)), 6)] == [6, 5]
+    assert [len(p) for p in autopost.split_pages(list(range(6)), 6)] == [6]
+    assert [len(p) for p in autopost.split_pages(list(range(13)), 6)] == [5, 5, 3]
+    assert autopost.split_pages([], 6) == []

@@ -198,7 +198,7 @@ content_schedule, content_preview, refresh_content, publish_overdue, save_videos
 tidy_videos, fix_reposts, resave_tiktok, set_covers (ảnh bìa cho Reels đang hẹn; Reels mới tự có ảnh bìa),
 scene_set (việc riêng: bộ ảnh ghép nền Noel/Tết/thường ngày mọi mẫu theo scene_set.json, duyệt rồi đưa lên Drive "Kho nền/Ảnh nền").
 week_check (in chỉ tiêu tuần: bài đã lên/đã hẹn/sắp làm từng ngày, Tin; không đăng gì).
-catalog (bảng mẫu gửi khách: trang lookbook 9 mẫu/trang mọi mẫu đang bán kèm giá, túi riêng nón riêng, lưu Drive Video/Bảng mẫu gửi khách; lượt hằng ngày tự làm lại mỗi 7 ngày; ảnh đại diện chọn tay ở config `lead_images`), engage (bình luận khách chưa trả lời: nháp, hoặc tự trả lời nếu `engage.auto_reply`), fb_access (quyền token, tên
+catalog (bảng mẫu gửi khách: trang lookbook tối đa 6 mẫu/trang, chia đều mọi mẫu đang bán kèm giá, túi riêng nón riêng, lưu Drive Video/Bảng mẫu gửi khách; lượt hằng ngày tự làm lại mỗi 7 ngày; ảnh đại diện chọn tay ở config `lead_images`), engage (bình luận khách chưa trả lời: nháp, hoặc tự trả lời nếu `engage.auto_reply`), fb_access (quyền token, tên
 người dùng Page, đọc/trả lời bình luận, nhắn riêng; chỉ đọc).
 Chỉ `gh api` (REST) dùng được; `gh pr`/GraphQL bị chặn.
 
