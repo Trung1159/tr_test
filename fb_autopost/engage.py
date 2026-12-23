@@ -306,9 +306,7 @@ def run_fb_access() -> int:
     if reel:  # in dữ liệu gốc đường giữ chân của 1 Reels để kiểm tra cách đọc
         try:
             for item in _get(f"{reel}/video_insights").get("data", []):
-                if "retention" in item.get("name", "") or item.get("name") in (
-                        "post_video_avg_time_watched", "blue_reels_play_count", "fb_reels_total_plays"):
-                    print("   ", item.get("name"), item.get("period"), str(item.get("values"))[:900])
+                print("   ", item.get("name"), item.get("period"), str(item.get("values"))[:300])
             print("    length:", _get(reel, fields="length").get("length"))
         except Exception as exc:
             print("   Không đọc được đường giữ chân:", exc)
