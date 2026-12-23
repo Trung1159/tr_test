@@ -63,6 +63,15 @@ Người dùng nói tiếng Việt: luôn trả lời tiếng Việt, ngắn, r�
    custom_order + shop_facts + tên mẫu), ghi `caption_updates.json` → tool `update_captions`, log phải có [OK].
 6. Gửi người dùng duyệt: mẫu, giờ đăng, ảnh ghép + vài khung Reels (SendUserFile), và **luôn dán caption chia sẻ
    nhóm** (khối text + link bài ảnh + link Reels) để họ copy.
+7. **Chỉ tiêu tuần** (người dùng 23/12: "page đang xây, muốn luôn hoàn thành nhiệm vụ tuần"): cuối log `check_schedule`
+   có khối "Chỉ tiêu tuần" (`weekly.py`; tuần Facebook = Chủ nhật → thứ Bảy; Facebook đếm bài ảnh + Reels + bài nội
+   dung là "bài viết", Tin đếm riêng; công cụ đếm có thể hơn Facebook 1 bài). Báo 1 dòng trong báo cáo sáng: số bài
+   tuần này / chỉ tiêu. Chỉ tiêu ở config `weekly_goals` (posts, stories, margin); Facebook đổi chỉ tiêu (người dùng
+   gửi ảnh "Kế hoạch hằng tuần") thì sửa config. Thiếu bài: lượt chạy hằng ngày tự hẹn Reels đăng lại mẫu cũ 20:00
+   (mẫu đã lên ≥7 ngày, có kịch bản trong `reel_scripts.json`, chưa từng đăng lại; tối đa 2/lượt) — chỉ khi
+   `weekly_goals.auto_repost` = true (người dùng phải đồng ý rõ). Kho kịch bản đăng lại sắp hết thì viết thêm vào
+   `reel_scripts.json` (hook, beats, cta, repost_caption; kiểm fact_guard). Nhiệm vụ người dùng tự làm: trả lời tin
+   nhắn (tỷ lệ phản hồi), mở Thông tin chi tiết; quảng cáo tốn tiền, Page chưa có Instagram → không làm.
 
 Reels kiểu "sang mịn" (mặc định từ 22/12, người dùng chọn; config `reel_layout: luxe`, `reel_remotion/src/luxe/LuxeReel.tsx`),
 học từ video sản phẩm handmade/thời trang viral: video dọc tràn 9:16, mỗi cảnh trôi rất chậm (đẩy vào/kéo ra),
@@ -134,6 +143,7 @@ clip_test, scene_test, studio_test, remotion_test, schedule_all, remake_reels, r
 content_schedule, content_preview, refresh_content, publish_overdue, save_videos, schedule_test,
 tidy_videos, fix_reposts, resave_tiktok, set_covers (ảnh bìa cho Reels đang hẹn; Reels mới tự có ảnh bìa),
 scene_set (việc riêng: bộ ảnh ghép nền Noel/Tết/thường ngày mọi mẫu theo scene_set.json, duyệt rồi đưa lên Drive "Kho nền/Ảnh nền").
+week_check (in chỉ tiêu tuần: bài đã lên/đã hẹn/sắp làm từng ngày, Tin; không đăng gì).
 Chỉ `gh api` (REST) dùng được; `gh pr`/GraphQL bị chặn.
 
 Lượt tự động: GitHub chỉ chạy được khoảng 1/6 lượt hẹn giờ, nên Apps Script (bản 4) gọi thêm fb-daily-post với

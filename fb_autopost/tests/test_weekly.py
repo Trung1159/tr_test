@@ -1,0 +1,61 @@
+from datetime import date, datetime, timedelta, timezone
+
+import weekly
+
+VN = timezone(timedelta(hours=7))
+TIMES = {"photo": "11:30", "reel": "20:00", "reel_alt": "18:00"}
+
+
+def _state():
+    return {
+        "posted": {
+            "a": {"name": "Túi A", "post_id": "p1", "publish_at": "2026-12-22T11:30:00+07:00",
+                  "reel_id": "r1", "reel_publish_at": "2026-12-22T18:00:00+07:00"},
+            "b": {"name": "Túi B", "post_id": "p2", "publish_at": "2026-12-23T11:30:00+07:00",
+                  "reel_id": "r2", "reel_publish_at": "2026-12-23T20:00:00+07:00"},
+            "old": {"name": "Túi cũ", "post_id": "p0", "publish_at": "2026-12-12T11:30:00+07:00"},
+        },
+        "reel_remakes": {"old": {"mode": "repost", "reel_id": "rr", "publish_at": "2026-12-22T20:00:00+07:00"}},
+        "content_posts": {"2026-12-24-x": {"post_id": "c1", "publish_at": "2026-12-24T17:00:00+07:00"}},
+    }
+
+
+def test_week_of_starts_sunday():
+    assert weekly.week_of(date(2026, 12, 23)) == (date(2026, 12, 20), date(2026, 12, 26))
+    assert weekly.week_of(date(2026, 12, 20)) == (date(2026, 12, 20), date(2026, 12, 26))
+    assert weekly.week_of(date(2026, 12, 26)) == (date(2026, 12, 20), date(2026, 12, 26))
+
+
+def test_items_count_made_scheduled_and_planned():
+    now = datetime(2026, 12, 23, 15, 0, tzinfo=VN)
+    plan = [{"date": "2026-12-23", "name": "Túi B"}, {"date": "2026-12-25", "name": "Túi C"},
+            {"date": "2026-12-27", "name": "Tuần sau"}]
+    content = [{"id": "2026-12-24-x", "date": "2026-12-24"}, {"id": "2026-12-26-y", "date": "2026-12-26"}]
+    items = weekly.week_items(_state(), plan, content, now, TIMES)
+    states = [r[3] for r in items]
+    # đã lên: ảnh A, Reels A, Reels đăng lại, ảnh B; đã hẹn: Reels B 20:00, bài nội dung 24/12;
+    # sắp làm: ngày 25 (ảnh + Reels), bài nội dung 26/12. Ngày 23 đã làm, ngày 27 thuộc tuần sau, bài 12/12 tuần trước.
+    assert states.count("đã lên") == 4
+    assert states.count("đã hẹn") == 2
+    assert states.count("sắp làm") == 3
+    s = weekly.summary(items, {}, now, {"posts": 10, "margin": 2})
+    assert s["total"] == 9 and s["short"] == 3
+
+
+def test_free_repost_days_skip_busy_reel_slots():
+    now = datetime(2026, 12, 23, 9, 0, tzinfo=VN)
+    plan = [{"date": "2026-12-25", "name": "Túi C"}]
+    items = weekly.week_items(_state(), plan, [], now, TIMES)
+    # 23/12: Reels B đã hẹn đúng 20:00 -> bận. 25/12: Reels mẫu mới chưa làm, sẽ tự dời 18:00 -> trống.
+    assert weekly.free_repost_days(items, now, TIMES) == [date(2026, 12, 24), date(2026, 12, 25), date(2026, 12, 26)]
+    late = datetime(2026, 12, 26, 18, 0, tzinfo=VN)  # còn chưa tới 3 tiếng trước 20:00
+    assert weekly.free_repost_days(weekly.week_items(_state(), [], [], late, TIMES), late, TIMES) == []
+
+
+def test_stories_and_report():
+    now = datetime(2026, 12, 23, 15, 0, tzinfo=VN)
+    stories = {"x": {"at": "2026-12-21T11:36:00+07:00"}, "y": {"at": "2026-12-19T11:36:00+07:00"}}
+    items = weekly.week_items(_state(), [], [], now, TIMES)
+    text = weekly.report(items, stories, now, {"posts": 16, "stories": 8, "margin": 2})
+    assert "20/12–26/12" in text and "THIẾU" in text and "T4 23/12" in text
+    assert weekly.stories_posted(stories, now) == 1
