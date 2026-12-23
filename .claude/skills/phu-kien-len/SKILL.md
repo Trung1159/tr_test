@@ -124,7 +124,7 @@ lại tự thêm (`run_week_fill`) tránh mẫu có bài giới thiệu lại tr
 `reel_scripts.json` có 17 mẫu. Mục bộ sưu tập không ghi `image` lấy ảnh đầu thư mục: trước ngày hẹn (lượt 31/12-01/01)
 chạy `content_preview`, xem `<id>_anh_goc.jpg` và ghi ảnh đẹp hơn cho mẫu mới (xanh lá, hồng 550K, đỏ, đỏ cherry, navy...).
 Mỗi mẫu một kiểu, chung khung (người dùng 23/12 "mỗi mẫu làm mỗi kiểu khác nhau nhưng vẫn giữ format chung"):
-LuxeReel có 3 kiểu dựng `variant`, chọn theo ngày đăng (`ngày % 3`, Reels đăng lại lệch 1 để khác Reels mẫu mới cùng
+LuxeReel có 5 kiểu dựng `variant` (thêm 3 cổ điển EB Garamond nghiêng, cảnh sau từ mờ nhoè sang nét; 4 hiện đại mềm Fraunces + Manrope, cảnh sau trượt từ phải), chọn theo ngày đăng (`ngày % 5`, Reels đăng lại lệch 1 để khác Reels mẫu mới cùng
 ngày): 0 tạp chí (Playfair, hoà tan, cảnh kết ảnh in viền kem), 1 thanh lịch (Cormorant nghiêng, cảnh sau trượt nhẹ lên,
 cảnh kết tràn ảnh, chữ trên dải tối), 2 tối giản (chữ không chân in hoa giãn, cảnh sau thu từ gần về, cảnh kết nền kem
 kiểu catalog). Ép kiểu cho 1 bài: `reel_fixes.json` thêm `"variant": 0|1|2`. Caption: kiểu hook xoay vòng

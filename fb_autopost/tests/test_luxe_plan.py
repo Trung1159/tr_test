@@ -31,7 +31,7 @@ def test_fit_luxe_snaps_cuts_to_beats(monkeypatch):
     shots, extras = _story(6)
     out, price, end, note = rr.fit_luxe(shots, extras, b"mp3", 0.0)
     assert "đúng phách" in note
-    t, frames = 0.0, []
+    t = 0.0
     for d in [s["duration"] for s in out] + [price]:
         t += d - rr.LUXE_XF
         cut = t + rr.LUXE_XF / 2
