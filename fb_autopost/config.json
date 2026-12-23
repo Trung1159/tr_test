@@ -32,6 +32,6 @@
     "posts": 16,
     "stories": 8,
     "margin": 2,
-    "auto_repost": false
+    "auto_repost": true
   }
 }
