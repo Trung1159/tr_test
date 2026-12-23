@@ -77,7 +77,10 @@ một nửa số người xem kỹ đã rời đi). Dưới 30% nghĩa là ngư�
 quảng cáo mục tiêu Tin nhắn (đưa khách vào Messenger), ngân sách nhỏ trong 3-5 ngày, chỉ TP.HCM, rồi xem số cuộc trò
 chuyện và số đơn trước khi tăng tiền.
 
-## 6. Nội dung bạn có thể góp để bán tốt hơn
+## 6. Nội dung bạn có thể góp thêm (không bắt buộc)
+
+Intro Reels đã được tool dựng bằng code từ ảnh (sản phẩm tách nền nổi lên), không cần quay. Nếu sau này
+muốn thử thêm thì có thể góp:
 
 - Video có người: cầm túi, đeo lên vai, đội nón soi gương. Reels có người trong 3 giây đầu thường giữ chân tốt hơn.
 - Video gói đơn, video móc len (cận tay và sợi len): kiểu hậu trường được xem nhiều với shop nhỏ.
