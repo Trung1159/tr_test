@@ -5,6 +5,10 @@ export type LuxeShot = ClipShot & {
   crop?: {zoom: number; x: number; y: number};
   /** Ảnh sản phẩm đã tách nền (PNG trong suốt): cảnh "nổi lên", sản phẩm tách khỏi nền mờ của chính ảnh đó */
   pop?: string;
+  /** Reels bộ sưu tập: các mẫu đã tách nền thay nhau ở cùng chỗ (đổi màu theo phách nhạc) trong cảnh mở đầu */
+  swap?: string[];
+  /** Số khung giữa 2 lần đổi mẫu (theo phách nhạc), mặc định 9 */
+  swapEvery?: number;
 };
 
 /** Reels kiểu "sang mịn": cùng dữ liệu với ClipReel (cảnh video quay hoặc ảnh), thêm vài tuỳ chọn dựng */

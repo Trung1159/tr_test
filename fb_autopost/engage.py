@@ -174,7 +174,8 @@ def targets(state: dict, now: datetime, sold: set | None = None) -> list[dict]:
             name = (state.get("posted") or {}).get(folder, {}).get("name", "")
             add(r.get("reel_id"), "Reels đăng lại", name, r.get("publish_at"), folder)
     for key, c in (state.get("content_posts") or {}).items():
-        add(c.get("post_id"), "Reels bộ sưu tập" if c.get("kind") == "reel" else "bài nội dung", "", c.get("publish_at"))
+        add(c.get("post_id"), "Reels bộ sưu tập" if c.get("kind") == "reel" else "bài nội dung", c.get("name", ""),
+            c.get("publish_at"))
     return out
 
 

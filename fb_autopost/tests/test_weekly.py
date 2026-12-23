@@ -69,3 +69,13 @@ def test_giu_chan_reels():
     assert out["watch_ratio"] == 0.36 and out["length"] == 11.5
     assert 6.5 <= out["drop50"] <= 7.0
     assert autopost.retention_stats(None, None, None) == {}
+
+
+def test_dang_lai_tranh_ngay_gioi_thieu_lai():
+    import autopost
+    from datetime import date
+    days = [date(2027, 1, 3), date(2027, 1, 4)]
+    cands = [("CAM", {}, {}), ("HONG", {}, {}), ("XANH", {}, {})]
+    spot = {"CAM": [date(2027, 1, 4)]}
+    todo = autopost.pair_reposts(days, cands, spot)
+    assert [(d.day, c[0]) for d, c in todo] == [(3, "HONG"), (4, "XANH")]

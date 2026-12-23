@@ -115,6 +115,14 @@ config `reel_intro: "pop"` → cảnh mở đầu mọi Reels sang mịn (ảnh,
 ảnh, vật chiếm <12% hoặc >92% ảnh, lỗi rembg → tự dùng cảnh mở đầu thường (log "Bỏ cảnh nổi lên: ..."). Reels từ video
 quay: chèn cảnh nổi lên 2,2 giây trước đoạn video đầu. Không dùng AI vẽ người cầm sản phẩm (AI vẽ lại sản phẩm, sai
 màu, sai chi tiết, trái luật 3). Tắt: `reel_intro: "none"`.
+Reels bộ sưu tập: cảnh mở đầu là các mẫu tách nền thay nhau đúng một chỗ theo phách nhạc (`swap`, tối đa 8 mẫu,
+`remotion_reel.swap_interval`), rồi tới từng mẫu kèm tên/giá.
+Bài giới thiệu lại mẫu cũ (content_plan `"spotlight": {"folder", "count", "lead"}`, `"only_if_free": true`, 11:30): ảnh
+đầu = `lead` (mặc định ảnh đầu bài cũ) rồi các ảnh CHƯA đăng; ngày có mẫu mới (product_plan / đã đăng) thì tự bỏ, mẫu
+trong config `sold` thì bỏ. Lịch 03-09/01 có 7 bài như vậy + 3 bài bộ sưu tập (vì mẫu theo lịch hết 02/01). Reels đăng
+lại tự thêm (`run_week_fill`) tránh mẫu có bài giới thiệu lại trong ±2 ngày (`pair_reposts`); kho kịch bản
+`reel_scripts.json` có 17 mẫu. Mục bộ sưu tập không ghi `image` lấy ảnh đầu thư mục: trước ngày hẹn (lượt 31/12-01/01)
+chạy `content_preview`, xem `<id>_anh_goc.jpg` và ghi ảnh đẹp hơn cho mẫu mới (xanh lá, hồng 550K, đỏ, đỏ cherry, navy...).
 Mỗi mẫu một kiểu, chung khung (người dùng 23/12 "mỗi mẫu làm mỗi kiểu khác nhau nhưng vẫn giữ format chung"):
 LuxeReel có 3 kiểu dựng `variant`, chọn theo ngày đăng (`ngày % 3`, Reels đăng lại lệch 1 để khác Reels mẫu mới cùng
 ngày): 0 tạp chí (Playfair, hoà tan, cảnh kết ảnh in viền kem), 1 thanh lịch (Cormorant nghiêng, cảnh sau trượt nhẹ lên,
