@@ -3573,7 +3573,7 @@ def schedule_repost(state: dict, config: dict, folder_id: str, entry: dict, scri
     remakes = state.setdefault("reel_remakes", {})
     earlier = {"earlier": remakes[folder_id]} if folder_id in remakes else {}  # giữ dấu bản thay Reels cũ
     remakes[folder_id] = {"mode": "repost", "reel_id": new_id, "publish_at": at.isoformat(), "caption": caption,
-                          **earlier}
+                          "intro": config.get("reel_intro", "pop"), **earlier}
     print(f"Hẹn Reels đăng lại cho {name} lúc {at:%H:%M %d/%m}: {new_id}", flush=True)
     label = f"{day:%Y-%m-%d} " + tiktok_name(name)
     video_dir = tiktok_folder(day, name, repost=True)
@@ -3924,7 +3924,9 @@ def run_fix_reposts(config: dict) -> int:
             beats = fix.get("beats") or script.get("beats") or []
             cta = (fix.get("cta") or script.get("cta") or "Nhắn shop để đặt ngay").strip()
             when = datetime.fromisoformat(remake["publish_at"]).astimezone(VN_TZ)
-            if fix.get("post") and remake.get("cta") == cta and remake.get("hook", hook) == hook:
+            intro = config.get("reel_intro", "pop")
+            if (fix.get("post") and remake.get("cta") == cta and remake.get("hook", hook) == hook
+                    and remake.get("intro", "none") == intro):
                 print(f"[OK]  {name}: Reels đăng lại {when:%d/%m} đã là bản mới, không cần làm lại")
                 continue
             if when < now + REMAKE_LEAD:
@@ -3937,7 +3939,8 @@ def run_fix_reposts(config: dict) -> int:
             all_images = [to_postable(f["name"], drive.download(f), f["mimeType"], retouch) for f in files]
             selected = [i for w in wanted for i, f in enumerate(files) if Path(f["name"]).stem.lower() == w]
             imgs = reel_images(all_images, selected or [0])
-            content = {"video_headline": hook, "video_hook": hook, "video_beats": beats, "video_cta": cta}
+            content = {"video_headline": hook, "video_hook": hook, "video_beats": beats, "video_cta": cta,
+                       "_variant": (when.date().toordinal() + 1) % REEL_VARIANTS}  # khác kiểu Reels mẫu mới cùng ngày
             random.seed(folder_id)  # bản xem trước và bản đăng chọn cùng bản nhạc
             path = make_reel(drive, root, [d for _, d, _ in imgs], content, f"{entry.get('category', '')} / {name}",
                              "story", config, OUTPUT_DIR / f"repost_{folder_id}.mp4")
@@ -3951,7 +3954,7 @@ def run_fix_reposts(config: dict) -> int:
             new_id = reel.post_reel(path, remake.get("caption") or script.get("repost_caption", ""),
                                     graph_url, check_fb, when)
             old_id = remake["reel_id"]
-            remake.update(reel_id=new_id, cta=cta, hook=hook, old_reel_id=old_id)
+            remake.update(reel_id=new_id, cta=cta, hook=hook, old_reel_id=old_id, intro=intro)
             save_state(state)
             deleted = delete_fb_object(old_id)
             remake["old_deleted"] = deleted
@@ -4005,8 +4008,10 @@ def run_fix_reels(config: dict) -> int:
             same_cta = not fix.get("cta") or entry.get("video_cta") == fix["cta"]
             # Đổi kiểu khung (vd "luxe") cũng là bản mới dù chữ giữ nguyên
             same_layout = not fix.get("layout") or entry.get("reel_layout") == fix["layout"]
+            # Reels làm trước khi có intro dựng bằng code (reel_intro) cũng là bản cần làm lại
+            same_intro = entry.get("reel_intro", "none") == config.get("reel_intro", "pop")
             if (fix.get("post") and entry.get("video_hook") == hook and entry.get("video_beats") == beats and same_cta
-                    and same_layout):
+                    and same_layout and same_intro):
                 print(f"[OK]  {name}: Reels đã là bản mới, không cần làm lại")
                 continue
             if when < now + REMAKE_LEAD:
@@ -4042,7 +4047,8 @@ def run_fix_reels(config: dict) -> int:
             new_id = reel.post_reel(path, entry.get("reel_caption", ""), graph_url, check_fb, when)
             old_id = entry["reel_id"]
             entry.update(reel_id=new_id, video_headline=hook, video_hook=hook, video_beats=beats,
-                         video_cta=content["video_cta"], reel_layout=run_config.get("reel_layout", "classic"))
+                         video_cta=content["video_cta"], reel_layout=run_config.get("reel_layout", "classic"),
+                         reel_intro=config.get("reel_intro", "pop"))
             if REEL_BG_USED:
                 entry["reel_bg"] = REEL_BG_USED
             save_state(state)
@@ -4654,6 +4660,8 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
     }
     if reel_style:
         entry["reel_style"] = reel_style
+        if config.get("reel_layout") == "luxe":
+            entry["reel_intro"] = config.get("reel_intro", "pop")
     if content.get("review"):
         entry["caption_review"] = content["review"]
     if content.get("fact_guard"):
