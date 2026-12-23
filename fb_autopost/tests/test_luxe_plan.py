@@ -45,3 +45,23 @@ def test_fit_luxe_soft_music_keeps_plan(monkeypatch):
     shots, extras = _story(6)
     out, price, end, note = rr.fit_luxe(shots, extras, b"mp3", 0.0)
     assert "nhịp không rõ" in note
+
+
+def test_khong_co_canh_gia_reels_bo_suu_tap():
+    shots = [{"kind": "photo", "src": "hero", "duration": 2.4}] + [
+        {"kind": "photo", "src": f"m{i}", "duration": 1.9} for i in range(6)]
+    out, price_sec, end_sec, _note = rr.fit_luxe(shots, [], None, 0.0, price_sec=0.0)
+    assert price_sec == 0.0
+    total = rr.luxe_length([s["duration"] for s in out], price_sec, end_sec)
+    assert rr.LUXE_MIN <= total <= rr.LUXE_MAX
+    assert len(out) == len(shots)  # không chèn cảnh lạ vào giữa các mẫu
+    frames = [round(s["duration"] * 30, 6) for s in out] + [round(end_sec * 30, 6)]
+    assert all(abs(f - round(f)) < 1e-6 for f in frames)
+
+
+def test_nhieu_mau_bo_suu_tap_rut_ve_20_giay():
+    shots = [{"kind": "photo", "src": "hero", "duration": 2.4}] + [
+        {"kind": "photo", "src": f"m{i}", "duration": 1.9} for i in range(11)]
+    out, price_sec, end_sec, _ = rr.fit_luxe(shots, [], None, 0.0, price_sec=0.0)
+    assert rr.luxe_length([s["duration"] for s in out], price_sec, end_sec) <= rr.LUXE_MAX
+    assert min(s["duration"] for s in out[1:]) >= 1.3

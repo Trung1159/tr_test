@@ -30,8 +30,8 @@ LUXE_CROPS = [{"zoom": 1.7, "x": 0.5, "y": 0.55}, {"zoom": 1.6, "x": 0.5, "y": 0
 
 
 def luxe_length(durations: list[float], price_sec: float, end_sec: float, loop: bool = True) -> float:
-    """Độ dài video (giây): tổng các đoạn trừ phần chồng nhau khi hoà tan."""
-    segs = list(durations) + [price_sec, end_sec] + ([LUXE_LOOP] if loop else [])
+    """Độ dài video (giây): tổng các đoạn trừ phần chồng nhau khi hoà tan. price_sec = 0: không có cảnh giá."""
+    segs = list(durations) + ([price_sec] if price_sec > 0 else []) + [end_sec] + ([LUXE_LOOP] if loop else [])
     return sum(segs) - LUXE_XF * (len(segs) - 1)
 
 
@@ -54,6 +54,7 @@ def fit_luxe(shots: list[dict], extras: list[dict], music: bytes | None, music_s
     - Ngắn quá: chèn cảnh cận từ ảnh (extras) xen giữa cảnh toàn, rồi kéo dài nhẹ các cảnh ảnh.
     - Dài quá: rút ngắn các cảnh sau cảnh mở đầu (không dưới 1,3 giây).
     - Nhạc có nhịp rõ (beats.CLEAR): dời mỗi điểm chuyển cảnh về phách gần nhất (beats.snap_segments).
+    price_sec = 0: Reels không có cảnh giá (Reels bộ sưu tập).
     Trả (các cảnh, giây cảnh giá, giây cảnh kết, ghi chú để in log)."""
     import beats as beat_mod
 
@@ -83,17 +84,20 @@ def fit_luxe(shots: list[dict], extras: list[dict], music: bytes | None, music_s
     note = ""
     info = beat_mod.analyse(music, music_start, 30.0) if music else None
     if info and info["clarity"] >= beat_mod.CLEAR:
-        caps = [_video_room(s) for s in shots] + [None, None, None]
-        snapped = beat_mod.snap_segments(durs() + [price_sec, end_sec, LUXE_LOOP], info["beats"], overlap=LUXE_XF,
+        tail = ([price_sec] if price_sec > 0 else []) + [end_sec]
+        caps = [_video_room(s) for s in shots] + [None] * (len(tail) + 1)
+        snapped = beat_mod.snap_segments(durs() + tail + [LUXE_LOOP], info["beats"], overlap=LUXE_XF,
                                          min_len=0.9, caps=caps)
         for s, d in zip(shots, snapped):
             s["duration"] = d
-        price_sec, end_sec = snapped[len(shots)], snapped[len(shots) + 1]
+        if price_sec > 0:
+            price_sec = snapped[len(shots)]
+        end_sec = snapped[len(shots) + len(tail) - 1]
         note = f"nhịp nhạc {info['bpm']:.0f}/phút (độ rõ {info['clarity']}), chuyển cảnh đúng phách"
     elif info:
         note = f"nhạc êm, nhịp không rõ (độ rõ {info['clarity']}): giữ độ dài cảnh như dự kiến"
     # Làm tròn theo khung hình mà không cộng dồn sai số (điểm chuyển cảnh vẫn trúng phách)
-    raw = durs() + [price_sec, end_sec]
+    raw = durs() + ([price_sec] if price_sec > 0 else []) + [end_sec]
     out, acc, prev = [], 0.0, 0
     for d in raw:
         acc += d
@@ -103,7 +107,9 @@ def fit_luxe(shots: list[dict], extras: list[dict], music: bytes | None, music_s
     for s, d in zip(shots, out):
         s["duration"] = round(d, 4)
         s.pop("_path", None)
-    price_sec, end_sec = round(out[len(shots)], 4), round(out[len(shots) + 1], 4)
+    if price_sec > 0:
+        price_sec = round(out[len(shots)], 4)
+    end_sec = round(out[-1], 4)
     total = luxe_length([s["duration"] for s in shots], price_sec, end_sec)
     return shots, price_sec, end_sec, (note + "; " if note else "") + f"Reels dài {total:.1f} giây, {len(shots)} cảnh"
 
@@ -207,6 +213,82 @@ def render_collection(images: list[bytes], labels: list[str], swatches: list[str
     return Path(out_path)
 
 
+def _still(composition: str, props: dict, out_path: Path) -> Path:
+    props_file = JOB / "props.json"
+    props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
+    cmd = ["npx", "remotion", "still", "src/index.ts", composition, str(Path(out_path).resolve()),
+           f"--props={props_file}", "--image-format=jpeg", "--jpeg-quality=93", "--log=error"]
+    if os.environ.get("REMOTION_BROWSER_EXECUTABLE"):
+        cmd.append(f"--browser-executable={os.environ['REMOTION_BROWSER_EXECUTABLE']}")
+    res = subprocess.run(cmd, cwd=PROJECT, capture_output=True, text=True, timeout=300)
+    if res.returncode != 0 or not Path(out_path).exists():
+        raise RuntimeError(f"Remotion still lỗi: {(res.stderr or res.stdout)[-800:]}")
+    shutil.rmtree(JOB, ignore_errors=True)
+    return Path(out_path)
+
+
+def render_lookbook(images: list[bytes], labels: list[str], prices: list[str | None], kicker: str, title: str,
+                    subtitle: str, footer: str, brand: str, out_path: Path) -> Path:
+    """Ảnh bộ sưu tập kiểu trang lookbook 1080x1350 (LookbookCard.tsx): nền kem, lưới tới 9 mẫu, tên + giá."""
+    if not available():
+        raise RuntimeError("Chưa cài Remotion (chạy npm ci trong fb_autopost/reel_remotion)")
+    shutil.rmtree(JOB, ignore_errors=True)
+    JOB.mkdir(parents=True)
+    items = []
+    for i, (data, label, price) in enumerate(zip(images[:9], labels, prices), 1):
+        img = _save_jpeg(data, JOB / f"l{i}.jpg", max_side=1000)
+        fit = "contain" if img.width > img.height * 1.05 else "cover"  # ảnh ngang: đặt trọn, không cắt sản phẩm
+        items.append({"image": f"job/l{i}.jpg", "label": label, "fit": fit, **({"price": price} if price else {})})
+    return _still("LookbookCard", {"items": items, "kicker": kicker, "title": title, "subtitle": subtitle,
+                                   "footer": footer, "brand": brand}, out_path)
+
+
+def render_collection_reel(hero: bytes, images: list[bytes], labels: list[str], hook: str, cta: str, contact: str,
+                           brand: str, out_path: Path, end_photo: bytes | None = None, price: str | None = None,
+                           note: str = "", music: bytes | None = None, music_start: float = 0.0,
+                           variant: int = 0) -> Path:
+    """Reels bộ sưu tập 15-20 giây (LuxeReel): cảnh mở đầu có câu hỏi, rồi mỗi cảnh một mẫu kèm tên mẫu,
+    chuyển cảnh đúng phách nhạc, (cảnh giá nếu cả bộ chung giá), cảnh kết, nối về đầu."""
+    if not available():
+        raise RuntimeError("Chưa cài Remotion (chạy npm ci trong fb_autopost/reel_remotion)")
+    from clipreel import wrap_hook
+    shutil.rmtree(JOB, ignore_errors=True)
+    JOB.mkdir(parents=True)
+    _save_jpeg(hero, JOB / "hero.jpg", max_side=1920)
+    _save_jpeg(end_photo or hero, JOB / "end.jpg", max_side=1920)
+    # Cảnh mở đầu: cận chi tiết của ảnh đại diện (ảnh toàn của mẫu đó còn xuất hiện lại trong lượt các mẫu)
+    shots = [{"kind": "photo", "src": "job/hero.jpg", "duration": 2.4, "label": "",
+              "crop": {"zoom": 1.45, "x": 0.5, "y": 0.5}}]
+    for i, (data, label) in enumerate(zip(images[:12], labels), 1):
+        _save_jpeg(data, JOB / f"m{i}.jpg", max_side=1920)
+        shots.append({"kind": "photo", "src": f"job/m{i}.jpg", "duration": 1.9, "label": label})
+    price_sec = LUXE_PRICE_S if price else 0.0
+    shots, price_sec, end_sec, plan = fit_luxe(shots, [], music, music_start, price_sec=price_sec)
+    print(f"Reels bộ sưu tập: {plan}", flush=True)
+    labels_out = [s.pop("label", "") for s in shots]
+    props = {
+        "shots": shots, "labels": labels_out, "hook": wrap_hook(hook), "beats": [],
+        "priceShot": {"kind": "photo", "src": "job/end.jpg", "duration": max(price_sec, 1.0)},
+        "price": price, "note": note, "endPhoto": "job/end.jpg", "cta": cta, "contact": contact, "brand": brand,
+        "accent": "#b0704a", "music": None, "musicStart": float(music_start), "priceSfx": None,
+        "priceSec": price_sec or None, "endSec": end_sec, "loop": True, "variant": int(variant),
+    }
+    if music:
+        (JOB / "music.mp3").write_bytes(music)
+        props["music"] = "job/music.mp3"
+    props_file = JOB / "props.json"
+    props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
+    cmd = ["npx", "remotion", "render", "src/index.ts", "LuxeReel", str(Path(out_path).resolve()),
+           f"--props={props_file}", "--log=error"]
+    if os.environ.get("REMOTION_BROWSER_EXECUTABLE"):
+        cmd.append(f"--browser-executable={os.environ['REMOTION_BROWSER_EXECUTABLE']}")
+    res = subprocess.run(cmd, cwd=PROJECT, capture_output=True, text=True, timeout=RENDER_TIMEOUT)
+    if res.returncode != 0 or not Path(out_path).exists():
+        raise RuntimeError(f"Remotion render lỗi: {(res.stderr or res.stdout)[-800:]}")
+    shutil.rmtree(JOB, ignore_errors=True)
+    return Path(out_path)
+
+
 def _background(data: bytes | None) -> str | None:
     """Lưu ảnh nền mùa lễ cho Reels kiểu khung (thu nhỏ, đằng nào cũng làm mờ); không có thì dùng nền màu."""
     if not data:
@@ -218,7 +300,8 @@ def _background(data: bytes | None) -> str | None:
 def render_story(images: list[bytes], hook: str, beats: list[str], price: str | None, note: str, cta: str,
                  contact: str, brand: str, out_path: Path, accent: tuple[int, int, int] | None = None,
                  music: bytes | None = None, music_start: float = 0.0, price_sfx: bytes | None = None,
-                 text_style: str = "sticker", layout: str = "classic", background: bytes | None = None) -> Path:
+                 text_style: str = "sticker", layout: str = "classic", background: bytes | None = None,
+                 variant: int = 0) -> Path:
     """Reels kiểu "story": câu mở đầu ngay khung hình đầu, cảnh 0,9 giây, giá bật ra, lời kêu gọi (~10-12 giây).
     layout="frame": ảnh nằm trong khung trên nền mùa lễ (composition FrameReel), cảnh dài hơn chút cho kịp đọc.
     layout="luxe": kiểu sang mịn (composition LuxeReel), ảnh trôi chậm, hoà tan giữa các cảnh."""
@@ -257,7 +340,8 @@ def render_story(images: list[bytes], hook: str, beats: list[str], price: str | 
                       for i, n in enumerate([names[0]] + middle[:2])]
             shots, price_sec, end_sec, plan = fit_luxe(props["shots"], extras, music, music_start)
             print(f"Reels sang mịn: {plan}", flush=True)
-            props.update(shots=shots, priceSec=price_sec, endSec=end_sec, loop=True, endPhoto=names[0])
+            props.update(shots=shots, priceSec=price_sec, endSec=end_sec, loop=True, endPhoto=names[0],
+                         variant=int(variant))
             composition = "LuxeReel"
         else:
             props["background"] = _background(background)
@@ -285,7 +369,7 @@ def render_clips(hook_cut, middle_cuts, price_cut, photos: list[bytes], end_phot
                  beats: list[str], price: str | None, note: str, cta: str, contact: str, brand: str, out_path: Path,
                  accent: tuple[int, int, int] | None = None, music: bytes | None = None, music_start: float = 0.0,
                  price_sfx: bytes | None = None, text_style: str = "sticker", layout: str = "classic",
-                 background: bytes | None = None) -> Path:
+                 background: bytes | None = None, variant: int = 0) -> Path:
     """Reels từ video quay thật (clipreel.Cut) xen ảnh chi tiết, dựng bằng composition ClipReel
     (layout="frame": video nằm trong khung trên nền mùa lễ, composition FrameReel;
     layout="luxe": video tràn màn hình, hoà tan chậm, chữ có chân, composition LuxeReel)."""
@@ -324,7 +408,7 @@ def render_clips(hook_cut, middle_cuts, price_cut, photos: list[bytes], end_phot
                  for i, n in enumerate(["job/end.jpg"] + photo_names)]
         shots, price_sec, end_sec, plan = fit_luxe(shots, crops, music, music_start)
         print(f"Reels sang mịn: {plan}", flush=True)
-        extra = {"priceSec": price_sec, "endSec": end_sec, "loop": True}
+        extra = {"priceSec": price_sec, "endSec": end_sec, "loop": True, "variant": int(variant)}
     for s in shots:
         s.pop("_path", None)
     props = {

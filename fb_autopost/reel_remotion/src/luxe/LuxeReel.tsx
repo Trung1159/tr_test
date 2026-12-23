@@ -25,12 +25,49 @@ import {LuxeReelProps, LuxeShot, luxeSegments, luxeStarts, XF} from './types';
  *   Chữ nằm trong vùng an toàn 4:5 ở giữa (Facebook cắt 4:5 trong bảng tin) và tránh cột nút bên phải
  *   + chú thích dưới đáy của TikTok.
  * - Giá hiện từ mờ sang nét trên vạch mảnh; cảnh kết là ảnh sản phẩm đặt như tấm ảnh in, lời mời nhắn tin bên dưới.
+ * - 3 kiểu dựng xoay vòng theo ngày (variant), cùng khung chung: 0 "tạp chí" (Playfair, hoà tan, ảnh in viền kem),
+ *   1 "thanh lịch" (Cormorant nghiêng, cảnh sau trượt nhẹ lên, cảnh kết tràn ảnh), 2 "tối giản" (chữ không chân in
+ *   hoa giãn, cảnh sau thu từ gần về, cảnh kết nền kem kiểu catalog).
  * - Bản 15-20 giây (23/12): câu mở đầu đọc được ngay trong 0,3 giây đầu; điểm chuyển cảnh do công cụ đặt đúng phách
  *   nhạc (beats.py); cảnh cận (crop) xen cảnh toàn để đổi nhịp nhìn; đoạn cuối nối về đúng khung đầu (loop) để video
  *   tự phát lại liền mạch.
  */
 
 const CREAM = '#fbf6ee';
+const INK = '#2a211a';
+
+type Look = {
+  hookFont: string;
+  hookWeight: [number, number];
+  hookSize: [number, number];
+  hookUpper: boolean;
+  hookSpacing: [number, number];
+  beatFont: string;
+  beatSize: number;
+  beatWeight: number;
+  priceFont: string;
+  priceSize: number;
+  ctaFont: string;
+};
+
+const LOOKS: Look[] = [
+  {
+    hookFont: FONTS.playfair, hookWeight: [600, 500], hookSize: [92, 76], hookUpper: false, hookSpacing: [0.05, 0.005],
+    beatFont: FONT, beatSize: 46, beatWeight: 500, priceFont: FONTS.playfair, priceSize: 150, ctaFont: FONTS.playfair,
+  },
+  {
+    hookFont: FONTS.cormorantItalic, hookWeight: [600, 500], hookSize: [112, 92], hookUpper: false,
+    hookSpacing: [0.04, 0.0], beatFont: FONTS.cormorant, beatSize: 58, beatWeight: 600, priceFont: FONTS.cormorant,
+    priceSize: 176, ctaFont: FONTS.cormorantItalic,
+  },
+  {
+    hookFont: FONT, hookWeight: [600, 500], hookSize: [66, 54], hookUpper: true, hookSpacing: [0.2, 0.12],
+    beatFont: FONT, beatSize: 42, beatWeight: 500, priceFont: FONT, priceSize: 128, ctaFont: FONT,
+  },
+];
+
+const LookContext = React.createContext<{look: Look; variant: number}>({look: LOOKS[0], variant: 0});
+const useLook = () => React.useContext(LookContext);
 const SAFE_W = 760; // bề ngang tối đa của chữ: tránh cột nút TikTok bên phải
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const soft = Easing.bezier(0.25, 0.1, 0.25, 1);
@@ -39,11 +76,16 @@ const shadow = '0 2px 6px #0000004d, 0 6px 28px #00000059';
 /** Hiện dần khi vào đoạn (trừ đoạn đầu), để hoà tan với đoạn trước */
 const FadeIn: React.FC<{children: React.ReactNode; first: boolean}> = ({children, first}) => {
   const frame = useCurrentFrame();
-  return (
-    <AbsoluteFill style={{opacity: first ? 1 : interpolate(frame, [0, XF], [0, 1], {...clamp, easing: soft})}}>
-      {children}
-    </AbsoluteFill>
-  );
+  const {variant} = useLook();
+  const p = first ? 1 : interpolate(frame, [0, XF], [0, 1], {...clamp, easing: soft});
+  // Kiểu 1: cảnh sau trượt nhẹ lên; kiểu 2: cảnh sau thu từ gần về (như máy quay lùi nhẹ); kiểu 0: hoà tan
+  const move =
+    variant === 1
+      ? {translate: `0px ${interpolate(p, [0, 1], [70, 0])}px`}
+      : variant === 2
+        ? {scale: interpolate(p, [0, 1], [1.08, 1])}
+        : {};
+  return <AbsoluteFill style={{opacity: p, ...move}}>{children}</AbsoluteFill>;
 };
 
 /** Đoạn video quay phủ kín khung, trôi chậm: cảnh chẵn đẩy vào, cảnh lẻ kéo ra */
@@ -166,7 +208,7 @@ const useReveal = (delay = 0, length = 20, out = 10) => {
 };
 
 /** Tên shop nhỏ, in hoa giãn chữ, kẹp giữa 2 vạch mảnh ở trên cùng */
-const BrandLine: React.FC<{brand: string; top?: number}> = ({brand, top = 236}) => {
+const BrandLine: React.FC<{brand: string; top?: number; color?: string}> = ({brand, top = 236, color = CREAM}) => {
   const {p, o} = useReveal(4, 24, 12);
   return (
     <div
@@ -182,7 +224,7 @@ const BrandLine: React.FC<{brand: string; top?: number}> = ({brand, top = 236}) 
         opacity: p * o * 0.92,
       }}
     >
-      <div style={{width: interpolate(p, [0, 1], [0, 54]), height: 1.5, backgroundColor: CREAM}} />
+      <div style={{width: interpolate(p, [0, 1], [0, 54]), height: 1.5, backgroundColor: color}} />
       <div
         style={{
           fontFamily: FONT,
@@ -190,14 +232,14 @@ const BrandLine: React.FC<{brand: string; top?: number}> = ({brand, top = 236}) 
           fontSize: 28,
           letterSpacing: '0.34em',
           textTransform: 'uppercase',
-          color: CREAM,
-          textShadow: shadow,
+          color,
+          textShadow: color === CREAM ? shadow : 'none',
           marginRight: '-0.34em',
         }}
       >
         {brand}
       </div>
-      <div style={{width: interpolate(p, [0, 1], [0, 54]), height: 1.5, backgroundColor: CREAM}} />
+      <div style={{width: interpolate(p, [0, 1], [0, 54]), height: 1.5, backgroundColor: color}} />
     </div>
   );
 };
@@ -205,6 +247,7 @@ const BrandLine: React.FC<{brand: string; top?: number}> = ({brand, top = 236}) 
 /** Câu mở đầu: chữ có chân, từng dòng hiện từ mờ sang nét, giãn chữ thu dần về (kiểu tạp chí) */
 const Hook: React.FC<{text: string}> = ({text}) => {
   const frame = useCurrentFrame();
+  const {look} = useLook();
   const {durationInFrames} = useVideoConfig();
   const lines = text.split('\n').filter(Boolean).slice(0, 3);
   const out = interpolate(frame, [durationInFrames - 10, durationInFrames], [1, 0], clamp);
@@ -221,7 +264,7 @@ const Hook: React.FC<{text: string}> = ({text}) => {
         width: 1080,
         height: 520,
         opacity: out * halo,
-        background: 'radial-gradient(ellipse 58% 46% at 50% 52%, #00000073 0%, #00000038 55%, #00000000 100%)',
+        background: 'radial-gradient(ellipse 60% 48% at 50% 52%, #00000094 0%, #0000004d 55%, #00000000 100%)',
       }}
     />
     <div
@@ -241,15 +284,16 @@ const Hook: React.FC<{text: string}> = ({text}) => {
           <div
             key={i}
             style={{
-              fontFamily: FONTS.playfair,
-              fontWeight: i === 0 ? 600 : 500,
-              fontSize: i === 0 ? 92 : 76,
-              lineHeight: 1.16,
+              fontFamily: look.hookFont,
+              fontWeight: look.hookWeight[i === 0 ? 0 : 1],
+              fontSize: look.hookSize[i === 0 ? 0 : 1],
+              lineHeight: look.hookUpper ? 1.3 : 1.16,
+              textTransform: look.hookUpper ? 'uppercase' : 'none',
               color: CREAM,
               textShadow: shadow,
               opacity: p,
               translate: `0px ${interpolate(p, [0, 1], [16, 0])}px`,
-              letterSpacing: `${interpolate(frame - i * 4, [0, 40], [0.05, 0.005], {...clamp, easing: soft})}em`,
+              letterSpacing: `${interpolate(frame - i * 4, [0, 40], look.hookSpacing, {...clamp, easing: soft})}em`,
               filter: `blur(${interpolate(p, [0, 1], [6, 0])}px)`,
             }}
           >
@@ -265,7 +309,21 @@ const Hook: React.FC<{text: string}> = ({text}) => {
 /** Ý ngắn ở 1/3 dưới: vạch mảnh rồi chữ mảnh giãn nhẹ */
 const Beat: React.FC<{text: string}> = ({text}) => {
   const {p, o} = useReveal(3, 16, 8);
+  const {look} = useLook();
   return (
+    <>
+    {/* Quầng tối mềm sau chữ: ảnh nền sáng (nón trắng, túi màu nhạt) vẫn đọc rõ tên mẫu, ý ngắn */}
+    <div
+      style={{
+        position: 'absolute',
+        top: 1190,
+        left: 0,
+        width: 1080,
+        height: 360,
+        opacity: p * o,
+        background: 'radial-gradient(ellipse 52% 46% at 50% 52%, #00000085 0%, #00000045 55%, #00000000 100%)',
+      }}
+    />
     <div
       style={{
         position: 'absolute',
@@ -282,9 +340,9 @@ const Beat: React.FC<{text: string}> = ({text}) => {
       <div style={{width: interpolate(p, [0, 1], [0, 70]), height: 2, backgroundColor: CREAM, opacity: 0.85}} />
       <div
         style={{
-          fontFamily: FONT,
-          fontWeight: 500,
-          fontSize: 46,
+          fontFamily: look.beatFont,
+          fontWeight: look.beatWeight,
+          fontSize: look.beatSize,
           lineHeight: 1.3,
           textWrap: 'balance',
           letterSpacing: '0.03em',
@@ -298,14 +356,28 @@ const Beat: React.FC<{text: string}> = ({text}) => {
         {text}
       </div>
     </div>
+    </>
   );
 };
 
 /** Giá: số lớn chữ có chân hiện từ mờ sang nét giữa 2 vạch mảnh, dòng ghi chú nhỏ bên dưới */
 const Price: React.FC<{price: string; note: string}> = ({price, note}) => {
   const {p, o} = useReveal(4, 20, 8);
+  const {look} = useLook();
   const n = useReveal(14, 16, 8).p;
   return (
+    <>
+    <div
+      style={{
+        position: 'absolute',
+        top: 1040,
+        left: 0,
+        width: 1080,
+        height: 460,
+        opacity: p * o,
+        background: 'radial-gradient(ellipse 54% 46% at 50% 50%, #00000080 0%, #00000040 55%, #00000000 100%)',
+      }}
+    />
     <div
       style={{
         position: 'absolute',
@@ -322,9 +394,9 @@ const Price: React.FC<{price: string; note: string}> = ({price, note}) => {
         <div style={{width: interpolate(p, [0, 1], [0, 90]), height: 1.5, backgroundColor: CREAM}} />
         <div
           style={{
-            fontFamily: FONTS.playfair,
+            fontFamily: look.priceFont,
             fontWeight: 500,
-            fontSize: 150,
+            fontSize: look.priceSize,
             lineHeight: 1,
             fontVariantNumeric: 'lining-nums',
             letterSpacing: '0.02em',
@@ -360,11 +432,113 @@ const Price: React.FC<{price: string; note: string}> = ({price, note}) => {
         </div>
       ) : null}
     </div>
+    </>
+  );
+};
+
+/** Kiểu 1: ảnh tràn khung trôi chậm, lời mời nhắn tin chữ nghiêng trên dải tối dưới đáy */
+const EndFull: React.FC<{src: string; cta: string; contact: string}> = ({src, cta, contact}) => {
+  const frame = useCurrentFrame();
+  const {durationInFrames} = useVideoConfig();
+  const {look} = useLook();
+  const t = interpolate(frame, [0, durationInFrames], [0, 1], clamp);
+  const c = interpolate(frame - 8, [0, 18], [0, 1], {...clamp, easing: soft});
+  const k = interpolate(frame - 16, [0, 16], [0, 1], {...clamp, easing: soft});
+  return (
+    <AbsoluteFill style={{backgroundColor: '#141210'}}>
+      <Img
+        src={staticFile(src)}
+        style={{width: '100%', height: '100%', objectFit: 'cover', scale: interpolate(t, [0, 1], [1.04, 1.1])}}
+      />
+      <AbsoluteFill
+        style={{background: 'linear-gradient(180deg, #00000000 45%, #0000008c 72%, #000000c4 100%)'}}
+      />
+      <div style={{position: 'absolute', top: 1180, left: (1080 - SAFE_W - 80) / 2, width: SAFE_W + 80, textAlign: 'center'}}>
+        <div style={{width: interpolate(c, [0, 1], [0, 80]), height: 1.5, backgroundColor: CREAM, margin: '0 auto 30px'}} />
+        <div
+          style={{
+            fontFamily: look.ctaFont,
+            fontWeight: 600,
+            fontSize: 76,
+            lineHeight: 1.15,
+            textWrap: 'balance',
+            color: CREAM,
+            textShadow: shadow,
+            opacity: c,
+            translate: `0px ${interpolate(c, [0, 1], [18, 0])}px`,
+          }}
+        >
+          {cta}
+        </div>
+        <div
+          style={{
+            marginTop: 26,
+            fontFamily: FONT,
+            fontWeight: 500,
+            fontSize: 34,
+            letterSpacing: '0.06em',
+            color: CREAM,
+            textShadow: shadow,
+            opacity: k * 0.92,
+          }}
+        >
+          {contact}
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** Kiểu 2: nền kem sáng kiểu catalog, ảnh sản phẩm đặt trọn ở trên, chữ mực đậm in hoa giãn bên dưới */
+const EndCatalog: React.FC<{src: string; cta: string; contact: string}> = ({src, cta, contact}) => {
+  const frame = useCurrentFrame();
+  const {durationInFrames} = useVideoConfig();
+  const t = interpolate(frame, [0, durationInFrames], [0, 1], clamp);
+  const c = interpolate(frame - 8, [0, 18], [0, 1], {...clamp, easing: soft});
+  const k = interpolate(frame - 16, [0, 16], [0, 1], {...clamp, easing: soft});
+  return (
+    <AbsoluteFill style={{backgroundColor: '#f3ece2'}}>
+      <div style={{position: 'absolute', top: 300, left: 150, width: 780, height: 860, overflow: 'hidden'}}>
+        <Img
+          src={staticFile(src)}
+          style={{width: '100%', height: '100%', objectFit: 'cover', scale: interpolate(t, [0, 1], [1.0, 1.06])}}
+        />
+      </div>
+      <div style={{position: 'absolute', top: 1222, left: (1080 - SAFE_W) / 2, width: SAFE_W, textAlign: 'center'}}>
+        <div
+          style={{
+            fontFamily: FONT,
+            fontWeight: 600,
+            fontSize: 44,
+            lineHeight: 1.35,
+            letterSpacing: '0.12em',
+            textTransform: 'uppercase',
+            textWrap: 'balance',
+            color: INK,
+            opacity: c,
+            translate: `0px ${interpolate(c, [0, 1], [16, 0])}px`,
+          }}
+        >
+          {cta}
+        </div>
+        <div style={{width: interpolate(c, [0, 1], [0, 70]), height: 2, backgroundColor: INK, margin: '28px auto', opacity: 0.6}} />
+        <div style={{fontFamily: FONT, fontWeight: 500, fontSize: 32, letterSpacing: '0.08em', color: INK, opacity: k * 0.85}}>
+          {contact}
+        </div>
+      </div>
+    </AbsoluteFill>
   );
 };
 
 /** Cảnh kết: ảnh sản phẩm như tấm ảnh in viền kem trên nền chính ảnh làm mờ, lời mời nhắn tin bên dưới */
-const EndCard: React.FC<{src: string; cta: string; contact: string}> = ({src, cta, contact}) => {
+const EndCard: React.FC<{src: string; cta: string; contact: string}> = (props) => {
+  const {variant} = useLook();
+  if (variant === 1) return <EndFull {...props} />;
+  if (variant === 2) return <EndCatalog {...props} />;
+  return <EndPrint {...props} />;
+};
+
+const EndPrint: React.FC<{src: string; cta: string; contact: string}> = ({src, cta, contact}) => {
   const frame = useCurrentFrame();
   const {durationInFrames} = useVideoConfig();
   const t = interpolate(frame, [0, durationInFrames], [0, 1], clamp);
@@ -457,29 +631,35 @@ export const LuxeReel: React.FC<LuxeReelProps> = ({
   priceSec,
   endSec,
   loop,
+  variant = 0,
+  labels,
 }) => {
+  const v = ((Math.round(variant) % LOOKS.length) + LOOKS.length) % LOOKS.length;
   const {fps, durationInFrames} = useVideoConfig();
-  const segs = luxeSegments({shots, priceSec, endSec, loop});
+  const segs = luxeSegments({shots, priceSec, endSec, loop, price});
   const starts = luxeStarts(segs);
+  const hasPrice = Boolean(price);
   const priceI = shots.length;
-  const endI = shots.length + 1;
-  const loopI = shots.length + 2;
+  const endI = shots.length + (hasPrice ? 1 : 0);
+  const loopI = endI + 1;
   const middle = shots.length - 1;
   const beatOf = (i: number) => (beats.length && middle > 0 ? beats[Math.floor((i * beats.length) / middle)] : '');
   // Chữ của một đoạn hiện từ lúc đoạn đó đã rõ hẳn tới lúc đoạn sau bắt đầu hiện
   const textFrom = (i: number) => starts[i] + (i === 0 ? 0 : XF);
   const textLen = (i: number) => starts[i] + segs[i] - (i + 1 < segs.length ? XF : 0) - textFrom(i);
   // Mỗi ý ngắn hiện 1 lần, kéo qua các cảnh liền nhau được giao cùng ý (video 15-20 giây có nhiều cảnh hơn số ý)
+  // Reels bộ sưu tập: chữ riêng từng cảnh (labels), kể cả cảnh đầu; Reels sản phẩm: các ý ngắn từ cảnh thứ 2
+  const perShot = labels ? shots.map((_, i) => labels[i] || '') : shots.map((_, i) => (i === 0 ? '' : beatOf(i - 1)));
   const beatGroups: {text: string; first: number; last: number}[] = [];
-  for (let j = 0; j < middle; j++) {
-    const text = beatOf(j);
+  perShot.forEach((text, i) => {
     const g = beatGroups[beatGroups.length - 1];
-    if (!text) continue;
-    if (g && g.text === text && g.last === j) g.last = j + 1;
-    else beatGroups.push({text, first: j + 1, last: j + 1});
-  }
+    if (!text) return;
+    if (g && g.text === text && g.last === i - 1) g.last = i;
+    else beatGroups.push({text, first: i, last: i});
+  });
   return (
-    <AbsoluteFill style={{backgroundColor: '#000'}}>
+    <LookContext.Provider value={{look: LOOKS[v], variant: v}}>
+    <AbsoluteFill style={{backgroundColor: '#000', fontVariantNumeric: 'lining-nums'}}>
       {shots.map((shot, i) => (
         <Sequence key={i} name={i === 0 ? 'Mở đầu' : `Cảnh ${i + 1}`} from={starts[i]} durationInFrames={segs[i]}>
           <FadeIn first={i === 0}>
@@ -487,11 +667,13 @@ export const LuxeReel: React.FC<LuxeReelProps> = ({
           </FadeIn>
         </Sequence>
       ))}
-      <Sequence name="Cảnh giá" from={starts[priceI]} durationInFrames={segs[priceI]}>
-        <FadeIn first={false}>
-          <Shot shot={priceShot} index={priceI} />
-        </FadeIn>
-      </Sequence>
+      {hasPrice ? (
+        <Sequence name="Cảnh giá" from={starts[priceI]} durationInFrames={segs[priceI]}>
+          <FadeIn first={false}>
+            <Shot shot={priceShot} index={priceI} />
+          </FadeIn>
+        </Sequence>
+      ) : null}
       <Grade />
       <Sequence name="Cảnh kết" from={starts[endI]} durationInFrames={segs[endI]}>
         <FadeIn first={false}>
@@ -513,7 +695,7 @@ export const LuxeReel: React.FC<LuxeReelProps> = ({
         <BrandLine brand={brand} />
       </Sequence>
       <Sequence name="Tên shop (kết)" from={starts[endI] + XF} durationInFrames={segs[endI] - XF}>
-        <BrandLine brand={brand} top={226} />
+        <BrandLine brand={brand} top={226} color={v === 2 ? INK : CREAM} />
       </Sequence>
       <Sequence name="Câu mở đầu" durationInFrames={textLen(0)}>
         <Hook text={hook} />
@@ -547,5 +729,6 @@ export const LuxeReel: React.FC<LuxeReelProps> = ({
         </Sequence>
       ) : null}
     </AbsoluteFill>
+    </LookContext.Provider>
   );
 };

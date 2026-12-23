@@ -33,6 +33,8 @@ khi muốn đổi giọng văn; lần chạy sau sẽ dùng ngay. Dựa theo ski
   hiển thị bài xin tương tác (engagement bait), Page dùng lặp lại bị giảm cả trang; Page cũng chưa có trả lời tự động
   nên khách comment xong phải chờ. Bài nội dung muốn khách trả lời thì đặt 1 câu hỏi thật (vd "Bạn hay mặc tông nào
   nhất?"), không ra lệnh "comment...".
+- Đoạn chốt mỗi bài một cách nói: có thể mở bằng giá, bằng chuyện giao hàng, bằng lời mời chọn màu; không lặp mãi
+  khuôn "Nhắn tin Page hoặc Zalo ... để đặt ... này nhé".
 
 ## Điều đang hiệu quả (tham khảo nội dung len handmade tương tác cao, 12/2026)
 - Chi tiết thật thắng lời khen: 1 con số có thật (số nắp lon, số giờ móc, kích thước) hoặc 1 chi tiết nhìn thấy

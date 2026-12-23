@@ -1,6 +1,7 @@
 import {CalculateMetadataFunction, Composition, Still} from 'remotion';
 import {CardProps, TipCard} from './card/TipCard';
 import {CollectionCard, CollectionProps} from './card/CollectionCard';
+import {LookbookCard, LookbookProps} from './card/LookbookCard';
 import {ClipReel} from './clips/ClipReel';
 import {FrameReel} from './frame/FrameReel';
 import {FrameReelProps} from './frame/types';
@@ -54,6 +55,19 @@ const sampleCard: CardProps = {
   title: '3 cách phối túi len màu nổi với đồ basic',
   lines: ['Áo trắng, quần jean: để túi làm điểm nhấn', 'Đồ be, nâu: chọn túi cam, vàng ấm', 'Đồ đen: túi hồng, xanh cho sáng bộ đồ'],
   accent: '#c98a1b',
+  brand: 'Phụ kiện len · Handmade',
+};
+
+const sampleLookbook: LookbookProps = {
+  items: [1, 2, 3, 4, 5, 6].map((n, i) => ({
+    image: `sample/${n}.jpg`,
+    label: ['Vàng', 'Cam', 'Hồng', 'Xanh', 'Trắng', 'Xanh mint'][i],
+    price: '600K',
+  })),
+  kicker: 'Bộ sưu tập',
+  title: 'Túi len nắp lon',
+  subtitle: 'Sáu màu len, móc tay từng hàng nắp lon',
+  footer: 'Hàng có sẵn · Giao trong ngày TP.HCM',
   brand: 'Phụ kiện len · Handmade',
 };
 
@@ -124,6 +138,7 @@ export const RemotionRoot: React.FC = () => (
   <>
   <Still id="TipCard" component={TipCard} width={1080} height={1350} defaultProps={sampleCard} />
   <Still id="CollectionCard" component={CollectionCard} width={1080} height={1350} defaultProps={sampleCollection} />
+  <Still id="LookbookCard" component={LookbookCard} width={1080} height={1350} defaultProps={sampleLookbook} />
   <Composition
     id="StoryReel"
     component={StoryReel}

@@ -78,7 +78,10 @@ def candidates(state: dict, since: datetime, now: datetime) -> list[dict]:
         add("video", r.get("reel_id"), _time(r.get("publish_at")),
             f"Reels đăng lại {posted.get(fid, {}).get('name', '')}")
     for key, c in state.get("content_posts", {}).items():
-        add("photo", c.get("post_id"), _time(c.get("publish_at")), f"bài nội dung {c.get('pillar') or key}")
+        if c.get("kind") == "reel":
+            add("video", c.get("post_id"), _time(c.get("publish_at")), f"Reels bộ sưu tập {key}")
+        else:
+            add("photo", c.get("post_id"), _time(c.get("publish_at")), f"bài nội dung {c.get('pillar') or key}")
     return sorted(out, key=lambda c: c["at"])
 
 
