@@ -72,8 +72,8 @@ Mỗi mẫu có 3 bản chữ trong `caption_nhom.md` (đăng cùng một đoạ
 
 ## 5. Đo và làm theo số liệu
 
-`bao_cao.md` có thêm cột "còn xem ở giây 3" cho từng Reels và mục "Reels giữ chân người xem tốt nhất". Dưới 50% ở
-giây 3 nghĩa là câu mở đầu chưa giữ được người lướt. Reels đứng đầu nên đăng lại, hoặc nếu có ngân sách thì chạy thử
+`bao_cao.md` có thêm cột "% video được xem" cho từng Reels và mục "Reels giữ chân người xem tốt nhất" (kèm giây mà
+một nửa số người xem kỹ đã rời đi). Dưới 30% nghĩa là người xem lướt đi sớm, câu mở đầu chưa giữ được người lướt. Reels đứng đầu nên đăng lại, hoặc nếu có ngân sách thì chạy thử
 quảng cáo mục tiêu Tin nhắn (đưa khách vào Messenger), ngân sách nhỏ trong 3-5 ngày, chỉ TP.HCM, rồi xem số cuộc trò
 chuyện và số đơn trước khi tăng tiền.
 

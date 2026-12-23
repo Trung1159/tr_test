@@ -61,9 +61,11 @@ def test_stories_and_report():
     assert weekly.stories_posted(stories, now) == 1
 
 
-def test_giu_chan_giay_3():
+def test_giu_chan_reels():
     import autopost
-    graph = {str(i): v for i, v in enumerate([1.0, 0.8, 0.6, 0.5, 0.4, 0.35, 0.3, 0.28, 0.25, 0.2, 0.15])}
-    out = autopost.retention_stats(graph, 10.0, 4000)
-    assert out["hold3"] == 0.5 and out["watch_ratio"] == 0.4 and out["length"] == 10.0
+    graph = {"0": 1, "1": 1, "2": 1, "3": 1, "4": 0.8571, "5": 0.7143, "6": 0.5714, "7": 0.4286, "8": 0.3333,
+             "9": 0.2381, "10": 0.2381, "11": 0.2381, "12": 0.2381}
+    out = autopost.retention_stats(graph, 11.5, 4161)
+    assert out["watch_ratio"] == 0.36 and out["length"] == 11.5
+    assert 6.5 <= out["drop50"] <= 7.0
     assert autopost.retention_stats(None, None, None) == {}
