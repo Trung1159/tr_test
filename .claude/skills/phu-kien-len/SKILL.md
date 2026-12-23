@@ -105,7 +105,7 @@ từng mẫu, chung giá thì ghi ở `footer`), kèm `photos` ảnh thật; `"r
 ảnh `hero` + câu hỏi, mỗi cảnh một mẫu kèm `label`, cảnh giá nếu có `price`, cảnh kết ảnh `end`), hẹn lúc `time` như
 bài nội dung, lưu bản TikTok trên Drive. Mục ảnh không ghi `image` thì lấy ảnh gốc đầu tiên của thư mục.
 `content_preview` dựng trước 10 ngày tới (Reels thành `<id>.mp4`) kèm `<id>_anh_goc.jpg` để chọn ảnh đẹp hơn.
-Trước giờ đăng hỏi người dùng mẫu nào đã bán để bỏ khỏi bài bộ sưu tập (marked_done chỉ là đã đăng, không phải đã bán).
+Mẫu đã bán: người dùng 23/12 "chưa có mẫu nào đã bán, bạn cứ tận dụng làm nội dung, khi nào có mẫu đã bán tôi sẽ cập nhật"; không cần hỏi lại mỗi lần, chỉ bỏ mẫu khỏi bài bộ sưu tập khi người dùng báo đã bán (marked_done chỉ là đã đăng, không phải đã bán).
 Thử kiểu khác cho riêng một bài: `reel_fixes.json` thêm `"layout": "frame"` / `"luxe"`. Kiểu cũ: `reel_layout: frame` (`FrameReel.tsx`).
 Gợi ý quay cho người dùng (ảnh hưởng nhiều nhất): quay dọc cạnh cửa sổ, nền vải trơn, mỗi cảnh 3–5 giây cầm máy chậm và
 vững (xoay quanh túi, kéo khoá, nhấc quai, cận mũi len), 1–2 cảnh đeo trên vai/cầm tay, đoạn gói đơn giữ tiếng thật.
