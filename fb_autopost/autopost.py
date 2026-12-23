@@ -47,6 +47,7 @@ import reel
 import remotion_reel
 import stylelab
 import scene
+import engage
 import weekly
 import smooth
 import studio
@@ -2123,6 +2124,11 @@ def run_check_schedule(days: int = 7) -> int:
                                                             ("last_daily_call", "gọi lượt dự phòng")) if ping.get(key)]
         if calls:
             print("Apps Script lần gần nhất: " + ", ".join(calls) + " (204 là gọi được).")
+    print()
+    try:  # bình luận khách đang chờ: chỉ soạn nháp ở đây (gửi thật do lượt chạy hằng ngày / lượt tương tác)
+        engage.run_engage(load_config(), state, send=False)
+    except Exception as exc:
+        print(f"(Không đọc được bình luận: {str(exc)[:120]})")
     try:
         items, stories, goals = week_status(load_config(), state)
         print("\n" + weekly.report(items, stories, datetime.now(VN_TZ), goals))
@@ -3087,6 +3093,10 @@ def main() -> int:
                         help="Dời Reels đăng lại trùng ngày trong lịch mẫu ra sau ngày cuối của lịch")
     parser.add_argument("--week-check", action="store_true",
                         help="In chỉ tiêu tuần của Facebook (bài viết, Tin) đã lên/đã hẹn/sắp làm. Không đăng gì.")
+    parser.add_argument("--engage", action="store_true",
+                        help="Bình luận khách chưa trả lời: soạn câu trả lời (tự gửi nếu bật engage.auto_reply)")
+    parser.add_argument("--fb-access", action="store_true",
+                        help="Kiểm tra quyền token Facebook và việc tương tác làm được (chỉ đọc)")
     parser.add_argument("--check-schedule", action="store_true",
                         help="Đối chiếu lịch đăng 7 ngày tới với trạng thái thật trên Facebook (chỉ đọc).")
     parser.add_argument("--stats", action="store_true",
@@ -3179,6 +3189,10 @@ def main() -> int:
         return run_refresh_content(config)
     if args.publish_overdue:
         return run_publish_overdue(config)
+    if args.engage:
+        return engage.run_engage(load_config(), load_state())
+    if args.fb_access:
+        return engage.run_fb_access()
     if args.check_schedule:
         return run_check_schedule()
     if args.week_check:
@@ -3211,6 +3225,10 @@ def main() -> int:
             run_week_fill(config)
         except Exception as exc:
             print(f"Chỉ tiêu tuần lỗi (bỏ qua): {exc}")
+        try:  # bình luận khách chưa trả lời: tự trả lời nếu bật engage.auto_reply, không thì chỉ soạn nháp
+            engage.run_engage(config, load_state())
+        except Exception as exc:
+            print(f"Trả lời bình luận lỗi (bỏ qua): {exc}")
     if not args.dry_run:
         try:  # video + caption TikTok mỗi ngày 1 thư mục, ngày đã qua vào "Đã qua"
             run_tidy_videos(quiet=True)
