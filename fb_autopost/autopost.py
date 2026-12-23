@@ -47,6 +47,7 @@ import reel
 import remotion_reel
 import stylelab
 import scene
+import weekly
 import smooth
 import studio
 
@@ -2082,6 +2083,11 @@ def run_check_schedule(days: int = 7) -> int:
                                                             ("last_daily_call", "gọi lượt dự phòng")) if ping.get(key)]
         if calls:
             print("Apps Script lần gần nhất: " + ", ".join(calls) + " (204 là gọi được).")
+    try:
+        items, stories, goals = week_status(load_config(), state)
+        print("\n" + weekly.report(items, stories, datetime.now(VN_TZ), goals))
+    except Exception as exc:
+        print(f"\n(Không tính được chỉ tiêu tuần: {exc})")
     print(f"\nĐã kiểm tra {shown} bài trong {days} ngày tới.")
     return 0
 
@@ -3039,6 +3045,8 @@ def main() -> int:
                         help="Dựng thử Reels từ video quay cho mẫu tiếp theo trong lịch, không đăng")
     parser.add_argument("--shift-reposts", action="store_true",
                         help="Dời Reels đăng lại trùng ngày trong lịch mẫu ra sau ngày cuối của lịch")
+    parser.add_argument("--week-check", action="store_true",
+                        help="In chỉ tiêu tuần của Facebook (bài viết, Tin) đã lên/đã hẹn/sắp làm. Không đăng gì.")
     parser.add_argument("--check-schedule", action="store_true",
                         help="Đối chiếu lịch đăng 7 ngày tới với trạng thái thật trên Facebook (chỉ đọc).")
     parser.add_argument("--stats", action="store_true",
@@ -3133,6 +3141,8 @@ def main() -> int:
         return run_publish_overdue(config)
     if args.check_schedule:
         return run_check_schedule()
+    if args.week_check:
+        return run_week_check(load_config())
     if args.stats:
         state = load_state()
         refresh_stats(state)
@@ -3157,6 +3167,10 @@ def main() -> int:
             run_content_schedule(config)
         except Exception as exc:
             print(f"Lịch nội dung lỗi (bỏ qua): {exc}")
+        try:  # chỉ tiêu tuần của Facebook: thiếu bài thì thêm Reels đăng lại mẫu cũ (weekly_goals.auto_repost)
+            run_week_fill(config)
+        except Exception as exc:
+            print(f"Chỉ tiêu tuần lỗi (bỏ qua): {exc}")
     if not args.dry_run:
         try:  # video + caption TikTok mỗi ngày 1 thư mục, ngày đã qua vào "Đã qua"
             run_tidy_videos(quiet=True)
@@ -3312,6 +3326,123 @@ REMAKE_LEAD = timedelta(minutes=40)  # Reels hẹn giờ còn ít hơn 40 phút 
 def remake_repost_days(state: dict) -> set:
     return {datetime.fromisoformat(r["publish_at"]).astimezone(VN_TZ).date()
             for r in state.get("reel_remakes", {}).values() if r.get("mode") == "repost" and r.get("publish_at")}
+
+
+def story_reel_video(drive, root, config: dict, folder_id: str, entry: dict, script: dict) -> Path:
+    """Dựng Reels kiểu story (theo reel_layout trong config) cho 1 mẫu đã đăng, chữ lấy từ reel_scripts.json."""
+    name = re.sub(r"\s*\(DONE\)", "", entry["name"])
+    retouch = config.get("retouch_photos", True)
+    files = [f for f in drive.list_children(folder_id) if f["mimeType"].startswith(IMAGE_MIME_PREFIX)]
+    files.sort(key=lambda f: f["name"])
+    wanted = [Path(n).stem.lower() for n in entry.get("images") or []]
+    all_images = [to_postable(f["name"], drive.download(f), f["mimeType"], retouch) for f in files]
+    selected = [i for w in wanted for i, f in enumerate(files) if Path(f["name"]).stem.lower() == w]
+    imgs = reel_images(all_images, selected or [0])
+    content = {"video_headline": script["hook"], "video_hook": script["hook"],
+               "video_beats": script.get("beats", []),
+               "video_cta": script.get("cta") or entry.get("video_cta") or "Inbox Page để đặt"}
+    OUTPUT_DIR.mkdir(exist_ok=True)
+    path = make_reel(drive, root, [d for _, d, _ in imgs], content, f"{entry.get('category', '')} / {name}",
+                     "story", config, OUTPUT_DIR / f"story_{folder_id}.mp4")
+    if content.get("_actual_style"):
+        raise RuntimeError("Remotion lỗi, không dùng bản dựng kiểu cũ")
+    return path
+
+
+def schedule_repost(state: dict, config: dict, folder_id: str, entry: dict, script: dict, path: Path, day) -> str:
+    """Hẹn video vừa dựng thành 1 Reels đăng lại (mẫu cũ) vào giờ Reels chính của ngày `day`, lưu bản TikTok."""
+    times = config.get("publish_times") or {"reel": "20:00"}
+    name = re.sub(r"\s*\(DONE\)", "", entry["name"])
+    at = slot_time(day, times["reel"])
+    caption = script.get("repost_caption") or entry.get("reel_caption", "")
+    new_id = reel.post_reel(path, caption, graph_url, check_fb, at)
+    remakes = state.setdefault("reel_remakes", {})
+    earlier = {"earlier": remakes[folder_id]} if folder_id in remakes else {}  # giữ dấu bản thay Reels cũ
+    remakes[folder_id] = {"mode": "repost", "reel_id": new_id, "publish_at": at.isoformat(), "caption": caption,
+                          **earlier}
+    print(f"Hẹn Reels đăng lại cho {name} lúc {at:%H:%M %d/%m}: {new_id}", flush=True)
+    label = f"{day:%Y-%m-%d} " + tiktok_name(name)
+    video_dir = tiktok_folder(day, name, repost=True)
+    save_to_video_folder(label + " - bản mới - caption.txt", tiktok_caption_text(entry, caption).encode("utf-8"),
+                         "text/plain", overwrite=True, folder=video_dir)
+    save_state(state)
+    link = save_to_video_folder(label + " - bản mới.mp4", path.read_bytes(), "video/mp4", folder=video_dir)
+    if link:
+        remakes[folder_id]["drive"] = link
+        save_state(state)
+    return new_id
+
+
+# ---------------------------------------------------------------------------
+# Chỉ tiêu tuần của Facebook (weekly.py): đếm bài trong tuần, thiếu thì thêm Reels đăng lại mẫu cũ
+# ---------------------------------------------------------------------------
+
+REPOST_MIN_AGE = timedelta(days=7)  # mẫu lên Page chưa đủ 7 ngày thì chưa đăng lại
+
+
+def week_status(config: dict, state: dict | None = None, now: datetime | None = None):
+    """(các bài trong tuần, Tin đã đăng, chỉ tiêu) cho tuần hiện tại (Chủ nhật → thứ Bảy, giờ VN)."""
+    state = state or load_state()
+    now = now or datetime.now(VN_TZ)
+    plan_days = load_plan().get("days", [])
+    content = json.loads(CONTENT_PLAN_FILE.read_text(encoding="utf-8")).get("posts", []) \
+        if CONTENT_PLAN_FILE.exists() else []
+    stories_file = Path(__file__).parent / "stories.json"
+    stories = json.loads(stories_file.read_text(encoding="utf-8")) if stories_file.exists() else {}
+    times = config.get("publish_times") or {}
+    return weekly.week_items(state, plan_days, content, now, times), stories, config.get("weekly_goals") or {}
+
+
+def run_week_check(config: dict) -> int:
+    items, stories, goals = week_status(config)
+    print(weekly.report(items, stories, datetime.now(VN_TZ), goals), flush=True)
+    return 0
+
+
+def repost_candidates(state: dict, now: datetime) -> list[tuple[str, dict, dict]]:
+    """Mẫu đã lên Page đủ lâu, có kịch bản trong reel_scripts.json và chưa từng có Reels đăng lại; cũ nhất trước."""
+    scripts = json.loads(REEL_SCRIPTS_FILE.read_text(encoding="utf-8")).get("reels", {})
+    remakes = state.get("reel_remakes") or {}
+    out = []
+    for folder_id, entry in state["posted"].items():
+        day = entry_day(entry)
+        if (folder_id in scripts and not remakes.get(folder_id, {}).get("mode") == "repost" and entry.get("post_id")
+                and day and day <= now.date() - REPOST_MIN_AGE):
+            out.append((folder_id, entry, scripts[folder_id]))
+    return sorted(out, key=lambda c: entry_day(c[1]))
+
+
+def run_week_fill(config: dict, limit: int = 2) -> int:
+    """Lượt chạy hằng ngày: in chỉ tiêu tuần; tuần thiếu bài (tính cả phần dư phòng) thì hẹn thêm tối đa `limit`
+    Reels đăng lại mẫu cũ vào các ngày còn trống giờ Reels chính. Chỉ làm khi weekly_goals.auto_repost bật."""
+    now = datetime.now(VN_TZ)
+    state = load_state()
+    items, stories, goals = week_status(config, state, now)
+    print(weekly.report(items, stories, now, goals), flush=True)
+    short = weekly.summary(items, stories, now, goals)["short"]
+    if not short:
+        return 0
+    if not goals.get("auto_repost"):
+        print(f"Tuần còn thiếu {short} bài so với chỉ tiêu + dư phòng (tự thêm Reels đăng lại đang tắt).")
+        return 0
+    days = weekly.free_repost_days(items, now, config.get("publish_times") or {})
+    candidates = repost_candidates(state, now)
+    todo = list(zip(days, candidates))[:min(short, limit)]
+    if not todo:
+        print(f"Tuần còn thiếu {short} bài nhưng không còn "
+              + ("ngày trống giờ Reels." if not days else "mẫu nào có kịch bản đăng lại (reel_scripts.json)."))
+        return 0
+    drive = make_drive()
+    root = folder_id_from(config["drive_folder"])
+    failed = 0
+    for day, (folder_id, entry, script) in todo:
+        try:
+            path = story_reel_video(drive, root, config, folder_id, entry, script)
+            schedule_repost(state, config, folder_id, entry, script, path, day)
+        except Exception as exc:
+            failed += 1
+            print(f"Lỗi khi thêm Reels đăng lại {entry.get('name')}: {exc}", flush=True)
+    return 1 if failed else 0
 
 
 def delete_fb_object(obj_id: str) -> bool:
@@ -3499,7 +3630,6 @@ def run_remake_reels(config: dict) -> int:
     now = datetime.now(VN_TZ)
     drive = make_drive()
     root = folder_id_from(config["drive_folder"])
-    retouch = config.get("retouch_photos", True)
     entries = sorted(state["posted"].items(), key=lambda kv: entry_day(kv[1]) or now.date())
     # Reels đang hẹn giờ làm trước vì có hạn giờ; Reels đăng lại làm sau
     pending = [kv for kv in entries if slot_time(entry_day(kv[1]), times["reel"]) > now + REMAKE_LEAD]
@@ -3514,20 +3644,7 @@ def run_remake_reels(config: dict) -> int:
             continue
         name = re.sub(r"\s*\(DONE\)", "", entry["name"])
         try:
-            files = [f for f in drive.list_children(folder_id) if f["mimeType"].startswith(IMAGE_MIME_PREFIX)]
-            files.sort(key=lambda f: f["name"])
-            wanted = [Path(n).stem.lower() for n in entry.get("images") or []]
-            all_images = [to_postable(f["name"], drive.download(f), f["mimeType"], retouch) for f in files]
-            selected = [i for w in wanted for i, f in enumerate(files) if Path(f["name"]).stem.lower() == w]
-            imgs = reel_images(all_images, selected or [0])
-            content = {"video_headline": script["hook"], "video_hook": script["hook"],
-                       "video_beats": script.get("beats", []),
-                       "video_cta": script.get("cta") or entry.get("video_cta") or "Inbox Page để đặt"}
-            OUTPUT_DIR.mkdir(exist_ok=True)
-            path = make_reel(drive, root, [d for _, d, _ in imgs], content, f"{entry.get('category', '')} / {name}",
-                             "story", config, OUTPUT_DIR / f"story_{folder_id}.mp4")
-            if content.get("_actual_style"):
-                raise RuntimeError("Remotion lỗi, không dùng bản dựng kiểu cũ")
+            path = story_reel_video(drive, root, config, folder_id, entry, script)
             reel_at = slot_time(entry_day(entry), times["reel"])
             if reel_at > now + REMAKE_LEAD:
                 new_id = reel.post_reel(path, entry.get("reel_caption") or script.get("repost_caption", ""),
@@ -3540,29 +3657,18 @@ def run_remake_reels(config: dict) -> int:
                              video_beats=script.get("beats", []))
                 print(f"Thay Reels {name} ({reel_at:%H:%M %d/%m}): {new_id}"
                       + ("" if deleted else f" (CHƯA xoá được bản cũ {old_id}, hãy xoá tay)"))
-                label = tiktok_base_name(entry)
-                video_dir = entry_tiktok_folder(entry)
+                save_state(state)
+                link = save_to_video_folder(tiktok_base_name(entry) + " - bản mới.mp4", path.read_bytes(),
+                                            "video/mp4", folder=entry_tiktok_folder(entry))
+                if link:
+                    remakes[folder_id]["drive"] = link
+                    save_state(state)
             else:
                 taken = remake_repost_days(state)
                 day = max(now.date(), max(entry_day(e) for e in state["posted"].values())) + timedelta(days=1)
                 while day in taken:
                     day += timedelta(days=1)
-                at = slot_time(day, times["reel"])
-                caption = script.get("repost_caption") or entry.get("reel_caption", "")
-                new_id = reel.post_reel(path, caption, graph_url, check_fb, at)
-                remakes[folder_id] = {"mode": "repost", "reel_id": new_id, "publish_at": at.isoformat(),
-                                      "caption": caption}
-                print(f"Hẹn Reels mới cho {name} lúc {at:%H:%M %d/%m}: {new_id}")
-                label = f"{day:%Y-%m-%d} " + tiktok_name(name)
-                video_dir = tiktok_folder(day, name, repost=True)
-                save_to_video_folder(label + " - bản mới - caption.txt",
-                                     tiktok_caption_text(entry, caption).encode("utf-8"),
-                                     "text/plain", overwrite=True, folder=video_dir)
-            save_state(state)
-            link = save_to_video_folder(label + " - bản mới.mp4", path.read_bytes(), "video/mp4", folder=video_dir)
-            if link:
-                remakes[folder_id]["drive"] = link
-                save_state(state)
+                schedule_repost(state, config, folder_id, entry, script, path, day)
             done += 1
         except Exception as exc:
             failed += 1

@@ -26,5 +26,12 @@
   "shop_facts": {
     "nón": ["Nón len gập gọn lại được (gập lại, gấp gọn, gấp lại đều đúng) — shop xác nhận 16/12."]
   },
-  "reel_text_style": "keo"
+  "reel_text_style": "keo",
+  "weekly_goals": {
+    "note": "Kế hoạch hằng tuần của Facebook (Chủ nhật → thứ Bảy). posts/stories: chỉ tiêu Facebook đưa tuần này, đổi khi Facebook đổi. margin: muốn dư thêm vài bài cho chắc (Facebook đếm có lúc lệch 1 bài). auto_repost: thiếu bài thì lượt chạy hằng ngày tự hẹn thêm Reels đăng lại mẫu cũ (tối đa 2 bài mỗi lượt, 20:00 các ngày còn trống).",
+    "posts": 16,
+    "stories": 8,
+    "margin": 2,
+    "auto_repost": false
+  }
 }
