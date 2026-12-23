@@ -1,6 +1,7 @@
 import {AbsoluteFill, Img, staticFile} from 'remotion';
 import {FONT} from '../reel/fonts';
 import {FONTS} from '../text/theme';
+import {paperTexture} from './paper';
 
 export type LookbookItem = {
   /** Ảnh sản phẩm (đã tách nền đặt trên nền kem cho đồng đều) trong public/ */
@@ -24,7 +25,11 @@ export type LookbookProps = {
   /** Dòng dưới lưới ảnh, vd "Hàng có sẵn · Giao trong ngày TP.HCM" */
   footer: string;
   brand: string;
+  /** Kiểu chữ tiêu đề, đổi theo bài cho đỡ giống nhau: 0 Playfair, 1 Cormorant nghiêng, 2 EB Garamond, 3 Fraunces */
+  style?: number;
 };
+
+const TITLE_FONTS = [FONTS.playfair, FONTS.cormorantItalic, FONTS.garamond, FONTS.fraunces];
 
 const W = 1080;
 const H = 1350;
@@ -37,19 +42,20 @@ const PAPER = '#f4ede3';
  * (2 cột khi tới 4 mẫu, 3 cột khi 5-9 mẫu), tên mẫu in hoa giãn chữ và giá dưới từng ảnh. Không nhãn dán, không
  * huy hiệu: giữ vẻ "sang, mịn" như Reels.
  */
-export const LookbookCard: React.FC<LookbookProps> = ({items, kicker, title, subtitle, footer, brand}) => {
+export const LookbookCard: React.FC<LookbookProps> = ({items, kicker, title, subtitle, footer, brand, style = 0}) => {
+  const titleFont = TITLE_FONTS[((Math.round(style) % TITLE_FONTS.length) + TITLE_FONTS.length) % TITLE_FONTS.length];
   const list = items.slice(0, 9);
   const cols = list.length <= 4 ? 2 : 3;
   const rows = Math.ceil(list.length / cols);
   const gap = cols === 2 ? 34 : 26;
   const top = 330;
   const bottom = 170;
-  const labelH = cols === 2 ? 92 : 80;
+  const labelH = cols === 2 ? 100 : 108; // tên mẫu tối đa 2 dòng + giá
   const cellW = (W - PAD * 2 - gap * (cols - 1)) / cols;
   const cellH = Math.min(cellW * 1.25, (H - top - bottom - gap * (rows - 1)) / rows - labelH);
   const gridW = cols * cellW + (cols - 1) * gap;
   return (
-    <AbsoluteFill style={{backgroundColor: PAPER, fontVariantNumeric: 'lining-nums'}}>
+    <AbsoluteFill style={{backgroundColor: PAPER, backgroundImage: paperTexture(), fontVariantNumeric: 'lining-nums'}}>
       <div style={{position: 'absolute', top: 64, left: PAD, right: PAD, textAlign: 'center', color: INK}}>
         <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 20}}>
           <div style={{width: 46, height: 1.5, backgroundColor: INK, opacity: 0.6}} />
@@ -70,9 +76,9 @@ export const LookbookCard: React.FC<LookbookProps> = ({items, kicker, title, sub
         <div
           style={{
             marginTop: 22,
-            fontFamily: FONTS.playfair,
+            fontFamily: titleFont,
             fontWeight: 500,
-            fontSize: title.length > 22 ? 70 : 84,
+            fontSize: (title.length > 22 ? 70 : 84) * (titleFont === FONTS.cormorantItalic ? 1.15 : 1),
             lineHeight: 1.08,
             letterSpacing: '0.005em',
           }}
@@ -116,10 +122,14 @@ export const LookbookCard: React.FC<LookbookProps> = ({items, kicker, title, sub
                   fontFamily: FONT,
                   fontWeight: 600,
                   fontSize: cols === 2 ? 26 : 22,
-                  letterSpacing: '0.2em',
+                  letterSpacing: cols === 2 ? '0.2em' : '0.12em',
                   textTransform: 'uppercase',
-                  marginRight: '-0.2em',
-                  whiteSpace: 'nowrap',
+                  lineHeight: 1.35,
+                  textWrap: 'balance',
+                  display: '-webkit-box',
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: 'vertical',
+                  overflow: 'hidden',
                 }}
               >
                 {item.label}

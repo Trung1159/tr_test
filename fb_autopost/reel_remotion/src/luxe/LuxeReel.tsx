@@ -14,6 +14,7 @@ import {
 import {ClipShot} from '../clips/types';
 import {FONT} from '../reel/fonts';
 import {FONTS} from '../text/theme';
+import {paperTexture} from '../card/paper';
 import {LuxeReelProps, LuxeShot, luxeSegments, luxeStarts, XF} from './types';
 
 /**
@@ -609,7 +610,7 @@ const EndCatalog: React.FC<{src: string; cta: string; contact: string}> = ({src,
   const c = interpolate(frame - 8, [0, 18], [0, 1], {...clamp, easing: soft});
   const k = interpolate(frame - 16, [0, 16], [0, 1], {...clamp, easing: soft});
   return (
-    <AbsoluteFill style={{backgroundColor: '#f3ece2'}}>
+    <AbsoluteFill style={{backgroundColor: '#f3ece2', backgroundImage: paperTexture(0.08)}}>
       <div style={{position: 'absolute', top: 300, left: 150, width: 780, height: 860, overflow: 'hidden'}}>
         <Img
           src={staticFile(src)}

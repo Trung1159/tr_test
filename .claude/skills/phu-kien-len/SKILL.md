@@ -121,7 +121,7 @@ Bài giới thiệu lại mẫu cũ (content_plan `"spotlight": {"folder", "coun
 đầu = `lead` (mặc định ảnh đầu bài cũ) rồi các ảnh CHƯA đăng; ngày có mẫu mới (product_plan / đã đăng) thì tự bỏ, mẫu
 trong config `sold` thì bỏ. Lịch 03-09/01 có 7 bài như vậy + 3 bài bộ sưu tập (vì mẫu theo lịch hết 02/01). Reels đăng
 lại tự thêm (`run_week_fill`) tránh mẫu có bài giới thiệu lại trong ±2 ngày (`pair_reposts`); kho kịch bản
-`reel_scripts.json` có 17 mẫu. Mục bộ sưu tập không ghi `image` lấy ảnh đầu thư mục: trước ngày hẹn (lượt 31/12-01/01)
+`reel_scripts.json` có 17 mẫu. Mục bộ sưu tập không ghi `image` thì tool tự chọn ảnh chụp trọn mẫu đẹp nhất (`best_image`: tách nền 6 ảnh đầu, bỏ ảnh dính mép, ưu tiên mẫu chiếm ~42% ảnh): trước ngày hẹn (lượt 31/12-01/01)
 chạy `content_preview`, xem `<id>_anh_goc.jpg` và ghi ảnh đẹp hơn cho mẫu mới (xanh lá, hồng 550K, đỏ, đỏ cherry, navy...).
 Mỗi mẫu một kiểu, chung khung (người dùng 23/12 "mỗi mẫu làm mỗi kiểu khác nhau nhưng vẫn giữ format chung"):
 LuxeReel có 5 kiểu dựng `variant` (thêm 3 cổ điển EB Garamond nghiêng, cảnh sau từ mờ nhoè sang nét; 4 hiện đại mềm Fraunces + Manrope, cảnh sau trượt từ phải), chọn theo ngày đăng (`ngày % 5`, Reels đăng lại lệch 1 để khác Reels mẫu mới cùng
@@ -198,7 +198,7 @@ content_schedule, content_preview, refresh_content, publish_overdue, save_videos
 tidy_videos, fix_reposts, resave_tiktok, set_covers (ảnh bìa cho Reels đang hẹn; Reels mới tự có ảnh bìa),
 scene_set (việc riêng: bộ ảnh ghép nền Noel/Tết/thường ngày mọi mẫu theo scene_set.json, duyệt rồi đưa lên Drive "Kho nền/Ảnh nền").
 week_check (in chỉ tiêu tuần: bài đã lên/đã hẹn/sắp làm từng ngày, Tin; không đăng gì).
-engage (bình luận khách chưa trả lời: nháp, hoặc tự trả lời nếu `engage.auto_reply`), fb_access (quyền token, tên
+catalog (bảng mẫu gửi khách: trang lookbook 9 mẫu/trang mọi mẫu đang bán kèm giá, túi riêng nón riêng, lưu Drive Video/Bảng mẫu gửi khách; lượt hằng ngày tự làm lại mỗi 7 ngày; ảnh đại diện chọn tay ở config `lead_images`), engage (bình luận khách chưa trả lời: nháp, hoặc tự trả lời nếu `engage.auto_reply`), fb_access (quyền token, tên
 người dùng Page, đọc/trả lời bình luận, nhắn riêng; chỉ đọc).
 Chỉ `gh api` (REST) dùng được; `gh pr`/GraphQL bị chặn.
 

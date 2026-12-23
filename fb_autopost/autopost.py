@@ -3158,6 +3158,8 @@ def main() -> int:
                         help="Dời Reels đăng lại trùng ngày trong lịch mẫu ra sau ngày cuối của lịch")
     parser.add_argument("--week-check", action="store_true",
                         help="In chỉ tiêu tuần của Facebook (bài viết, Tin) đã lên/đã hẹn/sắp làm. Không đăng gì.")
+    parser.add_argument("--catalog", action="store_true",
+                        help="Bảng mẫu gửi khách: trang ảnh mọi mẫu đang bán kèm giá, lưu Drive")
     parser.add_argument("--engage", action="store_true",
                         help="Bình luận khách chưa trả lời: soạn câu trả lời (tự gửi nếu bật engage.auto_reply)")
     parser.add_argument("--fb-access", action="store_true",
@@ -3254,6 +3256,8 @@ def main() -> int:
         return run_refresh_content(config)
     if args.publish_overdue:
         return run_publish_overdue(config)
+    if args.catalog:
+        return run_catalog(load_config())
     if args.engage:
         return engage.run_engage(load_config(), load_state())
     if args.fb_access:
@@ -3295,6 +3299,12 @@ def main() -> int:
             run_week_fill(config)
         except Exception as exc:
             print(f"Chỉ tiêu tuần lỗi (bỏ qua): {exc}")
+        try:  # bảng mẫu gửi khách: làm lại mỗi tuần (lượt chạy đầu tiên từ Chủ nhật)
+            last = load_state().get("catalog_updated")
+            if not last or (datetime.now(VN_TZ).date() - date.fromisoformat(last)).days >= 7:
+                run_catalog(config)
+        except Exception as exc:
+            print(f"Bảng mẫu lỗi (bỏ qua): {exc}")
         try:  # bình luận khách chưa trả lời: tự trả lời nếu bật engage.auto_reply, không thì chỉ soạn nháp
             engage.run_engage(config, load_state())
         except Exception as exc:
@@ -3370,7 +3380,8 @@ def content_images(item: dict, photo, brand: str) -> list[tuple[str, bytes, str]
         out = remotion_reel.render_lookbook(
             [photo(c)[1] for c in cells], [c["label"] for c in cells], [c.get("price") for c in cells],
             book.get("kicker", "Bộ sưu tập"), book["title"], book.get("subtitle", ""), book.get("footer", ""), brand,
-            OUTPUT_DIR / f"lookbook_{item['id']}.jpg")
+            OUTPUT_DIR / f"lookbook_{item['id']}.jpg",
+            style=book.get("style", date.fromisoformat(item["date"]).toordinal() if item.get("date") else 0))
         images.append((out.name, out.read_bytes(), "image/jpeg"))
     elif card := item.get("card"):
         bg = photo(item["bg"])[1]
@@ -3412,6 +3423,109 @@ def content_reel(item: dict, photo, config: dict, out_path: Path) -> Path:
         variant=spec.get("variant", day.toordinal() % REEL_VARIANTS))
 
 
+# ---------------------------------------------------------------------------
+# Chọn ảnh đẹp tự động, bảng mẫu gửi khách
+# ---------------------------------------------------------------------------
+
+BEST_IMAGE_TRIES = 6  # thử tách nền tối đa 6 ảnh gốc đầu tiên của thư mục
+
+
+def best_image(files: list[dict], fetch, tries: int = BEST_IMAGE_TRIES) -> str:
+    """Tên ảnh gốc chụp trọn sản phẩm đẹp nhất trong thư mục mẫu (dùng khi bài không ghi `image`): tách nền
+    (rembg) từng ảnh, bỏ ảnh sản phẩm dính mép khung, chấm điểm theo phần sản phẩm chiếm ảnh (gần 42% là vừa
+    đẹp: không quá xa, không cận chi tiết). Không ảnh nào đạt thì lấy ảnh đầu tiên như cũ."""
+    names = sorted((f for f in files if f["mimeType"].startswith(IMAGE_MIME_PREFIX)
+                    and not f["name"].startswith(("nen-tron_", "ghep-nen_"))), key=lambda f: f["name"])
+    if not names:
+        raise RuntimeError("thư mục mẫu không có ảnh")
+    best, score = names[0]["name"], -1.0
+    try:
+        import studio
+        for f in names[:tries]:
+            data = fetch(f)
+            src = ImageOps.exif_transpose(Image.open(io.BytesIO(data)))
+            cut = studio.cutout(data)
+            if cut.info.get("touches"):
+                continue
+            k = min(1600 / max(src.size), 1)
+            area = cut.width * cut.height / (src.width * k * src.height * k)
+            s = 1 - abs(area - 0.42)
+            if 0.15 <= area <= 0.85 and s > score:
+                best, score = f["name"], s
+    except Exception as exc:  # thiếu rembg / lỗi: giữ ảnh đầu như cũ
+        print(f"Không chọn được ảnh đẹp tự động ({exc}), dùng ảnh đầu thư mục.")
+    print(f"Ảnh tự chọn: {best}" + (f" (điểm {score:.2f})" if score >= 0 else ""), flush=True)
+    return best
+
+
+def catalog_items(state: dict, sold: set, today) -> list[dict]:
+    """Mẫu đang bán (đã lên Page, chưa báo bán) cho bảng mẫu: túi trước, nón sau, cũ trước mới sau."""
+    out = []
+    for folder, e in (state.get("posted") or {}).items():
+        day = entry_day(e)
+        if folder in sold or not e.get("post_id") or not day or day > today:
+            continue
+        price = PRICE_RE.search(e.get("name", "").split(" - ")[-1])
+        if not price:
+            continue
+        lead = re.sub(r"^(ghep-nen|nen-tron)_", "", Path((e.get("images") or [""])[0]).stem) or None
+        hat = bool(re.search(r"nón|mũ", f"{e.get('category', '')} {e.get('name', '')}", re.I))
+        out.append({"folder": folder, "image": lead, "label": remotion_reel.short_label(e["name"]),
+                    "price": re.sub(r"\s+", "", price.group(0)).upper(), "hat": hat, "day": day})
+    return sorted(out, key=lambda r: (r["hat"], r["day"]))
+
+
+CATALOG_FOLDER = "Bảng mẫu gửi khách"
+
+
+def run_catalog(config: dict) -> int:
+    """Bảng mẫu gửi khách: các trang ảnh kiểu lookbook (9 mẫu/trang) mọi mẫu đang bán kèm giá, lưu vào Drive
+    (thư mục Video/Bảng mẫu gửi khách) và preview-output. Khách hỏi "shop có mẫu nào" thì gửi các ảnh này."""
+    state = load_state()
+    today = datetime.now(VN_TZ).date()
+    items = catalog_items(state, set(config.get("sold") or []), today)
+    if not items:
+        print("Bảng mẫu: chưa có mẫu nào.")
+        return 0
+    drive, folders = make_drive(), {}
+    retouch = bool(config.get("retouch_photos"))
+    preview = OUTPUT_DIR / "preview"
+    preview.mkdir(parents=True, exist_ok=True)
+    leads = config.get("lead_images") or {}  # ảnh đại diện chọn tay cho mẫu (đẹp hơn ảnh đầu bài cũ)
+    for it in items:
+        it["image"] = leads.get(it["folder"], it["image"])
+    groups = [[it for it in items if not it["hat"]], [it for it in items if it["hat"]]]  # túi riêng, nón riêng
+    pages = [g[i:i + 9] for g in groups for i in range(0, len(g), 9)]
+    failed = 0
+    for n, page in enumerate(pages, 1):
+        try:
+            imgs = []
+            for it in page:
+                folders.setdefault(it["folder"], drive.list_children(it["folder"]))
+                want = (it["image"] or Path(first_image(folders[it["folder"]])).stem).lower()
+                f = next(f for f in folders[it["folder"]] if Path(f["name"]).stem.lower() == want
+                         and f["mimeType"].startswith(IMAGE_MIME_PREFIX))
+                imgs.append(to_postable(f["name"], drive.download(f), f["mimeType"], retouch)[1])
+            hats = [it["hat"] for it in page]
+            kind = "Nón len" if all(hats) else "Túi len" if not any(hats) else "Túi và nón len"
+            out = remotion_reel.render_lookbook(
+                imgs, [it["label"] for it in page], [it["price"] for it in page], "Bảng mẫu", f"{kind} đang có",
+                f"Cập nhật {today:%d/%m/%Y}" + (f" · trang {n}/{len(pages)}" if len(pages) > 1 else ""),
+                "Hàng có sẵn · Giao trong ngày TP.HCM · Zalo 0393682903",
+                config.get("reel_brand", "Phụ kiện len · Handmade"), preview / f"bang_mau_{n}.jpg", style=n)
+            link = save_to_video_folder(f"Bảng mẫu trang {n}.jpg", out.read_bytes(), "image/jpeg",
+                                        folder=CATALOG_FOLDER, replace=True)
+            print(f"Bảng mẫu trang {n}/{len(pages)}: {len(page)} mẫu" + (f", Drive: {link}" if link else ""),
+                  flush=True)
+        except Exception as exc:
+            failed += 1
+            print(f"Lỗi bảng mẫu trang {n}: {exc}", flush=True)
+    state = load_state()
+    state["catalog_updated"] = today.isoformat()
+    save_state(state)
+    return 1 if failed else 0
+
+
 def run_content_preview(config: dict, days: int = 7) -> int:
     """Dựng trước ảnh các bài nội dung sắp tới chưa hẹn (không đăng gì), kèm bảng ảnh gốc để chọn ảnh,
     lưu vào output/preview để xem trên nhánh preview-output."""
@@ -3426,6 +3540,13 @@ def run_content_preview(config: dict, days: int = 7) -> int:
     preview.mkdir(parents=True, exist_ok=True)
 
     cache: dict = {}
+    picked: dict = {}
+
+    def auto_pick(folder_id: str) -> str:
+        """Ảnh đẹp nhất của thư mục mẫu khi bài không ghi tên ảnh (chọn 1 lần mỗi lượt chạy)."""
+        if folder_id not in picked:
+            picked[folder_id] = best_image(folders[folder_id], drive.download)
+        return picked[folder_id]
 
     def photo(ref: dict) -> tuple[str, bytes, str]:
         # Cùng 1 ảnh dùng nhiều lần (lookbook, ảnh kèm, Reels): tải và làm trơn nền 1 lần
@@ -3437,7 +3558,7 @@ def run_content_preview(config: dict, days: int = 7) -> int:
     def _photo(ref: dict) -> tuple[str, bytes, str]:
         if ref["folder"] not in folders:
             folders[ref["folder"]] = drive.list_children(ref["folder"])
-        want = Path(ref.get("image") or first_image(folders[ref["folder"]])).stem.lower()
+        want = Path(ref.get("image") or auto_pick(ref["folder"])).stem.lower()
         for f in folders[ref["folder"]]:
             if Path(f["name"]).stem.lower() == want and f["mimeType"].startswith(IMAGE_MIME_PREFIX):
                 return to_postable(f["name"], drive.download(f), f["mimeType"], retouch)
@@ -3514,6 +3635,13 @@ def run_content_schedule(config: dict) -> int:
     drive, folders, count, failed = None, {}, 0, 0
 
     cache: dict = {}
+    picked: dict = {}
+
+    def auto_pick(folder_id: str) -> str:
+        """Ảnh đẹp nhất của thư mục mẫu khi bài không ghi tên ảnh (chọn 1 lần mỗi lượt chạy)."""
+        if folder_id not in picked:
+            picked[folder_id] = best_image(folders[folder_id], drive.download)
+        return picked[folder_id]
 
     def photo(ref: dict) -> tuple[str, bytes, str]:
         # Cùng 1 ảnh dùng nhiều lần (lookbook, ảnh kèm, Reels): tải và làm trơn nền 1 lần
@@ -3525,8 +3653,8 @@ def run_content_schedule(config: dict) -> int:
     def _photo(ref: dict) -> tuple[str, bytes, str]:
         if ref["folder"] not in folders:
             folders[ref["folder"]] = drive.list_children(ref["folder"])
-        # khớp theo tên gốc, bỏ đuôi (.HEIC, .JPG, .jpg...); không ghi tên ảnh thì lấy ảnh đầu của thư mục
-        want = Path(ref.get("image") or first_image(folders[ref["folder"]])).stem.lower()
+        # khớp theo tên gốc, bỏ đuôi (.HEIC, .JPG, .jpg...); không ghi tên ảnh thì tự chọn ảnh chụp trọn mẫu đẹp nhất
+        want = Path(ref.get("image") or auto_pick(ref["folder"])).stem.lower()
         for f in folders[ref["folder"]]:
             if Path(f["name"]).stem.lower() == want and f["mimeType"].startswith(IMAGE_MIME_PREFIX):
                 return to_postable(f["name"], drive.download(f), f["mimeType"], retouch)

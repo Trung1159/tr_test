@@ -279,8 +279,23 @@ def _still(composition: str, props: dict, out_path: Path) -> Path:
     return Path(out_path)
 
 
+def short_label(name: str, limit: int = 26) -> str:
+    """Tên ngắn cho ô lookbook / Reels: "Túi len xanh navy phối viền trắng - 550K" → "Xanh navy viền trắng"."""
+    import re
+    text = re.sub(r"\s*\(DONE\)|\s+-\s+[\d.,]+\s*[kK]\b.*$", "", name or "").strip()
+    text = re.sub(r"^(túi len|túi|nón len|nón)\s+", "", text, flags=re.I)
+    text = re.sub(r"kèm túi phụ kiện( nhỏ)?", "kèm túi nhỏ", text)
+    text = re.sub(r"\bphối\s+(?=viền)|\s*\b(?:đựng phụ kiện|bên trong|phong cách|đi kèm)\b", "", text)
+    text = re.sub(r"\s{2,}", " ", text).strip()
+    text = text[:1].upper() + text[1:]
+    if len(text) <= limit:
+        return text
+    cut = text[:limit + 1].rsplit(" ", 1)[0]
+    return re.sub(r"\s+(và|với|có|kèm)$", "", cut)
+
+
 def render_lookbook(images: list[bytes], labels: list[str], prices: list[str | None], kicker: str, title: str,
-                    subtitle: str, footer: str, brand: str, out_path: Path) -> Path:
+                    subtitle: str, footer: str, brand: str, out_path: Path, style: int = 0) -> Path:
     """Ảnh bộ sưu tập kiểu trang lookbook 1080x1350 (LookbookCard.tsx): nền kem, lưới tới 9 mẫu, tên + giá."""
     if not available():
         raise RuntimeError("Chưa cài Remotion (chạy npm ci trong fb_autopost/reel_remotion)")
@@ -294,7 +309,7 @@ def render_lookbook(images: list[bytes], labels: list[str], prices: list[str | N
             item.update(fit="contain", bg="#%02x%02x%02x" % _edge_color(img))
         items.append(item)
     return _still("LookbookCard", {"items": items, "kicker": kicker, "title": title, "subtitle": subtitle,
-                                   "footer": footer, "brand": brand}, out_path)
+                                   "footer": footer, "brand": brand, "style": int(style)}, out_path)
 
 
 def render_collection_reel(hero: bytes, images: list[bytes], labels: list[str], hook: str, cta: str, contact: str,
