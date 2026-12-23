@@ -264,7 +264,7 @@ const Hook: React.FC<{text: string}> = ({text}) => {
         width: 1080,
         height: 520,
         opacity: out * halo,
-        background: 'radial-gradient(ellipse 58% 46% at 50% 52%, #00000073 0%, #00000038 55%, #00000000 100%)',
+        background: 'radial-gradient(ellipse 60% 48% at 50% 52%, #00000094 0%, #0000004d 55%, #00000000 100%)',
       }}
     />
     <div
@@ -311,6 +311,19 @@ const Beat: React.FC<{text: string}> = ({text}) => {
   const {p, o} = useReveal(3, 16, 8);
   const {look} = useLook();
   return (
+    <>
+    {/* Quầng tối mềm sau chữ: ảnh nền sáng (nón trắng, túi màu nhạt) vẫn đọc rõ tên mẫu, ý ngắn */}
+    <div
+      style={{
+        position: 'absolute',
+        top: 1190,
+        left: 0,
+        width: 1080,
+        height: 360,
+        opacity: p * o,
+        background: 'radial-gradient(ellipse 52% 46% at 50% 52%, #00000085 0%, #00000045 55%, #00000000 100%)',
+      }}
+    />
     <div
       style={{
         position: 'absolute',
@@ -343,6 +356,7 @@ const Beat: React.FC<{text: string}> = ({text}) => {
         {text}
       </div>
     </div>
+    </>
   );
 };
 
@@ -352,6 +366,18 @@ const Price: React.FC<{price: string; note: string}> = ({price, note}) => {
   const {look} = useLook();
   const n = useReveal(14, 16, 8).p;
   return (
+    <>
+    <div
+      style={{
+        position: 'absolute',
+        top: 1040,
+        left: 0,
+        width: 1080,
+        height: 460,
+        opacity: p * o,
+        background: 'radial-gradient(ellipse 54% 46% at 50% 50%, #00000080 0%, #00000040 55%, #00000000 100%)',
+      }}
+    />
     <div
       style={{
         position: 'absolute',
@@ -406,6 +432,7 @@ const Price: React.FC<{price: string; note: string}> = ({price, note}) => {
         </div>
       ) : null}
     </div>
+    </>
   );
 };
 
@@ -632,7 +659,7 @@ export const LuxeReel: React.FC<LuxeReelProps> = ({
   });
   return (
     <LookContext.Provider value={{look: LOOKS[v], variant: v}}>
-    <AbsoluteFill style={{backgroundColor: '#000'}}>
+    <AbsoluteFill style={{backgroundColor: '#000', fontVariantNumeric: 'lining-nums'}}>
       {shots.map((shot, i) => (
         <Sequence key={i} name={i === 0 ? 'Mở đầu' : `Cảnh ${i + 1}`} from={starts[i]} durationInFrames={segs[i]}>
           <FadeIn first={i === 0}>

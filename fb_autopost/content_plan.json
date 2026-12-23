@@ -203,7 +203,7 @@
           },
           {
             "folder": "1OaRkbS4RzDEE3EtnBRti6dIlShQh2mst",
-            "image": "IMG_0849",
+            "image": "IMG_0842",
             "label": "Cam"
           },
           {
@@ -253,8 +253,8 @@
         "name": "Nón len bucket - bộ sưu tập",
         "hook": "Nón len bucket\ncó những kiểu nào?",
         "hero": {
-          "folder": "1qnE2B44x7etLW2tpAB1OEiTL3_OUQUlX",
-          "image": "IMG_0971"
+          "folder": "1AguF5pQ19QjkXffplhlEu6y3DT7xRb2d",
+          "image": "IMG_0949"
         },
         "end": {
           "folder": "18A7PduDumjRv4x5u82bqkhoSpB0aIBM2",
@@ -374,7 +374,8 @@
           {
             "folder": "1nRt9zWMVX-b0HZOMPV4f0wuFI0ttZIN-",
             "label": "Đỏ viền trắng",
-            "price": "550K"
+            "price": "550K",
+            "image": "IMG_1154"
           }
         ]
       },

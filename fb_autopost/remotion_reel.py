@@ -236,8 +236,9 @@ def render_lookbook(images: list[bytes], labels: list[str], prices: list[str | N
     JOB.mkdir(parents=True)
     items = []
     for i, (data, label, price) in enumerate(zip(images[:9], labels, prices), 1):
-        _save_jpeg(data, JOB / f"l{i}.jpg", max_side=1000)
-        items.append({"image": f"job/l{i}.jpg", "label": label, **({"price": price} if price else {})})
+        img = _save_jpeg(data, JOB / f"l{i}.jpg", max_side=1000)
+        fit = "contain" if img.width > img.height * 1.05 else "cover"  # ảnh ngang: đặt trọn, không cắt sản phẩm
+        items.append({"image": f"job/l{i}.jpg", "label": label, "fit": fit, **({"price": price} if price else {})})
     return _still("LookbookCard", {"items": items, "kicker": kicker, "title": title, "subtitle": subtitle,
                                    "footer": footer, "brand": brand}, out_path)
 

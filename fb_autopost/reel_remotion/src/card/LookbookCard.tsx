@@ -9,6 +9,8 @@ export type LookbookItem = {
   label: string;
   /** Giá, vd "600K" (bỏ trống thì không hiện) */
   price?: string;
+  /** "contain": ảnh ngang, đặt trọn trong ô (nền là chính ảnh làm mờ) để không cắt mất sản phẩm */
+  fit?: 'cover' | 'contain';
 };
 
 export type LookbookProps = {
@@ -46,7 +48,7 @@ export const LookbookCard: React.FC<LookbookProps> = ({items, kicker, title, sub
   const cellH = Math.min(cellW * 1.25, (H - top - bottom - gap * (rows - 1)) / rows - labelH);
   const gridW = cols * cellW + (cols - 1) * gap;
   return (
-    <AbsoluteFill style={{backgroundColor: PAPER}}>
+    <AbsoluteFill style={{backgroundColor: PAPER, fontVariantNumeric: 'lining-nums'}}>
       <div style={{position: 'absolute', top: 64, left: PAD, right: PAD, textAlign: 'center', color: INK}}>
         <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 20}}>
           <div style={{width: 46, height: 1.5, backgroundColor: INK, opacity: 0.6}} />
@@ -91,6 +93,7 @@ export const LookbookCard: React.FC<LookbookProps> = ({items, kicker, title, sub
           <div key={i} style={{position: 'absolute', left, top: y, width: cellW}}>
             <div
               style={{
+                position: 'relative',
                 width: cellW,
                 height: cellH,
                 overflow: 'hidden',
@@ -98,7 +101,20 @@ export const LookbookCard: React.FC<LookbookProps> = ({items, kicker, title, sub
                 boxShadow: '0 14px 34px #3a2a1a26',
               }}
             >
-              <Img src={staticFile(item.image)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+              {item.fit === 'contain' ? (
+                <>
+                  <Img
+                    src={staticFile(item.image)}
+                    style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(14px) brightness(0.97)', scale: 1.15}}
+                  />
+                  <Img
+                    src={staticFile(item.image)}
+                    style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain'}}
+                  />
+                </>
+              ) : (
+                <Img src={staticFile(item.image)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+              )}
             </div>
             <div style={{marginTop: 16, textAlign: 'center', color: INK}}>
               <div
