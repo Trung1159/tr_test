@@ -11,6 +11,10 @@ export type LuxeReelProps = Omit<ClipReelProps, 'shots'> & {
   endSec?: number;
   /** Thêm đoạn nối cuối video về đúng khung đầu: Reels/TikTok tự phát lại liền mạch, người xem dễ xem lại */
   loop?: boolean;
+  /** Kiểu dựng, xoay vòng theo ngày để mỗi mẫu một vẻ mà vẫn chung khung (0 tạp chí, 1 thanh lịch, 2 tối giản) */
+  variant?: number;
+  /** Reels bộ sưu tập: chữ riêng cho từng cảnh (vd "Xanh mint · 600K") thay cho các ý ngắn */
+  labels?: string[];
 };
 
 export const LUXE_PRICE_F = 60; // 2 giây
@@ -22,10 +26,12 @@ export const LOOP_F = 18;
 
 const secFrames = (s: number | undefined, fallback: number) => (s ? Math.max(XF * 3, Math.round(s * FPS)) : fallback);
 
-/** Độ dài từng đoạn theo thứ tự: các cảnh, cảnh giá, cảnh kết (và đoạn nối nếu loop) */
-export const luxeSegments = (p: Pick<LuxeReelProps, 'shots' | 'priceSec' | 'endSec' | 'loop'>) => [
+type Timing = Pick<LuxeReelProps, 'shots' | 'priceSec' | 'endSec' | 'loop' | 'price'>;
+
+/** Độ dài từng đoạn theo thứ tự: các cảnh, cảnh giá (chỉ khi có giá), cảnh kết (và đoạn nối nếu loop) */
+export const luxeSegments = (p: Timing) => [
   ...p.shots.map((s) => Math.max(XF * 3, shotFrames(s))),
-  secFrames(p.priceSec, LUXE_PRICE_F),
+  ...(p.price ? [secFrames(p.priceSec, LUXE_PRICE_F)] : []),
   secFrames(p.endSec, LUXE_END_F),
   ...(p.loop ? [LOOP_F] : []),
 ];
@@ -34,7 +40,7 @@ export const luxeSegments = (p: Pick<LuxeReelProps, 'shots' | 'priceSec' | 'endS
 export const luxeStarts = (segs: number[]) =>
   segs.reduce<number[]>((acc, _, i) => [...acc, i === 0 ? 0 : acc[i - 1] + segs[i - 1] - XF], []);
 
-export const luxeFrames = (p: Pick<LuxeReelProps, 'shots' | 'priceSec' | 'endSec' | 'loop'>) => {
+export const luxeFrames = (p: Timing) => {
   const segs = luxeSegments(p);
   const starts = luxeStarts(segs);
   return starts[starts.length - 1] + segs[segs.length - 1];

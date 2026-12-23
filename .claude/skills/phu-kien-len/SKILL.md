@@ -94,6 +94,18 @@ tò mò giọng người xem + ý 1 trả lời ngay (vd "Thứ lấp lánh trê
 lạ nhìn thấy ngay, hoặc gọi đúng kiểu người hợp. Dựng thử trên máy: `REMOTION_BROWSER_EXECUTABLE` phải là
 chrome-headless-shell (`/opt/pw-browsers/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell`);
 Chrome đầy đủ cho ra khung hình lỗi lặp ô.
+Mỗi mẫu một kiểu, chung khung (người dùng 23/12 "mỗi mẫu làm mỗi kiểu khác nhau nhưng vẫn giữ format chung"):
+LuxeReel có 3 kiểu dựng `variant`, chọn theo ngày đăng (`ngày % 3`, Reels đăng lại lệch 1 để khác Reels mẫu mới cùng
+ngày): 0 tạp chí (Playfair, hoà tan, cảnh kết ảnh in viền kem), 1 thanh lịch (Cormorant nghiêng, cảnh sau trượt nhẹ lên,
+cảnh kết tràn ảnh, chữ trên dải tối), 2 tối giản (chữ không chân in hoa giãn, cảnh sau thu từ gần về, cảnh kết nền kem
+kiểu catalog). Ép kiểu cho 1 bài: `reel_fixes.json` thêm `"variant": 0|1|2`. Caption: kiểu hook xoay vòng
+(`HOOK_STYLES`), góc mô tả phần 2 xoay vòng (`DETAIL_ANGLES`), AI được xem đoạn chốt 4 bài gần nhất để đổi cách nói.
+Bài bộ sưu tập (content_plan.json): `"lookbook"` = ảnh trang lookbook nền kem tới 9 mẫu (LookbookCard.tsx, tên + giá
+từng mẫu, chung giá thì ghi ở `footer`), kèm `photos` ảnh thật; `"reel"` = Reels bộ sưu tập 15-20 giây (cảnh mở đầu cận
+ảnh `hero` + câu hỏi, mỗi cảnh một mẫu kèm `label`, cảnh giá nếu có `price`, cảnh kết ảnh `end`), hẹn lúc `time` như
+bài nội dung, lưu bản TikTok trên Drive. Mục ảnh không ghi `image` thì lấy ảnh gốc đầu tiên của thư mục.
+`content_preview` dựng trước 10 ngày tới (Reels thành `<id>.mp4`) kèm `<id>_anh_goc.jpg` để chọn ảnh đẹp hơn.
+Trước giờ đăng hỏi người dùng mẫu nào đã bán để bỏ khỏi bài bộ sưu tập (marked_done chỉ là đã đăng, không phải đã bán).
 Thử kiểu khác cho riêng một bài: `reel_fixes.json` thêm `"layout": "frame"` / `"luxe"`. Kiểu cũ: `reel_layout: frame` (`FrameReel.tsx`).
 Gợi ý quay cho người dùng (ảnh hưởng nhiều nhất): quay dọc cạnh cửa sổ, nền vải trơn, mỗi cảnh 3–5 giây cầm máy chậm và
 vững (xoay quanh túi, kéo khoá, nhấc quai, cận mũi len), 1–2 cảnh đeo trên vai/cầm tay, đoạn gói đơn giữ tiếng thật.

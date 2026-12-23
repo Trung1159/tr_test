@@ -26,7 +26,7 @@ import sys
 import subprocess
 import time
 import unicodedata
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import anthropic
@@ -553,6 +553,14 @@ def reel_background(label: str) -> bytes | None:
         return None
 
 
+REEL_VARIANTS = 3  # số kiểu dựng Reels sang mịn (LuxeReel.tsx: tạp chí, thanh lịch, tối giản)
+
+
+def reel_variant(content: dict) -> int:
+    """Kiểu dựng Reels: theo ngày đăng (content["_variant"]), không có thì theo ngày hôm nay."""
+    return int(content.get("_variant", date.today().toordinal() % REEL_VARIANTS)) % REEL_VARIANTS
+
+
 def make_reel(drive, root_folder_id, images: list[bytes], content: dict, label: str, style: str,
               config: dict, out_path: Path, videos: list[dict] | None = None) -> Path:
     price_match = PRICE_RE.search(label.split("/")[-1])
@@ -596,6 +604,7 @@ def make_reel(drive, root_folder_id, images: list[bytes], content: dict, label: 
                 config.get("reel_contact", "Inbox Page · Zalo 0393682903"), brand, out_path,
                 music=music, music_start=start, price_sfx=sfx.get(cfg.get("sfx", {}).get("price")),
                 text_style=config.get("reel_text_style", "sticker"), layout=layout, background=background,
+                variant=reel_variant(content),
             )
         except Exception as exc:  # Remotion lỗi: dựng bằng kiểu cũ để vẫn có Reels
             print(f"Dựng Reels kiểu story lỗi ({exc}), dùng kiểu lux_gold.")
@@ -647,7 +656,7 @@ def make_clip_reel(drive, videos: list[dict], images: list[bytes], content: dict
         content["video_cta"], config.get("reel_contact", "Inbox Page · Zalo 0393682903"), brand, out_path,
         music=music, music_start=music_start, price_sfx=price_sfx,
         text_style=config.get("reel_text_style", "sticker"), layout=config.get("reel_layout", "classic"),
-        background=background,
+        background=background, variant=reel_variant(content),
     )
     content["_actual_style"] = "clips"
     shutil.rmtree(CLIP_WORK, ignore_errors=True)
@@ -1306,8 +1315,27 @@ def recent_openers(state: dict, n: int = 8) -> tuple[list[str], list[str]]:
     return hooks, reels + [f"(caption nhóm) {g}" for g in groups]
 
 
+DETAIL_ANGLES = [
+    "chi tiết nhìn gần: mũi móc, đường viền, khoá, quai (đúng những gì thấy trong ảnh)",
+    "lúc mang ra ngoài: hợp đi đâu, phối với kiểu đồ nào (chỉ từ màu và dáng thấy trong ảnh)",
+    "màu sắc: tông màu, cách các màu len đứng cạnh nhau, ra nắng hay trong nhà trông thế nào",
+    "món quà: hợp tặng ai, dịp gì, người nhận thấy gì đầu tiên khi mở ra",
+]
+
+
+def recent_closings(state: dict, n: int = 4) -> list[str]:
+    """Đoạn chốt (giá, giao hàng, cách đặt) của các bài ảnh gần đây, để AI đổi cách nói, không chép khuôn."""
+    entries = sorted(state["posted"].values(), key=lambda e: e.get("publish_at") or e.get("posted_at") or "")[-n:]
+    out = []
+    for e in entries:
+        parts = [x.strip() for x in (e.get("caption") or "").split("\n\n") if x.strip() and not x.strip().startswith("#")]
+        if len(parts) >= 2:
+            out.append(re.sub(r"\s+", " ", parts[-1])[:200])
+    return out
+
+
 def build_prompt(product_name: str, notes: str, shop_info: str, image_count: int, custom_order: str = "",
-                 hook_style: str = "", recent_hooks=(), recent_reels=()) -> str:
+                 hook_style: str = "", recent_hooks=(), recent_reels=(), recent_ends=(), angle: str = "") -> str:
     context = [f"Danh mục / tên thư mục mẫu: {product_name}"]
     if VOICE_FILE.exists():
         context.append("GIỌNG THƯƠNG HIỆU (bắt buộc tuân theo):\n" + VOICE_FILE.read_text(encoding="utf-8").strip())
@@ -1328,6 +1356,13 @@ def build_prompt(product_name: str, notes: str, shop_info: str, image_count: int
                        + "\n".join(f"- {h}" for h in recent_hooks))
     if recent_reels:
         context.append("Câu mở đầu các Reels gần đây (không lặp lại):\n" + "\n".join(f"- {h}" for h in recent_reels))
+    if angle:
+        context.append(f"GÓC MÔ TẢ cho phần 2 của post_caption bài này (đổi góc theo từng bài để người theo dõi Page "
+                       f"không thấy bài nào cũng giống nhau): {angle}.")
+    if recent_ends:
+        context.append("Đoạn chốt của các bài ảnh gần đây. Giữ đủ thông tin (giá, có sẵn, giao trong ngày, Page/Zalo, "
+                       "nhận làm theo yêu cầu) nhưng đổi thứ tự ý và cách nói, KHÔNG chép lại khuôn câu này:\n"
+                       + "\n".join(f"- {h}" for h in recent_ends))
     context.append(f"Có {image_count} ảnh (Ảnh 1 đến Ảnh {image_count}). "
                    "Hãy chọn ảnh và viết nội dung cho bài đăng ảnh và video Reels của mẫu này.")
     return "\n\n".join(context)
@@ -1341,10 +1376,13 @@ def write_content(product_name: str, images: list[bytes], notes: str, shop_info:
     """
     hooks, reels = recent_openers(state) if state else ([], [])
     style = HOOK_STYLES[len(state["posted"]) % len(HOOK_STYLES)] if state else ""
+    # Góc mô tả xoay vòng lệch nhịp với kiểu hook để 2 bài liền nhau ít khi giống khuôn
+    angle = DETAIL_ANGLES[len(state["posted"]) % len(DETAIL_ANGLES)] if state else ""
     facts = shop_facts(product_name)
     if facts:
         notes = "\n".join(filter(None, [notes, "Điều shop xác nhận về sản phẩm (được phép nói):\n" + facts]))
-    prompt = build_prompt(product_name, notes, shop_info, len(images), custom_order, style, hooks, reels)
+    prompt = build_prompt(product_name, notes, shop_info, len(images), custom_order, style, hooks, reels,
+                          recent_closings(state) if state else (), angle)
     encoded = [shrink_image(b) for b in images]
     text = ""
     if os.environ.get("ANTHROPIC_API_KEY"):
@@ -2030,7 +2068,8 @@ def run_check_schedule(days: int = 7) -> int:
             rows.append((item.get("publish_at"), "Reels đăng lại", name, item["reel_id"]))
     for key, item in (state.get("content_posts") or {}).items():
         if item.get("post_id"):
-            rows.append((item.get("publish_at"), f"Bài nội dung ({item.get('pillar', '')})", key, item["post_id"]))
+            kind = "Reels bộ sưu tập" if item.get("kind") == "reel" else f"Bài nội dung ({item.get('pillar', '')})"
+            rows.append((item.get("publish_at"), kind, key, item["post_id"]))
     shown = 0
     for day_offset in range(-3, days):
         day = today + timedelta(days=day_offset)
@@ -2056,6 +2095,8 @@ def run_check_schedule(days: int = 7) -> int:
         norm = lambda t: re.sub(r"\s+", " ", t or "").strip()[:60]
         reel_texts = {norm(e.get("reel_caption")) for e in state["posted"].values() if e.get("reel_caption")}
         reel_texts |= {norm(r.get("caption")) for r in (state.get("reel_remakes") or {}).values() if r.get("caption")}
+        reel_texts |= {norm(c.get("caption")) for c in (state.get("content_posts") or {}).values()
+                       if c.get("kind") == "reel" and c.get("caption")}
         reel_texts.discard("")
         data = sched.get("data", [])
         reels = [p for p in data if p.get("id") not in known and norm(p.get("message")) in reel_texts]
@@ -2178,8 +2219,8 @@ def run_refresh_content(config: dict) -> int:
     Bài Facebook chưa cho xoá được đánh dấu, mỗi lượt chạy hằng ngày thử xoá lại."""
     state = load_state()
     now = datetime.now(VN_TZ)
-    for item in (state.get("content_posts") or {}).values():
-        if item.get("post_id") and datetime.fromisoformat(item["publish_at"]) > now:
+    for item in (state.get("content_posts") or {}).values():  # Reels không bị mất ảnh, không cần làm lại
+        if item.get("post_id") and item.get("kind") != "reel" and datetime.fromisoformat(item["publish_at"]) > now:
             item["refresh"] = True
     left = refresh_flagged_content(state)
     print(f"Còn {left} bài chưa xoá được bản hẹn giờ cũ. Hẹn lại các bài trong 2 ngày tới:", flush=True)
@@ -2196,7 +2237,7 @@ def run_publish_overdue(config: dict, grace_min: int = 30, lookback_days: int = 
     posts = [(e.get("publish_at"), re.sub(r"\s*\(DONE\)", "", e["name"]), e["post_id"], fid)
              for fid, e in state["posted"].items() if e.get("post_id") and e.get("publish_at")]
     posts += [(c.get("publish_at"), k, c["post_id"], None) for k, c in (state.get("content_posts") or {}).items()
-              if c.get("post_id") and c.get("publish_at")]
+              if c.get("post_id") and c.get("publish_at") and c.get("kind") != "reel"]
     token = os.environ["FB_PAGE_ACCESS_TOKEN"]
     fixed = failed = 0
     for when, name, post_id, folder_id in sorted(posts, key=lambda r: r[0]):
@@ -3117,7 +3158,7 @@ def main() -> int:
     if args.scene_test:
         return run_scene_test(config)
     if args.content_preview:
-        return run_content_preview(config)
+        return run_content_preview(config, int(os.environ.get("CONTENT_PREVIEW_DAYS", "10")))
     if args.fill_backgrounds:
         return run_fill_backgrounds(config)
     if args.fix_reels:
@@ -3191,11 +3232,34 @@ CONTENT_PLAN_FILE = Path(__file__).parent / "content_plan.json"
 CONTENT_HORIZON = timedelta(days=2)  # ảnh đính kèm bài hẹn giờ bị Facebook xoá sau ~5 ngày (bài 14/12 lên toàn ảnh xám)
 
 
+def first_image(files: list[dict]) -> str:
+    """Tên ảnh gốc đầu tiên (theo tên file) trong thư mục mẫu, bỏ qua ảnh công cụ tự làm (nen-tron_, ghep-nen_)."""
+    names = sorted(f["name"] for f in files if f["mimeType"].startswith(IMAGE_MIME_PREFIX)
+                   and not f["name"].startswith(("nen-tron_", "ghep-nen_")))
+    if not names:
+        raise RuntimeError("thư mục mẫu không có ảnh")
+    return names[0]
+
+
+def content_refs(item: dict) -> list[dict]:
+    """Các ảnh mẫu (folder, image, label) của bài bộ sưu tập: collage, lookbook hoặc Reels."""
+    spec = item.get("collage") or item.get("lookbook") or item.get("reel") or {}
+    return spec.get("items", [])
+
+
 def content_images(item: dict, photo, brand: str) -> list[tuple[str, bytes, str]]:
-    """Ảnh của 1 bài nội dung: ảnh thẻ (card) hoặc ảnh bộ sưu tập 2x2 (collage) đứng đầu, rồi các ảnh thật."""
+    """Ảnh của 1 bài nội dung: ảnh thẻ (card), ảnh bộ sưu tập 2x2 (collage) hoặc trang lookbook tới 9 mẫu
+    (lookbook) đứng đầu, rồi các ảnh thật."""
     images = []
     OUTPUT_DIR.mkdir(exist_ok=True)
-    if card := item.get("card"):
+    if book := item.get("lookbook"):
+        cells = book["items"][:9]
+        out = remotion_reel.render_lookbook(
+            [photo(c)[1] for c in cells], [c["label"] for c in cells], [c.get("price") for c in cells],
+            book.get("kicker", "Bộ sưu tập"), book["title"], book.get("subtitle", ""), book.get("footer", ""), brand,
+            OUTPUT_DIR / f"lookbook_{item['id']}.jpg")
+        images.append((out.name, out.read_bytes(), "image/jpeg"))
+    elif card := item.get("card"):
         bg = photo(item["bg"])[1]
         out = remotion_reel.render_card(bg, card["tag"], card["title"], card.get("lines", []),
                                         card.get("accent", "#c0622a"), brand, OUTPUT_DIR / f"card_{item['id']}.jpg")
@@ -3208,6 +3272,30 @@ def content_images(item: dict, photo, brand: str) -> list[tuple[str, bytes, str]
             OUTPUT_DIR / f"collage_{item['id']}.jpg")
         images.append((out.name, out.read_bytes(), "image/jpeg"))
     return images + [photo(ref) for ref in item.get("photos", [])]
+
+
+def content_reel(item: dict, photo, config: dict, out_path: Path) -> Path:
+    """Video Reels bộ sưu tập của 1 bài nội dung (mục "reel" trong content_plan.json), kiểu sang mịn 15-20 giây.
+    Nhạc: thư viện Mixkit kiểu luxe; kiểu dựng xoay vòng theo ngày đăng như Reels mẫu mới."""
+    spec = item["reel"]
+    random.seed(item["id"])  # bản xem trước và bản đăng cùng nhạc
+    music, start = None, 0.0
+    library = LibraryAudio(None, None)
+    for sound_id in random.sample(stylelab.STYLES["luxe"]["music"], len(stylelab.STYLES["luxe"]["music"])):
+        if got := library.get(sound_id, "music"):
+            music, start = got
+            print(f"Nhạc nền thư viện: {sound_id}", flush=True)
+            break
+    cells = spec["items"]
+    day = date.fromisoformat(item["date"])
+    return remotion_reel.render_collection_reel(
+        photo(spec.get("hero") or cells[0])[1], [photo(c)[1] for c in cells], [c["label"] for c in cells],
+        spec["hook"], spec.get("cta", "Nhắn shop chọn mẫu bạn thích"),
+        spec.get("contact", config.get("reel_contact", "Inbox Page · Zalo 0393682903")),
+        config.get("reel_brand", "Phụ kiện len · Handmade"), out_path,
+        end_photo=photo(spec["end"])[1] if spec.get("end") else None, price=spec.get("price"),
+        note=spec.get("note", "Hàng có sẵn\nGiao trong ngày TP.HCM"), music=music, music_start=start,
+        variant=spec.get("variant", day.toordinal() % REEL_VARIANTS))
 
 
 def run_content_preview(config: dict, days: int = 7) -> int:
@@ -3226,15 +3314,29 @@ def run_content_preview(config: dict, days: int = 7) -> int:
     def photo(ref: dict) -> tuple[str, bytes, str]:
         if ref["folder"] not in folders:
             folders[ref["folder"]] = drive.list_children(ref["folder"])
-        want = Path(ref["image"]).stem.lower()
+        want = Path(ref.get("image") or first_image(folders[ref["folder"]])).stem.lower()
         for f in folders[ref["folder"]]:
             if Path(f["name"]).stem.lower() == want and f["mimeType"].startswith(IMAGE_MIME_PREFIX):
                 return to_postable(f["name"], drive.download(f), f["mimeType"], retouch)
         raise RuntimeError(f"Không thấy ảnh {ref['image']} trong thư mục {ref['folder']}")
 
+    def contact_sheet(item: dict) -> None:
+        try:
+            _contact_sheet(drive, folders, item, preview / f"{item['id']}_anh_goc.jpg")
+        except Exception as exc:
+            print(f"Không làm được bảng ảnh gốc cho {item['id']}: {exc}")
+
     for item in plan.get("posts", []):
         day = datetime.strptime(item["date"], "%Y-%m-%d").date()
         if item["id"] in done or not (today <= day <= today + timedelta(days=days)):
+            continue
+        if item.get("reel"):
+            try:
+                out = content_reel(item, photo, config, preview / f"{item['id']}.mp4")
+                print(f"Đã dựng Reels bộ sưu tập {item['id']} ({day:%d/%m}): {out.name}", flush=True)
+            except Exception as exc:
+                print(f"Lỗi dựng Reels {item['id']}: {exc}")
+            contact_sheet(item)
             continue
         try:
             images = content_images(item, photo, brand)
@@ -3244,25 +3346,32 @@ def run_content_preview(config: dict, days: int = 7) -> int:
         for i, (_n, data, _m) in enumerate(images, 1):
             (preview / f"{item['id']}_{i}.jpg").write_bytes(data)
         print(f"Đã dựng {len(images)} ảnh cho bài {item['id']} ({day:%d/%m}).", flush=True)
-        if item.get("collage"):  # bảng toàn bộ ảnh gốc của các mẫu trong bộ sưu tập, để chọn ảnh đẹp nhất
-            thumbs = []
-            for ref in item["collage"]["items"]:
-                folders.setdefault(ref["folder"], drive.list_children(ref["folder"]))
-                for f in folders[ref["folder"]]:
-                    if f["mimeType"].startswith(IMAGE_MIME_PREFIX):
-                        img = Image.open(io.BytesIO(to_postable(f["name"], drive.download(f), f["mimeType"])[1]))
-                        img.thumbnail((300, 300))
-                        tile = Image.new("RGB", (300, 330), "white")
-                        tile.paste(img, ((300 - img.width) // 2, (300 - img.height) // 2))
-                        from PIL import ImageDraw
-                        ImageDraw.Draw(tile).text((8, 308), f"{ref['label']}: {Path(f['name']).stem}", fill="black")
-                        thumbs.append(tile)
-            cols = 5
-            sheet = Image.new("RGB", (300 * cols, 330 * ((len(thumbs) + cols - 1) // cols)), "white")
-            for i, t in enumerate(thumbs):
-                sheet.paste(t, ((i % cols) * 300, (i // cols) * 330))
-            sheet.save(preview / f"{item['id']}_anh_goc.jpg", quality=85)
+        contact_sheet(item)
     return 0
+
+
+def _contact_sheet(drive, folders: dict, item: dict, out: Path) -> None:
+    """Bảng toàn bộ ảnh gốc của các mẫu trong bài bộ sưu tập (để chọn ảnh đẹp nhất), mỗi mẫu 1 lần."""
+    from PIL import ImageDraw
+    refs = list({r["folder"]: r for r in content_refs(item)}.values())
+    thumbs = []
+    for ref in refs:
+        folders.setdefault(ref["folder"], drive.list_children(ref["folder"]))
+        for f in folders[ref["folder"]]:
+            if f["mimeType"].startswith(IMAGE_MIME_PREFIX):
+                img = Image.open(io.BytesIO(to_postable(f["name"], drive.download(f), f["mimeType"])[1]))
+                img.thumbnail((300, 300))
+                tile = Image.new("RGB", (300, 330), "white")
+                tile.paste(img, ((300 - img.width) // 2, (300 - img.height) // 2))
+                ImageDraw.Draw(tile).text((8, 308), f"{ref['label']}: {Path(f['name']).stem}", fill="black")
+                thumbs.append(tile)
+    if not thumbs:
+        return
+    cols = 5
+    sheet = Image.new("RGB", (300 * cols, 330 * ((len(thumbs) + cols - 1) // cols)), "white")
+    for i, tile in enumerate(thumbs):
+        sheet.paste(tile, ((i % cols) * 300, (i // cols) * 330))
+    sheet.save(out, quality=85)
 
 
 def run_content_schedule(config: dict) -> int:
@@ -3280,7 +3389,8 @@ def run_content_schedule(config: dict) -> int:
     def photo(ref: dict) -> tuple[str, bytes, str]:
         if ref["folder"] not in folders:
             folders[ref["folder"]] = drive.list_children(ref["folder"])
-        want = Path(ref["image"]).stem.lower()  # khớp theo tên gốc, bỏ đuôi (.HEIC, .JPG, .jpg...)
+        # khớp theo tên gốc, bỏ đuôi (.HEIC, .JPG, .jpg...); không ghi tên ảnh thì lấy ảnh đầu của thư mục
+        want = Path(ref.get("image") or first_image(folders[ref["folder"]])).stem.lower()
         for f in folders[ref["folder"]]:
             if Path(f["name"]).stem.lower() == want and f["mimeType"].startswith(IMAGE_MIME_PREFIX):
                 return to_postable(f["name"], drive.download(f), f["mimeType"], retouch)
@@ -3299,17 +3409,37 @@ def run_content_schedule(config: dict) -> int:
             continue
         try:
             drive = drive or make_drive()
-            card = item.get("card") or item.get("collage")
-            images = content_images(item, photo, brand)
-            post_id = post_to_facebook(item["caption"], images, at)
+            card = item.get("card") or item.get("collage") or item.get("lookbook")
+            if item.get("reel"):  # Reels bộ sưu tập: dựng video, hẹn lên Page, lưu bản TikTok trên Drive
+                OUTPUT_DIR.mkdir(exist_ok=True)
+                video = content_reel(item, photo, config, OUTPUT_DIR / f"content_{item['id']}.mp4")
+                post_id = reel.post_reel(video, item["caption"], graph_url, check_fb, at)
+            else:
+                images = content_images(item, photo, brand)
+                post_id = post_to_facebook(item["caption"], images, at)
         except Exception as exc:  # 1 bài lỗi không chặn các bài khác
             failed += 1
             print(f"Lỗi khi hẹn bài {item['id']}: {exc}")
             continue
-        done[item["id"]] = {"post_id": post_id, "publish_at": at.isoformat(), "pillar": item.get("pillar")}
+        done[item["id"]] = {"post_id": post_id, "publish_at": at.isoformat(), "pillar": item.get("pillar"),
+                            **({"kind": "reel", "caption": item["caption"]} if item.get("reel") else {})}
         save_state(state)
         count += 1
-        print(f"Đã hẹn bài '{card['title'] if card else item['id']}' lúc {at:%H:%M %d/%m}: {post_id}")
+        title = card["title"] if card else item.get("reel", {}).get("hook", item["id"]).replace("\n", " ")
+        print(f"Đã hẹn bài '{title}' lúc {at:%H:%M %d/%m}: {post_id}")
+        if item.get("reel"):
+            name = item.get("reel", {}).get("name") or item["id"]
+            folder = tiktok_folder(at.date(), name)
+            tags = item.get("tiktok_tags", "#tiktok #xuhuong #handmade #tuilen")
+            save_to_video_folder(f"{at:%Y-%m-%d} {tiktok_name(name)} - caption.txt",
+                                 f"{item['caption'].replace('#reels', '').strip()} {tags}\n".encode("utf-8"),
+                                 "text/plain", overwrite=True, folder=folder)
+            link = save_to_video_folder(f"{at:%Y-%m-%d} {tiktok_name(name)}.mp4", video.read_bytes(), "video/mp4",
+                                        folder=folder)
+            if link:
+                done[item["id"]]["drive"] = link
+                save_state(state)
+                print(f"Đã lưu video TikTok trên Drive: {link}")
     print(f"Lịch nội dung: hẹn thêm {count} bài, lỗi {failed}.")
     return 1 if failed else 0
 
@@ -3327,8 +3457,9 @@ def remake_repost_days(state: dict) -> set:
             for r in state.get("reel_remakes", {}).values() if r.get("mode") == "repost" and r.get("publish_at")}
 
 
-def story_reel_video(drive, root, config: dict, folder_id: str, entry: dict, script: dict) -> Path:
-    """Dựng Reels kiểu story (theo reel_layout trong config) cho 1 mẫu đã đăng, chữ lấy từ reel_scripts.json."""
+def story_reel_video(drive, root, config: dict, folder_id: str, entry: dict, script: dict, day=None) -> Path:
+    """Dựng Reels kiểu story (theo reel_layout trong config) cho 1 mẫu đã đăng, chữ lấy từ reel_scripts.json.
+    day: ngày Reels lên Page (chọn kiểu dựng khác Reels mẫu mới cùng ngày)."""
     name = re.sub(r"\s*\(DONE\)", "", entry["name"])
     retouch = config.get("retouch_photos", True)
     files = [f for f in drive.list_children(folder_id) if f["mimeType"].startswith(IMAGE_MIME_PREFIX)]
@@ -3340,6 +3471,8 @@ def story_reel_video(drive, root, config: dict, folder_id: str, entry: dict, scr
     content = {"video_headline": script["hook"], "video_hook": script["hook"],
                "video_beats": script.get("beats", []),
                "video_cta": script.get("cta") or entry.get("video_cta") or "Inbox Page để đặt"}
+    if day:
+        content["_variant"] = (day.toordinal() + 1) % REEL_VARIANTS
     OUTPUT_DIR.mkdir(exist_ok=True)
     path = make_reel(drive, root, [d for _, d, _ in imgs], content, f"{entry.get('category', '')} / {name}",
                      "story", config, OUTPUT_DIR / f"story_{folder_id}.mp4")
@@ -3436,7 +3569,7 @@ def run_week_fill(config: dict, limit: int = 2) -> int:
     failed = 0
     for day, (folder_id, entry, script) in todo:
         try:
-            path = story_reel_video(drive, root, config, folder_id, entry, script)
+            path = story_reel_video(drive, root, config, folder_id, entry, script, day)
             schedule_repost(state, config, folder_id, entry, script, path, day)
         except Exception as exc:
             failed += 1
@@ -3810,7 +3943,8 @@ def run_fix_reels(config: dict) -> int:
             imgs = reel_images(all_images, selected or [0])
             content = {"video_headline": hook, "video_hook": hook, "video_beats": beats,
                        "video_cta": fix.get("cta") or entry.get("video_cta") or "Inbox Page để đặt",
-                       "_clip_moments": fix.get("moments")}
+                       "_clip_moments": fix.get("moments"),
+                       "_variant": fix.get("variant", (entry_day(entry) or date.today()).toordinal() % REEL_VARIANTS)}
             random.seed(folder_id)  # bản xem trước và bản đăng chọn cùng bản nhạc
             label = f"{entry.get('category', '')} / {name}"
             # "layout" trong reel_fixes.json: thử kiểu khung khác (vd "luxe") cho riêng bản này
@@ -4384,6 +4518,8 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
             styles = [choose_reel_style(config, state)]
         for style in styles:
             print(f"Ảnh dùng cho Reels ({len(reel_imgs)}): {', '.join(name for name, _, _ in reel_imgs)}")
+            if publish_day:  # kiểu dựng Reels xoay vòng theo ngày đăng: 2 ngày liền nhau không trùng kiểu
+                content["_variant"] = publish_day.toordinal() % REEL_VARIANTS
             path = make_reel(drive, root_folder_id, [data for _, data, _ in reel_imgs], content, label, style,
                              config, OUTPUT_DIR / f"reel_{folder['id']}_{style}.mp4", videos=product.get("videos"))
             print(f"Đã tạo video Reels: {path}")
