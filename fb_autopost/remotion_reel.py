@@ -56,6 +56,24 @@ def pop_cutout(data: bytes, out: Path) -> str | None:
         return None
 
 
+SWAP_MAX = 8  # số mẫu đổi nhau tối đa trong cảnh mở đầu Reels bộ sưu tập
+
+
+def swap_interval(music: bytes | None, music_start: float) -> int:
+    """Số khung giữa 2 lần đổi mẫu: đúng 1 phách nhạc (nhanh quá thì 2 phách), trong khoảng 6-15 khung."""
+    try:
+        import beats as beat_mod
+        info = beat_mod.analyse(music, music_start, 30.0) if music else None
+    except Exception:
+        info = None
+    if not info or info.get("clarity", 0) < 1.5:
+        return 9
+    frames = info["period"] * LUXE_FPS
+    while frames < 6:
+        frames *= 2
+    return int(min(15, round(frames)))
+
+
 def luxe_length(durations: list[float], price_sec: float, end_sec: float, loop: bool = True) -> float:
     """Độ dài video (giây): tổng các đoạn trừ phần chồng nhau khi hoà tan. price_sec = 0: không có cảnh giá."""
     segs = list(durations) + ([price_sec] if price_sec > 0 else []) + [end_sec] + ([LUXE_LOOP] if loop else [])
@@ -297,6 +315,11 @@ def render_collection_reel(hero: bytes, images: list[bytes], labels: list[str], 
               "crop": {"zoom": 1.45, "x": 0.5, "y": 0.5}}]
     if cut := pop_cutout(hero, JOB / "pop.png"):  # mở đầu: mẫu đại diện tách nền nổi lên thay cho cảnh cận
         shots[0] = {"kind": "photo", "src": "job/hero.jpg", "duration": 2.4, "label": "", "pop": cut}
+        # Các mẫu khác tách nền thay nhau đúng chỗ đó theo phách nhạc: "một kiểu, nhiều màu" ngay giây đầu
+        swap = [cut] + [c for i, data in enumerate([d for d in images if d != hero][:SWAP_MAX - 1], 1)
+                        if (c := pop_cutout(data, JOB / f"swap{i}.png"))]
+        if len(swap) >= 3:
+            shots[0].update(swap=swap, swapEvery=swap_interval(music, music_start))
     for i, (data, label) in enumerate(zip(images[:12], labels), 1):
         _save_jpeg(data, JOB / f"m{i}.jpg", max_side=1920)
         shots.append({"kind": "photo", "src": f"job/m{i}.jpg", "duration": 1.9, "label": label})

@@ -196,7 +196,12 @@ const Opening: React.FC<{children: React.ReactNode; disabled?: boolean}> = ({chi
  * Nửa giây đầu sản phẩm hạ từ gần xuống và đáp nhẹ (bóng đổ hiện dần dưới đáy), nền trôi ngược chiều tạo chiều sâu;
  * sau đó trôi rất chậm. Chỉ phóng to/dời chỗ, không đổi màu hay méo sản phẩm.
  */
-const PopShot: React.FC<{src: string; pop: string}> = ({src, pop}) => {
+const PopShot: React.FC<{src: string; pop: string; swap?: string[]; swapEvery?: number}> = ({
+  src,
+  pop,
+  swap,
+  swapEvery = 9,
+}) => {
   const frame = useCurrentFrame();
   const {durationInFrames} = useVideoConfig();
   const {variant} = useLook();
@@ -233,8 +238,9 @@ const PopShot: React.FC<{src: string; pop: string}> = ({src, pop}) => {
           filter: 'blur(6px)',
         }}
       />
+      {/* Đổi mẫu: mỗi swapEvery khung thay bằng mẫu kế tiếp ở đúng chỗ đó (cắt thẳng, khớp phách nhạc) */}
       <Img
-        src={staticFile(pop)}
+        src={staticFile(swap && swap.length > 1 ? swap[Math.floor(frame / Math.max(3, swapEvery)) % swap.length] : pop)}
         style={{
           position: 'absolute',
           left: 90,
@@ -257,7 +263,7 @@ const Shot: React.FC<{shot: LuxeShot; index: number}> = ({shot, index}) =>
   shot.kind === 'video' ? (
     <VideoShot shot={shot} index={index} />
   ) : shot.pop ? (
-    <PopShot src={shot.src} pop={shot.pop} />
+    <PopShot src={shot.src} pop={shot.pop} swap={shot.swap} swapEvery={shot.swapEvery} />
   ) : shot.crop ? (
     <CropShot src={shot.src} crop={shot.crop} index={index} />
   ) : (

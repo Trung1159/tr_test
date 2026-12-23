@@ -3311,6 +3311,31 @@ def content_refs(item: dict) -> list[dict]:
     return spec.get("items", [])
 
 
+def drop_sold(item: dict, sold: set) -> dict:
+    """Bản sao bài bộ sưu tập đã bỏ các mẫu đã bán (config "sold") khỏi lookbook / Reels / collage."""
+    if not sold:
+        return item
+    item = json.loads(json.dumps(item))
+    for key in ("collage", "lookbook", "reel"):
+        if item.get(key):
+            item[key]["items"] = [r for r in item[key].get("items", []) if r.get("folder") not in sold]
+    return item
+
+
+def spotlight_refs(item: dict, files: list[dict], state: dict) -> list[dict]:
+    """Ảnh cho bài giới thiệu lại 1 mẫu cũ (mục "spotlight"): ảnh đầu = "lead" (mặc định ảnh đầu của bài cũ),
+    sau đó là các ảnh gốc CHƯA đăng ở bài cũ (theo tên file), đủ "count" ảnh; thiếu thì lấy lại ảnh đã đăng."""
+    spec = item["spotlight"]
+    posted = (state.get("posted") or {}).get(spec["folder"], {})
+    used = [re.sub(r"^(ghep-nen|nen-tron)_", "", Path(n).stem).lower() for n in posted.get("images") or []]
+    names = sorted(Path(f["name"]).stem for f in files if f["mimeType"].startswith(IMAGE_MIME_PREFIX)
+                   and not f["name"].startswith(("nen-tron_", "ghep-nen_")))
+    lead = spec.get("lead") or (used[0] if used else (names[0] if names else None))
+    order = [lead] + [n for n in names if n.lower() not in used and n.lower() != str(lead).lower()] \
+        + [n for n in names if n.lower() in used and n.lower() != str(lead).lower()]
+    return [{"folder": spec["folder"], "image": n} for n in order[:int(spec.get("count", 4))] if n]
+
+
 def content_images(item: dict, photo, brand: str) -> list[tuple[str, bytes, str]]:
     """Ảnh của 1 bài nội dung: ảnh thẻ (card), ảnh bộ sưu tập 2x2 (collage) hoặc trang lookbook tới 9 mẫu
     (lookbook) đứng đầu, rồi các ảnh thật."""
@@ -3335,7 +3360,7 @@ def content_images(item: dict, photo, brand: str) -> list[tuple[str, bytes, str]
             collage["tag"], collage["title"], collage.get("footer", ""), collage.get("accent", "#c0622a"), brand,
             OUTPUT_DIR / f"collage_{item['id']}.jpg")
         images.append((out.name, out.read_bytes(), "image/jpeg"))
-    return images + [photo(ref) for ref in item.get("photos", [])]
+    return images + [photo(ref) for ref in item.get("photos", []) + item.get("_spotlight_refs", [])]
 
 
 def content_reel(item: dict, photo, config: dict, out_path: Path) -> Path:
@@ -3412,6 +3437,10 @@ def run_content_preview(config: dict, days: int = 7) -> int:
             contact_sheet(item)
             continue
         try:
+            if item.get("spotlight"):
+                fid = item["spotlight"]["folder"]
+                folders.setdefault(fid, drive.list_children(fid))
+                item["_spotlight_refs"] = spotlight_refs(item, folders[fid], state)
             images = content_images(item, photo, brand)
         except Exception as exc:
             print(f"Lỗi dựng bài {item['id']}: {exc}")
@@ -3478,9 +3507,23 @@ def run_content_schedule(config: dict) -> int:
                 return to_postable(f["name"], drive.download(f), f["mimeType"], retouch)
         raise RuntimeError(f"Không thấy ảnh {want} trong thư mục {ref['folder']}")
 
+    plan_dates = {d["date"] for d in load_plan().get("days", [])} | \
+        {str(entry_day(e)) for e in state.get("posted", {}).values() if entry_day(e)}
+    sold = set(config.get("sold") or [])
     for item in plan.get("posts", []):
         if item["id"] in done:
             continue
+        if item.get("only_if_free") and item["date"] in plan_dates:
+            print(f"Bỏ bài {item['id']}: ngày {item['date']} đã có mẫu mới.")
+            done[item["id"]] = {"skipped": "có mẫu mới"}
+            save_state(state)
+            continue
+        if item.get("spotlight") and item["spotlight"]["folder"] in sold:
+            print(f"Bỏ bài {item['id']}: mẫu đã bán.")
+            done[item["id"]] = {"skipped": "mẫu đã bán"}
+            save_state(state)
+            continue
+        item = drop_sold(item, sold)
         at = datetime.strptime(f"{item['date']} {item.get('time', '17:00')}", "%Y-%m-%d %H:%M").replace(tzinfo=VN_TZ)
         if at < now + MIN_SCHEDULE_LEAD:
             print(f"Bỏ qua bài {item['id']}: đã quá giờ đăng.")
@@ -3492,6 +3535,10 @@ def run_content_schedule(config: dict) -> int:
         try:
             drive = drive or make_drive()
             card = item.get("card") or item.get("collage") or item.get("lookbook")
+            if item.get("spotlight"):
+                fid = item["spotlight"]["folder"]
+                folders.setdefault(fid, drive.list_children(fid))
+                item["_spotlight_refs"] = spotlight_refs(item, folders[fid], state)
             if item.get("reel"):  # Reels bộ sưu tập: dựng video, hẹn lên Page, lưu bản TikTok trên Drive
                 OUTPUT_DIR.mkdir(exist_ok=True)
                 video = content_reel(item, photo, config, OUTPUT_DIR / f"content_{item['id']}.mp4")
@@ -3504,6 +3551,8 @@ def run_content_schedule(config: dict) -> int:
             print(f"Lỗi khi hẹn bài {item['id']}: {exc}")
             continue
         done[item["id"]] = {"post_id": post_id, "publish_at": at.isoformat(), "pillar": item.get("pillar"),
+                            **({"name": state["posted"].get(item["spotlight"]["folder"], {}).get("name", "")}
+                               if item.get("spotlight") else {}),
                             **({"kind": "reel", "caption": item["caption"]} if item.get("reel") else {})}
         save_state(state)
         count += 1
@@ -3626,6 +3675,28 @@ def repost_candidates(state: dict, now: datetime) -> list[tuple[str, dict, dict]
     return sorted(out, key=lambda c: entry_day(c[1]))
 
 
+def spotlight_days() -> dict[str, list]:
+    """Mã thư mục mẫu → các ngày có bài giới thiệu lại (content_plan.json, mục "spotlight")."""
+    plan = json.loads(CONTENT_PLAN_FILE.read_text(encoding="utf-8")) if CONTENT_PLAN_FILE.exists() else {}
+    out: dict[str, list] = {}
+    for item in plan.get("posts", []):
+        if item.get("spotlight"):
+            out.setdefault(item["spotlight"]["folder"], []).append(date.fromisoformat(item["date"]))
+    return out
+
+
+def pair_reposts(days: list, candidates: list, spot: dict, gap: int = 2) -> list:
+    """Ghép ngày trống với mẫu đăng lại; tránh mẫu có bài giới thiệu lại trong vòng `gap` ngày (đỡ lặp mẫu)."""
+    todo, used = [], set()
+    for day in days:
+        pick = next((c for c in candidates if c[0] not in used
+                     and all(abs((day - d).days) > gap for d in spot.get(c[0], []))), None)
+        if pick:
+            used.add(pick[0])
+            todo.append((day, pick))
+    return todo
+
+
 def run_week_fill(config: dict, limit: int = 2) -> int:
     """Lượt chạy hằng ngày: in chỉ tiêu tuần; tuần thiếu bài (tính cả phần dư phòng) thì hẹn thêm tối đa `limit`
     Reels đăng lại mẫu cũ vào các ngày còn trống giờ Reels chính. Chỉ làm khi weekly_goals.auto_repost bật."""
@@ -3640,8 +3711,9 @@ def run_week_fill(config: dict, limit: int = 2) -> int:
         print(f"Tuần còn thiếu {short} bài so với chỉ tiêu + dư phòng (tự thêm Reels đăng lại đang tắt).")
         return 0
     days = weekly.free_repost_days(items, now, config.get("publish_times") or {})
-    candidates = repost_candidates(state, now)
-    todo = list(zip(days, candidates))[:min(short, limit)]
+    sold = set(config.get("sold") or [])
+    candidates = [c for c in repost_candidates(state, now) if c[0] not in sold]
+    todo = pair_reposts(days, candidates, spotlight_days())[:min(short, limit)]
     if not todo:
         print(f"Tuần còn thiếu {short} bài nhưng không còn "
               + ("ngày trống giờ Reels." if not days else "mẫu nào có kịch bản đăng lại (reel_scripts.json)."))

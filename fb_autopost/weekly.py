@@ -53,10 +53,13 @@ def week_items(state: dict, plan_days: list, content_items: list, now: datetime,
         if d >= now.date() and d not in made_days:
             add(_slot(d, times.get("photo", "11:30"), tz), PHOTO, day.get("name", ""), planned=True)
             add(_slot(d, times.get("reel", "20:00"), tz), REEL, day.get("name", ""), planned=True)
+    plan_dates = {date.fromisoformat(day["date"]) for day in plan_days} | made_days
     for item in content_items:
         d = date.fromisoformat(item["date"])
+        if item.get("only_if_free") and d in plan_dates:  # ngày có mẫu mới thì bài giới thiệu lại tự nhường chỗ
+            continue
         if item["id"] not in done_content and d >= now.date():
-            add(_slot(d, "17:00", tz), CONTENT, item["id"], planned=True)
+            add(_slot(d, item.get("time", "17:00"), tz), CONTENT, item["id"], planned=True)
     return sorted(items, key=lambda r: r[0])
 
 
