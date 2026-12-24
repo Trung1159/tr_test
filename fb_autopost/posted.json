@@ -1015,21 +1015,23 @@
         "revised": true,
         "notes": "Điểm hook chưa đạt do lặp cấu trúc mở đầu bằng miêu tả chung chung, chưa gọi đúng 1 kiểu người cụ thể như khung AIDA yêu cầu. Góc mô tả màu sắc chưa nổi bật hiệu ứng ánh sáng. Văn bản AI xuất hiện ở cụm 'góc nào nhìn cũng nổi bật' và 'liền tay'. Đã sửa lại để hook gọi đúng cô bạn mê màu đỏ rực rỡ, l"
       },
-      "video_headline": "Túi len đỏ phối sọc kem",
-      "video_cta": "Nhắn Zalo 0393682903 đặt túi",
-      "reel_music": "mk_292",
+      "video_headline": "Đỏ rực,\nthêm một sọc kem",
+      "video_cta": "Nhắn shop để đặt túi này",
+      "reel_music": "mk_528",
       "video_beats": [
-        "Sọc kem nổi bật giữa thân đỏ",
-        "Khóa kéo miệng chắc chắn",
-        "Đáy da gắn chân đế đứng form"
+        "Len đỏ móc tay",
+        "Khoá kéo kim loại",
+        "Đế đen, chân đinh vàng"
       ],
       "publish_at": "2026-12-25T11:30:00+07:00",
       "marked_done": true,
-      "reel_id": "2412731299495696",
+      "reel_id": "4284520875011279",
       "reel_caption": "Túi len đỏ có một sọc kem chạy dọc thân 🎄 Có sẵn 550K, giao trong ngày nội thành TP.HCM. Nhắn Page hoặc Zalo 0393682903.\n#tuilen #tuixachlen #handmade #reels",
       "tiktok_caption": "Túi len đỏ có một sọc kem chạy dọc thân 🎄 Có sẵn 550K, giao trong ngày nội thành TP.HCM. Nhắn Page hoặc Zalo 0393682903.\n#tuilen #tuixachlen #handmade #tiktok #xuhuong\n",
-      "tiktok_video": "https://drive.google.com/file/d/1E5cP2ZjqQkIt7399uHpQx6VAFSy1u0oQ/view?usp=drivesdk",
-      "reel_publish_at": "2026-12-25T20:00:00+07:00"
+      "tiktok_video": "https://drive.google.com/file/d/17PwX_WPMMSz_PvM4skxuK1vqWFk0-dkP/view?usp=drivesdk",
+      "reel_publish_at": "2026-12-25T20:00:00+07:00",
+      "video_hook": "Đỏ rực,\nthêm một sọc kem",
+      "reel_layout": "luxe"
     }
   },
   "queue": [],

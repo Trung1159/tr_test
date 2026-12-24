@@ -48,7 +48,7 @@ Mình cũng nhận làm theo yêu cầu, màu và kiểu tuỳ bạn chọn.
 ## 25/12/2026: Túi xách / Túi len đỏ phối viền trắng - 550K
 
 - Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122151137817139912
-- Reels (lên Page lúc 20:00): https://www.facebook.com/reel/2412731299495696
+- Reels (lên Page lúc 20:00): https://www.facebook.com/reel/4284520875011279
 
 **1. Nhóm handmade, trang cá nhân** (giọng kể chuyện):
 
