@@ -111,7 +111,7 @@ chrome-headless-shell (`/opt/pw-browsers/chromium_headless_shell-*/chrome-headle
 Chrome đầy đủ cho ra khung hình lỗi lặp ô.
 Intro dựng bằng code, không cần quay (người dùng 23/12 "phần quay video intro tôi quay xấu, bạn tự làm bằng code"):
 config `reel_intro: "pop"` → cảnh mở đầu mọi Reels sang mịn (ảnh, video quay, bộ sưu tập) là sản phẩm tách nền
-(`remotion_reel.pop_cutout`, rembg isnet) nổi lên trên nền chính ảnh đó làm mờ tối, bóng đổ mềm, câu hook ở trên
+(`remotion_reel.pop_cutout`, vùng sản phẩm `smooth.product_mask`: hợp isnet + BiRefNet, kiểm ảnh lật ngang; 1 model isnet từng xoá mất sọc kem túi đỏ 25/12 làm túi như tách đôi) nổi lên trên nền chính ảnh đó làm mờ tối, bóng đổ mềm, câu hook ở trên
 (`PopShot` trong LuxeReel.tsx; cách xuất hiện đổi theo variant: hạ xuống / nhô lên / lùi từ gần). Tách nền dính mép
 ảnh, vật chiếm <12% hoặc >92% ảnh, lỗi rembg → tự dùng cảnh mở đầu thường (log "Bỏ cảnh nổi lên: ..."). Reels từ video
 quay: chèn cảnh nổi lên 2,2 giây trước đoạn video đầu. Không dùng AI vẽ người cầm sản phẩm (AI vẽ lại sản phẩm, sai

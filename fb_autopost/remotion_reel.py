@@ -34,19 +34,38 @@ POP_MIN_AREA, POP_MAX_AREA = 0.12, 0.92  # sản phẩm tách nền chiếm quá
 
 def pop_cutout(data: bytes, out: Path) -> str | None:
     """Tách nền ảnh sản phẩm thành PNG trong suốt cho cảnh mở đầu "nổi lên" (LuxeReel PopShot).
-    Trả đường dẫn trong public/ hoặc None khi tách không đạt (dính mép ảnh, vật quá nhỏ/quá to, lỗi rembg)."""
+
+    Dùng vùng sản phẩm của smooth.product_mask (hợp 2 model isnet + BiRefNet, kiểm bằng ảnh lật ngang): 1 model
+    isnet hay xoá nhầm len trắng/kem trên nền sáng (Reels túi đỏ sọc kem 25/12 bị mất cả sọc kem, túi như tách đôi).
+    Trả đường dẫn trong public/ hoặc None khi tách không đáng tin (dính mép ảnh, vật quá nhỏ/quá to, model lệch)."""
     try:
+        import numpy as np
+        from PIL import ImageFilter
+        import smooth
         import studio
-        src = ImageOps.exif_transpose(Image.open(io.BytesIO(data)))
-        cut = studio.cutout(data)
-        if cut.info.get("touches"):
-            print(f"Bỏ cảnh nổi lên: sản phẩm dính mép ảnh ({', '.join(cut.info['touches'])})", flush=True)
+        img = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
+        info: dict = {}
+        region = smooth.product_mask(img, info)
+        if region is None:
+            print(f"Bỏ cảnh nổi lên: {info.get('skip', 'tách nền không chắc')}", flush=True)
             return None
-        scale = min(1600 / max(src.size), 1)
-        area = (cut.width * cut.height) / (src.width * scale * src.height * scale)
+        small = img.copy()
+        small.thumbnail((1600, 1600), Image.LANCZOS)
+        mask = Image.fromarray(region.astype(np.uint8) * 255)
+        if mask.size != small.size:
+            mask = mask.resize(small.size, Image.BILINEAR)
+        hard = np.asarray(mask) > 127
+        area = float(hard.mean())
+        touches = [k for k, c in studio.edge_contact(hard).items() if c > studio.TOUCH_EDGE]
+        if touches:
+            print(f"Bỏ cảnh nổi lên: sản phẩm dính mép ảnh ({', '.join(touches)})", flush=True)
+            return None
         if not POP_MIN_AREA <= area <= POP_MAX_AREA:
             print(f"Bỏ cảnh nổi lên: sản phẩm chiếm {area:.0%} ảnh", flush=True)
             return None
+        cut = small.convert("RGBA")
+        cut.putalpha(mask.filter(ImageFilter.GaussianBlur(1)))  # viền mềm 1px, trong thân sản phẩm giữ nguyên
+        cut = cut.crop(mask.point(lambda a: 255 if a > 24 else 0).getbbox())
         cut.thumbnail((1100, 1100), Image.LANCZOS)
         cut.save(out, "PNG", optimize=True)
         print(f"Cảnh mở đầu nổi lên: đã tách nền ({cut.width}x{cut.height})", flush=True)

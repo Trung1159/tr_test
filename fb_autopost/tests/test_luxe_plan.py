@@ -69,7 +69,8 @@ def test_nhieu_mau_bo_suu_tap_rut_ve_20_giay():
 
 def test_pop_cutout_bo_khi_tach_nen_khong_dat(tmp_path, monkeypatch):
     import io
-    import studio
+    import numpy as np
+    import smooth
     from PIL import Image
     buf = io.BytesIO()
     Image.new("RGB", (1000, 1000), "white").save(buf, "JPEG")
@@ -78,20 +79,26 @@ def test_pop_cutout_bo_khi_tach_nen_khong_dat(tmp_path, monkeypatch):
     (tmp_path / "public" / "job").mkdir(parents=True)
     out = tmp_path / "public" / "job" / "pop.png"
 
-    def fake(size, touches=()):
-        def cut(_data):
-            img = Image.new("RGBA", size, (200, 0, 0, 255))
-            img.info["touches"] = list(touches)
-            return img
-        return cut
+    def region(box):
+        def fake(img, info=None):
+            m = np.zeros((img.height, img.width), dtype=bool)
+            if box is None:
+                if info is not None:
+                    info["skip"] = "ảnh khó tách nền"
+                return None
+            x0, y0, x1, y1 = box
+            m[y0:y1, x0:x1] = True
+            return m
+        return fake
 
-    monkeypatch.setattr(studio, "cutout", fake((600, 700)))
+    monkeypatch.setattr(smooth, "product_mask", region((200, 150, 800, 850)))
     assert rr.pop_cutout(data, out) == "job/pop.png" and out.exists()
-    monkeypatch.setattr(studio, "cutout", fake((600, 700), ["left"]))
-    assert rr.pop_cutout(data, out) is None  # dính mép ảnh
-    monkeypatch.setattr(studio, "cutout", fake((100, 100)))
-    assert rr.pop_cutout(data, out) is None  # vật quá nhỏ
-
+    monkeypatch.setattr(smooth, "product_mask", region((0, 150, 800, 850)))
+    assert rr.pop_cutout(data, out) is None  # dính mép trái
+    monkeypatch.setattr(smooth, "product_mask", region((450, 450, 550, 550)))
+    assert rr.pop_cutout(data, out) is None  # vật quá nhỏ (1%)
+    monkeypatch.setattr(smooth, "product_mask", region(None))
+    assert rr.pop_cutout(data, out) is None  # 2 model lệch nhau: không tin
 
 def test_remotion_thu_lai_mot_lan(tmp_path, monkeypatch):
     import subprocess
