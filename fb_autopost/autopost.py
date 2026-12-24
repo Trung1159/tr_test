@@ -3752,6 +3752,31 @@ def remake_repost_days(state: dict) -> set:
             for r in state.get("reel_remakes", {}).values() if r.get("mode") == "repost" and r.get("publish_at")}
 
 
+def safe_script(config: dict, entry: dict, script: dict) -> dict:
+    """Bản kịch bản Reels đăng lại đã qua fact_guard (dùng cho lượt tự động, không có người duyệt trước):
+    câu mở đầu bịa → câu mặc định theo tên mẫu; ý ngắn bịa → bỏ; lời kêu gọi bịa → "Nhắn shop để đặt ngay";
+    caption đăng lại thiếu hoặc có câu bịa / xin comment → caption mẫu an toàn (tên, giá, giao hàng, Page/Zalo)."""
+    name = re.sub(r"\s*\(DONE\)", "", entry.get("name", ""))
+    allowed = "\n".join([config.get("shop_info", ""), config.get("custom_order", ""), name, shop_facts(name)])
+    out = dict(script)
+    if fact_guard.scan_text(out.get("hook", ""), allowed) or not out.get("hook"):
+        out["hook"] = default_headline(name)
+    out["beats"] = [b for b in out.get("beats", []) if not fact_guard.scan_text(b, allowed)]
+    if out.get("cta") and fact_guard.scan_text(out["cta"], allowed):
+        out["cta"] = "Nhắn shop để đặt ngay"
+    cap = out.get("repost_caption") or entry.get("reel_caption", "")
+    if not cap or fact_guard.scan_text(cap, allowed):
+        base, _, tail = name.rpartition(" - ")
+        price = PRICE_RE.search(tail) if base else None
+        tag = "#nonlen" if re.search(r"nón|mũ", name, re.I) else "#tuilen"
+        cap = (f"{base or name} có sẵn{f' {price.group(0).strip()}' if price else ''}, giao trong ngày nội thành "
+               f"TP.HCM. Nhắn Page hoặc Zalo 0393682903.\n{tag} #handmade #reels")
+        print(f"Caption Reels đăng lại {name}: dùng caption mẫu an toàn (bản trong kịch bản thiếu hoặc có câu chặn).",
+              flush=True)
+    out["repost_caption"] = cap
+    return out
+
+
 def story_reel_video(drive, root, config: dict, folder_id: str, entry: dict, script: dict, day=None) -> Path:
     """Dựng Reels kiểu story (theo reel_layout trong config) cho 1 mẫu đã đăng, chữ lấy từ reel_scripts.json.
     day: ngày Reels lên Page (chọn kiểu dựng khác Reels mẫu mới cùng ngày)."""
@@ -3889,6 +3914,7 @@ def run_week_fill(config: dict, limit: int = 2) -> int:
     failed = 0
     for day, (folder_id, entry, script) in todo:
         try:
+            script = safe_script(config, entry, script)
             path = story_reel_video(drive, root, config, folder_id, entry, script, day)
             schedule_repost(state, config, folder_id, entry, script, path, day)
         except Exception as exc:
@@ -4096,6 +4122,7 @@ def run_remake_reels(config: dict) -> int:
             continue
         name = re.sub(r"\s*\(DONE\)", "", entry["name"])
         try:
+            script = safe_script(config, entry, script)
             path = story_reel_video(drive, root, config, folder_id, entry, script)
             reel_at = slot_time(entry_day(entry), times["reel"])
             if reel_at > now + REMAKE_LEAD:
