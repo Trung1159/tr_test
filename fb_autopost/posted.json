@@ -24,7 +24,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-23T18:10+07:00",
+        "updated": "2026-12-24T18:42+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
@@ -64,7 +64,7 @@
           "comments": 0,
           "reach": 2
         },
-        "updated": "2026-12-23T18:10+07:00",
+        "updated": "2026-12-24T18:42+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
@@ -105,7 +105,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-23T18:10+07:00",
+        "updated": "2026-12-24T18:42+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -147,7 +147,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-23T18:10+07:00",
+        "updated": "2026-12-24T18:42+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
@@ -194,7 +194,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-23T18:10+07:00",
+        "updated": "2026-12-24T18:42+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
@@ -242,7 +242,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-23T18:10+07:00",
+        "updated": "2026-12-24T18:42+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
@@ -289,7 +289,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-23T18:10+07:00",
+        "updated": "2026-12-24T18:42+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -338,7 +338,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-23T18:10+07:00",
+        "updated": "2026-12-24T18:42+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -397,7 +397,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-23T18:10+07:00",
+        "updated": "2026-12-24T18:42+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -459,7 +459,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-23T18:10+07:00",
+        "updated": "2026-12-24T18:42+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -528,7 +528,7 @@
           "comments": 0,
           "reach": 2
         },
-        "updated": "2026-12-23T18:10+07:00",
+        "updated": "2026-12-24T18:42+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -591,7 +591,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-23T18:10+07:00",
+        "updated": "2026-12-24T18:42+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -659,7 +659,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-23T18:10+07:00",
+        "updated": "2026-12-24T18:42+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -733,15 +733,15 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-23T18:10+07:00",
+        "updated": "2026-12-24T18:42+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
-          "avg_watch_ms": 1972,
-          "plays": 6,
+          "avg_watch_ms": 1633,
+          "plays": 8,
           "replays": 1,
           "length": 13.8,
-          "watch_ratio": 0.14,
+          "watch_ratio": 0.12,
           "drop50": 4.3
         }
       }
@@ -795,15 +795,15 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-23T18:10+07:00",
+        "updated": "2026-12-24T18:42+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
-          "avg_watch_ms": 5538,
-          "plays": 6,
+          "avg_watch_ms": 4590,
+          "plays": 8,
           "replays": 3,
           "length": 11.0,
-          "watch_ratio": 0.5,
+          "watch_ratio": 0.42,
           "drop50": 11.0
         }
       }
@@ -862,15 +862,15 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-23T18:10+07:00",
+        "updated": "2026-12-24T18:42+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
-          "avg_watch_ms": 4451,
-          "plays": 2,
+          "avg_watch_ms": 2699,
+          "plays": 4,
           "replays": 4,
           "length": 13.8,
-          "watch_ratio": 0.32,
+          "watch_ratio": 0.2,
           "drop50": 4.3
         }
       }
@@ -934,14 +934,15 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-23T18:10+07:00",
+        "updated": "2026-12-24T18:42+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
-          "avg_watch_ms": 0,
-          "plays": 0,
+          "avg_watch_ms": 735,
+          "plays": 2,
           "replays": 0,
-          "length": 13.3
+          "length": 13.3,
+          "watch_ratio": 0.06
         }
       }
     },
@@ -988,7 +989,24 @@
       "video_hook": "Thứ lấp lánh\ntrên túi này là gì?",
       "reel_layout": "luxe",
       "reel_intro": "pop",
-      "reel_music": "mk_288"
+      "reel_music": "mk_288",
+      "stats": {
+        "photo": {
+          "reactions": 0,
+          "shares": 3,
+          "comments": 0,
+          "reach": 1
+        },
+        "updated": "2026-12-24T18:42+07:00",
+        "reel": {
+          "reactions": 0,
+          "comments": 0,
+          "avg_watch_ms": 0,
+          "plays": 1,
+          "replays": 0,
+          "length": 17.5
+        }
+      }
     },
     "1nRt9zWMVX-b0HZOMPV4f0wuFI0ttZIN-": {
       "name": "Túi len đỏ phối viền trắng - 550K",
@@ -1035,7 +1053,7 @@
     }
   },
   "queue": [],
-  "stats_updated": "2026-12-23T18:10+07:00",
+  "stats_updated": "2026-12-24T18:42+07:00",
   "content_posts": {
     "2026-12-15-phoi-do": {
       "post_id": "868906756308717_122149793895139912",
@@ -1061,6 +1079,11 @@
       "post_id": "868906756308717_122150867157139912",
       "publish_at": "2026-12-24T17:00:00+07:00",
       "pillar": "Cộng đồng"
+    },
+    "2026-12-26-khong-giong-het": {
+      "post_id": "868906756308717_122151178677139912",
+      "publish_at": "2026-12-26T17:00:00+07:00",
+      "pillar": "Hậu trường"
     }
   },
   "reel_remakes": {
@@ -1155,7 +1178,8 @@
     "2026-12-20": 1,
     "2026-12-21": 1,
     "2026-12-22": 1,
-    "2026-12-23": 1
+    "2026-12-23": 1,
+    "2026-12-24": 1
   },
   "catalog_updated": "2026-12-24"
 }
