@@ -109,3 +109,32 @@ def test_chan_dang_trung_khi_so_khong_luu(monkeypatch):
         raise RuntimeError("mạng lỗi")
     monkeypatch.setattr(autopost, "fb_get", boom)
     assert autopost.unknown_scheduled_at(state, when) is None  # không đọc được thì không chặn
+
+
+def test_kich_ban_dang_lai_qua_fact_guard():
+    import autopost
+    cfg = {"shop_info": "Hàng có sẵn, giao trong ngày nội thành TP.HCM.", "custom_order": ""}
+    entry = {"name": "Túi len cam nắp lon - 600K",
+             "reel_caption": "Xinh vầy nè 🍊 Comment \"CAM\" để đặt nha! #reels"}
+    out = autopost.safe_script(cfg, entry, {"hook": "Đoán xem\ntúi này làm từ gì?",
+                                            "beats": ["Len cam", "Đáy cứng giữ phom"], "cta": "Nhắn shop"})
+    assert out["beats"] == ["Len cam"]  # bỏ ý "giữ phom"
+    assert "comment" not in out["repost_caption"].lower() and "600K" in out["repost_caption"]
+    assert out["hook"] == "Đoán xem\ntúi này làm từ gì?"
+
+
+def test_kho_kich_ban_dang_lai_sach():
+    import json
+    import autopost
+    import fact_guard
+    from pathlib import Path
+    root = Path(autopost.__file__).parent
+    scripts = json.loads((root / "reel_scripts.json").read_text(encoding="utf-8"))["reels"]
+    state = autopost.load_state()
+    cfg = autopost.load_config()
+    for fid, sc in scripts.items():
+        name = state["posted"].get(fid, {}).get("name", "")
+        allowed = "\n".join([cfg["shop_info"], cfg["custom_order"], name, autopost.shop_facts(name)])
+        text = " ".join([sc.get("hook", ""), *sc.get("beats", []), sc.get("cta", ""), sc.get("repost_caption", "")])
+        assert not fact_guard.scan_text(text, allowed), (name, fact_guard.scan_text(text, allowed))
+        assert sc.get("repost_caption"), name  # thiếu thì sẽ lấy caption Reels cũ (có bài còn xin comment)

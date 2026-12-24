@@ -24,10 +24,15 @@ RULES: list[tuple[str, str]] = [
                            r"|thoáng (?:mát|khí)"),
     ("vừa vặn", r"vừa vặn|ôm (?:vừa |sát |gọn |trọn )?(?:đầu|đầu nàng|vòng đầu)|đội (?:rất |cực )?(?:vừa|êm|thoải mái)"),
     ("chất liệu cụ thể", r"\b(?:cotton|acrylic|cashmere|merino|polyester|nylon)\b|lông cừu|len sữa|len tăm"
-                         r"|len lông|sợi tre|\d+ ?%"),
+                         r"|len lông|sợi tre|\d+ ?%"
+                         # da: nhìn ảnh không biết là da thật, da PU hay nhựa (chữ Reels 25/12: "Đáy da gắn chân đế")
+                         r"|(?:đáy|đế|quai|viền|nắp|miếng|tấm) da\b|\bda (?:thật|bò|pu|cừu|tổng hợp)\b|simili|giả da"),
     ("kích thước", r"\d+(?:[.,]\d+)? ?(?:cm|mm|inch|m\b)|vòng đầu|free ?size|vừa (?:mọi|tất cả|mọi người)"
                    r"|mọi (?:vòng đầu|cỡ đầu|size|dáng mặt)"),
-    ("độ bền / giặt", r"giặt máy|không (?:bị )?(?:phai|xù|giãn|bai|biến dạng)|bền màu|dùng (?:cả )?\d+ năm"),
+    ("độ bền / giặt", r"giặt máy|không (?:bị )?(?:phai|xù|giãn|bai|biến dạng)|bền màu|dùng (?:cả )?\d+ năm"
+                      r"|chắc chắn|bền bỉ|siêu bền|bền đẹp|bền chắc|cứng cáp|chắc tay"),
+    # Giữ dáng: ảnh chụp không chứng minh được túi tự đứng / giữ phom (chữ Reels 25/12: "đứng form")
+    ("giữ dáng", r"đứng (?:form|phom|dáng)|giữ (?:form|phom|dáng)|đứng vững|form (?:đứng|chuẩn)|phom (?:đứng|chuẩn)"),
     ("bảo hành / khuyến mãi", r"bảo hành|đổi trả|freeship|free ship|miễn phí (?:ship|vận chuyển|giao)"
                               r"|giảm (?:giá )?\d|\bsale\b|khuyến mãi|tặng kèm|quà tặng kèm"),
     ("đánh giá / bán chạy", r"bán chạy|best ?seller|khách (?:khen|đã mua|feedback|review)|đã bán|hàng trăm"
