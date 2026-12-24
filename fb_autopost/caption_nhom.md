@@ -53,13 +53,11 @@ Mình cũng nhận làm theo yêu cầu, màu và kiểu tuỳ bạn chọn.
 **1. Nhóm handmade, trang cá nhân** (giọng kể chuyện):
 
 ```text
-Mình vừa hoàn thành chiếc túi xách len đỏ rực phối sọc kem sáng thế này đây. Phần thân đan thủ công ôm trọn lấy khung đáy da có gắn bốn chân đế kim loại.
+Chiếc túi len đỏ mới nhất của mình đây mọi người ❤️ Mình móc kín thân bằng len đỏ rồi để một sọc kem chạy dọc, quai dài cùng màu, đáy có đế đen với chân đinh vàng.
 
-Bạn nào thích mẫu này hoặc muốn phối màu riêng theo ý mình thì cứ nhắn hoặc gọi Zalo 0393682903 nhé.
+Túi có sẵn, 550K, giao trong ngày nội thành TP.HCM. Ai thích thì nhắn Page hoặc Zalo 0393682903 cho mình nha, muốn đổi màu sọc thì mình làm theo yêu cầu.
 
-Mình cũng nhận làm theo yêu cầu, ai thích màu hay kiểu riêng thì cứ nhắn hoặc gọi 0393682903 cho mình nhé.
-
-#tuixachlen #handmade
+#tuilenhandmade #tuixachlen
 ```
 
 **2. Nhóm mua bán, rao vặt TP.HCM** (đi thẳng vào giá):
@@ -67,7 +65,7 @@ Mình cũng nhận làm theo yêu cầu, ai thích màu hay kiểu riêng thì c
 ```text
 Túi len đỏ phối viền trắng handmade, có sẵn tại TP.HCM 🧶
 
-Thân túi móc tay tỉ mỉ với một sọc kem chạy giữa, đáy gắn da đen kèm bốn chân đế kim loại đứng form, miệng kéo khóa mượt mà.
+Túi len đỏ móc tay kín thân, một sọc kem chạy dọc một bên. Miệng có khoá kéo kim loại, quai dài cùng màu, đáy là tấm đế đen với chân đinh vàng.
 
 Giá 550K. Giao trong ngày nội thành TP.HCM. Ai cần thì nhắn mình qua Page hoặc Zalo 0393682903.
 
@@ -82,7 +80,7 @@ Giá 550K. Giao trong ngày nội thành TP.HCM. Ai cần thì nhắn mình qua 
 - Mô tả:
 
 ```text
-Thân túi móc tay tỉ mỉ với một sọc kem chạy giữa, đáy gắn da đen kèm bốn chân đế kim loại đứng form, miệng kéo khóa mượt mà.
+Túi len đỏ móc tay kín thân, một sọc kem chạy dọc một bên. Miệng có khoá kéo kim loại, quai dài cùng màu, đáy là tấm đế đen với chân đinh vàng.
 
 Hàng có sẵn, giao trong ngày nội thành TP.HCM.
 Nhắn tin hoặc Zalo 0393682903 để xem thêm ảnh và đặt hàng.
