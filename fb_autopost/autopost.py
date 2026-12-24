@@ -141,6 +141,7 @@ video_headline - chữ hiển thị phía trên video, hiện ngay 0,3 giây đ�
 video_beats - 3 dòng chữ rất ngắn, mỗi dòng hiện 1 lần trên vài cảnh liền nhau (mỗi dòng ~2-4 giây):
 - Dòng 1 trả lời hoặc nối tiếp ngay video_headline (người xem ở lại để biết câu trả lời); dòng 2-3 mỗi dòng 1 chi tiết khác THẤY trong ảnh hoặc có trong thông tin shop (màu len, nắp lon, quai, đế, khoá, dịp dùng...).
 - Mỗi dòng 2-6 từ, tối đa 28 ký tự. Không giá, không emoji, không lặp lại video_headline. Ví dụ: "Là nắp lon bạc", "Quai đeo chéo rảnh tay".
+- Chỉ tả cái THẤY (màu, sọc, nắp lon, khoá, quai, chân đinh). KHÔNG nói độ bền ("chắc chắn", "bền"), chất liệu không có trong thông tin shop ("da", "da PU", "cotton"), khả năng giữ dáng ("đứng form", "giữ phom"): nhìn ảnh không biết được.
 
 video_cta - chữ hiển thị phía dưới video:
 - Tối đa 8 từ, mời nhắn tin để đặt (vd "Nhắn shop để đặt nón này", "Inbox Page để đặt mẫu này"). KHÔNG "comment/bình luận", KHÔNG emoji.
