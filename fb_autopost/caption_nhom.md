@@ -53,11 +53,11 @@ Mình cũng nhận làm theo yêu cầu, màu và kiểu tuỳ bạn chọn.
 **1. Nhóm handmade, trang cá nhân** (giọng kể chuyện):
 
 ```text
-Chiếc túi len xanh lá đính nắp lon này là món đồ mình tâm đắc khi thử kết hợp vật liệu tái chế ♻️ Thân túi móc tay từng mũi đều đặn, xen kẽ các hàng nắp lon ánh bạc.
+Hôm nay mình lên mẫu túi len xanh lá nắp lon nè 💚 Thân túi móc xen từng hàng nắp lon bạc, phía trên có khe để cầm tay, đi kèm quai xách.
 
-Bạn nào thích mẫu này thì ghé Page hoặc nhắn mình nhé. Mình cũng nhận làm theo yêu cầu, ai muốn đổi màu len hay kiểu dáng thì cứ nhắn hoặc gọi 0393682903 cho mình.
+Túi có sẵn, 500K, giao trong ngày nội thành TP.HCM. Bạn nào thích thì nhắn Page hoặc Zalo 0393682903 cho mình nha. Muốn màu len khác thì mình móc riêng, thường xong trong khoảng 3-5 ngày.
 
-#tuilenhandmade #phukienlenhandmade
+#tuinaplon #tuilenhandmade
 ```
 
 **2. Nhóm mua bán, rao vặt TP.HCM** (đi thẳng vào giá):
@@ -65,7 +65,7 @@ Bạn nào thích mẫu này thì ghé Page hoặc nhắn mình nhé. Mình cũn
 ```text
 Túi len xanh lá nắp lon quai xách đi kèm handmade, có sẵn tại TP.HCM 🧶
 
-Thân túi móc tay tỉ mỉ bằng len xanh lá, xếp đều các hàng nắp lon ánh kim bắt sáng cùng quai xách.
+Trên và dưới hàng nắp lon là len trơn, phía trên có khe dài để luồn tay cầm. Túi có quai xách đi kèm.
 
 Giá 500K. Giao trong ngày nội thành TP.HCM. Ai cần thì nhắn mình qua Page hoặc Zalo 0393682903.
 
@@ -80,7 +80,7 @@ Giá 500K. Giao trong ngày nội thành TP.HCM. Ai cần thì nhắn mình qua 
 - Mô tả:
 
 ```text
-Thân túi móc tay tỉ mỉ bằng len xanh lá, xếp đều các hàng nắp lon ánh kim bắt sáng cùng quai xách.
+Trên và dưới hàng nắp lon là len trơn, phía trên có khe dài để luồn tay cầm. Túi có quai xách đi kèm.
 
 Hàng có sẵn, giao trong ngày nội thành TP.HCM.
 Nhắn tin hoặc Zalo 0393682903 để xem thêm ảnh và đặt hàng.
