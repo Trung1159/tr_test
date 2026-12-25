@@ -118,3 +118,35 @@ def test_anh_ghep_bo_anh_cham_mep(monkeypatch):
     assert [c.info["src"] for c in scene.cutouts([cut_off, clean])] == ["sach"]
     with pytest.raises(ValueError, match="chạm mép"):
         scene.cutouts([cut_off])
+
+
+def test_anh_nen_tron_dung_mat_na_2_model(monkeypatch):
+    """Ảnh nền trơn lấy vùng hàng từ smooth.product_mask (2 model); 2 model lệch nhau thì bỏ ảnh."""
+    import io
+    import numpy as np
+    import pytest
+    from PIL import Image
+    import smooth
+    import studio
+    img = Image.new("RGB", (1000, 800), (200, 200, 200))
+    buf = io.BytesIO()
+    img.save(buf, "JPEG")
+    data = buf.getvalue()
+
+    def region(box):
+        def fake(im, info=None):
+            if box is None:
+                info["skip"] = "ảnh khó tách nền (lật ảnh lệch 9%)"
+                return None
+            m = np.zeros((im.height, im.width), bool)
+            m[box[1]:box[3], box[0]:box[2]] = True
+            return m
+        return fake
+
+    monkeypatch.setattr(smooth, "product_mask", region((200, 150, 800, 650)))
+    cut = studio.cutout(data, robust=True)
+    assert abs(cut.width - 600) <= 4 and abs(cut.height - 500) <= 4 and not cut.info["touches"]
+    assert studio.studio_image(data, accent=(80, 160, 60))[:2] == b"\xff\xd8"
+    monkeypatch.setattr(smooth, "product_mask", region(None))
+    with pytest.raises(ValueError, match="lật ảnh"):
+        studio.studio_image(data, accent=(80, 160, 60))

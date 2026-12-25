@@ -139,16 +139,32 @@ def clear_loops(img: Image.Image, alpha: Image.Image) -> Image.Image:
     return Image.fromarray(out)
 
 
-def cutout(data: bytes, max_side: int = 1600, fill_holes: bool = False) -> Image.Image:
+def cutout(data: bytes, max_side: int = 1600, fill_holes: bool = False, robust: bool = False) -> Image.Image:
     """Ảnh RGBA đã tách nền, cắt sát vật thể.
     fill_holes=True: lấy lại khoen/quai bị làm gọn mất (smooth.attach_parts) và lấp lỗ len bị xoá nhầm
-    (fill_yarn_holes), màu lấy thẳng từ ảnh gốc."""
-    from rembg import remove
+    (fill_yarn_holes), màu lấy thẳng từ ảnh gốc.
+    robust=True: vùng hàng lấy từ 2 model (smooth.product_mask, như phần làm trơn ảnh và cảnh mở đầu Reels).
+    1 model (isnet) từng xoá mất dải len xanh dưới đáy túi nắp lon 26/12 và sọc kem túi đỏ 25/12;
+    2 model lệch nhau (ảnh khó) thì báo lỗi để bỏ ảnh này thay vì đăng ảnh hàng bị mất mảng."""
     img = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
     img.thumbnail((max_side, max_side), Image.LANCZOS)
-    out = remove(img, session=_get_session(), post_process_mask=True)
-    alpha = out.getchannel("A")
-    if fill_holes:
+    if robust:
+        import smooth
+        info: dict = {}
+        region = smooth.product_mask(img, info)
+        if region is None:
+            raise ValueError(info.get("skip", "tách nền không chắc"))
+        alpha = Image.fromarray(region.astype(np.uint8) * 255)
+        if alpha.size != img.size:
+            alpha = alpha.resize(img.size, Image.NEAREST)
+        alpha = alpha.filter(ImageFilter.GaussianBlur(1))
+        out = img.convert("RGBA")
+        out.putalpha(alpha)
+    else:
+        from rembg import remove
+        out = remove(img, session=_get_session(), post_process_mask=True)
+        alpha = out.getchannel("A")
+    if fill_holes and not robust:
         import smooth
         alpha = Image.fromarray(smooth.attach_parts(np.asarray(alpha), smooth._raw_mask(img)))
         alpha = clear_loops(img, fill_yarn_holes(img, alpha))
@@ -198,7 +214,7 @@ def studio_image(data: bytes, accent: tuple[int, int, int] | None = None, size: 
     """JPEG khung 4:5: túi thật trên nền màu nhẹ cùng tông, bóng đổ mềm dưới đáy."""
     src = Image.open(io.BytesIO(data))
     src_size = ImageOps.exif_transpose(src).size
-    cut = cutout(data)
+    cut = cutout(data, robust=True)
     scale = min(1600 / max(src_size), 1)
     check_mask(cut, (int(src_size[0] * scale), int(src_size[1] * scale)))
     if cut.info.get("touches"):
