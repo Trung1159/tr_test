@@ -34,6 +34,7 @@ Người dùng nói tiếng Việt: luôn trả lời tiếng Việt, ngắn, r�
    vành nón trắng). Mảng "nền" tách rời, khác màu nền chính (lòng túi tối ở góc ảnh) giữ nguyên. Bài ảnh ưu tiên
    ảnh đã làm trơn: ảnh còn nền khăn gốc xếp sau, tối đa 2 ảnh (người dùng: nền khăn gốc kém thẩm mỹ).
    Soát trước: tool `smooth_preview` (preview-output/smooth/, không đăng, không tốn lượt AI).
+   Ảnh nền trơn (`nen-tron_*`, `studio.studio_image`) từ 25/12 cũng lấy vùng hàng bằng 2 model (`studio.cutout(robust=True)`); 2 model lệch nhau thì bỏ ảnh nền trơn. 1 model cũ từng xoá mất dải len xanh dưới đáy túi nắp lon 26/12 (AI soát vẫn cho qua) → khi duyệt luôn so ảnh nền trơn với ảnh gốc: đủ mảng len, quai, đáy chưa.
    Ảnh gốc có hàng chạm mép khung (>2% chiều dài cạnh, `studio.TOUCH_EDGE`) không dùng làm ảnh nền trơn (thử ảnh kế, tối đa 3) và không dùng làm ảnh ghép nền (ghép ra cụt đầu vành nón, dây đeo bị cắt ngang: lỗi bài 20/12, 22/12); không còn ảnh nào sạch thì bài đăng không có ảnh ghép.
 4. **Nhạc trong video tự dựng chỉ dùng Mixkit** (file `mk_*`).
 5. **Bí mật** chỉ nằm trong GitHub Actions secrets. Không commit khoá/token, không bảo người dùng dán bí mật vào
