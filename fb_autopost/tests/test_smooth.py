@@ -123,13 +123,19 @@ def test_khan_trong_long_quai_model_1_lap_kin_van_lam_tron(monkeypatch):
 
 
 def test_mang_model_2_khong_chac_thi_giu():
-    """Mảng chỉ model 1 thấy mà model 2 không chắc là nền (≥ CLEAR_BG) thì giữ: nghi ngờ là giữ."""
+    """Lòng quai model 1 lấp kín: model 2 không chắc là nền (≥ CLEAR_BG) thì giữ (nghi ngờ là giữ); chắc là nền
+    thì làm trơn, bản quai giữ nguyên. Dải viền ngoài chạm nền chính thì luôn giữ như cũ."""
     region = np.zeros((300, 300), bool)
-    region[50:250, 50:250] = True
+    region[50:250, 50:250] = True                       # model 1: quai + lòng quai là một khối
     b = np.zeros((300, 300), np.float32)
-    b[50:250, 50:120] = b[50:250, 180:250] = 1
-    b[50:250, 120:180] = 0.2
-    assert smooth.drop_one_model_bg(region, region.astype(np.float32), b, b).sum() == region.sum()
-    b[50:250, 120:180] = 0.0  # model 2 chắc là nền: dải giữa (không bị hàng bao kín) bị bỏ
-    out = smooth.drop_one_model_bg(region, region.astype(np.float32), b, b)
-    assert not out[60:240, 130:170].any() and out[50:250, 50:115].all() and out[50:250, 185:250].all()
+    b[50:250, 50:250] = 1
+    b[65:235, 65:235] = 0.2                             # lòng quai: model 2 không chắc
+    first = region.astype(np.float32)
+    assert smooth.drop_one_model_bg(region, first, b, b).sum() == region.sum()
+    b[65:235, 65:235] = 0.0                             # model 2 chắc là nền
+    out = smooth.drop_one_model_bg(region, first, b, b)
+    assert not out[75:225, 75:225].any()
+    assert out[50:65, 50:250].all() and out[235:250, 50:250].all() and out[50:250, 50:65].all()
+    edge = np.zeros((300, 300), np.float32)
+    edge[60:240, 60:240] = 1                            # dải 10px quanh mép: chỉ model 1 thấy, chạm nền chính
+    assert smooth.drop_one_model_bg(region, first, edge, edge).sum() == region.sum()
