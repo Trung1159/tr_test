@@ -3,7 +3,8 @@
 Shop chụp phần lớn ảnh trên khăn hoặc nệm: vân vải, nếp nhăn, hoa văn làm ảnh rối. Bước này:
 1. Tách sản phẩm bằng rembg, 2 model (isnet như ảnh ghép nền + BiRefNet), giữ mọi chỗ một model coi là hàng;
    model 2 cho kết quả khác khi lật ảnh (ảnh cận cảnh khó) thì giữ nguyên ảnh.
-2. Mọi chỗ nằm trong viền sản phẩm (kể cả lòng quai, sọc len trắng rembg hay xoá nhầm) giữ nguyên ảnh gốc.
+2. Mọi chỗ nằm trong viền sản phẩm (kể cả sọc len trắng rembg hay xoá nhầm) giữ nguyên ảnh gốc. Lòng quai
+   thấy khăn thì làm trơn, kể cả khi model 1 lấp kín lòng quai mà model 2 chắc chắn là nền.
 3. Phần nền còn lại thay bằng chính nền đó làm mờ thật mạnh (chỉ lấy điểm ảnh nền, không lem màu
    sản phẩm): giữ màu vải và hướng sáng của ảnh thật, mất vân vải và nếp nhăn.
    Nền hoa văn rối (nhiều màu) được giảm bớt màu để thành 1 tông nhẹ.
@@ -35,6 +36,7 @@ ENABLED = True        # config.json "smooth_background": false để tắt
 ODD_COLOR = 40.0      # mảng "nền" tách rời khỏi nền chính, màu lệch mọi màu nền chính từ mức này (RGB) = phần hàng
 ODD_MIN = 0.002       # (lòng túi tối lộ ra ở góc ảnh...) từ 0.2% ảnh trở lên: giữ nguyên, không làm trơn
 ODD_RARE = 0.05       # "màu lệch" = dưới 5% nền chính có màu gần như thế (mảng hoa văn nệm tách rời thì vẫn làm trơn)
+CLEAR_BG = 0.05       # model 2 chấm dưới mức này trên cả ảnh thường lẫn ảnh lật = chắc chắn là nền
 SECOND_MODEL = "birefnet-general-lite"  # model tách nền thứ 2: tách sạch hàng trắng trên khăn sáng màu
 FLIP_IOU = 0.97       # model 2 trên ảnh lật ngang lệch quá 3% so với ảnh thường = ảnh khó (cận cảnh len
                       # kín khung, model đoán bừa từng mảng) → giữ ảnh gốc. Đo: ảnh tách đúng ≥0.997, hỏng ≤0.91
@@ -95,13 +97,50 @@ def product_mask(img: Image.Image, info: dict | None = None) -> np.ndarray | Non
     if agree < FLIP_IOU:
         info["skip"] = f"ảnh khó tách nền (lật ảnh lệch {1 - agree:.0%})"
         return None
-    region = product_region(np.maximum(_raw_mask(img), np.maximum(b, flipped)))
+    first = _raw_mask(img)
+    region = product_region(np.maximum(first, np.maximum(b, flipped)))
     if region is None:
         info["skip"] = "tách nền không chắc"
         return None
+    region = drop_one_model_bg(region, first, b, flipped)
     small = img.copy()
     small.thumbnail((1600, 1600), Image.LANCZOS)
     return keep_odd_parts(np.asarray(small.convert("RGB"), dtype=np.float32), region)
+
+
+def drop_one_model_bg(region: np.ndarray, first: np.ndarray, b: np.ndarray, flipped: np.ndarray) -> np.ndarray:
+    """Bỏ khỏi vùng hàng các mảng khăn chỉ model 1 (isnet) coi là hàng, vd khăn trong lòng quai.
+
+    isnet hay lấp kín lòng quai và khe giữa quai với miệng túi (chấm 0.8–0.9), làm trơn sẽ chừa lại mảng khăn
+    có viền răng cưa, cảnh mở đầu Reels thì dính mảng khăn trắng trên nền tối. Chỉ bỏ mảng model 1 chấm là hàng
+    mà model 2 chắc chắn là nền trên cả ảnh thường lẫn ảnh lật, có lõi dày hơn dải viền, đủ lớn, và không bị
+    thân hàng bao gần kín (sọc len trắng giữa thân túi thì giữ: nghi ngờ là giữ). Lỗ đã lấp vì cả 2 model cùng
+    xoá nhầm (product_holes) không đụng tới. Dải chuyển tiếp sát quai và đốm khăn vụn còn sót cũng bỏ theo."""
+    from scipy import ndimage
+    sure = (b >= SURE) | (flipped >= SURE)
+    clear = region & (first >= MAYBE) & (b < CLEAR_BG) & (flipped < CLEAR_BG)
+    lab, _ = ndimage.label(clear)
+    cores = np.unique(lab[ndimage.binary_opening(clear, iterations=BAND)])
+    k = max(3, int(HOLE_RING * max(region.shape)))
+    drop = np.zeros_like(region, dtype=bool)
+    for i, sl in enumerate(ndimage.find_objects(lab), start=1):
+        if sl is None or i not in cores or (lab[sl] == i).sum() < HOLE_TINY * region.size:
+            continue
+        y0, x0 = max(sl[0].start - k, 0), max(sl[1].start - k, 0)
+        box = (slice(y0, sl[0].stop + k), slice(x0, sl[1].stop + k))
+        part = lab[box] == i
+        ring = (ndimage.distance_transform_edt(~part) <= k) & ~part
+        if sure[box][ring].mean() < HOLE_BODY:
+            drop[box] |= part
+    if not drop.any():
+        return region
+    drop = ndimage.binary_dilation(drop, iterations=BAND + 2, mask=region & ~sure)
+    rest, _ = ndimage.label(region & ~drop)  # đốm vụn tách rời còn sót giữa mảng vừa bỏ
+    idx = np.unique(rest[ndimage.binary_dilation(drop, iterations=2) & (rest > 0)])
+    if idx.size:
+        sizes = ndimage.sum(np.ones(region.shape), rest, index=idx)
+        drop |= np.isin(rest, idx[sizes < HOLE_TINY * region.size])
+    return region & ~drop
 
 
 def keep_odd_parts(rgb: np.ndarray, region: np.ndarray) -> np.ndarray:

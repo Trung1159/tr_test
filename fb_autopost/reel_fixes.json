@@ -1,48 +1,12 @@
 {
-  "1nRt9zWMVX-b0HZOMPV4f0wuFI0ttZIN-": {
-    "hook": "Đỏ rực,\nthêm một sọc kem",
+  "1zLE92NUTBNRun6B9zxc-wuUWdoKKVNHa": {
+    "hook": "Túi xách len cam\nđựng phụ kiện",
     "beats": [
-      "Len đỏ móc tay",
-      "Khoá kéo kim loại",
-      "Đế đen, chân đinh vàng"
+      "Móc tay tỉ mỉ",
+      "Hai ngăn bên trong",
+      "Nắp gài nút bấm"
     ],
-    "cta": "Nhắn shop để đặt túi này",
-    "moments": {
-      "IMG_1163.MOV": [
-        {
-          "start": 14,
-          "end": 17,
-          "kind": "full",
-          "whole_in_frame": true,
-          "quality": 8,
-          "note": "top view showing the inside and base"
-        },
-        {
-          "start": 0,
-          "end": 4,
-          "kind": "detail",
-          "whole_in_frame": false,
-          "quality": 7,
-          "note": "close up on upper zipper and side hardware"
-        },
-        {
-          "start": 6,
-          "end": 11,
-          "kind": "detail",
-          "whole_in_frame": false,
-          "quality": 7,
-          "note": "close up showing crochet pattern and white stripe"
-        },
-        {
-          "start": 18,
-          "end": 22,
-          "kind": "full",
-          "whole_in_frame": true,
-          "quality": 6,
-          "note": "front view of the red crochet bag"
-        }
-      ]
-    },
+    "cta": "Nhắn Zalo 0393682903 đặt túi ngay",
     "post": false
   }
 }
