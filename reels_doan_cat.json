@@ -1,0 +1,39 @@
+[
+ {
+  "file": "IMG_1128.MOV",
+  "info": {
+   "duration": 20.438333,
+   "width": 1920,
+   "height": 1080,
+   "transfer": "bt709",
+   "rotation": -90,
+   "fps": "60000/1001"
+  },
+  "moments": [
+   {
+    "start": 17.5,
+    "end": 20.4,
+    "kind": "full",
+    "whole_in_frame": true,
+    "quality": 8,
+    "note": "full view of the green crochet bag"
+   },
+   {
+    "start": 0.0,
+    "end": 3.0,
+    "kind": "detail",
+    "whole_in_frame": false,
+    "quality": 7,
+    "note": "close-up of the pop tab details on the bag"
+   },
+   {
+    "start": 14.5,
+    "end": 17.0,
+    "kind": "full",
+    "whole_in_frame": true,
+    "quality": 7,
+    "note": "bag displayed flat on white surface"
+   }
+  ]
+ }
+]
