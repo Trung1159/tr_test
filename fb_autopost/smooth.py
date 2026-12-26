@@ -38,6 +38,7 @@ ODD_MIN = 0.002       # (lòng túi tối lộ ra ở góc ảnh...) từ 0.2% �
 ODD_RARE = 0.05       # "màu lệch" = dưới 5% nền chính có màu gần như thế (mảng hoa văn nệm tách rời thì vẫn làm trơn)
 CLEAR_BG = MAYBE      # model 2 chấm dưới mức này trên cả ảnh thường lẫn ảnh lật = chắc là nền
 DROP_MIN = 0.0005     # mảng khăn chỉ model 1 thấy, nằm kín trong hàng, từ 0.05% ảnh (vd khăn trong khoen)
+FLAT = 3.0            # độ lệch sáng cục bộ (cửa sổ 7px) dưới mức này = phẳng lì: nền đã làm trơn ~1, len ≥9
 SECOND_MODEL = "birefnet-general-lite"  # model tách nền thứ 2: tách sạch hàng trắng trên khăn sáng màu
 FLIP_IOU = 0.97       # model 2 trên ảnh lật ngang lệch quá 3% so với ảnh thường = ảnh khó (cận cảnh len
                       # kín khung, model đoán bừa từng mảng) → giữ ảnh gốc. Đo: ảnh tách đúng ≥0.997, hỏng ≤0.91
@@ -103,13 +104,15 @@ def product_mask(img: Image.Image, info: dict | None = None) -> np.ndarray | Non
     if region is None:
         info["skip"] = "tách nền không chắc"
         return None
-    region = drop_one_model_bg(region, first, b, flipped)
     small = img.copy()
     small.thumbnail((1600, 1600), Image.LANCZOS)
-    return keep_odd_parts(np.asarray(small.convert("RGB"), dtype=np.float32), region)
+    rgb = np.asarray(small.convert("RGB"), dtype=np.float32)
+    region = drop_one_model_bg(region, first, b, flipped, rgb)
+    return keep_odd_parts(rgb, region)
 
 
-def drop_one_model_bg(region: np.ndarray, first: np.ndarray, b: np.ndarray, flipped: np.ndarray) -> np.ndarray:
+def drop_one_model_bg(region: np.ndarray, first: np.ndarray, b: np.ndarray, flipped: np.ndarray,
+                      rgb: np.ndarray | None = None) -> np.ndarray:
     """Bỏ khỏi vùng hàng các mảng khăn chỉ model 1 (isnet) coi là hàng, vd khăn trong lòng quai.
 
     isnet hay lấp kín lòng quai và khe giữa quai với miệng túi (chấm 0.8–0.9), làm trơn sẽ chừa lại mảng khăn
@@ -117,10 +120,17 @@ def drop_one_model_bg(region: np.ndarray, first: np.ndarray, b: np.ndarray, flip
     mà model 2 chắc là nền trên cả ảnh thường lẫn ảnh lật, có lõi dày hơn dải viền, đủ lớn, nằm kín trong hàng
     (không chạm nền chính: viền ngoài giữ như cũ) và không bị thân hàng bao gần kín (sọc len trắng giữa thân túi
     thì giữ: nghi ngờ là giữ). Lỗ đã lấp vì cả 2 model cùng
-    xoá nhầm (product_holes) không đụng tới. Dải chuyển tiếp sát quai và đốm khăn vụn còn sót cũng bỏ theo."""
+    xoá nhầm (product_holes) không đụng tới. Dải chuyển tiếp sát quai và đốm khăn vụn còn sót cũng bỏ theo.
+    rgb (cùng cỡ mặt nạ): chỗ phẳng lì không có vân (nền đã làm trơn, vd cảnh mở đầu Reels tách từ ảnh đã làm
+    trơn: khe hẹp giữa quai và thân túi model 2 chỉ chấm 0.2–0.4) mà model 2 không chắc là hàng cũng tính là nền."""
     from scipy import ndimage
     sure = (b >= SURE) | (flipped >= SURE)
     clear = region & (first >= MAYBE) & (b < CLEAR_BG) & (flipped < CLEAR_BG)
+    if rgb is not None and rgb.shape[:2] == region.shape:  # phẳng lì và không model nào chắc là hàng
+        lum = rgb.mean(axis=2)
+        mean = ndimage.uniform_filter(lum, 7)
+        flat = np.sqrt(np.maximum(ndimage.uniform_filter(lum * lum, 7) - mean * mean, 0)) < FLAT
+        clear |= region & flat & ~sure & (first < SURE)
     lab, _ = ndimage.label(clear)
     cores = np.unique(lab[ndimage.binary_opening(clear, iterations=BAND)])
     # Viền ngoài (mảng chạm nền chính) giữ như cũ: thà sót chút nền còn hơn gọt mất lông len ở mép
