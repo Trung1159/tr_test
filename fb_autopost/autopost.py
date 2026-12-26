@@ -4246,7 +4246,8 @@ REEL_FIXES_FILE = Path(__file__).parent / "reel_fixes.json"
 
 
 def run_fix_reels(config: dict) -> int:
-    """Dựng lại Reels CÒN ĐANG HẸN GIỜ (từ video quay) với chữ mới theo reel_fixes.json:
+    """Dựng lại Reels CÒN ĐANG HẸN GIỜ với chữ mới theo reel_fixes.json (từ video quay; mẫu không có
+    video thì dựng từ ảnh như lượt làm bài):
     {id thư mục mẫu: {"hook": "dòng 1\\ndòng 2", "beats": [...], "cta": "...", "moments": {tên video: [...]},
                       "post": false}}.
 
@@ -4287,8 +4288,7 @@ def run_fix_reels(config: dict) -> int:
                 raise RuntimeError("Reels đã lên Page, không thay")
             product = product_from_folder(drive, {"folder": folder_id, "name": name,
                                                   "category": entry.get("category", "")})
-            if not product["videos"]:
-                raise RuntimeError("thư mục không có video quay")
+            videos = product["videos"]  # không có video quay: dựng lại từ ảnh (kiểu story) như lượt làm bài
             files = sorted((f for f in drive.list_children(folder_id) if f["mimeType"].startswith(IMAGE_MIME_PREFIX)),
                            key=lambda f: f["name"])
             wanted = [Path(n).stem.lower() for n in entry.get("images") or []]
@@ -4304,8 +4304,8 @@ def run_fix_reels(config: dict) -> int:
             # "layout" trong reel_fixes.json: thử kiểu khung khác (vd "luxe") cho riêng bản này
             run_config = {**config, "reel_layout": fix["layout"]} if fix.get("layout") else config
             path = make_reel(drive, root, [d for _, d, _ in imgs], content, label, "story", run_config,
-                             OUTPUT_DIR / f"fix_{folder_id}.mp4", videos=product["videos"])
-            if content.get("_actual_style") != "clips":
+                             OUTPUT_DIR / f"fix_{folder_id}.mp4", videos=videos)
+            if videos and content.get("_actual_style") != "clips":
                 raise RuntimeError("không dựng được từ video quay, giữ Reels cũ")
             shutil.copyfile(path, preview / ("reels.mp4" if len(fixes) == 1 else f"reels_{tiktok_base_name(entry)[:10]}.mp4"))
             if not fix.get("post"):

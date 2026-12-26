@@ -103,3 +103,33 @@ def test_mang_nen_tach_roi_khac_mau_thi_giu():
     assert out[0:60, 130:200].all() and not out[0:60, 0:120].any()
     rgb[0:60, 0:60] = [60, 10, 20]                      # nền chính cũng có mảng màu này (nệm hoa văn)
     assert not smooth.keep_odd_parts(rgb, region)[0:60, 130:200].any()
+
+
+def test_khan_trong_long_quai_model_1_lap_kin_van_lam_tron(monkeypatch):
+    """Model 1 (isnet) lấp kín lòng quai bằng khăn, model 2 chắc chắn là nền (ảnh thường lẫn ảnh lật):
+    lòng quai vẫn làm trơn. Sọc len trắng nằm giữa thân túi chỉ model 1 thấy thì vẫn giữ nguyên."""
+    img, raw = _anh_khan(np.random.default_rng(5))
+    second = raw.copy()
+    raw = raw.copy()
+    raw[80:200, 140:260] = 0.85      # model 1: lòng quai thành "hàng"
+    raw[271:281, 100:300] = 1        # model 1 thấy sọc trắng
+    second[271:281, 90:310] = 0.02   # model 2 bỏ sót sọc trắng (sọc bị thân túi bao kín)
+    _hai_model(monkeypatch, raw, second)
+    out = np.asarray(smooth.smooth_background(img), dtype=np.float32)
+    src = np.asarray(img, dtype=np.float32)
+    assert out[100:190, 160:240].std() < src[100:190, 160:240].std() / 3  # lòng quai trơn
+    assert np.array_equal(out[200:360, 80:320], src[200:360, 80:320])     # thân túi + sọc trắng y nguyên
+    assert np.array_equal(out[60:200, 120:140], src[60:200, 120:140])     # quai y nguyên
+
+
+def test_mang_model_2_khong_chac_thi_giu():
+    """Mảng chỉ model 1 thấy mà model 2 không chắc là nền (≥ CLEAR_BG) thì giữ: nghi ngờ là giữ."""
+    region = np.zeros((300, 300), bool)
+    region[50:250, 50:250] = True
+    b = np.zeros((300, 300), np.float32)
+    b[50:250, 50:120] = b[50:250, 180:250] = 1
+    b[50:250, 120:180] = 0.2
+    assert smooth.drop_one_model_bg(region, region.astype(np.float32), b, b).sum() == region.sum()
+    b[50:250, 120:180] = 0.0  # model 2 chắc là nền: dải giữa (không bị hàng bao kín) bị bỏ
+    out = smooth.drop_one_model_bg(region, region.astype(np.float32), b, b)
+    assert not out[60:240, 130:170].any() and out[50:250, 50:115].all() and out[50:250, 185:250].all()
