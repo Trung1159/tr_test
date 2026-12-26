@@ -139,3 +139,22 @@ def test_mang_model_2_khong_chac_thi_giu():
     edge = np.zeros((300, 300), np.float32)
     edge[60:240, 60:240] = 1                            # dải 10px quanh mép: chỉ model 1 thấy, chạm nền chính
     assert smooth.drop_one_model_bg(region, first, edge, edge).sum() == region.sum()
+
+
+def test_khe_phang_li_tren_anh_da_lam_tron_thi_bo():
+    """Cảnh mở đầu Reels tách từ ảnh đã làm trơn: khe giữa quai và thân túi là nền xám phẳng lì, model 2 chỉ chấm
+    0.2–0.4 → vẫn tính là nền. Mảng có vân (len) mà model 2 không chắc thì giữ."""
+    rng = np.random.default_rng(6)
+    region = np.zeros((300, 300), bool)
+    region[50:250, 50:250] = True
+    b = np.zeros((300, 300), np.float32)
+    b[50:250, 50:250] = 1
+    b[65:235, 65:235] = 0.3
+    first = region.astype(np.float32) * 0.3
+    first[50:250, 50:250][b[50:250, 50:250] == 1] = 1
+    rgb = np.repeat((200 + rng.normal(0, 25, (300, 300)))[..., None], 3, axis=2).astype(np.float32)
+    rgb[65:235, 65:235] = 210 + rng.normal(0, 1.0, (170, 170, 1))   # nền đã làm trơn
+    out = smooth.drop_one_model_bg(region, first, b, b, rgb)
+    assert not out[75:225, 75:225].any() and out[50:65, 50:250].all()
+    rgb[65:235, 65:235] = 200 + rng.normal(0, 25, (170, 170, 1))    # có vân: không chắc thì giữ
+    assert smooth.drop_one_model_bg(region, first, b, b, rgb).sum() == region.sum()
