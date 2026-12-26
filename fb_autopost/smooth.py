@@ -36,7 +36,8 @@ ENABLED = True        # config.json "smooth_background": false để tắt
 ODD_COLOR = 40.0      # mảng "nền" tách rời khỏi nền chính, màu lệch mọi màu nền chính từ mức này (RGB) = phần hàng
 ODD_MIN = 0.002       # (lòng túi tối lộ ra ở góc ảnh...) từ 0.2% ảnh trở lên: giữ nguyên, không làm trơn
 ODD_RARE = 0.05       # "màu lệch" = dưới 5% nền chính có màu gần như thế (mảng hoa văn nệm tách rời thì vẫn làm trơn)
-CLEAR_BG = 0.05       # model 2 chấm dưới mức này trên cả ảnh thường lẫn ảnh lật = chắc chắn là nền
+CLEAR_BG = MAYBE      # model 2 chấm dưới mức này trên cả ảnh thường lẫn ảnh lật = chắc là nền
+DROP_MIN = 0.0005     # mảng khăn chỉ model 1 thấy, nằm kín trong hàng, từ 0.05% ảnh (vd khăn trong khoen)
 SECOND_MODEL = "birefnet-general-lite"  # model tách nền thứ 2: tách sạch hàng trắng trên khăn sáng màu
 FLIP_IOU = 0.97       # model 2 trên ảnh lật ngang lệch quá 3% so với ảnh thường = ảnh khó (cận cảnh len
                       # kín khung, model đoán bừa từng mảng) → giữ ảnh gốc. Đo: ảnh tách đúng ≥0.997, hỏng ≤0.91
@@ -113,22 +114,29 @@ def drop_one_model_bg(region: np.ndarray, first: np.ndarray, b: np.ndarray, flip
 
     isnet hay lấp kín lòng quai và khe giữa quai với miệng túi (chấm 0.8–0.9), làm trơn sẽ chừa lại mảng khăn
     có viền răng cưa, cảnh mở đầu Reels thì dính mảng khăn trắng trên nền tối. Chỉ bỏ mảng model 1 chấm là hàng
-    mà model 2 chắc chắn là nền trên cả ảnh thường lẫn ảnh lật, có lõi dày hơn dải viền, đủ lớn, và không bị
-    thân hàng bao gần kín (sọc len trắng giữa thân túi thì giữ: nghi ngờ là giữ). Lỗ đã lấp vì cả 2 model cùng
+    mà model 2 chắc là nền trên cả ảnh thường lẫn ảnh lật, có lõi dày hơn dải viền, đủ lớn, nằm kín trong hàng
+    (không chạm nền chính: viền ngoài giữ như cũ) và không bị thân hàng bao gần kín (sọc len trắng giữa thân túi
+    thì giữ: nghi ngờ là giữ). Lỗ đã lấp vì cả 2 model cùng
     xoá nhầm (product_holes) không đụng tới. Dải chuyển tiếp sát quai và đốm khăn vụn còn sót cũng bỏ theo."""
     from scipy import ndimage
     sure = (b >= SURE) | (flipped >= SURE)
     clear = region & (first >= MAYBE) & (b < CLEAR_BG) & (flipped < CLEAR_BG)
     lab, _ = ndimage.label(clear)
     cores = np.unique(lab[ndimage.binary_opening(clear, iterations=BAND)])
+    # Viền ngoài (mảng chạm nền chính) giữ như cũ: thà sót chút nền còn hơn gọt mất lông len ở mép
+    bg, n = ndimage.label(~region)
+    sizes = ndimage.sum(np.ones(region.shape), bg, index=np.arange(1, n + 1)) if n else np.zeros(1)
+    outer = bg == int(np.argmax(sizes)) + 1 if n else np.zeros_like(region, dtype=bool)
     k = max(3, int(HOLE_RING * max(region.shape)))
     drop = np.zeros_like(region, dtype=bool)
     for i, sl in enumerate(ndimage.find_objects(lab), start=1):
-        if sl is None or i not in cores or (lab[sl] == i).sum() < HOLE_TINY * region.size:
+        if sl is None or i not in cores or (lab[sl] == i).sum() < DROP_MIN * region.size:
             continue
         y0, x0 = max(sl[0].start - k, 0), max(sl[1].start - k, 0)
         box = (slice(y0, sl[0].stop + k), slice(x0, sl[1].stop + k))
         part = lab[box] == i
+        if (ndimage.binary_dilation(part, iterations=2) & outer[box]).any():
+            continue
         ring = (ndimage.distance_transform_edt(~part) <= k) & ~part
         if sure[box][ring].mean() < HOLE_BODY:
             drop[box] |= part
