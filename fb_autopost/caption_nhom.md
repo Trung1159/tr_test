@@ -53,11 +53,11 @@ Mình cũng nhận làm theo yêu cầu, màu và kiểu tuỳ bạn chọn.
 **1. Nhóm handmade, trang cá nhân** (giọng kể chuyện):
 
 ```text
-Chiếc túi xách len cam nhỏ xinh mình vừa hoàn thành xong đây mọi người 🧶 Mẫu này mình móc tay toàn bộ bằng len cam, nắp túi có điểm nhấn hoa nổi và bên trong chia sẵn hai ngăn để đựng đồ.
+Hôm nay mình lên mẫu túi len cam đựng phụ kiện nè 🧶 Nắp túi hình tam giác có bông hoa len cùng màu, bên dưới là nút bấm kim loại, bên trong có hai ngăn riêng.
 
-Túi hiện có sẵn, ai thích mẫu này hay muốn đổi sang màu khác theo ý mình thì cứ nhắn Page hoặc Zalo 0393682903 cho mình nhé.
+Túi có sẵn, 300K, mình giao trong ngày nội thành TP.HCM. Ai ưng thì nhắn Page hoặc Zalo 0393682903 nhé. Thích màu khác mình cũng nhận làm theo yêu cầu, thường xong trong khoảng 3-5 ngày.
 
-#tuixachlen #tuilenhandmade
+#tuilen #tuilenhandmade
 ```
 
 **2. Nhóm mua bán, rao vặt TP.HCM** (đi thẳng vào giá):
@@ -65,7 +65,7 @@ Túi hiện có sẵn, ai thích mẫu này hay muốn đổi sang màu khác th
 ```text
 Túi len cam đựng phụ kiện có 2 ngăn bên trong handmade, có sẵn tại TP.HCM 🧶
 
-Thân túi móc tay tỉ mỉ với nắp gập đính hoa nổi đồng màu, bên trong chia hai ngăn tiện lợi và đi kèm quai đeo chéo gọn gàng.
+Mở nắp là nút bấm kim loại, bên trong chia sẵn hai ngăn. Quai len móc tròn, gắn vào thân túi bằng hai khoen kim loại.
 
 Giá 300K. Giao trong ngày nội thành TP.HCM. Ai cần thì nhắn mình qua Page hoặc Zalo 0393682903.
 
@@ -80,7 +80,7 @@ Giá 300K. Giao trong ngày nội thành TP.HCM. Ai cần thì nhắn mình qua 
 - Mô tả:
 
 ```text
-Thân túi móc tay tỉ mỉ với nắp gập đính hoa nổi đồng màu, bên trong chia hai ngăn tiện lợi và đi kèm quai đeo chéo gọn gàng.
+Mở nắp là nút bấm kim loại, bên trong chia sẵn hai ngăn. Quai len móc tròn, gắn vào thân túi bằng hai khoen kim loại.
 
 Hàng có sẵn, giao trong ngày nội thành TP.HCM.
 Nhắn tin hoặc Zalo 0393682903 để xem thêm ảnh và đặt hàng.
