@@ -338,7 +338,12 @@
    "theme": "tet",
    "label": "tet: a light wooden table with a soft red silk cloth partly visible at one edge (cloudflare flux-1-schnell)",
    "created": "2026-12-17T11:29:34+07:00",
-   "used": []
+   "used": [
+    {
+     "day": "2026-12-27",
+     "product": "Túi len hồng nắp lon - 550K"
+    }
+   ]
   },
   {
    "file": "bag/tet/20261217-180508-687.jpg",
@@ -395,7 +400,6 @@
   }
  ],
  "recent": [
-  "ai:hat_flat/noel/20261215-160110-482.jpg",
   "ai:hat_flat/noel/20261216-071853-209.jpg",
   "ai:hat_flat/noel/20261216-071853-209.jpg",
   "ai:hat_flat/noel/20261216-071905-782.jpg",
@@ -414,7 +418,8 @@
   "ai:bag/noel/20261217-072102-245.jpg",
   "ai:bag/noel/20261217-072107-674.jpg",
   "ai:bag/noel/20261217-072107-674.jpg",
-  "ai:bag/noel/20261222-103753-193.jpg"
+  "ai:bag/noel/20261222-103753-193.jpg",
+  "ai:bag/tet/20261217-112934-740.jpg"
  ],
  "drive_used": {}
 }
