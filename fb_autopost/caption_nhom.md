@@ -53,9 +53,9 @@ Mình cũng nhận làm theo yêu cầu, màu và kiểu tuỳ bạn chọn.
 **1. Nhóm handmade, trang cá nhân** (giọng kể chuyện):
 
 ```text
-Mẫu túi len hồng nắp lon của shop mình đây mọi người 🌸 Thân túi móc bằng len hồng đậm, xen kẽ từng hàng nắp lon bạc bắt sáng rất bắt mắt.
+Mẫu túi nắp lon hồng đậm của shop mình đây mọi người 🩷 Nửa dưới thân túi xen từng hàng nắp lon bạc, quai là sợi xích vàng, đáy có bốn chân đinh.
 
-Đáy túi gắn chân đinh vàng gọn gàng, mình cũng nhận làm theo yêu cầu với màu sắc tùy thích, ai cần cứ nhắn cho mình nhé.
+Túi có sẵn, 550K, nội thành TP.HCM mình giao trong ngày. Ai ưng thì nhắn Page hoặc Zalo 0393682903 nha. Muốn màu khác mình nhận làm theo yêu cầu, thường xong trong khoảng 3-5 ngày.
 
 #tuinaplon #tuilenhandmade
 ```
@@ -65,7 +65,7 @@ Mẫu túi len hồng nắp lon của shop mình đây mọi người 🌸 Thân
 ```text
 Túi len hồng nắp lon handmade, có sẵn tại TP.HCM 🧶
 
-Túi len hồng nắp lon nổi bật với thân móc tay khít đều, phối quai xích kim loại vàng sang trọng và có bốn chân đinh bảo vệ.
+Nửa trên là len móc trơn, nửa dưới xen từng hàng nắp lon bạc. Đáy túi là tấm đế màu kem với bốn chân đinh vàng.
 
 Giá 550K. Giao trong ngày nội thành TP.HCM. Ai cần thì nhắn mình qua Page hoặc Zalo 0393682903.
 
@@ -80,7 +80,7 @@ Giá 550K. Giao trong ngày nội thành TP.HCM. Ai cần thì nhắn mình qua 
 - Mô tả:
 
 ```text
-Túi len hồng nắp lon nổi bật với thân móc tay khít đều, phối quai xích kim loại vàng sang trọng và có bốn chân đinh bảo vệ.
+Nửa trên là len móc trơn, nửa dưới xen từng hàng nắp lon bạc. Đáy túi là tấm đế màu kem với bốn chân đinh vàng.
 
 Hàng có sẵn, giao trong ngày nội thành TP.HCM.
 Nhắn tin hoặc Zalo 0393682903 để xem thêm ảnh và đặt hàng.
