@@ -53,11 +53,11 @@ Mình cũng nhận làm theo yêu cầu, màu và kiểu tuỳ bạn chọn.
 **1. Nhóm handmade, trang cá nhân** (giọng kể chuyện):
 
 ```text
-Mẫu túi xách len xanh navy phối viền của shop mình đây mọi người 💙 Thân túi móc tay với tông xanh navy chủ đạo, điểm thêm dải viền trắng và xanh nhạt chạy dọc thân.
+Gửi mọi người mẫu túi len xanh navy bên mình 💙 Ngang thân túi có một sọc trắng viền xanh nhạt, đáy đen gắn bốn chân đinh vàng, quai len nối bằng móc khoá màu bạc.
 
-Ai thích mẫu này thì ghé Page hoặc nhắn Zalo 0393682903 với mình nhé, shop nhận làm theo yêu cầu riêng khoảng 3-5 ngày.
+Túi có sẵn, 550K, nội thành TP.HCM mình giao trong ngày. Bạn inbox Page hoặc Zalo 0393682903 nha. Muốn phối màu khác mình nhận làm riêng, thường xong trong khoảng 3-5 ngày.
 
-#tuixachtay #tuilenhandmade
+#tuilenhandmade #tuixachlen
 ```
 
 **2. Nhóm mua bán, rao vặt TP.HCM** (đi thẳng vào giá):
@@ -65,7 +65,7 @@ Ai thích mẫu này thì ghé Page hoặc nhắn Zalo 0393682903 với mình nh
 ```text
 Túi len xanh navy phối viền trắng và xanh nhạt handmade, có sẵn tại TP.HCM 🧶
 
-Thân túi móc tay tỉ mỉ với tông xanh navy trầm, điểm thêm dải viền trắng và xanh nhạt chạy dọc, kết hợp phần đáy đen có bốn chân đinh.
+Thân túi móc mũi nổi hạt. Đáy đen gắn bốn chân đinh vàng, quai len cùng màu nối vào túi bằng móc khoá màu bạc.
 
 Giá 550K. Giao trong ngày nội thành TP.HCM. Ai cần thì nhắn mình qua Page hoặc Zalo 0393682903.
 
@@ -80,7 +80,7 @@ Giá 550K. Giao trong ngày nội thành TP.HCM. Ai cần thì nhắn mình qua 
 - Mô tả:
 
 ```text
-Thân túi móc tay tỉ mỉ với tông xanh navy trầm, điểm thêm dải viền trắng và xanh nhạt chạy dọc, kết hợp phần đáy đen có bốn chân đinh.
+Thân túi móc mũi nổi hạt. Đáy đen gắn bốn chân đinh vàng, quai len cùng màu nối vào túi bằng móc khoá màu bạc.
 
 Hàng có sẵn, giao trong ngày nội thành TP.HCM.
 Nhắn tin hoặc Zalo 0393682903 để xem thêm ảnh và đặt hàng.
