@@ -2,7 +2,8 @@
 
 Shop chụp phần lớn ảnh trên khăn hoặc nệm: vân vải, nếp nhăn, hoa văn làm ảnh rối. Bước này:
 1. Tách sản phẩm bằng rembg, 2 model (isnet như ảnh ghép nền + BiRefNet), giữ mọi chỗ một model coi là hàng;
-   model 2 cho kết quả khác khi lật ảnh (ảnh cận cảnh khó) thì giữ nguyên ảnh.
+   model 2 cho kết quả khác khi lật ảnh (ảnh cận cảnh khó) thì giữ nguyên ảnh; riêng mảng lệch là lòng quai
+   thấy khăn (chỉ 1 chiều ảnh lấp kín) thì không tính lệch mà làm trơn luôn.
 2. Mọi chỗ nằm trong viền sản phẩm (kể cả sọc len trắng rembg hay xoá nhầm) giữ nguyên ảnh gốc. Lòng quai
    thấy khăn thì làm trơn, kể cả khi model 1 lấp kín lòng quai mà model 2 chắc chắn là nền.
 3. Phần nền còn lại thay bằng chính nền đó làm mờ thật mạnh (chỉ lấy điểm ảnh nền, không lem màu
@@ -42,6 +43,8 @@ FLAT = 3.0            # độ lệch sáng cục bộ (cửa sổ 7px) dưới m
 SECOND_MODEL = "birefnet-general-lite"  # model tách nền thứ 2: tách sạch hàng trắng trên khăn sáng màu
 FLIP_IOU = 0.97       # model 2 trên ảnh lật ngang lệch quá 3% so với ảnh thường = ảnh khó (cận cảnh len
                       # kín khung, model đoán bừa từng mảng) → giữ ảnh gốc. Đo: ảnh tách đúng ≥0.997, hỏng ≤0.91
+                      # (không tính mảng lệch là lòng quai thấy khăn, xem flip_loops)
+LOOP_MIN = 0.002      # mảng lòng quai chỉ 1 chiều ảnh coi là hàng: từ 0.2% ảnh trở lên mới xét
 _second = None
 
 
@@ -92,10 +95,15 @@ def product_mask(img: Image.Image, info: dict | None = None) -> np.ndarray | Non
     model 2 (BiRefNet) tách các ảnh đó sạch. Lấy hợp của cả hai (chỗ nào một model coi là hàng thì giữ),
     và chỉ tin khi model 2 cho cùng kết quả trên ảnh lật ngang: ảnh cận cảnh len kín khung thì cả hai model
     đều đoán sai từng mảng len, và đoán khác nhau khi lật ảnh."""
+    from scipy import ndimage
     info = {} if info is None else info
     b, flipped = _second_masks(img)
     sb, sf = b >= SURE, flipped >= SURE
-    agree = float((sb & sf).sum()) / max(float((sb | sf).sum()), 1.0)
+    small = img.copy()
+    small.thumbnail((1600, 1600), Image.LANCZOS)
+    rgb = np.asarray(small.convert("RGB"), dtype=np.float32)
+    loop = flip_loops(sb, sf, rgb) if rgb.shape[:2] == sb.shape else np.zeros_like(sb)
+    agree = float((sb & sf & ~loop).sum()) / max(float(((sb | sf) & ~loop).sum()), 1.0)
     if agree < FLIP_IOU:
         info["skip"] = f"ảnh khó tách nền (lật ảnh lệch {1 - agree:.0%})"
         return None
@@ -104,11 +112,49 @@ def product_mask(img: Image.Image, info: dict | None = None) -> np.ndarray | Non
     if region is None:
         info["skip"] = "tách nền không chắc"
         return None
-    small = img.copy()
-    small.thumbnail((1600, 1600), Image.LANCZOS)
-    rgb = np.asarray(small.convert("RGB"), dtype=np.float32)
     region = drop_one_model_bg(region, first, b, flipped, rgb)
+    if loop.any():  # bỏ cả dải chuyển tiếp sát quai (chỉ 1 chiều ảnh chắc là hàng); quai, thân túi giữ nguyên
+        region &= ~ndimage.binary_dilation(loop, iterations=BAND + 2, mask=region & ~(sb & sf))
     return keep_odd_parts(rgb, region)
+
+
+def flip_loops(sb: np.ndarray, sf: np.ndarray, rgb: np.ndarray) -> np.ndarray:
+    """Lòng quai thấy khăn mà model 2 chỉ coi là hàng ở 1 chiều ảnh (ảnh thường hoặc ảnh lật), bool.
+
+    Vd túi xanh navy 29/12: model 2 trên ảnh thường lấp kín khoảng khăn giữa quai và đáy túi, trên ảnh lật
+    thì đúng là nền; mảng lệch này một mình làm ảnh lật lệch 3% nên cả ảnh bị giữ nền khăn. Chỉ tính là lòng
+    quai khi mảng lệch: là lỗ kín của mặt nạ chiều kia, đủ lớn và không mảnh (sọc len), không bị thân hàng
+    bao gần kín (sọc trắng giữa thân túi thì giữ), và cùng màu nền khăn chính (lòng túi tối thì không phải)."""
+    from scipy import ndimage
+    out = np.zeros_like(sb, dtype=bool)
+    bg, n = ndimage.label(~(sb | sf))
+    if not n:
+        return out
+    sizes = ndimage.sum(np.ones(sb.shape), bg, index=np.arange(1, n + 1))
+    ref = rgb[bg == int(np.argmax(sizes)) + 1][::7]  # màu nền khăn chính
+    k = max(3, int(HOLE_RING * max(sb.shape)))
+    for a, other in ((sb, sf), (sf, sb)):
+        holes = ndimage.binary_fill_holes(other) & ~other
+        lab, _ = ndimage.label(a & ~other)
+        for i, sl in enumerate(ndimage.find_objects(lab), start=1):
+            if sl is None:
+                continue
+            part = lab[sl] == i
+            if part.sum() < LOOP_MIN * sb.size or holes[sl][part].mean() < 0.95:
+                continue
+            if 2 * ndimage.distance_transform_edt(np.pad(part, 1)).max() <= HOLE_THIN * max(sb.shape):
+                continue
+            y0, x0 = max(sl[0].start - k, 0), max(sl[1].start - k, 0)
+            box = (slice(y0, sl[0].stop + k), slice(x0, sl[1].stop + k))
+            pb = lab[box] == i
+            ring = (ndimage.distance_transform_edt(~pb) <= k) & ~pb
+            if other[box][ring].mean() >= HOLE_BODY:
+                continue
+            color = np.median(rgb[sl][part], axis=0)
+            if (np.abs(ref - color).max(axis=1) < ODD_COLOR).mean() < ODD_RARE:
+                continue
+            out[sl] |= part
+    return out
 
 
 def drop_one_model_bg(region: np.ndarray, first: np.ndarray, b: np.ndarray, flipped: np.ndarray,
