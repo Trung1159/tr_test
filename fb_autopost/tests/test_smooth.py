@@ -158,3 +158,34 @@ def test_khe_phang_li_tren_anh_da_lam_tron_thi_bo():
     assert not out[75:225, 75:225].any() and out[50:65, 50:250].all()
     rgb[65:235, 65:235] = 200 + rng.normal(0, 25, (170, 170, 1))    # có vân: không chắc thì giữ
     assert smooth.drop_one_model_bg(region, first, b, b, rgb).sum() == region.sum()
+
+
+def test_long_quai_chi_1_chieu_anh_thay_van_lam_tron(monkeypatch):
+    """Model 2 lấp kín lòng quai thấy khăn chỉ trên ảnh thường (ảnh lật đúng là nền): ảnh không bị coi là
+    "lật ảnh lệch", lòng quai vẫn làm trơn, thân túi và quai giữ nguyên."""
+    img, raw = _anh_khan(np.random.default_rng(6))
+    second = raw.copy()
+    second[80:200, 140:260] = 0.99   # ảnh thường: lòng quai thành "hàng"; ảnh lật (raw): nền
+    _hai_model(monkeypatch, raw, second, raw)
+    info = {}
+    out = np.asarray(smooth.smooth_background(img, info=info), dtype=np.float32)
+    src = np.asarray(img, dtype=np.float32)
+    assert "skip" not in info
+    assert np.array_equal(out[200:360, 80:320], src[200:360, 80:320])
+    assert np.array_equal(out[60:200, 120:140], src[60:200, 120:140])     # quai trái y nguyên
+    assert out[100:190, 160:240].std() < src[100:190, 160:240].std() / 3  # lòng quai trơn
+
+
+def test_mang_lech_khac_mau_nen_trong_long_quai_thi_giu_anh_goc(monkeypatch):
+    """Mảng chỉ 1 chiều ảnh coi là hàng mà màu khác hẳn nền khăn (lòng túi tối...) không phải lòng quai
+    thấy khăn: vẫn giữ ảnh gốc như trước."""
+    img, raw = _anh_khan(np.random.default_rng(7))
+    arr = np.asarray(img).copy()
+    arr[80:200, 140:260] = [30, 20, 25]
+    img = Image.fromarray(arr)
+    second = raw.copy()
+    second[80:200, 140:260] = 0.99
+    _hai_model(monkeypatch, raw, second, raw)
+    info = {}
+    assert np.array_equal(np.asarray(smooth.smooth_background(img, info=info)), np.asarray(img))
+    assert "lật ảnh" in info["skip"]
