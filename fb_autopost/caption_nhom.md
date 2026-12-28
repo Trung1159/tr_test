@@ -47,7 +47,7 @@ Mình cũng nhận làm theo yêu cầu, màu và kiểu tuỳ bạn chọn.
 
 ## 29/12/2026: Túi xách / Túi len xanh navy phối viền trắng và xanh nhạt - 550K
 
-- Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122151659373139912
+- Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122151672729139912
 - Reels (lên Page lúc 20:00): https://www.facebook.com/reel/3197438967273260
 
 **1. Nhóm handmade, trang cá nhân** (giọng kể chuyện):
