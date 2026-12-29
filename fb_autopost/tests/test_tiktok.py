@@ -40,13 +40,18 @@ def test_canh_tiktok_tu_anh_mo_dau_anh_ghep_ket_anh_nen_tron():
     assert all(s["data"] not in (IMAGES[0][1], IMAGES[2][1]) for s in shots[1:-1])
 
 
-def test_canh_tiktok_tu_video_xen_can_anh():
+def test_canh_tiktok_tu_video_mo_dau_anh_tron_mau_va_chu_dung_canh():
     cut = clipreel.Cut(Path("v0.mp4"), 1.0, 0.8, "full", 0.9)
-    shots = tiktok.plan_shots(IMAGES, cut, [cut] * 6)
+    shots = tiktok.plan_shots(IMAGES, cut, [cut] * 6, {"IMG_2": "Đế 4 chân đinh"}, ["Len đỏ", "Nắp lon bạc", "Đế"])
     kinds = [s["kind"] for s in shots]
-    assert kinds[0] == "video" and shots[0]["duration"] == tiktok.HOOK_S
+    # khung đầu (ảnh bìa) là ảnh ghép thấy trọn mẫu, rồi 2 cảnh video, rồi xen ảnh chi tiết
+    assert kinds[0] == "photo" and shots[0]["fit"] == "contain" and shots[0]["duration"] == tiktok.HOOK_S
     assert kinds[1:4] == ["video", "video", "photo"]
     assert len(shots) == tiktok.MAX_MIDDLES + 2 and shots[-1]["fit"] == "card"
+    labelled = [s for s in shots if s.get("data") == IMAGES[3][1]]
+    assert labelled and all(s["label"] == "Đế 4 chân đinh" for s in labelled)
+    others = {s["label"] for s in shots[1:-1] if s.get("data") != IMAGES[3][1]}
+    assert others <= {"Len đỏ", "Nắp lon bạc"}  # ý thứ 3 (chi tiết riêng) không rơi vào cảnh khác
 
 
 def test_bo_anh_luot_du_kich_thuoc_va_co_anh_gia():

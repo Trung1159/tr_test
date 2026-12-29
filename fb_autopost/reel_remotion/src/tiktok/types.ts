@@ -7,6 +7,9 @@ import {ClipShot} from '../clips/types';
 export type FastShot = ClipShot & {
   crop?: {zoom: number; x: number; y: number};
   fit?: 'cover' | 'contain' | 'card';
+  /** Chữ hiện trên cảnh này (cảnh liền nhau cùng chữ thì chữ đứng yên qua các cảnh); có ở bất kỳ cảnh nào thì
+   * thay cho cách chia đều `beats` */
+  label?: string;
 };
 
 /** Video TikTok kiểu "nhịp nhanh" (bản riêng cho TikTok, Reels Facebook vẫn dùng kiểu sang mịn):

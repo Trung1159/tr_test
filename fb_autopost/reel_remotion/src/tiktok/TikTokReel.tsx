@@ -255,11 +255,16 @@ export const TikTokReel: React.FC<TikTokReelProps> = ({
   // Ý ngắn chia đều cho các cảnh giữa (sau câu mở đầu, trước cảnh giá); mỗi ý hiện 1 lần qua các cảnh liền nhau
   const middle = Array.from({length: Math.max(0, last - hookEnd)}, (_, k) => hookEnd + k);
   const groups: {text: string; from: number; len: number}[] = [];
+  const labelled = shots.some((s) => s.label !== undefined);
   middle.forEach((i, k) => {
-    const text = beats.length ? beats[Math.floor((k * beats.length) / middle.length)] : '';
+    const text = labelled
+      ? shots[i].label ?? ''
+      : beats.length
+        ? beats[Math.floor((k * beats.length) / middle.length)]
+        : '';
     const g = groups[groups.length - 1];
     if (!text) return;
-    if (g && g.text === text) g.len += lens[i];
+    if (g && g.text === text && g.from + g.len === starts[i]) g.len += lens[i];
     else groups.push({text, from: starts[i], len: lens[i]});
   });
   return (
