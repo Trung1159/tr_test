@@ -66,48 +66,54 @@ def texts_for(entry: dict, config: dict, plan: dict | None = None) -> dict:
 
 # ---------------------------------------------------------------- cảnh
 
-def split_images(images: list[tuple[str, bytes]]) -> tuple[bytes | None, bytes | None, list[bytes]]:
-    """(ảnh ghép nền, ảnh nền trơn, các ảnh chụp thật theo thứ tự bài đăng)."""
-    scene = next((d for n, d in images if Path(n).stem.startswith("ghep-nen_")), None)
-    studio = next((d for n, d in images if Path(n).stem.startswith("nen-tron_")), None)
-    photos = [d for n, d in images if not Path(n).stem.startswith(MADE)]
-    return scene, studio, photos
-
-
-def plan_shots(images: list[tuple[str, bytes]], hook_cut=None, cuts: list | None = None) -> list[dict]:
-    """Danh sách cảnh: mở đầu (video thấy trọn mẫu, không có thì ảnh ghép nền / ảnh đầu đặt trọn), các cảnh giữa
-    (video cắt nhanh xen cận ảnh chụp: chi tiết ảnh như đáy, lòng túi mà video có thể không quay tới), cảnh cuối
-    đặt trọn ảnh nền trơn (sạch, sáng, chữ giá dễ đọc)."""
-    scene, studio, photos = split_images(images)
+def plan_shots(images: list[tuple[str, bytes]], hook_cut=None, cuts: list | None = None,
+               captions: dict | None = None, beats: list[str] | None = None) -> list[dict]:
+    """Danh sách cảnh, mỗi cảnh có "label" (chữ hiện trên cảnh đó):
+    - Mở đầu: ảnh ghép nền (không có thì ảnh đầu) đặt trọn + câu mở đầu: khung đầu là ảnh bìa trên lưới hồ sơ TikTok
+      nên phải thấy trọn mẫu (Gemini từng ghi đoạn cận nắp lon là "thấy trọn túi", ảnh bìa ra cận cảnh).
+    - Giữa: video cắt nhanh xen 3 ảnh chụp chi tiết (đáy, lòng túi... video có thể không quay tới). Ảnh có chữ riêng
+      (captions: {tên ảnh: chữ}) hiện đúng chữ đó, đặt trọn bề ngang để thấy đúng chi tiết; cảnh còn lại hiện 2 ý ngắn
+      đầu (ý chung về thân túi), ý sau thường là chi tiết riêng (đáy, quai) dễ rơi vào cảnh không có chi tiết đó.
+    - Cuối: ảnh nền trơn trong khung bo góc + giá (sạch, sáng, chữ giá dễ đọc)."""
+    captions = {k.lower(): v for k, v in (captions or {}).items()}
+    named = [(Path(n).stem, d) for n, d in images]
+    scene = next((d for n, d in named if n.startswith("ghep-nen_")), None)
+    studio = next((d for n, d in named if n.startswith("nen-tron_")), None)
+    photos = [(n, d) for n, d in named if not n.startswith(MADE)]
+    first = scene or (photos[0][1] if photos else studio)
+    if first is None:
+        raise ValueError("không có ảnh để dựng video TikTok")
     detail = photos[1:] or photos
-    crops = [{"kind": "photo", "data": d, "duration": PHOTO_S, "crop": CROPS[i % len(CROPS)]}
-             for i, d in enumerate(detail[:4])]
+
+    def crop(i: int, stem: str, data: bytes, again: bool = False) -> dict:
+        label = captions.get(stem.lower(), "")
+        if label:  # cảnh có chữ riêng: thấy trọn chi tiết được nhắc tới
+            spec = {"crop": {"zoom": 1.0, "x": 0.5, "y": 0.5}} if not again else {"fit": "contain"}
+        else:
+            spec = {"crop": CROPS[(i + again) % len(CROPS)]}
+        return {"kind": "photo", "data": data, "duration": PHOTO_S, "label": label, **spec}
+
+    shots = [{"kind": "photo", "data": first, "duration": HOOK_S, "fit": "contain", "label": ""}]
     if hook_cut is not None:
-        shots = [{"kind": "video", "cut": hook_cut, "duration": HOOK_S}]
-        middles = [{"kind": "video", "cut": c, "duration": CUT_S} for c in (cuts or [])]
-        mixed: list[dict] = []
-        while (middles or crops) and len(mixed) < MAX_MIDDLES:
-            for _ in range(2):  # 2 cảnh video rồi 1 cảnh cận ảnh
-                if middles and len(mixed) < MAX_MIDDLES:
-                    mixed.append(middles.pop(0))
-            if crops and len(mixed) < MAX_MIDDLES:
-                mixed.append(crops.pop(0))
+        vids = [{"kind": "video", "cut": c, "duration": CUT_S, "label": ""} for c in [hook_cut] + list(cuts or [])]
+        pics = [crop(i, n, d) for i, (n, d) in enumerate(detail[:3])]
+        mixed = vids[:2]
+        vids = vids[2:]
+        while (vids or pics) and len(mixed) < MAX_MIDDLES:  # sau 2 cảnh video: xen kẽ ảnh chi tiết / video
+            for pool in (pics, vids):
+                if pool and len(mixed) < MAX_MIDDLES:
+                    mixed.append(pool.pop(0))
         shots += mixed
     else:
-        first = scene or (photos[0] if photos else studio)
-        if first is None:
-            raise ValueError("không có ảnh để dựng video TikTok")
-        shots = [{"kind": "photo", "data": first, "duration": HOOK_S, "fit": "contain"}]
-        # Không có video: mỗi ảnh chụp 2 cảnh cận khác vùng, xen 1 cảnh đặt trọn để thấy cả chiếc
-        for i, d in enumerate(photos[:4]):
-            shots.append({"kind": "photo", "data": d, "duration": PHOTO_S, "crop": CROPS[i % len(CROPS)]})
-            if len(shots) <= MAX_MIDDLES:
-                shots.append({"kind": "photo", "data": d, "duration": PHOTO_S,
-                              "crop": CROPS[(i + 1) % len(CROPS)] if i % 2 else None,
-                              "fit": None if i % 2 else "contain"})
+        # Không có video: mỗi ảnh chụp 2 cảnh (cận + đặt trọn / 2 vùng cận khác nhau)
+        for i, (n, d) in enumerate(detail[:4]):
+            shots += [crop(i, n, d), crop(i, n, d, again=True)]
         shots = shots[:MAX_MIDDLES + 1]
-    end = studio or scene or (photos[0] if photos else None)
-    shots.append({"kind": "photo", "data": end, "duration": END_S, "fit": "card"})
+    general = [b for b in (beats or []) if b][:2]
+    free = [s for s in shots[1:] if not s["label"]]
+    for k, s in enumerate(free):
+        s["label"] = general[k * len(general) // len(free)] if general else ""
+    shots.append({"kind": "photo", "data": studio or first, "duration": END_S, "fit": "card", "label": ""})
     return shots
 
 
@@ -250,7 +256,7 @@ def build(drive, root_id: str | None, name: str, images: list[tuple[str, bytes]]
         except Exception as exc:  # video lỗi: vẫn có bản TikTok dựng từ ảnh
             print(f"Video TikTok: không dùng được video quay ({exc}), dựng từ ảnh.", flush=True)
             hook_cut, cuts = None, None
-    shots = plan_shots(images, hook_cut, cuts)
+    shots = plan_shots(images, hook_cut, cuts, texts.get("captions"), texts.get("beats"))
     try:
         path, plan = remotion_reel.render_tiktok(shots, texts["hook"], texts["beats"], texts["price"], texts["info"],
                                                  texts["contact"], out_path, music=music, music_start=start)

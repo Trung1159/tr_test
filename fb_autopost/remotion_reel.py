@@ -216,7 +216,8 @@ def fit_fast(shots: list[dict], music: bytes | None, music_start: float) -> tupl
 def render_tiktok(shots: list[dict], hook: str, beats: list[str], price: str | None, info: str, contact: str,
                   out_path: Path, music: bytes | None = None, music_start: float = 0.0) -> tuple[Path, str]:
     """Video TikTok nhịp nhanh (composition TikTokReel). shots: {"kind": "video", "cut": clipreel.Cut, "duration"}
-    hoặc {"kind": "photo", "data": bytes, "duration", "crop"?, "fit"?}; cảnh đầu kèm câu mở đầu, cảnh cuối kèm giá.
+    hoặc {"kind": "photo", "data": bytes, "duration", "crop"?, "fit"?}, kèm "label" (chữ trên cảnh, tiktok.plan_shots);
+    cảnh đầu kèm câu mở đầu, cảnh cuối kèm giá.
     Trả (đường dẫn video, ghi chú để in log)."""
     if not available():
         raise RuntimeError("Chưa cài Remotion (chạy npm ci trong fb_autopost/reel_remotion)")
@@ -233,12 +234,13 @@ def render_tiktok(shots: list[dict], hook: str, beats: list[str], price: str | N
                 copied[key] = f"job/v{len(copied)}.mp4"
                 shutil.copyfile(cut.src, PROJECT / "public" / copied[key])
             plan.append({"kind": "video", "src": copied[key], "start": round(cut.start, 2),
-                         "duration": float(s["duration"]), "_path": str(cut.src)})
+                         "duration": float(s["duration"]), "_path": str(cut.src), "label": s.get("label", "")})
             continue
         if id(s["data"]) not in photos:
             photos[id(s["data"])] = f"job/p{len(photos)}.jpg"
             _save_jpeg(s["data"], PROJECT / "public" / photos[id(s["data"])], max_side=1920)
-        shot = {"kind": "photo", "src": photos[id(s["data"])], "duration": float(s["duration"])}
+        shot = {"kind": "photo", "src": photos[id(s["data"])], "duration": float(s["duration"]),
+                "label": s.get("label", "")}
         for k in ("crop", "fit"):
             if s.get(k):
                 shot[k] = s[k]
