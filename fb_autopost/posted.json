@@ -64,7 +64,7 @@
           "comments": 0,
           "reach": 2
         },
-        "updated": "2026-12-28T15:20+07:00",
+        "updated": "2026-12-29T19:51+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
@@ -105,7 +105,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-28T15:20+07:00",
+        "updated": "2026-12-29T19:51+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -147,7 +147,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-28T15:20+07:00",
+        "updated": "2026-12-29T19:51+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
@@ -194,7 +194,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-28T15:20+07:00",
+        "updated": "2026-12-29T19:51+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
@@ -242,7 +242,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-28T15:20+07:00",
+        "updated": "2026-12-29T19:51+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
@@ -289,7 +289,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-28T15:20+07:00",
+        "updated": "2026-12-29T19:51+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -338,7 +338,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-28T15:20+07:00",
+        "updated": "2026-12-29T19:51+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -393,15 +393,20 @@
       "stats": {
         "photo": {
           "reactions": 1,
-          "shares": 4,
+          "shares": 3,
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-28T15:20+07:00",
+        "updated": "2026-12-29T19:51+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
-          "insights_error": "Facebook API lỗi: {'message': 'Page Insights is temporarily rate limited. Please try again later.', 'type': 'GraphServiceThrottlingHttp429Exception', 'is_transient': True, 'code': 4, 'fbtrace_id': 'A3nwKBfQLxdhOz7AJaSqDpA'}"
+          "avg_watch_ms": 4052,
+          "plays": 8,
+          "replays": 4,
+          "length": 13.8,
+          "watch_ratio": 0.29,
+          "drop50": 13.8
         }
       }
     },
@@ -454,7 +459,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-28T15:20+07:00",
+        "updated": "2026-12-29T19:51+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -523,7 +528,7 @@
           "comments": 0,
           "reach": 2
         },
-        "updated": "2026-12-28T15:20+07:00",
+        "updated": "2026-12-29T19:51+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -586,7 +591,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-28T15:20+07:00",
+        "updated": "2026-12-29T19:51+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -654,7 +659,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-28T15:20+07:00",
+        "updated": "2026-12-29T19:51+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -728,7 +733,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-28T15:20+07:00",
+        "updated": "2026-12-29T19:51+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -790,7 +795,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-28T15:20+07:00",
+        "updated": "2026-12-29T19:51+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -857,7 +862,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-28T15:20+07:00",
+        "updated": "2026-12-29T19:51+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -929,7 +934,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-28T15:20+07:00",
+        "updated": "2026-12-29T19:51+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -992,7 +997,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-28T15:20+07:00",
+        "updated": "2026-12-29T19:51+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -1054,7 +1059,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-28T15:20+07:00",
+        "updated": "2026-12-29T19:51+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -1119,7 +1124,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-28T15:20+07:00",
+        "updated": "2026-12-29T19:51+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -1179,7 +1184,7 @@
           "comments": 0,
           "reach": 1
         },
-        "updated": "2026-12-28T15:20+07:00",
+        "updated": "2026-12-29T19:51+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
@@ -1255,7 +1260,25 @@
       "reel_caption": "Túi nắp lon hồng đậm, quai xích vàng, đế kem bốn chân đinh 🩷 Có sẵn 550K, giao trong ngày nội thành TP.HCM. Zalo 0393682903.\n#tuinaplon #handmade #reels",
       "tiktok_caption": "Túi nắp lon hồng đậm, quai xích vàng, đế kem bốn chân đinh 🩷 Có sẵn 550K, giao trong ngày nội thành TP.HCM. Zalo 0393682903.\n#tuinaplon #handmade #tiktok #xuhuong #tuilen\n",
       "tiktok_video": "https://drive.google.com/file/d/1PgBmyohcAuL6BHQCzOgn6ZZomh5FKy_c/view?usp=drivesdk",
-      "reel_publish_at": "2026-12-28T20:00:00+07:00"
+      "reel_publish_at": "2026-12-28T20:00:00+07:00",
+      "stats": {
+        "photo": {
+          "reactions": 0,
+          "shares": 0,
+          "comments": 0,
+          "reach": 1
+        },
+        "updated": "2026-12-29T19:51+07:00",
+        "reel": {
+          "reactions": 0,
+          "comments": 0,
+          "avg_watch_ms": 1773,
+          "plays": 1,
+          "replays": 0,
+          "length": 15.6,
+          "watch_ratio": 0.11
+        }
+      }
     },
     "1tkz-wxOoBWgbSRRLqV14gqUdORT5rrlW": {
       "name": "Túi len xanh navy phối viền trắng và xanh nhạt - 550K",
@@ -1296,7 +1319,22 @@
       "reel_caption": "Túi len xanh navy, sọc trắng viền xanh nhạt, đáy đen bốn chân đinh vàng 💙 Giá 550K, có sẵn, nội thành TP.HCM giao trong ngày. Zalo 0393682903.\n#tuilenhandmade #tuixachlen #reels",
       "tiktok_caption": "Túi len xanh navy, sọc trắng viền xanh nhạt, đáy đen bốn chân đinh vàng 💙 Giá 550K, có sẵn, nội thành TP.HCM giao trong ngày. Zalo 0393682903.\n#tuilenhandmade #tuixachlen #tiktok #xuhuong #handmade #tuilen\n",
       "tiktok_video": "https://drive.google.com/file/d/1aqo6uG-e-S3WBXNbqEscP7xRk-2I8QbQ/view?usp=drivesdk",
-      "reel_publish_at": "2026-12-29T20:00:00+07:00"
+      "reel_publish_at": "2026-12-29T20:00:00+07:00",
+      "stats": {
+        "photo": {
+          "reactions": 0,
+          "shares": 0,
+          "comments": 0,
+          "reach": 1
+        },
+        "updated": "2026-12-29T19:51+07:00",
+        "reel": {
+          "reactions": 0,
+          "comments": 0,
+          "avg_watch_ms": 0,
+          "length": 15.9
+        }
+      }
     },
     "1yNfX9BRHzEkp9SyncgKc9t1vT8JSfb_M": {
       "name": "Túi len đỏ nắp lon - 600K",
@@ -1370,7 +1408,7 @@
     }
   },
   "queue": [],
-  "stats_updated": "2026-12-28T15:20+07:00",
+  "stats_updated": "2026-12-29T19:51+07:00",
   "content_posts": {
     "2026-12-15-phoi-do": {
       "post_id": "868906756308717_122149793895139912",
@@ -1440,6 +1478,11 @@
       "post_id": "868906756308717_122151741261139912",
       "publish_at": "2026-12-31T08:30:00+07:00",
       "pillar": "Gợi ý quà"
+    },
+    "2026-12-31-cam-on-2026": {
+      "post_id": "868906756308717_122151796671139912",
+      "publish_at": "2026-12-31T17:00:00+07:00",
+      "pillar": "Cộng đồng"
     }
   },
   "reel_remakes": {
@@ -1539,7 +1582,8 @@
     "2026-12-25": 2,
     "2026-12-26": 2,
     "2026-12-27": 2,
-    "2026-12-28": 2
+    "2026-12-28": 2,
+    "2026-12-29": 2
   },
   "catalog_updated": "2026-12-24"
 }
