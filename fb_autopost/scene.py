@@ -449,8 +449,13 @@ def cutouts(products: list[bytes]) -> list:
     for data in products[:4]:
         try:
             src_size = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).size
-            # Lấp sọc len trắng bị xoá nhầm, xoá nền cũ kẹt trong lòng quai (đã soát trên bộ ảnh ghép scene_set)
-            cut = studio.cutout(data, fill_holes=True)
+            # Vùng hàng lấy từ 2 model như ảnh nền trơn: cách 1 model + lấp lỗ/xoá lòng quai từng xoá mất miếng da
+            # trắng ở 2 đầu quai túi đỏ nắp lon (bài 30/12, đầu quai như bị đứt). 2 model lệch nhau (ảnh khó)
+            # thì dùng lại cách cũ: lấp sọc len trắng bị xoá nhầm, xoá nền cũ kẹt trong lòng quai.
+            try:
+                cut = studio.cutout(data, robust=True)
+            except Exception:
+                cut = studio.cutout(data, fill_holes=True)
             scale = min(1600 / max(src_size), 1)
             studio.check_mask(cut, (int(src_size[0] * scale), int(src_size[1] * scale)))
         except Exception as exc:
