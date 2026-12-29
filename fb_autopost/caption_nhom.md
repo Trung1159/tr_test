@@ -47,7 +47,7 @@ Mình cũng nhận làm theo yêu cầu, màu và kiểu tuỳ bạn chọn.
 
 ## 30/12/2026: Túi xách / Túi len đỏ nắp lon - 600K
 
-- Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122151740187139912
+- Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122151753279139912
 - Reels (lên Page lúc 20:00): https://www.facebook.com/reel/972763979124392
 
 **1. Nhóm handmade, trang cá nhân** (giọng kể chuyện):
