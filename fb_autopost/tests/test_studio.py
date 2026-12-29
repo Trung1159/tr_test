@@ -107,8 +107,8 @@ def test_anh_ghep_bo_anh_cham_mep(monkeypatch):
 
     clean, cut_off = png("navy"), png("teal")
 
-    def fake_cutout(data, fill_holes=False):
-        assert fill_holes
+    def fake_cutout(data, fill_holes=False, robust=False):
+        assert robust
         img = Image.new("RGBA", (40, 30))
         img.info["touches"] = ["top"] if data == cut_off else []
         img.info["src"] = "cham" if data == cut_off else "sach"
@@ -118,6 +118,28 @@ def test_anh_ghep_bo_anh_cham_mep(monkeypatch):
     assert [c.info["src"] for c in scene.cutouts([cut_off, clean])] == ["sach"]
     with pytest.raises(ValueError, match="chạm mép"):
         scene.cutouts([cut_off])
+
+
+def test_anh_ghep_tach_2_model_lech_thi_dung_cach_cu(monkeypatch):
+    """Ảnh ghép lấy vùng hàng từ 2 model (giữ miếng da trắng đầu quai, lỗi bài 30/12); 2 model lệch nhau thì
+    dùng lại cách 1 model + lấp lỗ."""
+    import io
+    import scene
+    buf = io.BytesIO()
+    Image.new("RGB", (40, 30), "red").save(buf, "PNG")
+    calls = []
+
+    def fake_cutout(data, fill_holes=False, robust=False):
+        calls.append("robust" if robust else "fill" if fill_holes else "plain")
+        if robust:
+            raise ValueError("ảnh khó tách nền (lật ảnh lệch 9%)")
+        img = Image.new("RGBA", (40, 30))
+        img.info["touches"] = []
+        return img
+    monkeypatch.setattr(studio, "cutout", fake_cutout)
+    monkeypatch.setattr(studio, "check_mask", lambda cut, size: None)
+    assert len(scene.cutouts([buf.getvalue()])) == 1
+    assert calls == ["robust", "fill"]
 
 
 def test_anh_nen_tron_dung_mat_na_2_model(monkeypatch):
