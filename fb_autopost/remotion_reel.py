@@ -178,6 +178,81 @@ def fit_luxe(shots: list[dict], extras: list[dict], music: bytes | None, music_s
     return shots, price_sec, end_sec, (note + "; " if note else "") + f"Reels dài {total:.1f} giây, {len(shots)} cảnh"
 
 
+# Video TikTok "nhịp nhanh" (khớp tiktok/types.ts): cắt thẳng, cảnh 0,45-1 giây đúng phách, tổng 9-12 giây
+FAST_FPS = 30
+FAST_MIN_CUT, FAST_MAX_LEN = 0.45, 12.0
+
+
+def fit_fast(shots: list[dict], music: bytes | None, music_start: float) -> tuple[list[dict], str]:
+    """Video TikTok nhịp nhanh: bỏ bớt cảnh giữa cho tổng không quá 12 giây, rồi dời mỗi điểm cắt cảnh về phách nhạc
+    gần nhất (nhạc có nhịp rõ). Cảnh đầu (câu mở đầu) và cảnh cuối (giá) giữ nguyên vị trí. Trả (các cảnh, ghi chú)."""
+    import beats as beat_mod
+
+    shots = [dict(s) for s in shots]
+    while len(shots) > 4 and sum(s["duration"] for s in shots) > FAST_MAX_LEN:
+        shots.pop(len(shots) - 2)
+    note = ""
+    info = beat_mod.analyse(music, music_start, 30.0) if music else None
+    if info and info["clarity"] >= beat_mod.CLEAR:
+        caps = [_video_room(s) for s in shots]
+        snapped = beat_mod.snap_segments([s["duration"] for s in shots], info["beats"], overlap=0.0,
+                                         min_len=FAST_MIN_CUT, max_shift=0.3, caps=caps)
+        for s, d in zip(shots, snapped):
+            s["duration"] = d
+        note = f"nhịp nhạc {info['bpm']:.0f}/phút, cắt cảnh đúng phách; "
+    elif info:
+        note = "nhạc nhịp không rõ, giữ độ dài cảnh; "
+    out, acc, prev = [], 0.0, 0
+    for s in shots:  # làm tròn theo khung hình không cộng dồn sai số
+        acc += s["duration"]
+        f = round(acc * FAST_FPS)
+        s["duration"] = round((f - prev) / FAST_FPS, 4)
+        prev = f
+        s.pop("_path", None)
+        out.append(s)
+    return out, note + f"video TikTok dài {acc:.1f} giây, {len(out)} cảnh"
+
+
+def render_tiktok(shots: list[dict], hook: str, beats: list[str], price: str | None, info: str, contact: str,
+                  out_path: Path, music: bytes | None = None, music_start: float = 0.0) -> tuple[Path, str]:
+    """Video TikTok nhịp nhanh (composition TikTokReel). shots: {"kind": "video", "cut": clipreel.Cut, "duration"}
+    hoặc {"kind": "photo", "data": bytes, "duration", "crop"?, "fit"?}; cảnh đầu kèm câu mở đầu, cảnh cuối kèm giá.
+    Trả (đường dẫn video, ghi chú để in log)."""
+    if not available():
+        raise RuntimeError("Chưa cài Remotion (chạy npm ci trong fb_autopost/reel_remotion)")
+    shutil.rmtree(JOB, ignore_errors=True)
+    JOB.mkdir(parents=True)
+    copied: dict[str, str] = {}
+    photos: dict[int, str] = {}
+    plan = []
+    for s in shots:
+        if s["kind"] == "video":
+            cut = s["cut"]
+            key = str(cut.src)
+            if key not in copied:
+                copied[key] = f"job/v{len(copied)}.mp4"
+                shutil.copyfile(cut.src, PROJECT / "public" / copied[key])
+            plan.append({"kind": "video", "src": copied[key], "start": round(cut.start, 2),
+                         "duration": float(s["duration"]), "_path": str(cut.src)})
+            continue
+        if id(s["data"]) not in photos:
+            photos[id(s["data"])] = f"job/p{len(photos)}.jpg"
+            _save_jpeg(s["data"], PROJECT / "public" / photos[id(s["data"])], max_side=1920)
+        shot = {"kind": "photo", "src": photos[id(s["data"])], "duration": float(s["duration"])}
+        for k in ("crop", "fit"):
+            if s.get(k):
+                shot[k] = s[k]
+        plan.append(shot)
+    plan, note = fit_fast(plan, music, music_start)
+    props = {"shots": plan, "hook": hook, "beats": [b for b in beats if b][:4], "price": price, "info": info,
+             "contact": contact, "music": None, "musicStart": float(music_start)}
+    if music:
+        (JOB / "music.mp3").write_bytes(music)
+        props["music"] = "job/music.mp3"
+    # Video ngắn (~10 giây): dựng chừng 2-4 phút; giới hạn thấp hơn Reels để lượt làm bài không chạy quá giờ
+    return _remotion("render", "TikTokReel", props, out_path, JOB, timeout=480), note
+
+
 def _remotion(kind: str, composition: str, props: dict, out_path: Path, job: Path, timeout: int = RENDER_TIMEOUT,
               jpeg_quality: int | None = None, tries: int = 2) -> Path:
     """Chạy `npx remotion render|still` cho 1 composition với props (ghi vào job/props.json); thử lại 1 lần khi lỗi

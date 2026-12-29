@@ -115,6 +115,14 @@ STYLES = {
                   "mk_821", "mk_801", "mk_529", "mk_234", "mk_33", "mk_1072"],
         "sfx": {"price": "mk_3060"},
     },
+    "tiktok": {
+        "label": "TikTok nhịp nhanh Remotion (cắt thẳng 0,5-1 giây đúng phách, chữ kiểu TikTok; 9-12 giây)",
+        "shot": 0.8, "td": 0.0, "transition": "cut", "grade": "none",
+        "vignette": 0, "grain": 0, "letterbox": False, "price_at": 1.0,
+        # nhạc nhịp rõ, vui (cùng bộ với story/sale_pop) để điểm cắt cảnh bám phách
+        "music": ["mk_13", "mk_695", "mk_158", "mk_475", "mk_12"],
+        "sfx": {},
+    },
     "kinetic": {
         "label": "Chữ động Remotion (spring, chuyển cảnh trượt/quét, nhãn giá bật)",
         "shot": 3.0, "td": 0.6, "transition": "dip_gold", "grade": "luxury_gold",
