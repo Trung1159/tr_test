@@ -103,6 +103,20 @@ có vạch nhỏ, giá hiện giữa 2 vạch mảnh, cảnh kết là ảnh s�
 nút nhịp đập (người dùng muốn "sang, xịn, mịn"). Chữ nằm trong vùng an toàn: ngang ≤760px giữa khung (tránh cột nút
 TikTok), dọc trong vùng 4:5 (Facebook cắt 4:5 trong bảng tin). Không đổi màu sản phẩm (chỉ tối nhẹ ở mép, dải trên/dưới).
 Cùng một file dùng cho Facebook và TikTok. Mẫu không có video: Reels từ ảnh cùng kiểu (ảnh đặt trọn, nền chính ảnh làm mờ).
+**Bản riêng cho TikTok** (từ 29/12, người dùng: video TikTok kiểu sang mịn chưa hiệu quả, 16-190 lượt xem; video cận
+mặt len được nhiều nhất, video câu hỏi "Thứ lấp lánh..." ít nhất): `tiktok.py` + composition `TikTokReel` (`reel_remotion/src/tiktok/`).
+Lượt hằng ngày tự làm sau khi hẹn Reels (config `"tiktok_fast": true`), lưu cùng thư mục ngày trong Drive "Video":
+- `<ngày> <tên> - TikTok nhanh.mp4`: 9-12 giây, cắt thẳng mỗi 0,5-1 giây đúng phách (nhạc Mixkit nhịp rõ, style `tiktok`
+  trong stylelab.py), cú phóng nhẹ mỗi lần cắt, cận chi tiết xen cảnh toàn (`clipreel.plan_fast`: mỗi đoạn Gemini chọn chia
+  1-3 khúc), video sáng đúng màu (không phủ tối), chữ kiểu app TikTok (câu mở đầu nền trắng ngay khung đầu = ảnh bìa, ý ngắn
+  chữ trắng viền đen, cảnh cuối giá nền vàng + lời mời, ảnh nền trơn đặt trong khung bo góc bên dưới).
+- `<ngày> <tên> - ảnh lướt N.jpg` (1080x1920, chế độ đăng ảnh TikTok): ảnh ghép + câu mở đầu, tới 4 ảnh chụp thật, ảnh giá.
+  Chữ ảnh giữa chỉ khi ghi rõ cho đúng ảnh (`slide_texts` trong tiktok_plan.json); không có thì để trống (ý ngắn gán theo thứ
+  tự từng lệch ảnh). Nhắc người dùng chọn nhạc đang thịnh hành trong app lúc đăng ảnh lướt.
+- Làm lại / sửa chữ cho 1 mẫu: `tiktok_plan.json` `{"<folder_id>": {"hook", "beats", "slide_texts": {"IMG_x": "..."},
+  "moments"}}` → tool `tiktok` (file trống: mẫu có Reels sắp lên gần nhất). Xem trước: preview-output/tiktok.mp4, tiktok_anh_NN.jpg.
+  Các đoạn Gemini đã chọn cho Reels lưu ở posted.json `clip_moments` (bản TikTok không hỏi Gemini lại).
+- Câu mở đầu TikTok: nói đúng điều thấy ngay (vd "Cận cảnh túi len đỏ xen nắp lon bạc"), không câu đố.
 Bản 15-20 giây (người dùng 23/12 "reels và video tiktok hay hơn nữa, 15-20s, áp dụng phương thức viral"):
 `remotion_reel.fit_luxe` đưa video về 15-20 giây (chèn cảnh cận phóng từ ảnh xen cảnh toàn, tới 4 đoạn video giữa),
 `beats.py` dò phách nhạc và đặt điểm chuyển cảnh đúng phách (nhạc êm không rõ nhịp thì giữ độ dài cảnh), câu mở
@@ -197,7 +211,7 @@ j=$(gh api $R/actions/runs/$RUN/jobs --jq '.jobs[0].id'); gh api $R/actions/jobs
 git fetch origin preview-output && git show FETCH_HEAD:caption.md
 ```
 
-Tool: none, check_schedule, stats, fix_photo_posts, fix_reels, update_captions, fill_backgrounds, ai_test,
+Tool: none, check_schedule, stats, tiktok (bản TikTok nhịp nhanh + ảnh lướt), fix_photo_posts, fix_reels, update_captions, fill_backgrounds, ai_test,
 clip_test, scene_test, studio_test, remotion_test, schedule_all, remake_reels, repost_today, shift_reposts,
 content_schedule, content_preview, refresh_content, publish_overdue, save_videos, schedule_test,
 tidy_videos, fix_reposts, resave_tiktok, set_covers (ảnh bìa cho Reels đang hẹn; Reels mới tự có ảnh bìa),

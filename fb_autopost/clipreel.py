@@ -280,9 +280,9 @@ def plan_cuts(sources: list[Source]) -> tuple[Cut, list[Cut], Cut]:
     return hook, middles, price
 
 
-def prepare(videos: list[tuple[str, bytes]], name: str, workdir: Path,
-            known: dict | None = None) -> tuple[Cut, list[Cut], Cut, list[dict]]:
-    """Chuẩn hoá video, chấm điểm, hỏi Gemini, chọn đoạn. Trả (mở đầu, đoạn giữa, đoạn giá, nhật ký)."""
+def prepare_sources(videos: list[tuple[str, bytes]], name: str, workdir: Path,
+                    known: dict | None = None) -> tuple[list[Source], list[dict]]:
+    """Chuẩn hoá video, chấm điểm, hỏi Gemini các đoạn đẹp. Trả (các nguồn, nhật ký)."""
     workdir.mkdir(parents=True, exist_ok=True)
     sources, log = [], []
     seen = set()
@@ -307,11 +307,77 @@ def prepare(videos: list[tuple[str, bytes]], name: str, workdir: Path,
         sources.append(src)
     if not sources:
         raise RuntimeError("Không có video")
+    return sources, log
+
+
+def prepare(videos: list[tuple[str, bytes]], name: str, workdir: Path,
+            known: dict | None = None) -> tuple[Cut, list[Cut], Cut, list[dict]]:
+    """Chuẩn hoá video, chấm điểm, hỏi Gemini, chọn đoạn. Trả (mở đầu, đoạn giữa, đoạn giá, nhật ký)."""
+    sources, log = prepare_sources(videos, name, workdir, known)
     hook, middles, price = plan_cuts(sources)
     for label, c in [("mở đầu", hook), *[(f"giữa {i + 1}", c) for i, c in enumerate(middles)], ("giá", price)]:
         print(f"  Đoạn {label}: {c.src.name} {c.start:.1f}-{c.start + c.duration:.1f}s ({c.kind}, "
               f"điểm {c.score:.2f}) {c.note}", flush=True)
     return hook, middles, price, log
+
+
+FAST_HOOK_S, FAST_CUT_S = 1.6, 0.8  # video TikTok nhịp nhanh: cảnh mở đầu / mỗi cảnh cắt nhanh
+
+
+def plan_fast(sources: list[Source], count: int = 6) -> tuple[Cut, list[Cut]]:
+    """Video TikTok nhịp nhanh: (cảnh mở đầu 1,6 giây thấy trọn sản phẩm, tới `count` cảnh 0,8 giây).
+    Mỗi đoạn Gemini chọn được chia làm 1-3 khúc (đoạn xoay túi dài cho nhiều góc), lấy khúc nét và ít rung nhất;
+    cảnh giữa xen kẽ cận chi tiết với cảnh toàn để đổi nhịp nhìn."""
+    cands: list[Cut] = []
+    for src in sources:
+        for m in src.moments:
+            length = m["end"] - m["start"]
+            if length < FAST_CUT_S or m.get("quality", 0) < 4:
+                continue
+            parts = max(1, min(3, int(length // 1.2)))
+            for k in range(parts):
+                a = m["start"] + k * length / parts
+                start, heur = best_window(src, a, a + length / parts, FAST_CUT_S)
+                if heur < 0.3:
+                    continue
+                cands.append(Cut(src.path, start, FAST_CUT_S, m["kind"], 0.6 * m["quality"] / 10 + 0.4 * heur,
+                                 m.get("note", ""), bool(m.get("whole_in_frame")), int(m["quality"])))
+        t = 0.2
+        while t + FAST_CUT_S <= src.duration - 0.1:
+            s = window_score(src, t, t + FAST_CUT_S)
+            cands.append(Cut(src.path, t, FAST_CUT_S, "auto", 0.4 * s + (0.0 if src.moments else 0.2),
+                             "điểm chấm tự động"))
+            t += 0.8
+    if not cands:
+        raise RuntimeError("Không tìm được đoạn video dùng được")
+    cands.sort(key=lambda c: c.score, reverse=True)
+    chosen: list[Cut] = []
+    by_path = {s.path: s for s in sources}
+    showcase = [c for c in cands if c.whole and c.kind in ("full", "worn", "hand")] or \
+        [c for c in cands if c.kind in ("full", "worn", "hand")] or cands
+    best = max(showcase, key=lambda c: (c.quality, c.score))
+    src = by_path[best.src]
+    start, _ = best_window(src, best.start - 0.4, best.start + FAST_CUT_S + 0.4, FAST_HOOK_S)
+    hook = Cut(best.src, start, FAST_HOOK_S, best.kind, best.score, best.note, best.whole, best.quality)
+    chosen.append(hook)
+    details = [c for c in cands if c.kind == "detail"]
+    wides = [c for c in cands if c.kind in ("full", "worn", "hand", "other")]
+    rest = [c for c in cands if c.kind == "auto"]
+    middles: list[Cut] = []
+    pools = [details, wides]
+    turn = 0
+    while len(middles) < count:
+        got = None
+        for pool in (pools[turn % 2], pools[(turn + 1) % 2], rest):
+            got = next((c for c in pool if c.score >= 0.3 and not _overlaps(c, chosen, gap=0.2)), None)
+            if got:
+                break
+        if not got:
+            break
+        chosen.append(got)
+        middles.append(got)
+        turn += 1
+    return hook, middles
 
 
 def contact_sheet(cuts: list[tuple[str, Cut]], out: Path) -> None:

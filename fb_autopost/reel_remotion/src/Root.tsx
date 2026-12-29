@@ -9,6 +9,8 @@ import {LuxeReel} from './luxe/LuxeReel';
 import {luxeFrames, LuxeReelProps} from './luxe/types';
 import {clipFrames, ClipReelProps, FPS as CLIP_FPS} from './clips/types';
 import {StoryReel} from './story/StoryReel';
+import {TikTokReel} from './tiktok/TikTokReel';
+import {FPS as TIKTOK_FPS, tiktokFrames, TikTokReelProps} from './tiktok/types';
 import {storyFrames, StoryProps} from './story/types';
 import {ProductReel} from './reel/ProductReel';
 import {FPS, ReelProps, totalFrames} from './reel/types';
@@ -134,6 +136,28 @@ const sampleLuxe: LuxeReelProps = {
   loop: true,
 };
 
+const tiktokMetadata: CalculateMetadataFunction<TikTokReelProps> = ({props}) => ({
+  durationInFrames: tiktokFrames(props),
+});
+
+const sampleTikTok: TikTokReelProps = {
+  shots: [
+    {kind: 'video', src: 'sample/clip.mp4', start: 0, duration: 1.6},
+    {kind: 'video', src: 'sample/clip.mp4', start: 2, duration: 0.8},
+    {kind: 'photo', src: 'sample/2.jpg', duration: 0.7, crop: {zoom: 1.5, x: 0.5, y: 0.6}},
+    {kind: 'video', src: 'sample/clip.mp4', start: 3.6, duration: 0.8},
+    {kind: 'photo', src: 'sample/3.jpg', duration: 0.7},
+    {kind: 'photo', src: 'sample/1.jpg', duration: 2, fit: 'contain'},
+  ],
+  hook: 'Cận cảnh nón len\nđan tay viền nâu',
+  beats: ['Viền nâu móc tay', 'Vành rộng mềm'],
+  price: '300K',
+  info: 'Có sẵn · Giao trong ngày TP.HCM',
+  contact: 'Nhắn Zalo 0393682903',
+  music: null,
+  musicStart: 0,
+};
+
 export const RemotionRoot: React.FC = () => (
   <>
   <Still id="TipCard" component={TipCard} width={1080} height={1350} defaultProps={sampleCard} />
@@ -178,6 +202,16 @@ export const RemotionRoot: React.FC = () => (
     durationInFrames={luxeFrames(sampleLuxe)}
     defaultProps={sampleLuxe}
     calculateMetadata={luxeMetadata}
+  />
+  <Composition
+    id="TikTokReel"
+    component={TikTokReel}
+    fps={TIKTOK_FPS}
+    width={1080}
+    height={1920}
+    durationInFrames={tiktokFrames(sampleTikTok)}
+    defaultProps={sampleTikTok}
+    calculateMetadata={tiktokMetadata}
   />
   <Composition
     id="ProductReel"

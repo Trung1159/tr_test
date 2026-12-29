@@ -686,6 +686,7 @@ def make_clip_reel(drive, videos: list[dict], images: list[bytes], content: dict
         background=background, variant=reel_variant(content), intro=config.get("reel_intro", "pop"),
     )
     content["_actual_style"] = "clips"
+    content["_clip_found"] = {item["file"]: item["moments"] for item in log if item.get("moments")}
     shutil.rmtree(CLIP_WORK, ignore_errors=True)
     return path
 
@@ -904,7 +905,9 @@ def github_token_status(ping: dict) -> tuple[bool, str]:
     return True, f"Token GitHub trong Apps Script dùng được đến {end:%d/%m/%Y}."
 
 
-TIKTOK_FILE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}) (.+?)( - bản mới)?((?: \(bản sửa\))?(?: - caption\.txt|\.mp4))$")
+# Bản riêng cho TikTok (tiktok.py): " - TikTok nhanh.mp4", " - ảnh lướt N.jpg" đi cùng thư mục ngày của mẫu
+TIKTOK_FILE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}) (.+?)( - bản mới)?((?: \(bản sửa\))?"
+                            r"(?: - caption\.txt| - TikTok nhanh\.mp4| - ảnh lướt \d+\.jpg|\.mp4))$")
 
 
 def plan_video_folder(files: list[dict], state: dict) -> list[dict]:
@@ -940,7 +943,7 @@ def plan_video_folder(files: list[dict], state: dict) -> list[dict]:
                 continue
             want_name = f"{day:%Y-%m-%d} {m.group(2)}" + (" - bản mới" if newer else "") + ext
             want_folder = tiktok_folder(day, entry.get("name", ""), repost)
-            if ext.endswith(".mp4"):  # video đã được thay bằng bản dựng lại → "Bản cũ" (không xoá)
+            if ext.endswith(".mp4") and "TikTok nhanh" not in ext:  # video đã được thay → "Bản cũ" (không xoá)
                 any_rm = remakes.get(fid) or {}
                 if repost:
                     current = drive_id(any_rm.get("drive"))
@@ -3159,6 +3162,8 @@ def main() -> int:
                         help="Dời Reels đăng lại trùng ngày trong lịch mẫu ra sau ngày cuối của lịch")
     parser.add_argument("--week-check", action="store_true",
                         help="In chỉ tiêu tuần của Facebook (bài viết, Tin) đã lên/đã hẹn/sắp làm. Không đăng gì.")
+    parser.add_argument("--tiktok", action="store_true",
+                        help="Bản TikTok (video nhịp nhanh + ảnh lướt) cho mẫu trong tiktok_plan.json / Reels sắp lên")
     parser.add_argument("--catalog", action="store_true",
                         help="Bảng mẫu gửi khách: trang ảnh mọi mẫu đang bán kèm giá, lưu Drive")
     parser.add_argument("--engage", action="store_true",
@@ -3257,6 +3262,9 @@ def main() -> int:
         return run_refresh_content(config)
     if args.publish_overdue:
         return run_publish_overdue(config)
+    if args.tiktok:
+        import tiktok
+        return tiktok.run_tool(load_config())
     if args.catalog:
         return run_catalog(load_config())
     if args.engage:
@@ -4996,12 +5004,22 @@ def post_next(config: dict, dry_run: bool, max_days: int = 1) -> int:
         entry["reel_caption"] = content["reel_caption"]
         if REEL_BG_USED:
             entry["reel_bg"] = REEL_BG_USED
+        if content.get("_clip_found"):
+            entry["clip_moments"] = content["_clip_found"]
+        if reel_at:
+            entry["reel_publish_at"] = reel_at.isoformat()  # trước khi lưu Drive: tên thư mục theo ngày Reels
         try:
             save_reel_for_tiktok(entry, video_path, content["reel_caption"])
         except Exception as exc:  # lưu Drive lỗi không được làm hỏng lượt đăng
             print(f"Không lưu được video vào Drive: {exc}")
-        if reel_at:
-            entry["reel_publish_at"] = reel_at.isoformat()
+        if config.get("tiktok_fast", True):
+            try:  # bản riêng cho TikTok: video nhịp nhanh + ảnh lướt (người dùng 29/12)
+                import tiktok
+                save_state(state)
+                tiktok.make_for_post(drive, root_folder_id, entry, [(n, d) for n, d, _ in images],
+                                     product.get("videos") or [], config, entry.get("clip_moments"), state)
+            except Exception as exc:
+                print(f"Không làm được bản TikTok: {exc}")
         save_state(state)
         write_group_caption_file(state)
         if reel_at:
