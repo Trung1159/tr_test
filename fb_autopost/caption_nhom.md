@@ -53,11 +53,11 @@ Mình cũng nhận làm theo yêu cầu, màu và kiểu tuỳ bạn chọn.
 **1. Nhóm handmade, trang cá nhân** (giọng kể chuyện):
 
 ```text
-Mẫu túi len đỏ nắp lon mình vừa hoàn thành xong đây mọi người ❤️ Thân túi móc tay bằng len đỏ, đính xen kẽ từng hàng nắp lon bạc bắt sáng cùng phần đế có bốn chân đinh.
+Sắp Tết nên mình lên mẫu túi len đỏ nắp lon nè ❤️ Thân túi xen từng hàng nắp lon bạc, miệng túi có nút bấm kim loại, đáy gắn bốn chân đinh vàng.
 
-Mình nhận làm theo yêu cầu, ai thích phối màu khác thì cứ nhắn hoặc gọi 0393682903 nhé.
+Túi có sẵn, 600K, nội thành TP.HCM mình giao trong ngày. Ai cần thì nhắn Page hoặc Zalo 0393682903 nha. Muốn đổi màu len mình nhận làm riêng, thường xong trong khoảng 3-5 ngày.
 
-#tuilen #handmade
+#tuinaplon #tuilenhandmade
 ```
 
 **2. Nhóm mua bán, rao vặt TP.HCM** (đi thẳng vào giá):
@@ -65,7 +65,7 @@ Mình nhận làm theo yêu cầu, ai thích phối màu khác thì cứ nhắn 
 ```text
 Túi len đỏ nắp lon handmade, có sẵn tại TP.HCM 🧶
 
-Chiếc túi len đỏ rực rỡ đính từng hàng nắp lon bạc lấp lánh, kết hợp cùng phần đế có bốn chân đinh bảo vệ đáy. Quai đeo chéo cùng màu, mở ra là lớp lót gọn gàng với nút bấm giữ đồ an toàn.
+Gần miệng túi là dải len đỏ trơn có bông len tròn, bên dưới là từng hàng nắp lon bạc móc xen len. Tấm đế nâu ở đáy gắn bốn chân đinh vàng.
 
 Giá 600K. Giao trong ngày nội thành TP.HCM. Ai cần thì nhắn mình qua Page hoặc Zalo 0393682903.
 
@@ -80,7 +80,7 @@ Giá 600K. Giao trong ngày nội thành TP.HCM. Ai cần thì nhắn mình qua 
 - Mô tả:
 
 ```text
-Chiếc túi len đỏ rực rỡ đính từng hàng nắp lon bạc lấp lánh, kết hợp cùng phần đế có bốn chân đinh bảo vệ đáy. Quai đeo chéo cùng màu, mở ra là lớp lót gọn gàng với nút bấm giữ đồ an toàn.
+Gần miệng túi là dải len đỏ trơn có bông len tròn, bên dưới là từng hàng nắp lon bạc móc xen len. Tấm đế nâu ở đáy gắn bốn chân đinh vàng.
 
 Hàng có sẵn, giao trong ngày nội thành TP.HCM.
 Nhắn tin hoặc Zalo 0393682903 để xem thêm ảnh và đặt hàng.
