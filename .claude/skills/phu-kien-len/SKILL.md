@@ -247,6 +247,13 @@ trước khi sửa các file đó.
 
 ## Bài học đã gặp
 
+- **Ứng dụng Meta phải ở chế độ đã đăng (Live)**: ứng dụng "PHỤ KIỆN LENS HANDMADE" (mã 1929867298424416) ở chế độ
+  phát triển tới 30/12 nên mọi bài đăng qua API chỉ quản trị viên thấy (bài ảnh tiếp cận đúng 1 người, người theo dõi
+  vào Page không thấy bài). Người dùng bấm "Đăng" trong developers.facebook.com ngày 30/12, bài cũ hiện lại hết. Tool
+  `fb_access` in dòng "Mở bài không đăng nhập: ... thấy nội dung bài: CÓ/KHÔNG"; KHÔNG → kiểm tra chế độ ứng dụng
+  trước. Link chính sách quyền riêng tư của ứng dụng là `fb_autopost/chinh_sach_rieng_tu.md` trên GitHub: không xoá,
+  không đổi tên file này.
+
 - GitHub đôi khi trả 500 khi dispatch (`unexpected end of JSON input`): đợi 20–90 giây rồi thử lại, xem bằng `gh api -i`.
 - Mỗi lượt chạy giới hạn 90 phút (bước tạo bài 60 phút; schedule_all/remake_reels/save_videos dài hơn).
 - Model Google quá tải 2 lần trong 1 lượt thì bị bỏ qua cho các bước sau (`gemini_quota.BUSY`).
