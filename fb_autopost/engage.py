@@ -331,13 +331,9 @@ def visibility() -> None:
                                             fields="id,created_time,is_published,is_hidden,privacy,status_type,"
                                                    "permalink_url").get("data", []))
     for post in posts or []:
-        reach = _try("tiếp cận", lambda: {m["name"]: (m.get("values") or [{}])[0].get("value")
-                                          for m in _get(f"{post['id']}/insights",
-                                                        metric="post_impressions_unique").get("data", [])}) or {}
         print(f"   {post.get('created_time', '')[:16]} {post.get('status_type', '')} | công khai: "
               f"{(post.get('privacy') or {}).get('value') or (post.get('privacy') or {}).get('description')} | "
-              f"ẩn khỏi trang: {post.get('is_hidden')} | tiếp cận {reach.get('post_impressions_unique')} | "
-              f"{post.get('permalink_url')}")
+              f"ẩn khỏi trang: {post.get('is_hidden')} | {post.get('permalink_url')}")
 
 
 def run_fb_access() -> int:
