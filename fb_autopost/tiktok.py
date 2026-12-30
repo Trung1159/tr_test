@@ -338,8 +338,8 @@ def target_ids(state: dict) -> list[str]:
 
 
 def run_tool(config: dict) -> int:
-    """Tool `tiktok`: làm bản TikTok cho các mẫu trong tiktok_plan.json ({id thư mục: {hook, beats, moments}}), file
-    trống thì cho mẫu có Reels sắp lên gần nhất; lưu Drive + bản xem trước."""
+    """Tool `tiktok`: làm bản TikTok cho các mẫu trong tiktok_plan.json ({id thư mục: {hook, beats, slide_texts,
+    moments, images}}), file trống thì cho mẫu có Reels sắp lên gần nhất; lưu Drive + bản xem trước."""
     from datetime import datetime
 
     import autopost
@@ -360,7 +360,9 @@ def run_tool(config: dict) -> int:
             item = plan.get(fid) or {}
             texts = texts_for(entry, config, item)
             when = datetime.fromisoformat(entry.get("publish_at") or entry.get("reel_publish_at"))
-            imgs = autopost.rebuild_post_images(drive, fid, entry, entry.get("images") or [], when, config,
+            # "images" trong tiktok_plan.json: chọn ảnh riêng cho bản TikTok (bỏ ảnh còn sót nền khăn...)
+            names = item.get("images") or entry.get("images") or []
+            imgs = autopost.rebuild_post_images(drive, fid, entry, names, when, config,
                                                 _scene_key(entry.get("name", "")))
             images = [(n, d) for n, d, _m in imgs]
             product = autopost.product_from_folder(drive, {"folder": fid, "name": name,
