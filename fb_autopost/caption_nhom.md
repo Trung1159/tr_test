@@ -47,7 +47,7 @@ Mình cũng nhận làm theo yêu cầu, màu và kiểu tuỳ bạn chọn.
 
 ## 31/12/2026: Túi xách / Túi len xanh lá có 2 ngăn bên trong - 500K
 
-- Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122151850233139912
+- Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122151906441139912
 - Reels (lên Page lúc 20:00): https://www.facebook.com/reel/4575768042634940
 
 **1. Nhóm handmade, trang cá nhân** (giọng kể chuyện):
