@@ -308,18 +308,36 @@ def visibility() -> None:
     for item in settings or []:
         if any(k in str(item.get("setting", "")) for k in ("RESTRICT", "AGE", "COUNTRY", "VISIB")):
             print(f"   {item.get('setting')}: {item.get('value')}")
+    token = os.environ["FB_PAGE_ACCESS_TOKEN"]
+    debug = _try("ứng dụng của token", lambda: requests.get(_graph("debug_token"), timeout=60, params={
+        "input_token": token, "access_token": token}).json().get("data", {})) or {}
+    if debug.get("app_id"):
+        app = _try("ứng dụng", lambda: _get(debug["app_id"], fields="name,link,category")) or {}
+        print(f"   Ứng dụng đăng bài: {debug.get('application') or app.get('name')} (mã {debug['app_id']}) | "
+              f"danh mục: {app.get('category')}")
+    probe = _try("bài mới nhất", lambda: _get(f"{page_id}/published_posts", limit=1,
+                                              fields="permalink_url,message").get("data", []))
+    if probe:
+        url, text = probe[0].get("permalink_url", ""), (probe[0].get("message") or "")[:30]
+        # Mở bài như người ngoài (không đăng nhập): bài chỉ người có vai trò trong app thấy thì không có nội dung
+        resp = _try("mở bài không đăng nhập", lambda: requests.get(
+            url, timeout=30, headers={"User-Agent": "facebookexternalhit/1.1", "Accept-Language": "vi-VN"}))
+        if resp is not None:
+            body = resp.text
+            seen = bool(text) and text.split()[0] in body and "og:description" in body
+            print(f"   Mở bài không đăng nhập: HTTP {resp.status_code}, thấy nội dung bài: {'CÓ' if seen else 'KHÔNG'}"
+                  f" | {url}")
     posts = _try("bài đã lên", lambda: _get(f"{page_id}/published_posts", limit=8,
                                             fields="id,created_time,is_published,is_hidden,privacy,status_type,"
                                                    "permalink_url").get("data", []))
     for post in posts or []:
         reach = _try("tiếp cận", lambda: {m["name"]: (m.get("values") or [{}])[0].get("value")
                                           for m in _get(f"{post['id']}/insights",
-                                                        metric="post_impressions_unique,post_impressions_organic_unique,"
-                                                               "post_impressions_fan_unique").get("data", [])}) or {}
+                                                        metric="post_impressions_unique").get("data", [])}) or {}
         print(f"   {post.get('created_time', '')[:16]} {post.get('status_type', '')} | công khai: "
               f"{(post.get('privacy') or {}).get('value') or (post.get('privacy') or {}).get('description')} | "
-              f"ẩn khỏi trang: {post.get('is_hidden')} | tiếp cận {reach.get('post_impressions_unique')}, "
-              f"người theo dõi thấy {reach.get('post_impressions_fan_unique')} | {post.get('permalink_url')}")
+              f"ẩn khỏi trang: {post.get('is_hidden')} | tiếp cận {reach.get('post_impressions_unique')} | "
+              f"{post.get('permalink_url')}")
 
 
 def run_fb_access() -> int:
