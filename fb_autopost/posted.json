@@ -1407,6 +1407,61 @@
       "reel_publish_at": "2026-12-30T20:00:00+07:00",
       "tiktok_fast": "https://drive.google.com/file/d/1dhUkSF_6OFyWhgGMSWtByOLN9Dwb2Hq0/view?usp=drivesdk",
       "tiktok_slides": 6
+    },
+    "1t5DACxieQy7UkpahBsOpBOfFzkLJBNI5": {
+      "name": "Túi len xanh lá có 2 ngăn bên trong - 500K",
+      "category": "Túi xách",
+      "post_id": "868906756308717_122151850233139912",
+      "posted_at": "2026-12-30T02:59:41+00:00",
+      "caption": "Túi xách len xanh lá mang lại cảm giác mát mắt khi dạo phố 🌿\n\nTừng mũi móc khít đều tay, bên trong chia hai ngăn gọn gàng với nút bấm nam châm giấu khéo và quai đeo vai đồng màu. Chiếc túi rất hợp mang đi cà phê cuối tuần hoặc làm quà tặng cô bạn thích sự mộc mạc.\n\nTúi có sẵn 500K, nội thành TP.HCM giao trong ngày khi nhắn Page hoặc Zalo 0393682903. Cần đổi màu len khác thì shop nhận làm riêng trong 3-5 ngày nhé.\n\n#tuixachlen #tuilenhandmade #phukienlenhandmade",
+      "group_caption": "Mẫu túi xách len xanh lá này mình vừa hoàn thiện xong 🌿 Mũi móc tay khít đều, đặc biệt bên trong chia sẵn hai ngăn đựng đồ rất tiện. Mình còn nhận móc đổi màu theo sở thích riêng trong khoảng 3-5 ngày, bạn nào cần làm cứ nhắn mình hoặc gọi Zalo 0393682903 nha.\n\n#tuixachlen #tuilenhandmade",
+      "images": [
+        "IMG_1134.jpg",
+        "IMG_1129.jpg",
+        "IMG_1130.jpg",
+        "IMG_1132.jpg"
+      ],
+      "reel_style": "story",
+      "reel_intro": "pop",
+      "caption_review": {
+        "score": 36,
+        "hook": 6,
+        "value": 7,
+        "structure": 8,
+        "voice": 8,
+        "readiness": 7,
+        "revised": true,
+        "notes": "Dòng đầu bản nháp thiếu tên loại sản phẩm trong 10 chữ đầu để hỗ trợ tìm kiếm. Video headline dài 9 từ (vượt mức 4-7 từ). Đoạn thân chưa làm bật rõ chi tiết cận cảnh như mũi móc và thiếu gợi ý dịp dùng/lý do để chia sẻ. Đã chỉnh sửa toàn diện để đúng quy chuẩn."
+      },
+      "fact_guard": [
+        {
+          "field": "post_caption",
+          "label": "mềm / nhẹ / thoáng",
+          "phrase": "nhẹ tênh"
+        },
+        {
+          "field": "video_beats[1]",
+          "label": "độ bền / giặt",
+          "phrase": "chắc chắn"
+        }
+      ],
+      "video_headline": "Bên trong túi xách len hai ngăn",
+      "video_cta": "Nhắn shop để đặt túi len này",
+      "reel_music": "mk_528",
+      "video_beats": [
+        "Hai ngăn chia tiện lợi",
+        "Nút bấm nam châm giấu khéo",
+        "Dây đeo vai đồng màu"
+      ],
+      "publish_at": "2026-12-31T11:30:00+07:00",
+      "marked_done": true,
+      "reel_id": "4575768042634940",
+      "reel_caption": "Bên trong túi xách len hai ngăn gọn gàng 🌿 Mẫu có sẵn giá 500K, giao trong ngày nội thành TP.HCM. Đặt hàng hoặc muốn phối màu riêng bạn nhắn Page hoặc Zalo 0393682903 nhé.\n\n#tuixachlen #tuilenhandmade #phukienlenhandmade #reels",
+      "reel_publish_at": "2026-12-31T20:00:00+07:00",
+      "tiktok_caption": "Bên trong túi xách len hai ngăn gọn gàng 🌿 Mẫu có sẵn giá 500K, giao trong ngày nội thành TP.HCM. Đặt hàng hoặc muốn phối màu riêng bạn nhắn Page hoặc Zalo 0393682903 nhé.\n\n#tuixachlen #tuilenhandmade #phukienlenhandmade #tiktok #xuhuong #handmade #tuilen\n",
+      "tiktok_video": "https://drive.google.com/file/d/1rkCQQY8WkPUqyAwnErTD68Eay_ofTCtu/view?usp=drivesdk",
+      "tiktok_fast": "https://drive.google.com/file/d/1tgrJBa6DUYCf7xKTvW0Sjj51AroTP3Rk/view?usp=drivesdk",
+      "tiktok_slides": 5
     }
   },
   "queue": [],
@@ -1485,6 +1540,11 @@
       "post_id": "868906756308717_122151796671139912",
       "publish_at": "2026-12-31T17:00:00+07:00",
       "pillar": "Cộng đồng"
+    },
+    "2027-01-01-sac-do-hong": {
+      "post_id": "868906756308717_122151851613139912",
+      "publish_at": "2027-01-01T08:30:00+07:00",
+      "pillar": "Bộ sưu tập"
     }
   },
   "reel_remakes": {
