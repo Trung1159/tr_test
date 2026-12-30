@@ -4207,9 +4207,11 @@ def run_fix_reposts(config: dict) -> int:
                 raise RuntimeError(f"đã quá sát giờ đăng {when:%H:%M %d/%m}, không thay được")
             if fb_get(remake["reel_id"], fields="published").get("published"):
                 raise RuntimeError("Reels đăng lại đã lên Page, không thay")
-            files = sorted((f for f in drive.list_children(folder_id) if f["mimeType"].startswith(IMAGE_MIME_PREFIX)),
-                           key=lambda f: f["name"])
-            wanted = [Path(n).stem.lower() for n in entry.get("images") or []]
+            # "images" / "drop_images": chọn ảnh riêng cho Reels, bỏ hẳn ảnh lỗi (kể cả ảnh bổ sung tự thêm)
+            drop = {Path(n).stem.lower() for n in fix.get("drop_images") or []}
+            files = sorted((f for f in drive.list_children(folder_id) if f["mimeType"].startswith(IMAGE_MIME_PREFIX)
+                            and Path(f["name"]).stem.lower() not in drop), key=lambda f: f["name"])
+            wanted = [Path(n).stem.lower() for n in fix.get("images") or entry.get("images") or []]
             all_images = [to_postable(f["name"], drive.download(f), f["mimeType"], retouch) for f in files]
             selected = [i for w in wanted for i, f in enumerate(files) if Path(f["name"]).stem.lower() == w]
             imgs = reel_images(all_images, selected or [0])
@@ -4257,7 +4259,7 @@ def run_fix_reels(config: dict) -> int:
     """Dựng lại Reels CÒN ĐANG HẸN GIỜ với chữ mới theo reel_fixes.json (từ video quay; mẫu không có
     video thì dựng từ ảnh như lượt làm bài):
     {id thư mục mẫu: {"hook": "dòng 1\\ndòng 2", "beats": [...], "cta": "...", "moments": {tên video: [...]},
-                      "post": false}}.
+                      "images": [...], "drop_images": [...], "post": false}}.
 
     "moments" (lấy từ reels_doan_cat.json lần trước) giữ đúng các đoạn cắt cũ. "post": false thì chỉ dựng
     bản xem trước (nhánh preview-output); "post": true thì hẹn bản mới đúng giờ cũ rồi xoá bản cũ.
@@ -4297,9 +4299,11 @@ def run_fix_reels(config: dict) -> int:
             product = product_from_folder(drive, {"folder": folder_id, "name": name,
                                                   "category": entry.get("category", "")})
             videos = product["videos"]  # không có video quay: dựng lại từ ảnh (kiểu story) như lượt làm bài
-            files = sorted((f for f in drive.list_children(folder_id) if f["mimeType"].startswith(IMAGE_MIME_PREFIX)),
-                           key=lambda f: f["name"])
-            wanted = [Path(n).stem.lower() for n in entry.get("images") or []]
+            # "images" / "drop_images": chọn ảnh riêng cho Reels, bỏ hẳn ảnh lỗi (kể cả ảnh bổ sung tự thêm)
+            drop = {Path(n).stem.lower() for n in fix.get("drop_images") or []}
+            files = sorted((f for f in drive.list_children(folder_id) if f["mimeType"].startswith(IMAGE_MIME_PREFIX)
+                            and Path(f["name"]).stem.lower() not in drop), key=lambda f: f["name"])
+            wanted = [Path(n).stem.lower() for n in fix.get("images") or entry.get("images") or []]
             all_images = [to_postable(f["name"], drive.download(f), f["mimeType"], retouch) for f in files]
             selected = [i for w in wanted for i, f in enumerate(files) if Path(f["name"]).stem.lower() == w]
             imgs = reel_images(all_images, selected or [0])
