@@ -53,9 +53,11 @@ Mình cũng nhận làm theo yêu cầu, màu và kiểu tuỳ bạn chọn.
 **1. Nhóm handmade, trang cá nhân** (giọng kể chuyện):
 
 ```text
-Mẫu túi xách len xanh lá này mình vừa hoàn thiện xong 🌿 Mũi móc tay khít đều, đặc biệt bên trong chia sẵn hai ngăn đựng đồ rất tiện. Mình còn nhận móc đổi màu theo sở thích riêng trong khoảng 3-5 ngày, bạn nào cần làm cứ nhắn mình hoặc gọi Zalo 0393682903 nha.
+Mẫu cuối năm của mình là chiếc túi len xanh lá này 🍃 Bên trong có vách chia hai ngăn, miệng túi có nút bấm kim loại, dây đeo luồn qua khoen tròn bạc rồi thắt nút.
 
-#tuixachlen #tuilenhandmade
+Túi có sẵn, 500K, nội thành TP.HCM mình giao trong ngày. Ai thích thì nhắn Page hoặc Zalo 0393682903 nha. Muốn màu khác mình nhận móc riêng, thường xong trong khoảng 3-5 ngày.
+
+#tuilenhandmade #tuixachlen
 ```
 
 **2. Nhóm mua bán, rao vặt TP.HCM** (đi thẳng vào giá):
@@ -63,7 +65,7 @@ Mẫu túi xách len xanh lá này mình vừa hoàn thiện xong 🌿 Mũi móc
 ```text
 Túi len xanh lá có 2 ngăn bên trong handmade, có sẵn tại TP.HCM 🧶
 
-Từng mũi móc khít đều tay, bên trong chia hai ngăn gọn gàng với nút bấm nam châm giấu khéo và quai đeo vai đồng màu. Chiếc túi rất hợp mang đi cà phê cuối tuần hoặc làm quà tặng cô bạn thích sự mộc mạc.
+Bên trong có vách len chia hai ngăn, miệng túi đóng bằng nút bấm kim loại. Dây đeo móc len luồn qua khoen tròn bạc rồi thắt nút.
 
 Giá 500K. Giao trong ngày nội thành TP.HCM. Ai cần thì nhắn mình qua Page hoặc Zalo 0393682903.
 
@@ -78,7 +80,7 @@ Giá 500K. Giao trong ngày nội thành TP.HCM. Ai cần thì nhắn mình qua 
 - Mô tả:
 
 ```text
-Từng mũi móc khít đều tay, bên trong chia hai ngăn gọn gàng với nút bấm nam châm giấu khéo và quai đeo vai đồng màu. Chiếc túi rất hợp mang đi cà phê cuối tuần hoặc làm quà tặng cô bạn thích sự mộc mạc.
+Bên trong có vách len chia hai ngăn, miệng túi đóng bằng nút bấm kim loại. Dây đeo móc len luồn qua khoen tròn bạc rồi thắt nút.
 
 Hàng có sẵn, giao trong ngày nội thành TP.HCM.
 Nhắn tin hoặc Zalo 0393682903 để xem thêm ảnh và đặt hàng.
