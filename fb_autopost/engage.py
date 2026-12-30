@@ -285,6 +285,43 @@ def capabilities() -> dict:
     return out
 
 
+def _try(label: str, fn):
+    try:
+        return fn()
+    except Exception as exc:
+        print(f"   {label}: không đọc được ({str(exc)[:160]})")
+        return None
+
+
+def visibility() -> None:
+    """Người theo dõi có thấy bài không: Page công khai chưa, giới hạn tuổi/quốc gia, quyền xem từng bài, số người
+    theo dõi thấy bài (chỉ đọc)."""
+    page_id = os.environ["FB_PAGE_ID"]
+    print("== Hiển thị của Page và bài đăng:")
+    info = _try("trạng thái Page", lambda: _get(page_id, fields="is_published,followers_count,fan_count,"
+                                                                 "verification_status,has_transitioned_to_new_page_experience"))
+    if info:
+        print(f"   Page công khai: {'CÓ' if info.get('is_published') else 'KHÔNG (chưa xuất bản, chỉ quản trị viên thấy)'}"
+              f" | người theo dõi: {info.get('followers_count')} | lượt thích: {info.get('fan_count')}"
+              f" | trang kiểu mới: {info.get('has_transitioned_to_new_page_experience')}")
+    settings = _try("cài đặt giới hạn", lambda: _get(f"{page_id}/settings").get("data", []))
+    for item in settings or []:
+        if any(k in str(item.get("setting", "")) for k in ("RESTRICT", "AGE", "COUNTRY", "VISIB")):
+            print(f"   {item.get('setting')}: {item.get('value')}")
+    posts = _try("bài đã lên", lambda: _get(f"{page_id}/published_posts", limit=8,
+                                            fields="id,created_time,is_published,is_hidden,privacy,status_type,"
+                                                   "permalink_url").get("data", []))
+    for post in posts or []:
+        reach = _try("tiếp cận", lambda: {m["name"]: (m.get("values") or [{}])[0].get("value")
+                                          for m in _get(f"{post['id']}/insights",
+                                                        metric="post_impressions_unique,post_impressions_organic_unique,"
+                                                               "post_impressions_fan_unique").get("data", [])}) or {}
+        print(f"   {post.get('created_time', '')[:16]} {post.get('status_type', '')} | công khai: "
+              f"{(post.get('privacy') or {}).get('value') or (post.get('privacy') or {}).get('description')} | "
+              f"ẩn khỏi trang: {post.get('is_hidden')} | tiếp cận {reach.get('post_impressions_unique')}, "
+              f"người theo dõi thấy {reach.get('post_impressions_fan_unique')} | {post.get('permalink_url')}")
+
+
 def run_fb_access() -> int:
     cap = capabilities()
     print("== Quyền token Facebook:", ", ".join(cap.get("scopes", [])) or cap.get("scopes_error", "không rõ"))
@@ -303,6 +340,7 @@ def run_fb_access() -> int:
           f" | Đọc hộp thư: {yes(cap['read_messages'])}")
     if not cap["read_messages"] and cap.get("read_messages_error"):
         print("   (hộp thư:", cap["read_messages_error"], ")")
+    visibility()
     reel = os.environ.get("RETENTION_SAMPLE")
     if reel:  # in dữ liệu gốc đường giữ chân của 1 Reels để kiểm tra cách đọc
         try:
