@@ -53,11 +53,9 @@ Mình cũng nhận làm theo yêu cầu, màu và kiểu tuỳ bạn chọn.
 **1. Nhóm handmade, trang cá nhân** (giọng kể chuyện):
 
 ```text
-Chiếc túi len đỏ cherry nắp lon bạc của mình vừa hoàn thành xong đây mọi người ❤️ Mình ngồi móc từng hàng nắp lon xen kẽ vào thân len đỏ để tạo độ lấp lánh nhẹ khi ra nắng.
+Đầu năm mình lên mẫu túi len đỏ cherry nắp lon bạc ❤️ Mặt trước là từng hàng nắp lon được len đỏ móc chéo giữ lại, miệng túi kéo khoá vàng, dây đeo móc len cùng màu.
 
-Bạn nào thích mẫu này thì ghé Page mình xem thêm hoặc nhắn Zalo 0393682903 nhé. Mình cũng nhận móc theo màu yêu cầu riêng.
-
-Mình cũng nhận làm theo yêu cầu, ai thích màu hay kiểu riêng thì cứ nhắn hoặc gọi 0393682903 cho mình nhé.
+Túi có sẵn, 600K, nội thành TP.HCM giao trong ngày. Ai ưng nhắn Page hoặc Zalo 0393682903 nha. Muốn màu khác mình nhận móc riêng, thường xong trong khoảng 3-5 ngày.
 
 #tuinaplon #tuilenhandmade
 ```
@@ -67,7 +65,7 @@ Mình cũng nhận làm theo yêu cầu, ai thích màu hay kiểu riêng thì c
 ```text
 Túi len đỏ cherry nắp lon handmade, có sẵn tại TP.HCM 🧶
 
-Chiếc túi len đỏ cherry này đeo lên vai mang đi hẹn hò hay dạo phố đều gọn gàng, tôn lên trang phục tối màu.
+Mặt trước là từng hàng nắp lon bạc được sợi len đỏ móc chéo giữ lại. Miệng túi kéo khoá vàng, dây đeo móc len cùng màu.
 
 Giá 600K. Giao trong ngày nội thành TP.HCM. Ai cần thì nhắn mình qua Page hoặc Zalo 0393682903.
 
@@ -82,7 +80,7 @@ Giá 600K. Giao trong ngày nội thành TP.HCM. Ai cần thì nhắn mình qua 
 - Mô tả:
 
 ```text
-Chiếc túi len đỏ cherry này đeo lên vai mang đi hẹn hò hay dạo phố đều gọn gàng, tôn lên trang phục tối màu.
+Mặt trước là từng hàng nắp lon bạc được sợi len đỏ móc chéo giữ lại. Miệng túi kéo khoá vàng, dây đeo móc len cùng màu.
 
 Hàng có sẵn, giao trong ngày nội thành TP.HCM.
 Nhắn tin hoặc Zalo 0393682903 để xem thêm ảnh và đặt hàng.
