@@ -145,14 +145,14 @@
           "reactions": 2,
           "shares": 2,
           "comments": 0,
-          "reach": 1
+          "reach": 2
         },
-        "updated": "2026-12-30T18:59+07:00",
+        "updated": "2026-12-31T19:29+07:00",
         "reel": {
           "reactions": 2,
           "comments": 0,
-          "avg_watch_ms": 2024,
-          "plays": 23,
+          "avg_watch_ms": 2011,
+          "plays": 25,
           "replays": 2,
           "length": 16.0,
           "watch_ratio": 0.13,
@@ -192,18 +192,18 @@
           "reactions": 2,
           "shares": 3,
           "comments": 0,
-          "reach": 1
+          "reach": 2
         },
-        "updated": "2026-12-30T18:59+07:00",
+        "updated": "2026-12-31T19:29+07:00",
         "reel": {
           "reactions": 2,
           "comments": 0,
-          "avg_watch_ms": 5015,
-          "plays": 21,
+          "avg_watch_ms": 4705,
+          "plays": 23,
           "replays": 8,
           "length": 10.3,
-          "watch_ratio": 0.49,
-          "drop50": 10.3
+          "watch_ratio": 0.46,
+          "drop50": 8.6
         }
       }
     },
@@ -240,17 +240,18 @@
           "reactions": 2,
           "shares": 3,
           "comments": 0,
-          "reach": 1
+          "reach": 2
         },
-        "updated": "2026-12-30T18:59+07:00",
+        "updated": "2026-12-31T19:29+07:00",
         "reel": {
           "reactions": 2,
           "comments": 0,
-          "avg_watch_ms": 1228,
-          "plays": 19,
-          "replays": 2,
+          "avg_watch_ms": 1640,
+          "plays": 21,
+          "replays": 3,
           "length": 10.3,
-          "watch_ratio": 0.12
+          "watch_ratio": 0.16,
+          "drop50": 8.6
         }
       }
     },
@@ -287,17 +288,17 @@
           "reactions": 2,
           "shares": 2,
           "comments": 0,
-          "reach": 1
+          "reach": 2
         },
-        "updated": "2026-12-30T18:59+07:00",
+        "updated": "2026-12-31T19:29+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
-          "avg_watch_ms": 1497,
-          "plays": 19,
+          "avg_watch_ms": 1455,
+          "plays": 22,
           "replays": 5,
           "length": 10.3,
-          "watch_ratio": 0.15,
+          "watch_ratio": 0.14,
           "drop50": 4.3
         }
       }
@@ -336,18 +337,18 @@
           "reactions": 2,
           "shares": 3,
           "comments": 0,
-          "reach": 1
+          "reach": 2
         },
-        "updated": "2026-12-30T18:59+07:00",
+        "updated": "2026-12-31T19:29+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
-          "avg_watch_ms": 1356,
-          "plays": 13,
+          "avg_watch_ms": 1863,
+          "plays": 15,
           "replays": 1,
           "length": 10.3,
-          "watch_ratio": 0.13,
-          "drop50": 3.4
+          "watch_ratio": 0.18,
+          "drop50": 9.4
         }
       }
     },
@@ -395,17 +396,17 @@
           "reactions": 2,
           "shares": 3,
           "comments": 0,
-          "reach": 1
+          "reach": 2
         },
-        "updated": "2026-12-30T18:59+07:00",
+        "updated": "2026-12-31T19:29+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
-          "avg_watch_ms": 4052,
-          "plays": 10,
+          "avg_watch_ms": 7427,
+          "plays": 12,
           "replays": 7,
           "length": 13.8,
-          "watch_ratio": 0.29,
+          "watch_ratio": 0.54,
           "drop50": 13.8
         }
       }
@@ -455,19 +456,20 @@
       "stats": {
         "photo": {
           "reactions": 2,
-          "shares": 4,
+          "shares": 3,
           "comments": 0,
-          "reach": 1
+          "reach": 2
         },
-        "updated": "2026-12-30T18:59+07:00",
+        "updated": "2026-12-31T19:29+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
-          "avg_watch_ms": 858,
-          "plays": 7,
-          "replays": 1,
+          "avg_watch_ms": 2813,
+          "plays": 10,
+          "replays": 2,
           "length": 11.0,
-          "watch_ratio": 0.08
+          "watch_ratio": 0.26,
+          "drop50": 11.0
         }
       }
     },
@@ -524,19 +526,19 @@
       "stats": {
         "photo": {
           "reactions": 2,
-          "shares": 4,
+          "shares": 3,
           "comments": 0,
-          "reach": 2
+          "reach": 3
         },
-        "updated": "2026-12-30T18:59+07:00",
+        "updated": "2026-12-31T19:29+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
-          "avg_watch_ms": 2547,
-          "plays": 10,
+          "avg_watch_ms": 2593,
+          "plays": 12,
           "replays": 2,
           "length": 11.0,
-          "watch_ratio": 0.23,
+          "watch_ratio": 0.24,
           "drop50": 11.0
         }
       }
@@ -589,17 +591,18 @@
           "reactions": 1,
           "shares": 3,
           "comments": 0,
-          "reach": 1
+          "reach": 2
         },
-        "updated": "2026-12-30T18:59+07:00",
+        "updated": "2026-12-31T19:29+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
-          "avg_watch_ms": 1210,
-          "plays": 8,
+          "avg_watch_ms": 1454,
+          "plays": 11,
           "replays": 1,
           "length": 13.8,
-          "watch_ratio": 0.09
+          "watch_ratio": 0.11,
+          "drop50": 4.3
         }
       }
     },
@@ -657,17 +660,18 @@
           "reactions": 1,
           "shares": 4,
           "comments": 0,
-          "reach": 1
+          "reach": 2
         },
-        "updated": "2026-12-30T18:59+07:00",
+        "updated": "2026-12-31T19:29+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
-          "avg_watch_ms": 1275,
-          "plays": 10,
-          "replays": 5,
+          "avg_watch_ms": 1763,
+          "plays": 12,
+          "replays": 6,
           "length": 13.8,
-          "watch_ratio": 0.09
+          "watch_ratio": 0.13,
+          "drop50": 5.2
         }
       }
     },
@@ -731,18 +735,18 @@
           "reactions": 1,
           "shares": 0,
           "comments": 0,
-          "reach": 1
+          "reach": 2
         },
-        "updated": "2026-12-30T18:59+07:00",
+        "updated": "2026-12-31T19:29+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
-          "avg_watch_ms": 1359,
-          "plays": 11,
+          "avg_watch_ms": 2218,
+          "plays": 14,
           "replays": 2,
           "length": 13.8,
-          "watch_ratio": 0.1,
-          "drop50": 4.3
+          "watch_ratio": 0.16,
+          "drop50": 12.9
         }
       }
     },
@@ -793,17 +797,17 @@
           "reactions": 1,
           "shares": 6,
           "comments": 0,
-          "reach": 2
+          "reach": 33
         },
-        "updated": "2026-12-30T18:59+07:00",
+        "updated": "2026-12-31T19:29+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
-          "avg_watch_ms": 3733,
-          "plays": 11,
-          "replays": 8,
+          "avg_watch_ms": 6474,
+          "plays": 13,
+          "replays": 10,
           "length": 11.0,
-          "watch_ratio": 0.34,
+          "watch_ratio": 0.59,
           "drop50": 11.0
         }
       }
@@ -862,15 +866,15 @@
           "comments": 0,
           "reach": 2
         },
-        "updated": "2026-12-30T18:59+07:00",
+        "updated": "2026-12-31T19:29+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
-          "avg_watch_ms": 2116,
-          "plays": 8,
+          "avg_watch_ms": 2568,
+          "plays": 11,
           "replays": 6,
           "length": 13.8,
-          "watch_ratio": 0.15,
+          "watch_ratio": 0.19,
           "drop50": 4.3
         }
       }
@@ -934,15 +938,16 @@
           "comments": 0,
           "reach": 2
         },
-        "updated": "2026-12-30T18:59+07:00",
+        "updated": "2026-12-31T19:29+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
-          "avg_watch_ms": 1051,
-          "plays": 7,
+          "avg_watch_ms": 1497,
+          "plays": 10,
           "replays": 1,
           "length": 13.3,
-          "watch_ratio": 0.08
+          "watch_ratio": 0.11,
+          "drop50": 4.2
         }
       }
     },
@@ -995,18 +1000,18 @@
           "reactions": 1,
           "shares": 3,
           "comments": 0,
-          "reach": 2
+          "reach": 3
         },
-        "updated": "2026-12-30T18:59+07:00",
+        "updated": "2026-12-31T19:29+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
-          "avg_watch_ms": 3175,
-          "plays": 10,
+          "avg_watch_ms": 3562,
+          "plays": 13,
           "replays": 5,
           "length": 17.5,
-          "watch_ratio": 0.18,
-          "drop50": 7.0
+          "watch_ratio": 0.2,
+          "drop50": 8.7
         }
       }
     },
@@ -1057,17 +1062,18 @@
           "reactions": 1,
           "shares": 0,
           "comments": 0,
-          "reach": 2
+          "reach": 3
         },
-        "updated": "2026-12-30T18:59+07:00",
+        "updated": "2026-12-31T19:29+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
-          "avg_watch_ms": 1045,
-          "plays": 8,
+          "avg_watch_ms": 1379,
+          "plays": 13,
           "replays": 2,
           "length": 16.9,
-          "watch_ratio": 0.06
+          "watch_ratio": 0.08,
+          "drop50": 5.1
         }
       }
     },
@@ -1119,20 +1125,21 @@
       "reel_publish_at": "2026-12-26T20:00:00+07:00",
       "stats": {
         "photo": {
-          "reactions": 1,
+          "reactions": 2,
           "shares": 0,
           "comments": 0,
-          "reach": 2
+          "reach": 4
         },
-        "updated": "2026-12-30T18:59+07:00",
+        "updated": "2026-12-31T19:29+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
-          "avg_watch_ms": 1347,
-          "plays": 8,
+          "avg_watch_ms": 2134,
+          "plays": 13,
           "replays": 6,
           "length": 16.6,
-          "watch_ratio": 0.08
+          "watch_ratio": 0.13,
+          "drop50": 10.0
         }
       }
     },
@@ -1179,20 +1186,20 @@
       "reel_publish_at": "2026-12-27T20:00:00+07:00",
       "stats": {
         "photo": {
-          "reactions": 1,
+          "reactions": 2,
           "shares": 0,
           "comments": 0,
-          "reach": 2
+          "reach": 4
         },
-        "updated": "2026-12-30T18:59+07:00",
+        "updated": "2026-12-31T19:29+07:00",
         "reel": {
           "reactions": 2,
           "comments": 0,
-          "avg_watch_ms": 2757,
-          "plays": 6,
-          "replays": 6,
+          "avg_watch_ms": 3316,
+          "plays": 12,
+          "replays": 7,
           "length": 16.0,
-          "watch_ratio": 0.17,
+          "watch_ratio": 0.21,
           "drop50": 6.4
         }
       }
@@ -1266,17 +1273,18 @@
           "reactions": 2,
           "shares": 0,
           "comments": 0,
-          "reach": 2
+          "reach": 4
         },
-        "updated": "2026-12-30T18:59+07:00",
+        "updated": "2026-12-31T19:29+07:00",
         "reel": {
           "reactions": 1,
           "comments": 0,
-          "avg_watch_ms": 949,
-          "plays": 4,
-          "replays": 3,
+          "avg_watch_ms": 2653,
+          "plays": 12,
+          "replays": 4,
           "length": 15.6,
-          "watch_ratio": 0.06
+          "watch_ratio": 0.17,
+          "drop50": 13.6
         }
       }
     },
@@ -1322,20 +1330,21 @@
       "reel_publish_at": "2026-12-29T20:00:00+07:00",
       "stats": {
         "photo": {
-          "reactions": 1,
+          "reactions": 3,
           "shares": 0,
           "comments": 0,
-          "reach": 2
+          "reach": 4
         },
-        "updated": "2026-12-30T18:59+07:00",
+        "updated": "2026-12-31T19:29+07:00",
         "reel": {
           "reactions": 2,
           "comments": 0,
-          "avg_watch_ms": 1773,
-          "plays": 7,
-          "replays": 5,
+          "avg_watch_ms": 2634,
+          "plays": 19,
+          "replays": 8,
           "length": 15.9,
-          "watch_ratio": 0.11
+          "watch_ratio": 0.17,
+          "drop50": 12.9
         }
       }
     },
@@ -1415,14 +1424,18 @@
           "reactions": 2,
           "shares": 0,
           "comments": 0,
-          "reach": 4
+          "reach": 7
         },
-        "updated": "2026-12-30T18:59+07:00",
+        "updated": "2026-12-31T19:29+07:00",
         "reel": {
           "reactions": 0,
           "comments": 0,
-          "avg_watch_ms": 0,
-          "length": 16.5
+          "avg_watch_ms": 5610,
+          "plays": 26,
+          "replays": 10,
+          "length": 16.5,
+          "watch_ratio": 0.34,
+          "drop50": 5.8
         }
       }
     },
@@ -1481,7 +1494,22 @@
       "tiktok_fast": "https://drive.google.com/file/d/1Uqyael7xei7wLbLGEr6Zo27kIK_yoa6_/view?usp=drivesdk",
       "tiktok_slides": 5,
       "video_hook": "Túi len xanh lá\ncó 2 ngăn bên trong",
-      "reel_layout": "luxe"
+      "reel_layout": "luxe",
+      "stats": {
+        "photo": {
+          "reactions": 3,
+          "shares": 1,
+          "comments": 0,
+          "reach": 21
+        },
+        "updated": "2026-12-31T19:29+07:00",
+        "reel": {
+          "reactions": 0,
+          "comments": 0,
+          "avg_watch_ms": 0,
+          "length": 15.6
+        }
+      }
     },
     "1agPa29Yvh9BFpCs6WvDeD9HuuJhdZ7SG": {
       "name": "Túi len đỏ cherry nắp lon - 600K",
@@ -1568,7 +1596,7 @@
     }
   },
   "queue": [],
-  "stats_updated": "2026-12-30T18:59+07:00",
+  "stats_updated": "2026-12-31T19:29+07:00",
   "content_posts": {
     "2026-12-15-phoi-do": {
       "post_id": "868906756308717_122149793895139912",
@@ -1662,6 +1690,11 @@
       "post_id": "868906756308717_122151991785139912",
       "publish_at": "2027-01-02T08:30:00+07:00",
       "pillar": "Bộ sưu tập"
+    },
+    "2027-01-02-dat-lam-rieng": {
+      "post_id": "868906756308717_122152032231139912",
+      "publish_at": "2027-01-02T17:00:00+07:00",
+      "pillar": "Hậu trường"
     }
   },
   "reel_remakes": {
@@ -1763,7 +1796,8 @@
     "2026-12-27": 2,
     "2026-12-28": 2,
     "2026-12-29": 2,
-    "2026-12-30": 5
+    "2026-12-30": 5,
+    "2026-12-31": 5
   },
   "catalog_updated": "2026-12-31"
 }
