@@ -1,1 +1,56 @@
-{}
+{
+ "1agPa29Yvh9BFpCs6WvDeD9HuuJhdZ7SG": {
+  "hook": "Túi len đỏ cherry\nmóc nắp lon bạc",
+  "beats": [
+   "Từng hàng nắp lon bạc",
+   "Dây đeo móc len đồng màu",
+   "Miệng túi có khoá kéo"
+  ],
+  "cta": "Nhắn Zalo 0393682903 để đặt túi",
+  "moments": {
+   "IMG_1152.MOV": [
+    {
+     "start": 0,
+     "end": 2.5,
+     "kind": "full",
+     "whole_in_frame": false,
+     "quality": 8,
+     "note": "Close up of the red crochet bag decorated with metal pull tabs"
+    },
+    {
+     "start": 22,
+     "end": 25,
+     "kind": "full",
+     "whole_in_frame": true,
+     "quality": 7,
+     "note": "Full view of the bag showing its red strap and zipper"
+    },
+    {
+     "start": 16.5,
+     "end": 19,
+     "kind": "detail",
+     "whole_in_frame": false,
+     "quality": 7,
+     "note": "Looking inside the open red crochet bag"
+    },
+    {
+     "start": 25,
+     "end": 26.5,
+     "kind": "full",
+     "whole_in_frame": true,
+     "quality": 6,
+     "note": "Side view showcasing the metal ring details and red stitching"
+    }
+   ]
+  },
+  "images": [
+   "IMG_1145",
+   "IMG_1148",
+   "IMG_1149",
+   "IMG_1151",
+   "IMG_1146",
+   "IMG_1147"
+  ],
+  "post": false
+ }
+}
