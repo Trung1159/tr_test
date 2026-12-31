@@ -48,7 +48,7 @@ Mình cũng nhận làm theo yêu cầu, màu và kiểu tuỳ bạn chọn.
 ## 01/01/2027: Túi xách / Túi len đỏ cherry nắp lon - 600K
 
 - Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122151990939139912
-- Reels (lên Page lúc 20:00): https://www.facebook.com/reel/1743521610677292
+- Reels (lên Page lúc 20:00): https://www.facebook.com/reel/2075626249790511
 
 **1. Nhóm handmade, trang cá nhân** (giọng kể chuyện):
 
