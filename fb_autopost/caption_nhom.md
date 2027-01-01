@@ -48,7 +48,7 @@ Mình cũng nhận làm theo yêu cầu, màu và kiểu tuỳ bạn chọn.
 ## 02/01/2027: Túi xách / Túi len xanh navy nắp lon quai xách đi kèm - 500K
 
 - Bài ảnh trên Page (lên Page lúc 11:30): https://www.facebook.com/868906756308717_122152101027139912
-- Reels (lên Page lúc 20:00): https://www.facebook.com/reel/1209903354818747
+- Reels (lên Page lúc 20:00): https://www.facebook.com/reel/1856236535646029
 
 **1. Nhóm handmade, trang cá nhân** (giọng kể chuyện):
 
