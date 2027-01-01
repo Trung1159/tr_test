@@ -53,9 +53,9 @@ Mình cũng nhận làm theo yêu cầu, màu và kiểu tuỳ bạn chọn.
 **1. Nhóm handmade, trang cá nhân** (giọng kể chuyện):
 
 ```text
-Mình vừa hoàn thành mẫu túi xách len xanh navy nắp lon này gửi mọi người 💙 Thân túi được móc tay tỉ mỉ bằng len xanh đậm, kết hợp mấy hàng nắp lon bạc tạo điểm nhấn lạ mắt.
+Hôm nay mình lên thêm chiếc túi len navy nắp lon 💙 Nắp lon bạc xếp thành hàng giữa thân, phía trên có khe cầm tay, kèm quai xách.
 
-Bạn nào thích mẫu này có thể ghé Page xem thêm hoặc nhắn Zalo 0393682903 cho mình nhé. Mình có nhận làm theo yêu cầu màu sắc riêng, thường mất một chút thời gian để hoàn thiện ạ.
+Túi có sẵn, 500K, nội thành TP.HCM giao trong ngày. Ai cần túi cầm tay màu tối thì nhắn Page hoặc Zalo 0393682903, mình gửi thêm ảnh. Đổi màu len thì mình móc riêng, thường xong trong khoảng 3-5 ngày.
 
 #tuinaplon #tuilenhandmade
 ```
@@ -65,7 +65,7 @@ Bạn nào thích mẫu này có thể ghé Page xem thêm hoặc nhắn Zalo 03
 ```text
 Túi len xanh navy nắp lon quai xách đi kèm handmade, có sẵn tại TP.HCM 🧶
 
-Tông màu xanh navy khi nhìn ngoài trời hay trong đèn đều giữ nét nền nã, kết hợp hàng nắp lon kim loại bắt sáng vừa phải ở thân túi.
+Phía trên có khe dài để luồn tay cầm, túi còn có quai xách đi kèm. Lật túi lên sẽ thấy đáy oval, quanh mép là nắp lon.
 
 Giá 500K. Giao trong ngày nội thành TP.HCM. Ai cần thì nhắn mình qua Page hoặc Zalo 0393682903.
 
@@ -80,7 +80,7 @@ Giá 500K. Giao trong ngày nội thành TP.HCM. Ai cần thì nhắn mình qua 
 - Mô tả:
 
 ```text
-Tông màu xanh navy khi nhìn ngoài trời hay trong đèn đều giữ nét nền nã, kết hợp hàng nắp lon kim loại bắt sáng vừa phải ở thân túi.
+Phía trên có khe dài để luồn tay cầm, túi còn có quai xách đi kèm. Lật túi lên sẽ thấy đáy oval, quanh mép là nắp lon.
 
 Hàng có sẵn, giao trong ngày nội thành TP.HCM.
 Nhắn tin hoặc Zalo 0393682903 để xem thêm ảnh và đặt hàng.
