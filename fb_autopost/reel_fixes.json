@@ -1,1 +1,56 @@
-{}
+{
+  "1xvlm3A3L7hKvk2D3YX_Y7H9NSywAaq6d": {
+    "hook": "Túi len xanh navy\nnắp lon bạc",
+    "beats": [
+      "Từng hàng nắp lon bạc",
+      "Lòng túi móc len navy",
+      "Đáy oval viền nắp lon"
+    ],
+    "cta": "Nhắn shop để đặt túi này",
+    "moments": {
+      "IMG_1107.MOV": [
+        {
+          "start": 21.6,
+          "end": 24.8,
+          "kind": "full",
+          "whole_in_frame": true,
+          "quality": 8,
+          "note": "Full view of the navy crochet bag with pull tab decoration"
+        },
+        {
+          "start": 4.5,
+          "end": 7.5,
+          "kind": "detail",
+          "whole_in_frame": false,
+          "quality": 7,
+          "note": "Close-up pan across the metallic pull tab rows"
+        },
+        {
+          "start": 8.0,
+          "end": 12.0,
+          "kind": "detail",
+          "whole_in_frame": false,
+          "quality": 7,
+          "note": "Detailed view of the crochet stitches and pull tabs"
+        },
+        {
+          "start": 0.0,
+          "end": 3.0,
+          "kind": "detail",
+          "whole_in_frame": false,
+          "quality": 6,
+          "note": "Close-up side view showing bag texture"
+        }
+      ]
+    },
+    "images": [
+      "IMG_1100",
+      "IMG_1103",
+      "IMG_1105",
+      "IMG_1106",
+      "IMG_1101",
+      "IMG_1102"
+    ],
+    "post": false
+  }
+}
