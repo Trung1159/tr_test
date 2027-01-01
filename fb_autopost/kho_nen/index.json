@@ -310,6 +310,10 @@
     {
      "day": "2027-01-01",
      "product": "Túi len xanh navy nắp lon quai xách đi kèm - 500K"
+    },
+    {
+     "day": "2027-01-01",
+     "product": "Túi len xanh navy nắp lon quai xách đi kèm - 500K"
     }
    ]
   },
@@ -440,7 +444,6 @@
  ],
  "recent": [
   "ai:hat_flat/noel/20261215-230654-808.jpg",
-  "ai:hat_flat/noel/20261215-230654-808.jpg",
   "ai:bag/noel/20261217-030132-811.jpg",
   "ai:bag/noel/20261217-030132-811.jpg",
   "ai:bag/noel/20261217-030129-890.jpg",
@@ -458,6 +461,7 @@
   "ai:bag/tet/20261226-093457-331.jpg",
   "ai:bag/tet/20261226-093457-331.jpg",
   "ai:bag/tet/20261217-180508-687.jpg",
+  "ai:bag/tet/20261217-093530-988.jpg",
   "ai:bag/tet/20261217-093530-988.jpg"
  ],
  "drive_used": {}
