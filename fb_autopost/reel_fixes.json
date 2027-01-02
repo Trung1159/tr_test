@@ -1,1 +1,83 @@
-{}
+{
+  "1ICJgVThGHOebMP9gTCBoDV5fsi0zfD_a": {
+    "hook": "Túi len nâu trầm\nđế chân đinh vàng",
+    "beats": [
+      "Thân móc hạt gạo nổi đều",
+      "Đế túi gắn bốn chân đinh",
+      "Lòng túi móc len nâu"
+    ],
+    "cta": "Nhắn shop để đặt túi này",
+    "moments": {
+      "IMG_1201.MOV": [
+        {
+          "start": 2.0,
+          "end": 6.0,
+          "kind": "full",
+          "whole_in_frame": true,
+          "quality": 8,
+          "note": "full front view of the crocheted bag"
+        },
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "kind": "detail",
+          "whole_in_frame": false,
+          "quality": 7,
+          "note": "close-up of side and texture"
+        },
+        {
+          "start": 13.5,
+          "end": 16.0,
+          "kind": "full",
+          "whole_in_frame": true,
+          "quality": 7,
+          "note": "top-down view of the open bag"
+        }
+      ],
+      "IMG_1202.MOV": [
+        {
+          "start": 4.0,
+          "end": 7.0,
+          "kind": "detail",
+          "whole_in_frame": false,
+          "quality": 7,
+          "note": "Close-up detail of interior leather base insert and bottom crochet stitches"
+        },
+        {
+          "start": 0.0,
+          "end": 3.0,
+          "kind": "detail",
+          "whole_in_frame": false,
+          "quality": 6,
+          "note": "Top view looking inside the bag at bottom base and interior weave"
+        },
+        {
+          "start": 6.0,
+          "end": 9.1,
+          "kind": "detail",
+          "whole_in_frame": false,
+          "quality": 6,
+          "note": "Top-down view showing interior space and magnetic snap button"
+        },
+        {
+          "start": 2.0,
+          "end": 5.0,
+          "kind": "detail",
+          "whole_in_frame": false,
+          "quality": 5,
+          "note": "Slight panning view across the rim and bottom interior"
+        }
+      ]
+    },
+    "images": [
+      "IMG_1193",
+      "IMG_1196",
+      "IMG_1197",
+      "IMG_1199",
+      "IMG_1200",
+      "IMG_1194"
+    ],
+    "pop": "IMG_1196",
+    "post": false
+  }
+}
