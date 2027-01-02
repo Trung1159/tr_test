@@ -1,0 +1,84 @@
+[
+ {
+  "file": "IMG_1201.MOV",
+  "info": {
+   "duration": 16.096667,
+   "width": 1920,
+   "height": 1080,
+   "transfer": "bt709",
+   "rotation": -90,
+   "fps": "120/1"
+  },
+  "moments": [
+   {
+    "start": 2.0,
+    "end": 6.0,
+    "kind": "full",
+    "whole_in_frame": true,
+    "quality": 8,
+    "note": "full front view of the crocheted bag"
+   },
+   {
+    "start": 0.0,
+    "end": 2.0,
+    "kind": "detail",
+    "whole_in_frame": false,
+    "quality": 7,
+    "note": "close-up of side and texture"
+   },
+   {
+    "start": 13.5,
+    "end": 16.0,
+    "kind": "full",
+    "whole_in_frame": true,
+    "quality": 7,
+    "note": "top-down view of the open bag"
+   }
+  ]
+ },
+ {
+  "file": "IMG_1202.MOV",
+  "info": {
+   "duration": 9.135,
+   "width": 1920,
+   "height": 1080,
+   "transfer": "bt709",
+   "rotation": -90,
+   "fps": "60/1"
+  },
+  "moments": [
+   {
+    "start": 4.0,
+    "end": 7.0,
+    "kind": "detail",
+    "whole_in_frame": false,
+    "quality": 7,
+    "note": "Close-up detail of interior leather base insert and bottom crochet stitches"
+   },
+   {
+    "start": 0.0,
+    "end": 3.0,
+    "kind": "detail",
+    "whole_in_frame": false,
+    "quality": 6,
+    "note": "Top view looking inside the bag at bottom base and interior weave"
+   },
+   {
+    "start": 6.0,
+    "end": 9.1,
+    "kind": "detail",
+    "whole_in_frame": false,
+    "quality": 6,
+    "note": "Top-down view showing interior space and magnetic snap button"
+   },
+   {
+    "start": 2.0,
+    "end": 5.0,
+    "kind": "detail",
+    "whole_in_frame": false,
+    "quality": 5,
+    "note": "Slight panning view across the rim and bottom interior"
+   }
+  ]
+ }
+]
