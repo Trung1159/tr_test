@@ -518,10 +518,12 @@ def render_clips(hook_cut, middle_cuts, price_cut, photos: list[bytes], end_phot
                  beats: list[str], price: str | None, note: str, cta: str, contact: str, brand: str, out_path: Path,
                  accent: tuple[int, int, int] | None = None, music: bytes | None = None, music_start: float = 0.0,
                  price_sfx: bytes | None = None, text_style: str = "sticker", layout: str = "classic",
-                 background: bytes | None = None, variant: int = 0, intro: str = "pop") -> Path:
+                 background: bytes | None = None, variant: int = 0, intro: str = "pop",
+                 pop_photo: bytes | None = None) -> Path:
     """Reels từ video quay thật (clipreel.Cut) xen ảnh chi tiết, dựng bằng composition ClipReel
     (layout="frame": video nằm trong khung trên nền mùa lễ, composition FrameReel;
-    layout="luxe": video tràn màn hình, hoà tan chậm, chữ có chân, composition LuxeReel)."""
+    layout="luxe": video tràn màn hình, hoà tan chậm, chữ có chân, composition LuxeReel).
+    pop_photo: ảnh riêng cho cảnh mở đầu nổi lên (mặc định end_photo), vd khi ảnh bìa dính khăn trong lòng quai."""
     if not available():
         raise RuntimeError("Chưa cài Remotion (chạy npm ci trong fb_autopost/reel_remotion)")
     shutil.rmtree(JOB, ignore_errors=True)
@@ -552,9 +554,13 @@ def render_clips(hook_cut, middle_cuts, price_cut, photos: list[bytes], end_phot
     price_shot = video(price_cut)
     price_shot.pop("_path", None)
     extra = {}
-    if layout == "luxe" and intro == "pop" and (cut := pop_cutout(end_photo, JOB / "pop.png")):
+    if layout == "luxe" and intro == "pop" and (cut := pop_cutout(pop_photo or end_photo, JOB / "pop.png")):
         # Mở đầu bằng cảnh sản phẩm tách nền nổi lên (dựng bằng code), rồi mới tới các đoạn video quay
-        shots.insert(0, {"kind": "photo", "src": "job/end.jpg", "pop": cut, "duration": 2.2})
+        pop_src = "job/end.jpg"
+        if pop_photo:
+            _save_jpeg(pop_photo, JOB / "pop_bg.jpg", max_side=1920)
+            pop_src = "job/pop_bg.jpg"
+        shots.insert(0, {"kind": "photo", "src": pop_src, "pop": cut, "duration": 2.2})
     if layout == "luxe":  # 15-20 giây, chuyển cảnh đúng phách, nối về đầu (LuxeReel.tsx)
         crops = [{"kind": "photo", "src": n, "duration": 1.5, "crop": LUXE_CROPS[i % len(LUXE_CROPS)]}
                  for i, n in enumerate(["job/end.jpg"] + photo_names)]

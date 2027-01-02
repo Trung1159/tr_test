@@ -631,7 +631,7 @@ def make_reel(drive, root_folder_id, images: list[bytes], content: dict, label: 
                 config.get("reel_contact", "Inbox Page · Zalo 0393682903"), brand, out_path,
                 music=music, music_start=start, price_sfx=sfx.get(cfg.get("sfx", {}).get("price")),
                 text_style=config.get("reel_text_style", "sticker"), layout=layout, background=background,
-                variant=reel_variant(content), intro=config.get("reel_intro", "pop"),
+                variant=reel_variant(content), intro=content.get("_intro") or config.get("reel_intro", "pop"),
             )
         except Exception as exc:  # Remotion lỗi: dựng bằng kiểu cũ để vẫn có Reels
             print(f"Dựng Reels kiểu story lỗi ({exc}), dùng kiểu lux_gold.")
@@ -683,7 +683,8 @@ def make_clip_reel(drive, videos: list[dict], images: list[bytes], content: dict
         content["video_cta"], config.get("reel_contact", "Inbox Page · Zalo 0393682903"), brand, out_path,
         music=music, music_start=music_start, price_sfx=price_sfx,
         text_style=config.get("reel_text_style", "sticker"), layout=config.get("reel_layout", "classic"),
-        background=background, variant=reel_variant(content), intro=config.get("reel_intro", "pop"),
+        background=background, variant=reel_variant(content),
+        intro=content.get("_intro") or config.get("reel_intro", "pop"), pop_photo=content.get("_pop_photo"),
     )
     content["_actual_style"] = "clips"
     content["_clip_found"] = {item["file"]: item["moments"] for item in log if item.get("moments")}
@@ -4311,6 +4312,17 @@ def run_fix_reels(config: dict) -> int:
                        "video_cta": fix.get("cta") or entry.get("video_cta") or "Inbox Page để đặt",
                        "_clip_moments": fix.get("moments"),
                        "_variant": fix.get("variant", (entry_day(entry) or date.today()).toordinal() % REEL_VARIANTS)}
+            # "pop": ảnh riêng cho cảnh mở đầu nổi lên (tên ảnh) hoặc "none" để bỏ cảnh đó, vd ảnh bìa dính khăn
+            # trắng trong lòng quai mà ảnh cuối vẫn nên là ảnh chụp trọn mặt trước
+            if str(fix.get("pop", "")).lower() == "none":
+                content["_intro"] = "none"
+            elif fix.get("pop"):
+                pick = [d for f, (_, d, _m) in zip(files, all_images)
+                        if Path(f["name"]).stem.lower() == Path(fix["pop"]).stem.lower()]
+                if pick:
+                    content["_pop_photo"] = pick[0]
+                else:
+                    print(f"Không thấy ảnh {fix['pop']} cho cảnh mở đầu, dùng ảnh đầu như cũ")
             random.seed(folder_id)  # bản xem trước và bản đăng chọn cùng bản nhạc
             label = f"{entry.get('category', '')} / {name}"
             # "layout" trong reel_fixes.json: thử kiểu khung khác (vd "luxe") cho riêng bản này

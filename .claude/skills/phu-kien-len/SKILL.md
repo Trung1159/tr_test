@@ -169,6 +169,9 @@ mỗi 10 phút trong 35 phút sau giờ đăng); dự phòng: scheduled task Cla
   (đăng bản mới, kiểm tra, xoá bản cũ).
 - Reels: `fb_autopost/reel_fixes.json` `{"<folder_id>": {"hook", "beats", "cta", "moments", "post": false}}` →
   tool `fix_reels`; xem `preview-output/reels.mp4` rồi đặt `"post": true` và chạy lại để thay Reels.
+  `"pop": "IMG_xxxx"` (Reels từ video quay) = ảnh riêng cho cảnh mở đầu nổi lên (ảnh cuối vẫn là ảnh đầu của `images`), `"pop": "none"` = bỏ
+  cảnh nổi lên. Dùng khi ảnh bìa có khăn/giấy trắng trong lòng quai mà tách nền không bỏ được (túi nâu 03/01).
+  Giữ nguyên `images` và `moments` như bản cũ thì thứ tự cảnh giữa không đổi, chữ `beats` dễ khớp cảnh.
   Mẫu không có video quay thì `fix_reels` dựng lại từ ảnh (kiểu story, cảnh mở đầu nổi lên làm lại bằng code mới).
 - Sửa caption bài đã đăng: `caption_updates.json` → tool `update_captions`.
 
