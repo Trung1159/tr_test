@@ -1708,6 +1708,136 @@
       "tiktok_slides": 6,
       "video_hook": "Túi len xanh navy\nnắp lon bạc",
       "reel_layout": "luxe"
+    },
+    "1ICJgVThGHOebMP9gTCBoDV5fsi0zfD_a": {
+      "name": "Túi len xanh rêu - 550K",
+      "category": "Túi xách",
+      "post_id": "868906756308717_122152223055139912",
+      "posted_at": "2027-01-02T02:55:57+00:00",
+      "caption": "POV: Bạn nhận được món quà là chiếc túi xách len nâu trầm từ người thương 🤎\n\nThân túi móc kiểu hạt gạo đều tay, nắp gập đính nút tròn cùng màu, bên dưới có bốn chân đinh bảo vệ.\n\nMẫu có sẵn với giá 550K, giao trong ngày ở nội thành TP.HCM. Bạn nhắn Zalo 0393682903 hoặc inbox Page để đặt. Thích màu khác thì shop móc riêng cho bạn nhé.\n\nShop cũng nhận làm theo yêu cầu, màu và kiểu tuỳ bạn chọn.\n\n#tuixenbrown #tuilenhandmade #phukienlenhandmade",
+      "group_caption": "Hôm nay mình hoàn thành mẫu túi xách len màu nâu trầm này để gửi khách 🤎 Thân túi móc kiểu hạt gạo nổi rõ, bên dưới kèm bốn chân đinh vàng.\n\nMẫu này hợp mang đi chơi hay làm quà tặng. Mình có sẵn hàng, ai thích thì nhắn mình nhé; mình cũng nhận làm theo yêu cầu, thích màu nào cứ báo mình.\n\n#tuixachlen #hoctapmoclen",
+      "images": [
+        "ghep-nen_IMG_1193.jpg",
+        "IMG_1193.jpg",
+        "nen-tron_IMG_1193.jpg",
+        "IMG_1196.jpg",
+        "IMG_1197.jpg",
+        "IMG_1199.jpg",
+        "IMG_1200.jpg"
+      ],
+      "reel_style": "clips",
+      "reel_intro": "pop",
+      "caption_review": {
+        "score": 43,
+        "hook": 8,
+        "value": 8,
+        "structure": 9,
+        "voice": 9,
+        "readiness": 9,
+        "revised": false,
+        "notes": "Đã điều chỉnh hook theo góc nhìn POV đúng yêu cầu, làm rõ góc quà tặng ở phần 2, thay đổi cách kết post_caption để không lặp lại các bài trước, bổ sung thông tin thời gian làm theo yêu cầu vào bài."
+      },
+      "fact_guard": [
+        {
+          "field": "post_caption",
+          "label": "chất liệu cụ thể",
+          "phrase": "đế da"
+        },
+        {
+          "field": "reel_caption",
+          "label": "chất liệu cụ thể",
+          "phrase": "đáy da"
+        },
+        {
+          "field": "group_caption",
+          "label": "chất liệu cụ thể",
+          "phrase": "đế da"
+        },
+        {
+          "field": "video_beats[1]",
+          "label": "chất liệu cụ thể",
+          "phrase": "đế da"
+        }
+      ],
+      "video_headline": "Túi xách len nâu trầm hạt gạo",
+      "video_cta": "Nhắn shop để đặt túi này",
+      "reel_music": "mk_324",
+      "video_beats": [
+        "Móc kiểu hạt gạo đều tay",
+        "Bốn chân đinh bảo vệ",
+        "Quai đeo chéo gọn gàng"
+      ],
+      "publish_at": "2027-01-03T11:30:00+07:00",
+      "marked_done": true,
+      "reel_id": "1201181945624176",
+      "reel_caption": "Túi xách len nâu trầm hạt gạo, bốn chân đinh bảo vệ 🤎 Giá 550K, có sẵn, nội thành TP.HCM giao trong ngày. Thích màu khác shop nhận làm theo yêu cầu. Nhắn Page hoặc Zalo 0393682903 để đặt.\n\n#tuixachlen #tuilenhandmade #phukienlen #reels",
+      "clip_moments": {
+        "IMG_1201.MOV": [
+          {
+            "start": 2.0,
+            "end": 6.0,
+            "kind": "full",
+            "whole_in_frame": true,
+            "quality": 8,
+            "note": "full front view of the crocheted bag"
+          },
+          {
+            "start": 0.0,
+            "end": 2.0,
+            "kind": "detail",
+            "whole_in_frame": false,
+            "quality": 7,
+            "note": "close-up of side and texture"
+          },
+          {
+            "start": 13.5,
+            "end": 16.0,
+            "kind": "full",
+            "whole_in_frame": true,
+            "quality": 7,
+            "note": "top-down view of the open bag"
+          }
+        ],
+        "IMG_1202.MOV": [
+          {
+            "start": 4.0,
+            "end": 7.0,
+            "kind": "detail",
+            "whole_in_frame": false,
+            "quality": 7,
+            "note": "Close-up detail of interior leather base insert and bottom crochet stitches"
+          },
+          {
+            "start": 0.0,
+            "end": 3.0,
+            "kind": "detail",
+            "whole_in_frame": false,
+            "quality": 6,
+            "note": "Top view looking inside the bag at bottom base and interior weave"
+          },
+          {
+            "start": 6.0,
+            "end": 9.1,
+            "kind": "detail",
+            "whole_in_frame": false,
+            "quality": 6,
+            "note": "Top-down view showing interior space and magnetic snap button"
+          },
+          {
+            "start": 2.0,
+            "end": 5.0,
+            "kind": "detail",
+            "whole_in_frame": false,
+            "quality": 5,
+            "note": "Slight panning view across the rim and bottom interior"
+          }
+        ]
+      },
+      "reel_publish_at": "2027-01-03T20:00:00+07:00",
+      "tiktok_caption": "Túi xách len nâu trầm hạt gạo, bốn chân đinh bảo vệ 🤎 Giá 550K, có sẵn, nội thành TP.HCM giao trong ngày. Thích màu khác shop nhận làm theo yêu cầu. Nhắn Page hoặc Zalo 0393682903 để đặt.\n\n#tuixachlen #tuilenhandmade #phukienlen #tiktok #xuhuong #handmade #tuilen\n",
+      "tiktok_video": "https://drive.google.com/file/d/1HtiX0LNzaRHnkeAco_0JzI-VohPQqwRt/view?usp=drivesdk",
+      "tiktok_fast": "https://drive.google.com/file/d/1YIvuMf4hRQ_9hNOcEMIxOXyg4ZP-uBz3/view?usp=drivesdk",
+      "tiktok_slides": 6
     }
   },
   "queue": [],
@@ -1839,6 +1969,11 @@
     },
     "2027-01-07-gioi-thieu-lai-quai-xach-3-mau": {
       "skipped": "có mẫu mới"
+    },
+    "2027-01-04-deo-vai-hay-xach-tay": {
+      "post_id": "868906756308717_122152223847139912",
+      "publish_at": "2027-01-04T08:30:00+07:00",
+      "pillar": "Tương tác"
     }
   },
   "reel_remakes": {

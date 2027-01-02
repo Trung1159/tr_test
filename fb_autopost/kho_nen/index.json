@@ -323,7 +323,12 @@
    "theme": "tet",
    "label": "tet: a cream linen cloth (cloudflare flux-1-schnell)",
    "created": "2026-12-17T09:35:34+07:00",
-   "used": []
+   "used": [
+    {
+     "day": "2027-01-02",
+     "product": "Túi len xanh rêu - 550K"
+    }
+   ]
   },
   {
    "file": "bag/tet/20261217-112826-544.jpg",
@@ -443,7 +448,6 @@
   }
  ],
  "recent": [
-  "ai:hat_flat/noel/20261215-230654-808.jpg",
   "ai:bag/noel/20261217-030132-811.jpg",
   "ai:bag/noel/20261217-030132-811.jpg",
   "ai:bag/noel/20261217-030129-890.jpg",
@@ -462,7 +466,8 @@
   "ai:bag/tet/20261226-093457-331.jpg",
   "ai:bag/tet/20261217-180508-687.jpg",
   "ai:bag/tet/20261217-093530-988.jpg",
-  "ai:bag/tet/20261217-093530-988.jpg"
+  "ai:bag/tet/20261217-093530-988.jpg",
+  "ai:bag/tet/20261217-093534-680.jpg"
  ],
  "drive_used": {}
 }
