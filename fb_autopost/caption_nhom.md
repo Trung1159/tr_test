@@ -53,11 +53,11 @@ Mình cũng nhận làm theo yêu cầu, màu và kiểu tuỳ bạn chọn.
 **1. Nhóm handmade, trang cá nhân** (giọng kể chuyện):
 
 ```text
-Hôm nay mình hoàn thành mẫu túi xách len màu nâu trầm này để gửi khách 🤎 Thân túi móc kiểu hạt gạo nổi rõ, bên dưới kèm bốn chân đinh vàng.
+Mình vừa lên mẫu túi len nâu trầm móc kiểu hạt gạo 🤎 Nắp cài có núm len tròn, quai len gắn khoen bạc, dưới đáy có bốn chân đinh vàng.
 
-Mẫu này hợp mang đi chơi hay làm quà tặng. Mình có sẵn hàng, ai thích thì nhắn mình nhé; mình cũng nhận làm theo yêu cầu, thích màu nào cứ báo mình.
+Túi có sẵn, 550K, nội thành TP.HCM mình giao trong ngày. Bạn nào thích thì nhắn Page hoặc Zalo 0393682903, mình gửi thêm ảnh. Muốn màu khác mình móc riêng, thường xong trong khoảng 3-5 ngày.
 
-#tuixachlen #hoctapmoclen
+#tuilenhandmade #tuixachlen
 ```
 
 **2. Nhóm mua bán, rao vặt TP.HCM** (đi thẳng vào giá):
@@ -65,7 +65,7 @@ Mẫu này hợp mang đi chơi hay làm quà tặng. Mình có sẵn hàng, ai 
 ```text
 Túi len xanh rêu handmade, có sẵn tại TP.HCM 🧶
 
-Thân túi móc kiểu hạt gạo đều tay, nắp gập đính nút tròn cùng màu, bên dưới có bốn chân đinh bảo vệ.
+Nắp cài nhỏ đính một núm len tròn, quai len gắn vào hai khoen bạc. Lật đáy lên là tấm đế nâu nhạt với bốn chân đinh vàng.
 
 Giá 550K. Giao trong ngày nội thành TP.HCM. Ai cần thì nhắn mình qua Page hoặc Zalo 0393682903.
 
@@ -80,7 +80,7 @@ Giá 550K. Giao trong ngày nội thành TP.HCM. Ai cần thì nhắn mình qua 
 - Mô tả:
 
 ```text
-Thân túi móc kiểu hạt gạo đều tay, nắp gập đính nút tròn cùng màu, bên dưới có bốn chân đinh bảo vệ.
+Nắp cài nhỏ đính một núm len tròn, quai len gắn vào hai khoen bạc. Lật đáy lên là tấm đế nâu nhạt với bốn chân đinh vàng.
 
 Hàng có sẵn, giao trong ngày nội thành TP.HCM.
 Nhắn tin hoặc Zalo 0393682903 để xem thêm ảnh và đặt hàng.
